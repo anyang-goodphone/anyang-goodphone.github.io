@@ -789,15 +789,15 @@
 
       const badges = [];
       if (parsed.SKT) {
-        badges.push(`<span class="inline-flex items-center gap-1 bg-rose-50 text-rose-700 border border-rose-200/80 px-2 py-0.5 rounded-md text-xs font-extrabold"><span class="text-[10px] opacity-75">SK</span>${parsed.SKT}</span>`);
+        badges.push(`<span class="inline-flex items-center gap-1 bg-rose-50 text-rose-700 border border-rose-200/80 px-1.5 py-0.5 rounded-md text-xs font-extrabold whitespace-nowrap"><span class="text-[10px] opacity-75">SK</span>${parsed.SKT}</span>`);
       }
       if (parsed.KT) {
-        badges.push(`<span class="inline-flex items-center gap-1 bg-slate-100 text-slate-800 border border-slate-300/80 px-2 py-0.5 rounded-md text-xs font-extrabold"><span class="text-[10px] opacity-75">KT</span>${parsed.KT}</span>`);
+        badges.push(`<span class="inline-flex items-center gap-1 bg-slate-100 text-slate-800 border border-slate-300/80 px-1.5 py-0.5 rounded-md text-xs font-extrabold whitespace-nowrap"><span class="text-[10px] opacity-75">KT</span>${parsed.KT}</span>`);
       }
       if (parsed.LG) {
-        badges.push(`<span class="inline-flex items-center gap-1 bg-pink-50 text-pink-700 border border-pink-200/80 px-2 py-0.5 rounded-md text-xs font-extrabold"><span class="text-[10px] opacity-75">LG</span>${parsed.LG}</span>`);
+        badges.push(`<span class="inline-flex items-center gap-1 bg-pink-50 text-pink-700 border border-pink-200/80 px-1.5 py-0.5 rounded-md text-xs font-extrabold whitespace-nowrap"><span class="text-[10px] opacity-75">LG</span>${parsed.LG}</span>`);
       }
-      return `<div class="flex flex-wrap gap-1 justify-end md:justify-end">${badges.join("")}</div>`;
+      return `<div class="flex flex-nowrap gap-1 justify-end whitespace-nowrap">${badges.join("")}</div>`;
     }
 
     // 1. 시세표 구글 시트 콜백
@@ -985,29 +985,29 @@
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-slate-100 text-slate-700 text-xs border-b border-slate-200">
-                <th class="py-3.5 px-4 font-bold">구분</th>
-                <th class="py-3.5 px-4 font-bold">기종명</th>
-                <th class="py-3.5 px-4 font-bold text-center">취급 통신사</th>
-                <th class="py-3.5 px-4 font-bold text-right text-blue-700">번호이동 (${carrierTitle})</th>
-                <th class="py-3.5 px-4 font-bold text-right text-emerald-700">기기변경 (${carrierTitle})</th>
-                <th class="py-3.5 px-4 font-bold text-center">상세견적</th>
+                <th class="py-3.5 px-3 font-bold whitespace-nowrap">구분</th>
+                <th class="py-3.5 px-3 font-bold">기종명</th>
+                <th class="py-3.5 px-2 font-bold text-center whitespace-nowrap">통신사</th>
+                <th class="py-3.5 px-3 font-bold text-right text-blue-700 whitespace-nowrap">번호이동 (${carrierTitle})</th>
+                <th class="py-3.5 px-3 font-bold text-right text-emerald-700 whitespace-nowrap">기기변경 (${carrierTitle})</th>
+                <th class="py-3.5 px-3 font-bold text-center whitespace-nowrap">상세견적</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-sm">
               ${filteredWithIdx.map(item => `
                 <tr onclick="openPriceModal(${item.originalIndex})" class="hover:bg-blue-50/70 cursor-pointer transition group">
-                  <td class="py-3.5 px-4">
-                    <span class="inline-block bg-slate-100 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-md">${item.category}</span>
+                  <td class="py-3.5 px-3 whitespace-nowrap">
+                    <span class="inline-block bg-slate-100 text-slate-700 text-xs font-bold px-2 py-1 rounded-md whitespace-nowrap">${item.category}</span>
                   </td>
-                  <td class="py-3.5 px-4">
-                    <div class="font-extrabold text-slate-900 group-hover:text-blue-700 transition">${item.model}</div>
+                  <td class="py-3.5 px-3">
+                    <div class="font-extrabold text-slate-900 group-hover:text-blue-700 transition whitespace-nowrap">${item.model}</div>
                     ${item.note ? `<div class="text-xs text-slate-400 mt-0.5">${item.note}</div>` : ""}
                   </td>
-                  <td class="py-3.5 px-4 text-center text-xs text-slate-600 font-semibold">${item.carrier}</td>
-                  <td class="py-3.5 px-4 text-right">${formatPriceBadges(item.mnp, currentCarrierFilter)}</td>
-                  <td class="py-3.5 px-4 text-right">${formatPriceBadges(item.chg, currentCarrierFilter)}</td>
-                  <td class="py-3.5 px-4 text-center">
-                    <span class="inline-block bg-blue-50 group-hover:bg-blue-600 text-blue-600 group-hover:text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
+                  <td class="py-3.5 px-2 text-center text-xs text-slate-600 font-semibold whitespace-nowrap">${item.carrier}</td>
+                  <td class="py-3.5 px-3 text-right">${formatPriceBadges(item.mnp, currentCarrierFilter)}</td>
+                  <td class="py-3.5 px-3 text-right">${formatPriceBadges(item.chg, currentCarrierFilter)}</td>
+                  <td class="py-3.5 px-3 text-center whitespace-nowrap">
+                    <span class="inline-block bg-blue-50 group-hover:bg-blue-600 text-blue-600 group-hover:text-white text-xs font-bold px-3 py-1.5 rounded-lg transition whitespace-nowrap">
                       조건선택 ›
                     </span>
                   </td>
