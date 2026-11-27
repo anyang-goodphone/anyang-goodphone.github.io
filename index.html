@@ -196,6 +196,10 @@
 
       <!-- 모달 본문 -->
       <div class="p-5 sm:p-6 overflow-y-auto space-y-6">
+        <div id="pm-capacity-wrap" class="hidden">
+          <div class="text-xs font-extrabold text-slate-600 mb-2">1-1. 용량 선택 (용량별 가격 자동 반영)</div>
+          <div id="pm-capacity-buttons" class="flex flex-wrap gap-2"></div>
+        </div>
         <!-- Step 1: 개통 통신사 선택 -->
         <div>
           <label class="block text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2">1. 개통 희망 통신사 선택</label>
@@ -977,6 +981,23 @@
         return;
       }
 
+      const groupedMap = new Map();
+      filteredWithIdx.forEach(item => {
+        const info = splitModelCapacity(item.model);
+        const key = `${item.category}__${info.baseModel}`;
+        if (!groupedMap.has(key)) {
+          groupedMap.set(key, { ...item, displayModel: info.baseModel, capacities: info.capacity ? [info.capacity] : [] });
+        } else if (info.capacity) {
+          const g = groupedMap.get(key);
+          if (!g.capacities.includes(info.capacity)) g.capacities.push(info.capacity);
+        }
+      });
+      const groupedWithIdx = Array.from(groupedMap.values()).map(g => ({
+        ...g,
+        model: g.displayModel,
+        capBadge: g.capacities.length > 1 ? g.capacities.join(" · ") : (g.capacities[0] || "")
+      }));
+
       const carrierTitle = currentCarrierFilter === "ALL" ? "통신 3사 비교" : `${currentCarrierFilter === "LG" ? "LG U+" : currentCarrierFilter} 기준`;
 
       // PC 테이블 뷰 + 모바일 카드 뷰 동시 지원
@@ -994,13 +1015,16 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-sm">
-              ${filteredWithIdx.map(item => `
+              ${groupedWithIdx.map(item => `
                 <tr onclick="openPriceModal(${item.originalIndex})" class="hover:bg-blue-50/70 cursor-pointer transition group">
                   <td class="py-3.5 px-3 whitespace-nowrap">
                     <span class="inline-block bg-slate-100 text-slate-700 text-xs font-bold px-2 py-1 rounded-md whitespace-nowrap">${item.category}</span>
                   </td>
                   <td class="py-3.5 px-3">
-                    <div class="font-extrabold text-slate-900 group-hover:text-blue-700 transition whitespace-nowrap">${item.model}</div>
+                    <div class="font-extrabold text-slate-900 group-hover:text-blue-700 transition whitespace-nowrap flex items-center gap-1.5">
+                      <span>${item.model}</span>
+                      ${item.capBadge ? `<span class="text-[10px] font-bold bg-blue-50 text-blue-600 border border-blue-200 px-1.5 py-0.5 rounded">${item.capBadge}</span>` : ""}
+                    </div>
                     ${item.note ? `<div class="text-xs text-slate-400 mt-0.5">${item.note}</div>` : ""}
                   </td>
                   <td class="py-3.5 px-2 text-center text-xs text-slate-600 font-semibold whitespace-nowrap">${item.carrier}</td>
@@ -1020,7 +1044,7 @@
 
       const mobileCards = `
         <div class="md:hidden space-y-3">
-          ${filteredWithIdx.map(item => `
+          ${groupedWithIdx.map(item => `
             <div onclick="openPriceModal(${item.originalIndex})"
                  class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm active:scale-[0.99] transition cursor-pointer">
               <div class="flex items-start justify-between gap-2 mb-3">
@@ -1029,7 +1053,7 @@
                     <span class="bg-slate-100 text-slate-700 text-[11px] font-bold px-2 py-0.5 rounded">${item.category}</span>
                     <span class="text-[11px] text-slate-400 font-semibold">${item.carrier}</span>
                   </div>
-                  <h3 class="font-extrabold text-base text-slate-900">${item.model}</h3>
+                  <h3 class="font-extrabold text-base text-slate-900 flex items-center gap-1.5 flex-wrap"><span>${item.model}</span>${item.capBadge ? `<span class="text-[10px] font-bold bg-blue-50 text-blue-600 border border-blue-200 px-1.5 py-0.5 rounded">${item.capBadge}</span>` : ""}</h3>
                 </div>
                 <span class="shrink-0 bg-blue-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">
                   상세·부가선택 ›
@@ -1084,6 +1108,58 @@
     }
 
     // ★ 상세 시뮬레이터 모달 열기 및 계산 로직 ★
+    function splitModelCapacity(name) {
+      const s = String(name || "").trim();
+      const m = s.match(/^(.*?)\s+(128GB|256GB|512GB|1TB|2TB)$/i);
+      if (m) return { baseModel: m[1].trim(), capacity: m[2].toUpperCase() };
+      return { baseModel: s, capacity: "" };
+    }
+
+    function renderModalCapacityButtons(selectedIndex) {
+      const wrap = document.getElementById("pm-capacity-wrap");
+      const box = document.getElementById("pm-capacity-buttons");
+      if (!wrap || !box) return;
+      const current = phoneData[selectedIndex];
+      if (!current) { wrap.classList.add("hidden"); return; }
+      const info = splitModelCapacity(current.model);
+      const variants = phoneData
+        .map((it, idx) => ({ it, idx, info: splitModelCapacity(it.model) }))
+        .filter(v => v.it.category === current.category && v.info.baseModel === info.baseModel && v.info.capacity);
+      if (variants.length <= 1) {
+        wrap.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+      wrap.classList.remove("hidden");
+      box.innerHTML = variants.map(v => {
+        const active = v.idx === selectedIndex;
+        return `<button type="button" onclick="selectModalCapacity(${v.idx})" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold border transition ${active ? "bg-blue-600 text-white border-blue-600 shadow-sm" : "bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100"}">${v.info.capacity}</button>`;
+      }).join("");
+    }
+
+    function selectModalCapacity(newIndex) {
+      const item = phoneData[newIndex];
+      if (!item) return;
+      activeModalIndex = newIndex;
+      document.getElementById("pm-category").innerText = item.category;
+      document.getElementById("pm-note").innerText = item.note || item.carrier;
+      document.getElementById("pm-model").innerText = item.model;
+      const availableCarriers = [];
+      const cUpper = item.carrier.toUpperCase();
+      const mnpParsed = parseCarrierPrices(item.mnp);
+      const chgParsed = parseCarrierPrices(item.chg);
+      ["SKT", "KT", "LG"].forEach(c => {
+        if (cUpper.includes(c) || mnpParsed[c] || chgParsed[c]) availableCarriers.push(c);
+      });
+      if (availableCarriers.length === 0) availableCarriers.push("SKT", "KT", "LG");
+      if (!availableCarriers.includes(activeModalCarrier)) {
+        activeModalCarrier = availableCarriers[0];
+        initModalAddons(activeModalCarrier);
+      }
+      renderModalCapacityButtons(newIndex);
+      renderPriceModalUI();
+    }
+
     function openPriceModal(index) {
       const item = phoneData[index];
       if (!item) return;
@@ -1115,6 +1191,7 @@
 
       activeModalType = "MNP";
       initModalAddons(activeModalCarrier);
+      renderModalCapacityButtons(index);
       renderPriceModalUI();
 
       document.getElementById("price-modal").classList.remove("hidden");
