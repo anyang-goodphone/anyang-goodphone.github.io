@@ -857,6 +857,7 @@
           const summary = c[3] && c[3].v ? String(c[3].v).trim() : rawContent.slice(0, 80) + "...";
           parsed.push({
             id: i + 100,
+            seq: i,
             category: c[0] && c[0].v ? String(c[0].v).trim() : "갤럭시 팁",
             title: title,
             date: c[2] && (c[2].f || c[2].v) ? String(c[2].f || c[2].v).trim() : "",
@@ -867,6 +868,7 @@
         }
         if (parsed.length > 0) {
           tipsData = parsed;
+          sortTipsByLatest();
           renderTips();
         }
       } catch (e) {
@@ -892,6 +894,30 @@
       }
       if (val.length > 0 || row.length > 0) { row.push(val.replace(/\r$/, "")); rows.push(row); }
       return rows;
+    }
+
+    // 꿀팁 날짜(예: 2026.12.05 / 2026-12-5 / 2026. 12. 5.)를 비교용 숫자(YYYYMMDD)로 변환
+    function tipDateKey(dateText) {
+      const s = String(dateText || "");
+      const m = s.match(/(\d{4})\D+(\d{1,2})(?:\D+(\d{1,2}))?/);
+      if (!m) return 0;
+      const y = Number(m[1]);
+      const mo = Math.min(Math.max(Number(m[2]), 1), 12);
+      const d = m[3] ? Math.min(Math.max(Number(m[3]), 1), 31) : 0;
+      return y * 10000 + mo * 100 + d;
+    }
+
+    // 최신 날짜 글이 항상 맨 위로 오도록 정렬
+    // (같은 날짜면 시트에서 아래쪽 = 나중에 추가된 행이 먼저)
+    function sortTipsByLatest() {
+      tipsData.forEach(t => {
+        if (!t.dateKey) t.dateKey = tipDateKey(t.date);
+      });
+      tipsData.sort((a, b) => {
+        const byDate = (b.dateKey || 0) - (a.dateKey || 0);
+        if (byDate !== 0) return byDate;
+        return (b.seq || 0) - (a.seq || 0);
+      });
     }
 
     function loadGoogleSheetData() {
@@ -941,6 +967,7 @@
             const summary = c[3] && String(c[3]).trim() ? String(c[3]).trim() : (rawContent.slice(0, 80) + "...");
             parsed.push({
               id: i + 100,
+              seq: i,
               category: c[0] && String(c[0]).trim() ? String(c[0]).trim() : "갤럭시 팁",
               title: title,
               date: c[2] ? String(c[2]).trim() : "",
@@ -951,6 +978,7 @@
           }
           if (parsed.length > 0) {
             tipsData = parsed;
+            sortTipsByLatest();
             renderTips();
           }
         })
@@ -1358,6 +1386,9 @@
       const grid = document.getElementById("tips-grid");
       const moreWrap = document.getElementById("tips-more-wrap");
       if (!grid) return;
+
+      // 어떤 경로로 데이터가 들어와도 항상 최신 글이 먼저 보이도록 정렬
+      sortTipsByLatest();
 
       const keyword = (document.getElementById("tip-search")?.value || "").trim().toLowerCase();
       const filtered = tipsData.filter(item => {
