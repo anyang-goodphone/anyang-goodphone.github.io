@@ -2314,7 +2314,37 @@ const PRICE_DB = {
         finalWon = shown.won;
         priceText = shown.text;
       }
-      document.getElementById("pm-final-price").innerText = priceText;
+      function animateWonText(el, targetWon, prefix, finalText) {
+        if (!el) return;
+        if (el._animRaf) { cancelAnimationFrame(el._animRaf); el._animRaf = null; }
+        if (targetWon === null || targetWon === undefined || isNaN(targetWon)) {
+          delete el.dataset.animWon;
+          el.innerText = finalText;
+          return;
+        }
+        el.style.fontVariantNumeric = "tabular-nums";
+        const prev = el.dataset.animWon !== undefined ? Number(el.dataset.animWon) : 0;
+        if (prev === targetWon && el.innerText === finalText) return;
+        el.dataset.animWon = String(targetWon);
+        const start = performance.now();
+        const duration = 340;
+        const step = (now) => {
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          const cur = Math.round(prev + (targetWon - prev) * eased);
+          if (t < 1) {
+            el.innerText = (cur > 0 ? (prefix || "") : "") + cur.toLocaleString("ko-KR") + "원";
+            el._animRaf = requestAnimationFrame(step);
+          } else {
+            el.innerText = finalText;
+            el._animRaf = null;
+          }
+        };
+        el._animRaf = requestAnimationFrame(step);
+      }
+
+      const finalEl = document.getElementById("pm-final-price");
+      animateWonText(finalEl, finalWon, "", priceText);
 
 
       // 지원방식 비교 배지 — 공통지원금 30만원 이상은 고가 요금제 유지 전제라 비교하지 않는다.
@@ -2356,10 +2386,12 @@ const PRICE_DB = {
       const commonShowWon = (commonApplied === null || commonApplied === undefined) ? null : commonApplied;
       const storeShowWon = (finalWon === null || commonShowWon === null || !msrp) ? null : Math.max(0, msrp - commonShowWon - finalWon);
       if (commonEl) {
-        commonEl.innerText = commonShowWon === null ? "확인 중" : (commonShowWon > 0 ? "-" + formatWon(commonShowWon) : "0원");
+        const commonText = commonShowWon === null ? "확인 중" : (commonShowWon > 0 ? "-" + formatWon(commonShowWon) : "0원");
+        animateWonText(commonEl, commonShowWon, "-", commonText);
       }
       if (storeEl) {
-        storeEl.innerText = storeShowWon === null ? "확인 중" : (storeShowWon > 0 ? "-" + formatWon(storeShowWon) : "0원");
+        const storeText = storeShowWon === null ? "확인 중" : (storeShowWon > 0 ? "-" + formatWon(storeShowWon) : "0원");
+        animateWonText(storeEl, storeShowWon, "-", storeText);
       }
       if (finalWon === null && commonShowWon !== null && msrp && storeWon !== null) {
         // 금액을 만들 수 없을 때도 최종 줄은 '상담 문의'로 남긴다
