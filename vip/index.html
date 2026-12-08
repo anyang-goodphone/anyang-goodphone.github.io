@@ -955,10 +955,10 @@
         return { text: rawPriceStr || "특가 문의", isNumeric: false };
       }
       const clean = rawPriceStr.trim();
-      // "0원" 처리
+      // "0원" 처리 (공통지원금이 늘어나도 할부원금은 0원 밑으로 내려가지 않음)
       if (/^0\s*원/.test(clean)) {
         const rest = clean.replace(/^0\s*원/, "").trim();
-        if (addManwon === 0) return { text: clean, isNumeric: true };
+        if (addManwon <= 0) return { text: clean, isNumeric: true };
         return { text: `${addManwon}만원${rest ? " " + rest : ""}`, isNumeric: true };
       }
       // "113만", "113만원", "41만원+선택약정" 등 매칭
@@ -966,7 +966,7 @@
       if (match) {
         const baseNum = parseFloat(match[1]);
         const suffix = match[3] ? match[3].trim() : "";
-        const total = baseNum + addManwon;
+        const total = Math.max(0, baseNum + addManwon);
         const formatted = total === 0 ? "0원" : `${Number.isInteger(total) ? total : total.toFixed(1)}만원`;
         return { text: `${formatted}${suffix ? " " + suffix : ""}`, isNumeric: true };
       }
