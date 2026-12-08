@@ -4184,5 +4184,63 @@ const PRICE_DB = {
       });
     })();
   </script>
+
+  <!-- ★ VIP 지인 전용몰 첫 접속 안내 팝업 -->
+  <div id="vip-gate-modal" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+    <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden border border-amber-200">
+      <div class="px-5 py-4 bg-gradient-to-r from-[#1f160a] to-[#3a2811] text-white">
+        <span class="inline-block bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[10px] font-extrabold px-2 py-0.5 rounded-full mb-1.5">VIP 지인 전용</span>
+        <h3 class="text-lg sm:text-xl font-extrabold leading-snug">우리동네 착한휴대폰 VIP 지인몰 안내</h3>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2">
+          <p class="font-bold text-slate-900">
+            이 페이지는 우리동네 착한휴대폰 사장님의 <span class="text-amber-700 underline underline-offset-2">소중한 VIP 지인분들</span>을 위해 별도로 마련된 비공개 혜택 사이트입니다.
+          </p>
+          <p>
+            지인 전용 특별 조건으로 운영되는 만큼, <span class="font-extrabold text-rose-600">사이트 주소·시세표 캡처·혜택 내용의 외부 유출(커뮤니티·SNS·타 매장 공유 등)을 자제해 주시길</span> 정중히 부탁드립니다.
+          </p>
+        </div>
+        <label class="flex items-start gap-2.5 cursor-pointer select-none bg-slate-50 hover:bg-amber-50/50 border border-slate-200 rounded-2xl p-3.5 transition">
+          <input type="checkbox" id="vip-gate-chk" onchange="toggleVipGateBtn()" class="mt-0.5 w-4 h-4 accent-amber-600 rounded shrink-0" />
+          <span class="text-xs sm:text-[13px] font-extrabold text-slate-800 leading-snug">위 내용을 확인했으며, VIP 지인 전용 페이지의 외부 유출 자제에 동의합니다.</span>
+        </label>
+        <button type="button" id="vip-gate-btn" disabled onclick="acceptVipGate()"
+          class="w-full py-3.5 rounded-2xl font-extrabold text-sm transition bg-slate-200 text-slate-400 cursor-not-allowed">
+          확인하고 입장하기
+        </button>
+      </div>
+    </div>
+  </div>
+  <script>
+    function toggleVipGateBtn() {
+      var chk = document.getElementById("vip-gate-chk");
+      var btn = document.getElementById("vip-gate-btn");
+      if (!chk || !btn) return;
+      btn.disabled = !chk.checked;
+      if (chk.checked) {
+        btn.className = "w-full py-3.5 rounded-2xl font-extrabold text-sm transition bg-gradient-to-r from-[#24190c] to-[#4a3314] hover:opacity-95 text-amber-300 shadow-lg cursor-pointer";
+      } else {
+        btn.className = "w-full py-3.5 rounded-2xl font-extrabold text-sm transition bg-slate-200 text-slate-400 cursor-not-allowed";
+      }
+    }
+    function acceptVipGate() {
+      try { localStorage.setItem("vip_gate_ack_v1", "1"); } catch (e) {}
+      var modal = document.getElementById("vip-gate-modal");
+      if (modal) { modal.classList.add("hidden"); modal.classList.remove("flex"); }
+      document.body.style.overflow = "";
+    }
+    (function initVipGate() {
+      var ack = false;
+      try { ack = localStorage.getItem("vip_gate_ack_v1") === "1"; } catch (e) {}
+      if (ack) return;
+      var modal = document.getElementById("vip-gate-modal");
+      if (modal) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        document.body.style.overflow = "hidden";
+      }
+    })();
+  </script>
 </body>
 </html>
