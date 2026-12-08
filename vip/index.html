@@ -2090,6 +2090,16 @@
           priceText = formatWon(capWon);
         }
       }
+      // 최종 할부원금은 항상 만원 단위 올림으로만 표시 (예: 96,700원 → 10만원)
+      if (finalWon !== null) {
+        let displayWon = Math.ceil(finalWon / 10000) * 10000;
+        if (msrp && commonApplied !== null) {
+          const capWon = Math.max(0, msrp - commonApplied);
+          if (displayWon > capWon) displayWon = Math.floor(capWon / 10000) * 10000;
+        }
+        finalWon = displayWon;
+        priceText = displayWon === 0 ? "0원" : `${displayWon / 10000}만원`;
+      }
       document.getElementById("pm-final-price").innerText = priceText;
 
       // 선택약정 유리 배지 (공통지원금 < 24개월 요금할인 총액)
