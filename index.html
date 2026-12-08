@@ -925,7 +925,17 @@ const PRICE_DB = {
 };
 
     const DB_MARGIN_MAN = 20; // DB는 마진 20만 기준으로 생성됨 (VIP는 15만으로 보정)
-    function dbEntry(item) { return item ? PRICE_DB[item.model] || null : null; }
+    function dbEntry(item) {
+      if (!item) return null;
+      if (PRICE_DB[item.model]) return PRICE_DB[item.model];
+      // 메인 표는 용량을 묶어서 보여주므로(예: "갤럭시 Z 폴드8") 실제 행의 모델명으로 다시 찾는다
+      const idx = (item.originalIndex !== undefined) ? item.originalIndex : -1;
+      const real = (idx >= 0 && phoneData[idx]) ? phoneData[idx].model : null;
+      if (real && PRICE_DB[real]) return PRICE_DB[real];
+      const key = baseModelKey(item.model);
+      const hit = Object.keys(PRICE_DB).find(k => baseModelKey(k) === key);
+      return hit ? PRICE_DB[hit] : null;
+    }
     function dbCarrier(item, carrier) {
       const e = dbEntry(item);
       return e && e.c ? (e.c[carrier] || null) : null;
