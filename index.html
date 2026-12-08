@@ -180,7 +180,7 @@
       </div>
       <p class="px-4 pb-3 -mt-0.5 text-[10px] md:text-[11px] text-slate-500 font-semibold leading-relaxed">
         ※ 효도·학생·키즈폰은 모델별 실속 요금제(KT 베이직4GB·베이직50GB·키즈28·키즈38 / LG 데이터플랜 1.5GB·9GB·31GB / SKT T플랜 세이브·라이트39·ZEM) 기준입니다.<br />
-        ※ <strong>신규가입(키즈폰)</strong> 탭에서는 키즈폰 3종(산리오캐릭터즈·폼폼푸린·무너키즈폰2)의 010 신규가입 할부원금만 모아서 보실 수 있습니다.
+        ※ <strong>신규가입(키즈폰)</strong> 탭에서는 키즈폰 3종(산리오캐릭터즈·폼폼푸린·무너키즈폰2)의 신규가입 할부원금만 모아서 보실 수 있습니다.
       </p>
     </div>
 
@@ -333,7 +333,7 @@
             </button>
             <button type="button" id="btn-type-new" onclick="selectModalType('NEW')"
                     class="py-2.5 px-1.5 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-[11px] sm:text-sm text-center leading-tight hover:bg-slate-50 transition">
-              010 신규가입<br /><span class="text-[10px] sm:text-xs font-bold opacity-80">(신규 번호)</span>
+              신규가입<br /><span class="text-[10px] sm:text-xs font-bold opacity-80">(신규 번호)</span>
             </button>
           </div>
         </div>
@@ -2101,7 +2101,7 @@ const PRICE_DB = {
                 <th class="py-3.5 px-3 font-bold">기종명</th>
                 <th class="py-3.5 px-2 font-bold text-center whitespace-nowrap">통신사</th>
                 ${newMode
-                  ? `<th class="py-3.5 px-3 font-bold text-right text-amber-700 whitespace-nowrap">010 신규가입 (${carrierTitle})</th>`
+                  ? `<th class="py-3.5 px-3 font-bold text-right text-amber-700 whitespace-nowrap">신규가입 (${carrierTitle})</th>`
                   : `<th class="py-3.5 px-3 font-bold text-right text-blue-700 whitespace-nowrap">번호이동 (${carrierTitle})</th>
                 <th class="py-3.5 px-3 font-bold text-right text-emerald-700 whitespace-nowrap">기기변경 (${carrierTitle})</th>`}
                 <th class="py-3.5 px-3 font-bold text-center whitespace-nowrap">상세견적</th>
@@ -2157,7 +2157,7 @@ const PRICE_DB = {
               <div class="space-y-2 bg-slate-50 rounded-xl p-3 text-xs">
                 ${newMode
                   ? `<div class="flex items-center justify-between gap-2">
-                  <span class="font-bold text-amber-700 shrink-0">010 신규가입</span>
+                  <span class="font-bold text-amber-700 shrink-0">신규가입</span>
                   <div class="text-right">${formatDbNewBadges(item, currentCarrierFilter)}</div>
                 </div>`
                   : `<div class="flex items-center justify-between gap-2">
@@ -2481,7 +2481,7 @@ const PRICE_DB = {
       const calc = calculateAdjustedPrice(baseStr, extraManwon - planDeltaWon / 10000);
 
       const carrierDisplayName = activeModalCarrier === "LG" ? "LG U+" : activeModalCarrier;
-      const typeDisplayName = activeModalType === "MNP" ? "번호이동" : (activeModalType === "CHG" ? "기기변경" : "010 신규가입");
+      const typeDisplayName = activeModalType === "MNP" ? "번호이동" : (activeModalType === "CHG" ? "기기변경" : "신규가입");
 
       // 4-1. 선택한 통신사의 기준 요금제·유지기간 자동 안내 (고정 요약 패널)
       const planNoteEl = document.getElementById("pm-plan-note");
