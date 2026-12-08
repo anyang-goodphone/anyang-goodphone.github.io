@@ -383,16 +383,67 @@
       </div>
 
       <!-- 모달 하단 액션 버튼 -->
-      <div class="p-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row gap-2">
-        <a id="pm-reserve-btn" href="https://pcmap.place.naver.com/place/2092559756/booking?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202611171051&locale=ko&svcName=map_pcv5&entry=bmp" target="_blank" rel="noopener noreferrer"
-           class="flex-1 bg-green-600 hover:bg-green-700 text-white font-extrabold py-3 px-4 rounded-xl text-center text-sm shadow transition">
-          📅 이 조건으로 네이버 방문 예약하기
-        </a>
+      <div class="p-4 bg-slate-50 border-t border-slate-200 flex flex-col gap-2">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <button type="button" id="pm-walkin-btn" onclick="openWalkinModal()"
+                  class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3 px-4 rounded-xl text-center text-sm shadow transition">
+            ✍️ 이 조건으로 바로 상담 접수
+          </button>
+          <button type="button" id="pm-reserve-btn" onclick="copyConditionsAndReserve()"
+                  class="flex-1 bg-green-600 hover:bg-green-700 text-white font-extrabold py-3 px-4 rounded-xl text-center text-sm shadow transition">
+            📅 네이버 예약 (조건 자동 복사)
+          </button>
+        </div>
         <a href="tel:0507-1355-8088"
-           class="sm:w-auto bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-5 rounded-xl text-center text-sm transition">
-          📞 재고 문의
+           class="bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 px-5 rounded-xl text-center text-xs sm:text-sm transition">
+          📞 재고·가격 문의 0507-1355-8088
         </a>
       </div>
+    </div>
+  </div>
+
+  <!-- ★ 조건 복사 안내 토스트 -->
+  <div id="pm-toast" class="fixed left-1/2 bottom-6 z-[70] -translate-x-1/2 opacity-0 transition-all duration-300 hidden px-4 w-full max-w-md">
+    <div class="bg-slate-900/95 text-white text-[13px] sm:text-sm font-bold px-4 py-3 rounded-2xl shadow-2xl text-center leading-snug"></div>
+  </div>
+
+  <!-- ★ 방문 상담 바로 접수 모달 (선택 조건 자동 포함 → 구글 시트·메일) -->
+  <div id="walkin-modal" class="fixed inset-0 z-[60] hidden bg-slate-900/70 backdrop-blur-sm items-center justify-center p-3 sm:p-4" onclick="closeWalkinModal(event)">
+    <div class="bg-white rounded-3xl w-full max-w-md max-h-[92vh] flex flex-col shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
+      <div class="px-4 py-3 sm:px-5 bg-blue-700 text-white flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h3 class="text-base sm:text-lg font-extrabold leading-tight">✍️ 방문 상담 바로 접수</h3>
+          <p class="text-[11px] sm:text-xs text-blue-100 mt-0.5">선택하신 견적 조건이 그대로 함께 전송됩니다</p>
+        </div>
+        <button type="button" onclick="closeWalkinModal()" class="shrink-0 text-blue-200 hover:text-white text-2xl font-bold leading-none px-1">×</button>
+      </div>
+      <div class="px-4 py-3 bg-slate-50 border-b border-slate-200">
+        <div id="walkin-summary" class="text-[11px] sm:text-xs font-bold text-slate-700 leading-relaxed whitespace-pre-line">-</div>
+      </div>
+      <form id="walkin-form" class="p-4 space-y-3 overflow-y-auto" onsubmit="submitWalkinForm(event)">
+        <div>
+          <label class="block text-[11px] font-extrabold text-slate-500 mb-1">성함 <span class="text-rose-500">*</span></label>
+          <input name="name" type="text" required maxlength="20" placeholder="홍길동" class="w-full border-2 border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold focus:border-blue-600 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-extrabold text-slate-500 mb-1">연락처 <span class="text-rose-500">*</span></label>
+          <input name="phone" type="tel" inputmode="tel" required maxlength="20" placeholder="010-0000-0000" class="w-full border-2 border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold focus:border-blue-600 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-extrabold text-slate-500 mb-1">방문 희망 일시 <span class="text-slate-400 font-bold">(선택)</span></label>
+          <input name="visitWhen" type="datetime-local" class="w-full border-2 border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold focus:border-blue-600 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-extrabold text-slate-500 mb-1">메모 <span class="text-slate-400 font-bold">(선택)</span></label>
+          <textarea name="memo" rows="2" maxlength="300" placeholder="희망 색상·문의 내용 등을 적어주세요" class="w-full border-2 border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold focus:border-blue-600 focus:outline-none resize-none"></textarea>
+        </div>
+        <p class="text-[10px] sm:text-[11px] text-slate-400 leading-snug">성함·연락처는 상담 안내 목적으로만 사용됩니다.</p>
+        <div id="walkin-status" class="hidden text-xs font-bold p-3 rounded-xl leading-snug"></div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeWalkinModal()" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-3 rounded-xl text-sm">취소</button>
+          <button type="submit" id="walkin-submit-btn" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3 rounded-xl text-sm shadow">접수하기</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -2513,6 +2564,30 @@ const PRICE_DB = {
 
       // 5. 제휴카드 목록 (SKT 10종 · 단말기 전용 카드 구분 · 최소 할부원금 미달 시 선택 불가)
       renderPartnerCardList(item, baseFinalWon);
+
+      // 6. 네이버 예약 조건 복사·방문 상담 접수용 선택 조건 스냅샷
+      const quotePlanLabel = (function () {
+        if (planOptions && planOptions.length) {
+          const sp = planOptions.filter(p => p.id === activeModalPlan)[0] || planOptions[0];
+          return sp.label + (sp.price ? " (" + sp.price + ")" : "");
+        }
+        if (((item.category || "").indexOf("효도") >= 0)) return carrierDisplayName + " " + getBudgetPlanLabel(item);
+        const bp2 = CARRIER_BASE_PLANS[activeModalCarrier];
+        return bp2 ? carrierDisplayName + " " + bp2.name + (bp2.price ? " (" + bp2.price + ")" : "") : carrierDisplayName;
+      })();
+      const addonUncheckedNames = addons.filter(a => !checkedAddons[a.id]).map(a => a.name);
+      lastQuote = {
+        site: SITE_LABEL,
+        model: item.model,
+        carrier: carrierDisplayName,
+        type: typeDisplayName,
+        subsidy: isChoice ? "선택약정 25% 할인" : "통신사 공통지원금",
+        plan: quotePlanLabel,
+        addons: checkedCount + "/" + addons.length + " 적용" + (addonUncheckedNames.length ? " (미적용: " + addonUncheckedNames.join(", ") + ")" : ""),
+        card: selectedCard ? selectedCard.name + " (24개월 -" + wonToManText(selectedCard.total) + ")" : "미선택",
+        finalPrice: displayFinalText,
+        finalWon: displayFinalWon
+      };
     }
 
     // ★ 제휴카드 단말기 구분: 갤럭시 → samsung / 아이폰 → iphone / 그 외 → other
@@ -2560,6 +2635,26 @@ const PRICE_DB = {
       return null;
     }
 
+    // ★ 제휴카드 정렬 기준 (2026-12-08 사용자 요청)
+    //  1순위: 최저 전월실적이 낮은 순 (전월 30만 < 40만 < 50만)
+    //  2순위: 같은 전월실적이면 24개월 총 할인액이 큰 순 (같으면 월 할인액 큰 순)
+    function cardMinSpendMan(card) {
+      const m = String((card && card.perf) || "").match(/([0-9]+)\s*만원/);
+      return m ? Number(m[1]) : 999;
+    }
+
+    function sortPartnerCards(cards) {
+      return (cards || []).slice().sort(function (a, b) {
+        const sa = cardMinSpendMan(a);
+        const sb = cardMinSpendMan(b);
+        if (sa !== sb) return sa - sb;
+        const ta = Number(a.total) || 0;
+        const tb = Number(b.total) || 0;
+        if (ta !== tb) return tb - ta;
+        return (Number(b.monthly) || 0) - (Number(a.monthly) || 0);
+      });
+    }
+
     // 제휴카드 목록 렌더링 — 선택한 통신사의 카드만 노출
     function renderPartnerCardList(item, baseFinalWon) {
       const listEl = document.getElementById("pm-card-list");
@@ -2568,7 +2663,8 @@ const PRICE_DB = {
       const savedreamEl = document.getElementById("pm-card-savedream");
       const appliedEl = document.getElementById("pm-card-applied-badge");
       const subtitleEl = document.getElementById("pm-card-subtitle");
-      const cards = partnerCardsForCarrier(activeModalCarrier);
+      const allCards = partnerCardsForCarrier(activeModalCarrier);
+      const cards = allCards ? sortPartnerCards(allCards) : null;
       const hasCards = !!cards;
       if (noticeEl) noticeEl.classList.toggle("hidden", !hasCards);
       if (savedreamEl) savedreamEl.classList.toggle("hidden", activeModalCarrier !== "KT");
@@ -2643,6 +2739,186 @@ const PRICE_DB = {
       };
 
       listEl.innerHTML = noneHtml + cards.filter(c => cardAvailableForDevice(c, item)).map(cardHtml).join("");
+    }
+
+    // ===== 네이버 예약 조건 복사 · 방문 상담 바로 접수 (2026-12-08) =====
+    const SITE_LABEL = "공식 홈페이지";
+    const WALKIN_ENDPOINT = "https://script.google.com/macros/s/AKfycbx23W4-Two8QR1dUE0IP75RbrQ93TH80BoYrQGcvuCQyBQcAeOFeN8GD76_zswC7X0JsQ/exec";
+    const NAVER_BOOKING_URL = "https://pcmap.place.naver.com/place/2092559756/booking?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202611171051&locale=ko&svcName=map_pcv5&entry=bmp";
+    let lastQuote = null;          // renderPriceModalUI가 매번 새로 담는다
+    let walkinSending = false;
+
+    function buildQuoteText() {
+      const q = lastQuote;
+      if (!q) return "";
+      return [
+        "[우리동네 착한휴대폰] 방문 상담 견적 조건",
+        "· 접수 경로: " + q.site,
+        "· 기종: " + q.model,
+        "· 통신사 / 가입유형: " + q.carrier + " / " + q.type,
+        "· 지원방식 / 요금제: " + q.subsidy + " / " + q.plan,
+        "· 부가서비스: " + q.addons,
+        "· 제휴카드: " + q.card,
+        "· 최종 할부원금: " + q.finalPrice
+      ].join("\n");
+    }
+
+    function fallbackCopyText(text) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-1000px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function copyTextToClipboard(text) {
+      return new Promise(function (resolve) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(function () { resolve(true); })
+            .catch(function () { resolve(fallbackCopyText(text)); });
+        } else {
+          resolve(fallbackCopyText(text));
+        }
+      });
+    }
+
+    let priceToastTimer = null;
+    function showPriceToast(msg) {
+      const el = document.getElementById("pm-toast");
+      if (!el) return;
+      const inner = el.firstElementChild;
+      if (inner) inner.textContent = msg;
+      el.classList.remove("hidden");
+      requestAnimationFrame(function () { el.classList.remove("opacity-0"); });
+      if (priceToastTimer) clearTimeout(priceToastTimer);
+      priceToastTimer = setTimeout(function () {
+        el.classList.add("opacity-0");
+        setTimeout(function () { el.classList.add("hidden"); }, 350);
+      }, 4500);
+    }
+
+    // 1) 선택 조건을 클립보드에 복사하고 2) 네이버 방문예약을 새 탭으로 연다.
+    function copyConditionsAndReserve() {
+      const text = buildQuoteText();
+      // 팝업 차단을 피하려고 사용자 클릭 시점에 먼저 탭을 연다.
+      const win = window.open(NAVER_BOOKING_URL, "_blank");
+      if (win) { try { win.opener = null; } catch (err) { } }
+      if (!text) {
+        showPriceToast("조건을 불러오지 못했습니다. 잠시 후 다시 눌러주세요.");
+        return;
+      }
+      copyTextToClipboard(text).then(function (ok) {
+        showPriceToast(ok
+          ? "선택하신 조건이 복사되었습니다! 네이버 예약 '요청사항'에 붙여넣기 해주세요."
+          : "브라우저가 복사를 막았습니다. 예약 페이지에 아래 조건을 직접 적어주세요: " + lastQuote.model);
+        if (typeof gtag === "function") gtag("event", "quote_copy", { site: SITE_LABEL });
+      });
+      if (!win) {
+        showPriceToast("팝업이 차단되었습니다. 주소창의 팝업 허용 후 다시 눌러주세요.");
+      }
+    }
+
+    // 2) 이 조건으로 바로 상담 접수 (성함·연락처 입력 → 시트·메일 자동 도착)
+    function openWalkinModal() {
+      if (!lastQuote) {
+        showPriceToast("조건을 불러오지 못했습니다. 잠시 후 다시 눌러주세요.");
+        return;
+      }
+      const summaryEl = document.getElementById("walkin-summary");
+      if (summaryEl) {
+        summaryEl.textContent = [
+          SITE_LABEL + " · " + lastQuote.model,
+          lastQuote.carrier + " · " + lastQuote.type + " · " + lastQuote.subsidy,
+          "요금제 " + lastQuote.plan,
+          "부가서비스 " + lastQuote.addons + " · 제휴카드 " + lastQuote.card,
+          "최종 할부원금 " + lastQuote.finalPrice
+        ].join("\n");
+      }
+      const statusEl = document.getElementById("walkin-status");
+      if (statusEl) { statusEl.classList.add("hidden"); statusEl.textContent = ""; }
+      const btn = document.getElementById("walkin-submit-btn");
+      if (btn) { btn.disabled = false; btn.textContent = "접수하기"; }
+      walkinSending = false;
+      const modal = document.getElementById("walkin-modal");
+      if (modal) { modal.classList.remove("hidden"); modal.classList.add("flex"); }
+      const nameInput = document.querySelector("#walkin-form input[name=name]");
+      if (nameInput) setTimeout(function () { nameInput.focus(); }, 150);
+    }
+
+    function closeWalkinModal(e) {
+      if (e && e.target !== document.getElementById("walkin-modal")) return;
+      const modal = document.getElementById("walkin-modal");
+      if (modal) { modal.classList.add("hidden"); modal.classList.remove("flex"); }
+    }
+
+    function submitWalkinForm(e) {
+      e.preventDefault();
+      if (walkinSending) return;
+      const form = e.target;
+      const name = (form.name.value || "").trim();
+      const phoneRaw = (form.phone.value || "").trim();
+      const phoneDigits = phoneRaw.replace(/[^0-9]/g, "");
+      const statusEl = document.getElementById("walkin-status");
+      const btn = document.getElementById("walkin-submit-btn");
+      const showStatus = function (kind, msg) {
+        if (!statusEl) return;
+        statusEl.className = "text-xs font-bold p-3 rounded-xl leading-snug " + (kind === "ok"
+          ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+          : "bg-amber-50 text-amber-800 border border-amber-200");
+        statusEl.textContent = msg;
+        statusEl.classList.remove("hidden");
+      };
+      if (!name) { showStatus("warn", "성함을 입력해 주세요."); return; }
+      if (phoneDigits.length < 9) { showStatus("warn", "연락처를 정확히 입력해 주세요. (예: 010-1234-5678)"); return; }
+      if (!WALKIN_ENDPOINT) { showStatus("warn", "접수 연결이 준비 중입니다. 매장으로 전화(0507-1355-8088) 주세요."); return; }
+
+      const q = lastQuote || {};
+      const payload = {
+        site: SITE_LABEL,
+        name: name,
+        phone: phoneRaw,
+        visitWhen: (form.visitWhen.value || "").replace("T", " "),
+        memo: (form.memo.value || "").trim(),
+        model: q.model || "",
+        carrier: q.carrier || "",
+        type: q.type || "",
+        subsidy: q.subsidy || "",
+        plan: q.plan || "",
+        addons: q.addons || "",
+        card: q.card || "",
+        finalPrice: q.finalPrice || ""
+      };
+
+      walkinSending = true;
+      if (btn) { btn.disabled = true; btn.textContent = "접수 중..."; }
+      fetch(WALKIN_ENDPOINT, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      })
+        .then(function () {
+          showStatus("ok", "✅ 접수되었습니다! 조건 확인 후 입력하신 연락처로 연락드리겠습니다.");
+          if (btn) btn.textContent = "접수 완료";
+          if (typeof gtag === "function") gtag("event", "walkin_submit", { site: SITE_LABEL });
+        })
+        .catch(function () {
+          walkinSending = false;
+          if (btn) { btn.disabled = false; btn.textContent = "접수하기"; }
+          showStatus("warn", "전송이 지연되었습니다. 잠시 후 다시 시도하시거나 매장으로 전화(0507-1355-8088) 주세요.");
+        });
     }
 
     function closePriceModal(e) {
