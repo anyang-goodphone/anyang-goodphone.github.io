@@ -19,17 +19,26 @@
   <meta property="og:title" content="우리동네 착한휴대폰 | 안양 관악대로 휴대폰 성지" />
   <meta property="og:description" content="SKT·KT·LG U+ 3사 실시간 시세 비교, 제휴카드·기기반납 강요 없는 투명한 견적. 우리동네 착한휴대폰." />
   <meta property="og:url" content="https://anyang-goodphone.github.io/" />
+  <meta property="og:image" content="https://anyang-goodphone.github.io/assets/og-cover.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:site_name" content="우리동네 착한휴대폰" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://anyang-goodphone.github.io/assets/og-cover.jpg" />
+  <meta name="theme-color" content="#0B1633" />
+  <meta name="format-detection" content="telephone=yes" />
   <meta name="google-site-verification" content="vceh2G4zPen8YvQxMPDZAYFs7e_nG5Zd_4tCBtbIE9Q" />
   <meta name="google-site-verification" content="8p8tdkpdjBaUbvDs-fE8Cc7vNAUqlv7Nd5OEsuhADFI" />
   <meta name="naver-site-verification" content="9e7e7cad9a76a0558f7a12aff8f41f6744b0559d" />
   <meta name="naver-site-verification" content="ee9f664024e6bf9bf04557f181f30b6068931e3c" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <!-- 디자인 시스템 (2026.12 리뉴얼) -->
+  <link rel="stylesheet" href="assets/site.css?v=20261208" />
   <style>
     html { scroll-behavior: smooth; }
-    body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif; }
-    .hero-gradient { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); }
-    section { scroll-margin-top: 72px; }
     /* 커스텀 체크박스 스타일 */
     .addon-checkbox:checked + div {
       border-color: #2563eb;
@@ -40,99 +49,169 @@
   <link rel="icon" type="image/png" href="favicon.png?v=2" />
   <link rel="apple-touch-icon" href="favicon.png?v=2" />
 </head>
-<body class="bg-slate-50 text-slate-800 pb-20 md:pb-0">
+<body class="tx bg-slate-50 text-slate-800 pb-24 md:pb-0">
+
+  <!-- 아이콘 스프라이트 -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true" focusable="false">
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 5.2h3"/><path d="M11 18.6h2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.6v5.3c0 4.4-3 8.1-7 9.6-4-1.5-7-5.2-7-9.6V5.6L12 3z"/><path d="M9 12l2.1 2.1L15.4 10"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3z"/><path d="M18.5 16.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-5.4 6.5-10a6.5 6.5 0 10-13 0C5.5 15.6 12 21 12 21z"/><circle cx="12" cy="11" r="2.4"/></symbol>
+    <symbol id="i-call" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3.8l2.6.6 1 3.2-1.9 1.5a11 11 0 005.9 5.9l1.5-1.9 3.2 1 .6 2.6a1.6 1.6 0 01-1.7 1.9C10.3 18.4 5.6 13.7 4.3 5.5a1.6 1.6 0 011.9-1.7z"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12.2c0 4-3.8 7.2-8.5 7.2-1 0-2-.16-2.9-.44L4.5 20.5l1.2-3.4A6.9 6.9 0 013.5 12.2C3.5 8.2 7.3 5 12 5s8.5 3.2 8.5 7.2z"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="15" rx="2.4"/><path d="M4 10h16M9 3.5v4M15 3.5v4"/><path d="M8.5 14h2M13.5 14h2M8.5 17.2h2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M13 6.5L18.5 12 13 17.5"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.4"/><path d="M3 10h18"/><path d="M6.5 14.5h4"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.8a14 14 0 0118 0"/><path d="M6.2 12.3a9.4 9.4 0 0111.6 0"/><path d="M9.4 15.8a4.8 4.8 0 015.2 0"/><circle cx="12" cy="19" r="1.1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-tv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2.2"/><path d="M8.5 20.5h7M12 17v3.5"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.5H5.5A2 2 0 003.5 5.5V11l9 9a2 2 0 002.8 0l5.2-5.2a2 2 0 000-2.8l-9-9z"/><circle cx="7.8" cy="7.8" r="1.3"/></symbol>
+    <symbol id="i-store" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5V20h16V9.5"/><path d="M3 9.5L5 4h14l2 5.5a3 3 0 01-5.6 1.6 3 3 0 01-5.4 0A3 3 0 013 9.5z"/><path d="M9.5 20v-5h5v5"/></symbol>
+  </svg>
 
   <!-- 상단 네비게이션 -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
-      <a href="./" onclick="event.preventDefault(); location.href = location.pathname;" class="flex items-center gap-2 font-extrabold text-lg md:text-xl text-blue-900">
-        <span class="bg-blue-600 text-white px-2 py-0.5 rounded-lg text-xs md:text-sm">SKT·KT·LGU+</span>
-        <span>우리동네 착한휴대폰</span>
+  <header class="site-head">
+    <div class="head-inner">
+      <a href="./" onclick="event.preventDefault(); location.href = location.pathname;" class="brand" aria-label="우리동네 착한휴대폰 홈">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 5.2h3"/><path d="M11 18.6h2"/></svg></span>
+        <span class="brand-text">
+          <b>우리동네 착한휴대폰</b>
+          <small>SKT · KT · LG U+ 공식 판매점</small>
+        </span>
       </a>
-      <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
-        <a href="#price" data-tab="price" onclick="switchTab(event, 'price')" class="tab-nav-btn py-1 border-b-2 border-blue-600 text-blue-600 font-extrabold transition">스마트폰</a>
-        <a href="#internet" data-tab="internet" onclick="switchTab(event, 'internet')" class="tab-nav-btn py-1 border-b-2 border-transparent hover:text-blue-600 transition">인터넷·TV</a>
-        <a href="#tips" data-tab="tips" onclick="switchTab(event, 'tips')" class="tab-nav-btn py-1 border-b-2 border-transparent hover:text-blue-600 transition">휴대폰 꿀팁</a>
-        <a href="#guide" data-tab="guide" onclick="switchTab(event, 'guide')" class="tab-nav-btn py-1 border-b-2 border-transparent hover:text-blue-600 transition">개통·오시는 길</a>
+      <nav class="main-nav" aria-label="주요 메뉴">
+        <a href="#price" data-tab="price" onclick="switchTab(event, 'price')" class="tab-nav-btn border-b-2 border-blue-600 text-blue-600 font-extrabold transition">스마트폰</a>
+        <a href="#internet" data-tab="internet" onclick="switchTab(event, 'internet')" class="tab-nav-btn border-b-2 border-transparent transition">인터넷·TV</a>
+        <a href="#tips" data-tab="tips" onclick="switchTab(event, 'tips')" class="tab-nav-btn border-b-2 border-transparent transition">휴대폰 꿀팁</a>
+        <a href="#guide" data-tab="guide" onclick="switchTab(event, 'guide')" class="tab-nav-btn border-b-2 border-transparent transition">개통·오시는 길</a>
       </nav>
-      <div class="flex items-center gap-2">
-        <a href="https://open.kakao.com/o/sYeCrVYi" target="_blank" rel="noopener noreferrer"
-           class="hidden md:inline-flex items-center gap-1 bg-yellow-400 hover:bg-yellow-500 text-slate-900 text-xs md:text-sm font-extrabold px-4 py-2 rounded-full shadow-sm transition">
-          💛 카톡 상담
+      <div class="head-actions">
+        <a href="https://open.kakao.com/o/sYeCrVYi" target="_blank" rel="noopener noreferrer" class="btn-ghost">
+          <svg class="icon" style="width:15px;height:15px"><use href="#i-chat"></use></svg> 카톡 상담
         </a>
-        <a href="https://pcmap.place.naver.com/place/2092559756/booking?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202611171051&locale=ko&svcName=map_pcv5&entry=bmp" target="_blank" rel="noopener noreferrer"
-           class="bg-green-600 hover:bg-green-700 text-white text-xs md:text-sm font-bold px-4 py-2 rounded-full shadow-sm transition">
+        <a href="https://pcmap.place.naver.com/place/2092559756/booking?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202611171051&locale=ko&svcName=map_pcv5&entry=bmp" target="_blank" rel="noopener noreferrer" class="btn-green">
           네이버 예약
         </a>
       </div>
     </div>
     <!-- 모바일용 상단 서브 메뉴바 -->
-    <div class="md:hidden flex justify-around border-t border-slate-100 bg-white py-2 text-xs font-bold text-slate-600">
-      <a href="#price" data-tab="price" onclick="switchTab(event, 'price')" class="tab-nav-btn px-2 py-1 border-b-2 border-blue-600 text-blue-600 font-extrabold">스마트폰</a>
-      <a href="#internet" data-tab="internet" onclick="switchTab(event, 'internet')" class="tab-nav-btn px-2 py-1 border-b-2 border-transparent hover:text-blue-600">인터넷·TV</a>
-      <a href="#tips" data-tab="tips" onclick="switchTab(event, 'tips')" class="tab-nav-btn px-2 py-1 border-b-2 border-transparent hover:text-blue-600">휴대폰 꿀팁</a>
-      <a href="#guide" data-tab="guide" onclick="switchTab(event, 'guide')" class="tab-nav-btn px-2 py-1 border-b-2 border-transparent hover:text-blue-600">개통·오시는 길</a>
+    <div class="mobile-nav">
+      <a href="#price" data-tab="price" onclick="switchTab(event, 'price')" class="tab-nav-btn border-b-2 border-blue-600 text-blue-600 font-extrabold">스마트폰</a>
+      <a href="#internet" data-tab="internet" onclick="switchTab(event, 'internet')" class="tab-nav-btn border-b-2 border-transparent">인터넷·TV</a>
+      <a href="#tips" data-tab="tips" onclick="switchTab(event, 'tips')" class="tab-nav-btn border-b-2 border-transparent">휴대폰 꿀팁</a>
+      <a href="#guide" data-tab="guide" onclick="switchTab(event, 'guide')" class="tab-nav-btn border-b-2 border-transparent">개통·오시는 길</a>
     </div>
   </header>
 
   <!-- 1. 메인 히어로 섹션 -->
-  <section id="home" data-tab-panel="price" class="hero-gradient text-white py-14 md:py-24 px-4">
-    <div class="max-w-4xl mx-auto text-center">
-      <div class="inline-block bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs md:text-sm font-semibold px-3 py-1 rounded-full mb-4">
-        안양 관악대로 투명한 정직 판매점 · 통신 3사 공식 취급
+  <section id="home" data-tab-panel="price" class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <span class="hero-badge"><span class="dot"></span>안양 관악대로 · 통신 3사 공식 판매점</span>
+        <h1>숨은 조건 없는 <span class="hl">투명 시세</span>,<br /><span class="gold">우리동네 착한휴대폰</span></h1>
+        <p class="lead">
+          불필요한 제휴카드 결합 눈속임 없이, 부가서비스 선택 여부까지 그대로 공개합니다.<br class="hidden md:inline" />
+          SKT · KT · LG U+ 3사 지원금을 한눈에 비교하고 가장 유리한 조건으로 개통하세요.
+        </p>
+        <div class="hero-cta">
+          <a href="#price" onclick="scrollToSection(event, 'price')" class="cta-main">
+            <svg class="icon" style="width:17px;height:17px"><use href="#i-tag"></use></svg>
+            실시간 시세표 보기
+          </a>
+          <a href="https://pcmap.place.naver.com/place/2092559756/booking?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202611171051&locale=ko&svcName=map_pcv5&entry=bmp" target="_blank" rel="noopener noreferrer" class="cta-sub">
+            <svg class="icon" style="width:17px;height:17px"><use href="#i-calendar"></use></svg>
+            네이버 방문 예약
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><b id="hero-models">…</b><span>취급 기종</span></div>
+          <div class="hero-stat"><b><em id="hero-lowest">…</em></b><span>오늘 최저 할부원금</span></div>
+          <div class="hero-stat"><b>3사</b><span>SKT · KT · LG U+</span></div>
+          <div class="hero-stat"><b>당일</b><span>개통 · 데이터 이전</span></div>
+        </div>
       </div>
-      <h1 class="text-3xl md:text-5xl font-extrabold leading-tight mb-5">
-        호갱 없는 투명한 시세 공개,<br class="hidden md:inline" />
-        <span class="text-amber-400">우리동네 착한휴대폰</span>
-      </h1>
-      <p class="text-slate-200 text-sm md:text-lg max-w-2xl mx-auto mb-8 leading-relaxed">
-        불필요한 카드 결합 눈속임 NO! 부가서비스 선택 여부까지 투명하게 공개!<br />
-        SKT · KT · LG U+ 3사 지원금을 한눈에 비교하고 가장 유리한 조건으로 개통하세요.
-      </p>
-      <div class="flex flex-col sm:flex-row justify-center gap-3">
-        <a href="#price" onclick="scrollToSection(event, 'price')" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold px-7 py-3.5 rounded-xl text-base shadow-lg transition cursor-pointer">
-          📉 통신사별 실시간 시세표 보기
-        </a>
-        <a href="https://pcmap.place.naver.com/place/2092559756/booking?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202611171051&locale=ko&svcName=map_pcv5&entry=bmp" target="_blank" rel="noopener noreferrer"
-           class="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-bold px-7 py-3.5 rounded-xl text-base transition">
-          📅 네이버 방문 예약하기
-        </a>
+      <div class="hero-visual">
+        <figure class="hero-shot">
+          <img src="assets/store-front-1000.jpg"
+               srcset="assets/store-front-400.jpg 400w, assets/store-front-800.jpg 800w, assets/store-front-1000.jpg 1000w"
+               sizes="(min-width:1024px) 520px, 92vw" width="1000" height="959" fetchpriority="high"
+               alt="우리동네 착한휴대폰 매장 정면 — 경기도 안양시 동안구 관악대로287번길 33" />
+          <span class="hero-shot-tag"><span class="live"></span>영업시간 10:00–20:00 · 일요일 휴무</span>
+        </figure>
+        <div class="float-card float-card--tl">
+          <span class="fc-icon"><svg class="icon" style="width:16px;height:16px"><use href="#i-check"></use></svg></span>
+          <span><b>당일 개통</b><span>재고 확인 후 바로</span></span>
+        </div>
+        <div class="float-card float-card--br">
+          <span class="fc-icon"><svg class="icon" style="width:16px;height:16px"><use href="#i-store"></use></svg></span>
+          <span><b>관악대로287번길 33</b><span>1층 · 평일·토 10–20시</span></span>
+        </div>
       </div>
     </div>
   </section>
 
+  <!-- 신뢰 스트립 -->
+  <div data-tab-panel="price" class="wrap" style="position:relative;z-index:2">
+    <div class="trust-strip">
+      <div class="trust-item">
+        <span class="trust-icon"><svg><use href="#i-card"></use></svg></span>
+        <span><b>제휴카드 강요 없음</b><span>선택 시에만 할인 반영</span></span>
+      </div>
+      <div class="trust-item">
+        <span class="trust-icon"><svg><use href="#i-swap"></use></svg></span>
+        <span><b>기기반납 조건 없음</b><span>쓰던 폰 그대로 보관</span></span>
+      </div>
+      <div class="trust-item">
+        <span class="trust-icon"><svg><use href="#i-clock"></use></svg></span>
+        <span><b>방문 당일 개통</b><span>예약하면 재고 확보</span></span>
+      </div>
+      <div class="trust-item">
+        <span class="trust-icon"><svg><use href="#i-shield"></use></svg></span>
+        <span><b>3사 공식 판매점</b><span>SKT · KT · LG U+</span></span>
+      </div>
+    </div>
+  </div>
+
   <!-- 핵심 약속 3가지 -->
-  <section data-tab-panel="price" class="max-w-5xl mx-auto px-4 -mt-8 relative z-10">
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100">
-        <div class="text-2xl mb-2">🔍</div>
-        <h3 class="font-bold text-lg text-slate-900 mb-1">100% 투명한 조건 계산</h3>
-        <p class="text-sm text-slate-600">부가서비스 가입 여부에 따른 할부원금 차이를 클릭 한 번으로 직접 확인하세요.</p>
-      </div>
-      <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100">
-        <div class="text-2xl mb-2">⚖️</div>
-        <h3 class="font-bold text-lg text-slate-900 mb-1">통신 3사 한 번에 비교</h3>
-        <p class="text-sm text-slate-600">SKT, KT, LG U+ 중 고객님께 지원금이 가장 많이 나오는 통신사를 찾아드립니다.</p>
-      </div>
-      <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100">
-        <div class="text-2xl mb-2">📲</div>
-        <h3 class="font-bold text-lg text-slate-900 mb-1">데이터 이동 & 세팅 무료</h3>
-        <p class="text-sm text-slate-600">사진, 연락처, 카카오톡 대화 백업부터 필름·케이스까지 꼼꼼히 챙겨드립니다.</p>
+  <section data-tab-panel="price" class="sec sec--tight">
+    <div class="wrap">
+      <div class="value-grid reveal">
+        <div class="value-card">
+          <span class="vc-index">01</span>
+          <div class="vc-icon"><svg><use href="#i-spark"></use></svg></div>
+          <h3>100% 투명한 조건 계산</h3>
+          <p>부가서비스 가입 여부에 따른 할부원금 차이를 클릭 한 번으로 직접 확인하세요.</p>
+        </div>
+        <div class="value-card">
+          <span class="vc-index">02</span>
+          <div class="vc-icon"><svg><use href="#i-swap"></use></svg></div>
+          <h3>통신 3사 한 번에 비교</h3>
+          <p>SKT, KT, LG U+ 중 고객님께 지원금이 가장 많이 나오는 통신사를 찾아드립니다.</p>
+        </div>
+        <div class="value-card">
+          <span class="vc-index">03</span>
+          <div class="vc-icon"><svg><use href="#i-phone"></use></svg></div>
+          <h3>데이터 이동 &amp; 세팅 무료</h3>
+          <p>사진, 연락처, 카카오톡 대화 백업부터 필름·케이스까지 꼼꼼히 챙겨드립니다.</p>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- 2. 오늘의 실시간 시세표 (구글 시트 연동 + 통신사별 비교 + 상세 부가서비스 시뮬레이터) -->
-  <section id="price" data-tab-panel="price" class="max-w-5xl mx-auto px-4 py-16">
-    <div class="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-4">
+  <section id="price" data-tab-panel="price" class="sec">
+    <div class="wrap">
+    <div class="price-head md:flex-row md:items-end md:justify-between">
       <div>
-        <span class="text-blue-600 font-bold text-sm">REAL-TIME LINEUP & PRICE</span>
-        <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-1">통신사별 실시간 시세표</h2>
-        <p class="text-sm text-slate-500 mt-1" id="update-date">기준일: 실시간 취급 기종</p>
+        <span class="kicker">Live Price Table</span>
+        <h2 class="sec-title">통신사별 실시간 시세표</h2>
+        <p class="text-sm text-slate-500" id="update-date">기준일: 실시간 취급 기종</p>
       </div>
-      <div class="inline-flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold px-3.5 py-2 rounded-xl">
-        <span>💡</span>
-        <span>기종을 누르면 <strong>통신사별 상세 가격 & 부가서비스 선택 계산</strong>이 가능합니다!</span>
+      <div class="price-head-actions">
+        <span class="live-chip"><span class="dot"></span>제휴카드 없는 순수 할부원금</span>
+        <span class="text-xs font-bold text-slate-500">기종을 누르면 조건별 계산</span>
       </div>
     </div>
 
@@ -225,15 +304,132 @@
       <!-- JS로 렌더링 -->
     </div>
 
-    <div class="mt-4 bg-blue-50 border border-blue-100 rounded-xl p-4 text-xs md:text-sm text-blue-900 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-      <div>
-        ※ 표기된 시세는 <strong>제휴카드 결합 조건이 전혀 없는 순수 현금/할부원금</strong> 기준입니다.<br />
-        ※ 기준 요금제: <strong>SKT 베스트109 요금제(월 109,000원) · KT 초이스110 요금제(폰케어·유튜브 프리미엄 중 선택, 월 110,000원) · LG U+ 플러스플랜115 요금제(티빙·데일리 중 선택, 월 115,000원)</strong> — 6개월(183일) 유지 기준이며, 효도·학생·키즈폰은 각 모델에 표기된 실속 요금제 기준입니다.<br />
-        ※ 기종을 클릭하시면 <strong>통신사별 상세 비교 및 부가서비스 선택/미선택 시 변동 금액</strong>을 바로 계산해 보실 수 있습니다.
+    <div class="price-note mt-5 p-4 md:p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+      <div class="text-[12px] md:text-[13px] leading-relaxed text-slate-600">
+        ※ 표기된 시세는 <strong class="text-slate-900">제휴카드 결합 조건이 전혀 없는 순수 현금/할부원금</strong> 기준입니다.<br />
+        ※ 기준 요금제: <strong class="text-slate-900">SKT 베스트109 요금제(월 109,000원) · KT 초이스110 요금제(폰케어·유튜브 프리미엄 중 선택, 월 110,000원) · LG U+ 플러스플랜115 요금제(티빙·데일리 중 선택, 월 115,000원)</strong> — 6개월(183일) 유지 기준이며, 효도·학생·키즈폰은 각 모델에 표기된 실속 요금제 기준입니다.<br />
+        ※ 기종을 클릭하시면 <strong class="text-slate-900">통신사별 상세 비교 및 부가서비스 선택/미선택 시 변동 금액</strong>을 바로 계산해 보실 수 있습니다.
       </div>
-      <a href="tel:0507-1355-8088" class="shrink-0 bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-lg text-xs md:text-sm transition">
-        📞 0507-1355-8088 문의
+      <a href="tel:0507-1355-8088" class="btn-ink shrink-0 px-4 py-2.5 rounded-xl text-xs md:text-sm">
+        <svg class="icon" style="width:15px;height:15px"><use href="#i-call"></use></svg> 0507-1355-8088 문의
       </a>
+    </div>
+    </div><!-- /wrap -->
+  </section>
+
+  <!-- 왜 우리동네 착한휴대폰인가 + 매장 갤러리 -->
+  <section data-tab-panel="price" class="sec sec--paper">
+    <div class="wrap">
+      <div class="why-grid">
+        <div class="reveal">
+          <span class="kicker">Why Us</span>
+          <h2 class="sec-title">우리동네 착한휴대폰이<br />다른 이유</h2>
+          <p class="sec-sub mb-5">매장에 오시면 시세표에 적힌 그대로 안내합니다. 말로만 하는 “최저가”가 아니라, 조건을 먼저 보여드리고 고객님이 고르시게 합니다.</p>
+          <div class="why-list">
+            <div class="why-item">
+              <span class="wi-num">01</span>
+              <div><b>제휴카드 강요하지 않습니다</b><p>카드 할인은 선택입니다. 받지 않으셔도 시세표 금액 그대로 개통됩니다.</p></div>
+            </div>
+            <div class="why-item">
+              <span class="wi-num">02</span>
+              <div><b>기기 반납·번호 조건 없습니다</b><p>쓰시던 기기는 그대로 두고, 원하시는 가입 유형(번호이동·기기변경·신규)으로 진행합니다.</p></div>
+            </div>
+            <div class="why-item">
+              <span class="wi-num">03</span>
+              <div><b>부가서비스도 선택 사항</b><p>체크 해제하면 금액이 얼마나 달라지는지 화면에서 바로 보여드립니다.</p></div>
+            </div>
+            <div class="why-item">
+              <span class="wi-num">04</span>
+              <div><b>개통 후까지 챙갑니다</b><p>데이터·사진·카톡 백업 이전과 기기 설정까지 무료로 도와드립니다.</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="reveal">
+          <div class="gallery">
+            <figure>
+              <img src="assets/store-front-800.jpg" width="800" height="767" loading="lazy"
+                   alt="우리동네 착한휴대폰 매장 정문 — KT·SKT·LG U+ 간판" />
+              <figcaption>매장 정문 · 관악대로287번길 33</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/store-indoor-display-800.jpg" width="800" height="450" loading="lazy"
+                   alt="매장 내부 진열장과 상담 테이블" />
+              <figcaption>내부 진열·상담 공간</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/store-indoor-wide-800.jpg" width="800" height="450" loading="lazy"
+                   alt="매장 내부 전경" />
+              <figcaption>넓은 상담 테이블</figcaption>
+            </figure>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">실제 매장 사진입니다. 방문 전 네이버 플레이스에서 영업시간·재고를 확인하실 수 있습니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 자주 묻는 질문 -->
+  <section data-tab-panel="price" class="sec">
+    <div class="wrap">
+      <div class="grid grid-cols-1 md:grid-cols-[0.85fr_1.15fr] gap-6 md:gap-10 items-start">
+        <div class="reveal">
+          <span class="kicker">FAQ</span>
+          <h2 class="sec-title">방문 전에<br />많이 묻는 질문</h2>
+          <p class="sec-sub">더 궁금한 점은 전화·카톡으로 바로 확인해 드립니다.</p>
+          <a href="tel:0507-1355-8088" class="btn-ink inline-flex mt-4 px-4 py-2.5 rounded-xl text-sm">
+            <svg class="icon" style="width:15px;height:15px"><use href="#i-call"></use></svg> 0507-1355-8088
+          </a>
+        </div>
+        <div class="faq reveal">
+          <details open>
+            <summary>시세표 가격은 어떤 조건인가요?</summary>
+            <div class="faq-a">제휴카드 결합이 전혀 없는 <b>순수 현금/할부원금</b> 기준입니다. 통신사 기준 요금제(6개월·183일 유지)를 전제로 계산되며, 기종을 누르면 통신사·가입유형·부가서비스 선택에 따른 금액 차이를 직접 확인하실 수 있습니다.</div>
+          </details>
+          <details>
+            <summary>제휴카드 할인은 꼭 받아야 하나요?</summary>
+            <div class="faq-a">선택 사항입니다. <b>받지 않으셔도 시세표 금액 그대로</b> 개통되며, 받으실 경우 카드 신규 발급·라이트할부·자동이체 등 카드사 조건을 먼저 확인해 드립니다.</div>
+          </details>
+          <details>
+            <summary>쓰던 휴대폰을 반납해야 하나요?</summary>
+            <div class="faq-a">아니요. <b>기기 반납 조건은 없습니다.</b> 기존에 쓰시던 폰은 그대로 두시고, 새 기기만 개통하시면 됩니다.</div>
+          </details>
+          <details>
+            <summary>방문 전에 준비할 게 있나요?</summary>
+            <div class="faq-a">희망 기종·색상·용량과 방문 시간을 <b>네이버 예약이나 카톡</b>으로 미리 남겨주시면 재고를 확보해 두고 대기 없이 진행합니다. 신분증을 챙겨주세요.</div>
+          </details>
+          <details>
+            <summary>인터넷·TV나 알뜰폰도 상담되나요?</summary>
+            <div class="faq-a">네. <b>SKT·KT·LG U+ 인터넷+IPTV 가입·결합 상담</b>과 <b>알뜰폰 선불·후불 요금제</b> 상담을 함께 도와드립니다. 휴대폰과 함께 진행하시면 조건을 같이 비교해 드립니다.</div>
+          </details>
+          <details>
+            <summary>방문 당일 개통이 가능한가요?</summary>
+            <div class="faq-a">재고가 있는 기종은 <b>방문 당일 개통</b>됩니다. 색상·용량에 따라 재고가 달라질 수 있으니 방문 전에 전화나 카톡으로 확인을 권해드립니다.</div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA 밴드 -->
+  <section data-tab-panel="price" class="sec sec--tight">
+    <div class="wrap">
+      <div class="cta-band reveal">
+        <div>
+          <h3>오늘 시세, 방문 전에 미리 확인하세요</h3>
+          <p>희망 기종과 방문 시간만 남겨주시면 재고와 조건을 먼저 확인해 연락드립니다.</p>
+        </div>
+        <div class="cta-actions">
+          <a href="tel:0507-1355-8088" class="btn-ghost px-4 py-2.5 rounded-xl text-sm">
+            <svg class="icon" style="width:15px;height:15px"><use href="#i-call"></use></svg> 전화 상담
+          </a>
+          <a href="https://open.kakao.com/o/sYeCrVYi" target="_blank" rel="noopener noreferrer" class="btn-gold px-4 py-2.5 rounded-xl text-sm">
+            <svg class="icon" style="width:15px;height:15px"><use href="#i-chat"></use></svg> 카톡 상담
+          </a>
+          <a href="https://pcmap.place.naver.com/place/2092559756/booking?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202611171051&locale=ko&svcName=map_pcv5&entry=bmp" target="_blank" rel="noopener noreferrer" class="btn-green px-4 py-2.5 rounded-xl text-sm">
+            <svg class="icon" style="width:15px;height:15px"><use href="#i-calendar"></use></svg> 네이버 예약
+          </a>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -505,20 +701,24 @@
 
   <!-- 3. 사장님이 직접 알려주는 휴대폰 사용 꿀팁 게시판 -->
   <!-- 3-1. 인터넷·TV 가입 혜택 섹션 -->
-  <section id="internet" data-tab-panel="internet" class="hidden max-w-5xl mx-auto px-4 py-10 md:py-14">
-    <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-3">
+  <section id="internet" data-tab-panel="internet" class="hidden sec">
+    <div class="wrap">
+    <div class="inet-hero md:flex md:items-center md:justify-between md:gap-6">
       <div>
-        <span class="text-blue-600 font-bold text-sm tracking-wide uppercase">Internet &amp; TV</span>
-        <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-1">🌐 인터넷·TV 가입 혜택</h2>
-        <p class="text-slate-500 text-sm mt-1">통신 3사 요금과 사은품 혜택을 한눈에 비교하고, 네이버 방문예약·톡톡 상담 또는 셀프 가입으로 신청하세요.</p>
+        <span class="kicker" style="color:#FFD863">Internet &amp; TV</span>
+        <h2>인터넷·TV 가입 혜택</h2>
+        <p>통신 3사 요금과 사은품 혜택을 한눈에 비교하고, 네이버 방문예약·톡톡 상담 또는 셀프 가입으로 신청하세요.</p>
+        <div class="inet-steps">
+          <span>① 통신사 선택</span><span>② 상품 구성</span><span>③ 속도 선택</span><span>④ 요금·사은품 비교</span>
+        </div>
       </div>
-      <div class="flex flex-col items-start gap-2">
+      <div class="mt-4 md:mt-0 flex flex-col items-start gap-2 shrink-0">
         <a href="https://m.booking.naver.com/booking/6/bizes/1746309/items/8093232?area=bmp&lang=ko&theme=place" target="_blank" rel="noopener noreferrer"
-           class="inline-flex items-center gap-1.5 bg-green-600 hover:bg-green-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-sm shadow-sm transition">
-          📅 인터넷 가입상담 네이버 예약
+           class="btn-green px-4 py-2.5 rounded-xl text-sm">
+          <svg class="icon" style="width:15px;height:15px"><use href="#i-calendar"></use></svg> 인터넷 가입상담 네이버 예약
         </a>
-        <div class="text-xs text-slate-500 bg-blue-50 text-blue-800 font-semibold px-3 py-1.5 rounded-lg border border-blue-100">
-          💡 휴대폰 동시 가입 시 추가 혜택 적용
+        <div class="text-xs font-bold text-amber-200/90 bg-white/10 border border-white/20 px-3 py-1.5 rounded-lg">
+          휴대폰 동시 가입 시 추가 혜택 적용
         </div>
       </div>
     </div>
@@ -583,22 +783,46 @@
     <!-- 통신사 속도별 전체 비교표 -->
     <div id="inet-table-container" class="space-y-4"></div>
 
-    <p class="text-xs text-slate-400 mt-4 leading-relaxed">
+    <p class="text-[11px] md:text-xs text-slate-400 mt-4 leading-relaxed">
       ※ 3년 약정 · 부가세 포함 · Wi-Fi 공유기 포함 · 휴대폰 결합 및 제휴카드 할인 전 기본 월요금 기준입니다. 설치비·추가 장비·유료 콘텐츠는 별도이며, 설치 주소 및 기존 가입 이력에 따라 적용 조건이 달라질 수 있습니다.
     </p>
+
+    <!-- 알뜰폰 안내 -->
+    <div class="mvno-card mt-6">
+      <span class="mc-badge"><svg class="icon" style="width:12px;height:12px"><use href="#i-phone"></use></svg> 알뜰폰 상담</span>
+      <h3>알뜰폰 선불·후불 요금제도 매장에서 상담하세요</h3>
+      <p>사용하시는 데이터·통화 패턴과 현재 약정을 확인하고, 통신 3사 망을 쓰는 선불·후불 요금제 중 맞는 조건을 찾아드립니다. 쓰시던 기기 그대로 유심만 바꾸는 방법도 안내해 드립니다.</p>
+      <div class="mvno-tags">
+        <span>SKT망 · KT망 · LG U+망</span>
+        <span>선불 유심</span>
+        <span>후불 요금제</span>
+        <span>기기 변경 없이 유심만</span>
+        <span>번호이동 · 신규가입</span>
+      </div>
+      <div class="flex flex-wrap gap-2 mt-4">
+        <a href="https://open.kakao.com/o/sYeCrVYi" target="_blank" rel="noopener noreferrer" class="btn-gold px-4 py-2.5 rounded-xl text-sm">
+          <svg class="icon" style="width:15px;height:15px"><use href="#i-chat"></use></svg> 알뜰폰 조건 문의
+        </a>
+        <a href="tel:0507-1355-8088" class="btn-ghost px-4 py-2.5 rounded-xl text-sm">
+          <svg class="icon" style="width:15px;height:15px"><use href="#i-call"></use></svg> 0507-1355-8088
+        </a>
+      </div>
+    </div>
+    </div><!-- /wrap -->
   </section>
 
-  <section id="tips" data-tab-panel="tips" class="hidden bg-white border-y border-slate-200 py-10 md:py-14 px-4">
-    <div class="max-w-5xl mx-auto">
+  <section id="tips" data-tab-panel="tips" class="hidden sec sec--paper">
+    <div class="wrap">
       <div class="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-4">
         <div>
-          <span class="text-blue-600 font-bold text-sm">SMARTPHONE TIPS & GUIDE</span>
-          <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-1">사장님의 휴대폰 사용 꿀팁</h2>
-          <p class="text-sm text-slate-500 mt-1">갤럭시 · 아이폰 숨은 기능부터 요금 절약 노하우까지 알기 쉽게 정리해 드립니다.</p>
+          <span class="kicker">Smartphone Tips &amp; Guide</span>
+          <h2 class="sec-title">사장님의 휴대폰 사용 꿀팁</h2>
+          <p class="sec-sub">갤럭시 · 아이폰 숨은 기능부터 요금 절약 노하우까지 알기 쉽게 정리해 드립니다.</p>
         </div>
         <a href="https://blog.naver.com/rhkddnr5270" target="_blank" rel="noopener noreferrer"
-           class="shrink-0 inline-flex items-center gap-1.5 bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 px-4 py-2 rounded-xl text-xs md:text-sm font-bold transition">
-          <span>N</span> 공식 블로그 전체글 보기 →
+           class="shrink-0 inline-flex items-center gap-1.5 bg-white hover:bg-green-50 text-green-700 border border-green-200 px-4 py-2 rounded-xl text-xs md:text-sm font-bold transition">
+          <span class="inline-grid place-items-center w-4 h-4 rounded bg-green-600 text-white text-[10px] font-black">N</span> 공식 블로그 전체글 보기
+          <svg class="icon" style="width:13px;height:13px"><use href="#i-arrow"></use></svg>
         </a>
       </div>
 
@@ -655,102 +879,158 @@
   </div>
 
   <!-- 4. 개통 진행 절차 -->
-  <section id="process" data-tab-panel="guide" class="hidden max-w-5xl mx-auto px-4 py-10 md:py-14">
-    <div class="text-center mb-10">
-      <span class="text-blue-600 font-bold text-sm">HOW IT WORKS</span>
-      <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-1">간편한 방문 개통 절차</h2>
-    </div>
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-center">
-      <div class="bg-white p-6 rounded-2xl border border-slate-200">
-        <div class="w-10 h-10 bg-blue-600 text-white font-extrabold rounded-full flex items-center justify-center mx-auto mb-3">1</div>
-        <h3 class="font-bold text-slate-900 mb-1">기종 & 조건 확인</h3>
-        <p class="text-xs text-slate-500">기종을 눌러 통신사·요금제·부가서비스·제휴카드 조건별 예상 금액을 확인합니다.</p>
+  <section id="process" data-tab-panel="guide" class="hidden sec">
+    <div class="wrap">
+      <div class="text-center mb-8">
+        <span class="kicker">How It Works</span>
+        <h2 class="sec-title">간편한 방문 개통 절차</h2>
+        <p class="sec-sub mx-auto">시세 확인부터 개통·데이터 이전까지, 매장에서 한 번에 끝냅니다.</p>
       </div>
-      <div class="bg-white p-6 rounded-2xl border border-slate-200">
-        <div class="w-10 h-10 bg-blue-600 text-white font-extrabold rounded-full flex items-center justify-center mx-auto mb-3">2</div>
-        <h3 class="font-bold text-slate-900 mb-1">방문 예약 · 상담 접수</h3>
-        <p class="text-xs text-slate-500">방문상담 바로 접수, 네이버 예약, 카톡·전화 중 편한 방법으로 희망 조건과 방문 시간을 남겨주시면 재고를 미리 확보합니다.</p>
-      </div>
-      <div class="bg-white p-6 rounded-2xl border border-slate-200">
-        <div class="w-10 h-10 bg-blue-600 text-white font-extrabold rounded-full flex items-center justify-center mx-auto mb-3">3</div>
-        <h3 class="font-bold text-slate-900 mb-1">매장 방문 & 개통</h3>
-        <p class="text-xs text-slate-500">1:1 맞춤 컨설팅 후 현장에서 즉시 개통을 진행합니다.</p>
-      </div>
-      <div class="bg-white p-6 rounded-2xl border border-slate-200">
-        <div class="w-10 h-10 bg-blue-600 text-white font-extrabold rounded-full flex items-center justify-center mx-auto mb-3">4</div>
-        <h3 class="font-bold text-slate-900 mb-1">데이터 이동 & 사은품</h3>
-        <p class="text-xs text-slate-500">기존 폰 데이터 완벽 이전 및 사은품을 챙겨드립니다.</p>
+      <div class="steps">
+        <div class="step">
+          <span class="st-num">1</span>
+          <h3>기종 &amp; 조건 확인</h3>
+          <p>기종을 눌러 통신사·요금제·부가서비스·제휴카드 조건별 예상 금액을 확인합니다.</p>
+        </div>
+        <div class="step">
+          <span class="st-num">2</span>
+          <h3>방문 예약 · 상담 접수</h3>
+          <p>방문상담 바로 접수, 네이버 예약, 카톡·전화 중 편한 방법으로 희망 조건과 방문 시간을 남겨주시면 재고를 미리 확보합니다.</p>
+        </div>
+        <div class="step">
+          <span class="st-num">3</span>
+          <h3>매장 방문 &amp; 개통</h3>
+          <p>1:1 맞춤 컨설팅 후 현장에서 즉시 개통을 진행합니다.</p>
+        </div>
+        <div class="step">
+          <span class="st-num">4</span>
+          <h3>데이터 이동 &amp; 사은품</h3>
+          <p>기존 폰 데이터 완벽 이전 및 사은품을 챙겨드립니다.</p>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- 5. 매장 안내 및 오시는 길 -->
-  <section id="location" data-tab-panel="guide" class="hidden bg-slate-900 text-white py-12 md:py-16 px-4">
-    <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-      <div>
-        <span class="text-amber-400 font-bold text-sm">STORE INFO</span>
-        <h2 class="text-2xl md:text-3xl font-extrabold mt-1 mb-6">우리동네 착한휴대폰 오시는 길</h2>
-        <ul class="space-y-4 text-base md:text-lg text-slate-200">
-          <li class="flex items-start gap-3">
-            <span class="text-amber-400 font-extrabold shrink-0">📍 주소</span>
-            <span class="font-bold text-white">경기도 안양시 동안구 관악대로287번길 33, 1층</span>
-          </li>
-          <li class="flex items-start gap-3">
-            <span class="text-amber-400 font-extrabold shrink-0">📞 전화</span>
-            <a href="tel:0507-1355-8088" class="font-bold text-white hover:text-amber-300 underline decoration-slate-600">0507-1355-8088 <span class="text-sm font-normal text-slate-400">(방문 전 재고 문의 환영)</span></a>
-          </li>
-          <li class="flex items-start gap-3">
-            <span class="text-amber-400 font-extrabold shrink-0">⏰ 영업</span>
-            <span class="font-semibold">평일·토요일 10:00 ~ 20:00 <span class="text-sm font-normal text-slate-400">(일요일 휴무 / 예약 방문 우선)</span></span>
-          </li>
-          <li class="flex items-start gap-3">
-            <span class="text-amber-400 font-extrabold shrink-0">📡 취급</span>
-            <span class="text-base text-slate-300">SKT · KT · LG U+ 공식 판매점 · 인터넷 + IPTV 가입 및 결합 상담 / 알뜰폰 선불·후불 요금제</span>
-          </li>
-        </ul>
+  <section id="location" data-tab-panel="guide" class="hidden sec">
+    <div class="wrap">
+      <div class="visit">
+        <div class="visit-inner">
+          <div>
+            <span class="kicker" style="color:#FFD863">Store Info</span>
+            <h2>우리동네 착한휴대폰 오시는 길</h2>
+            <ul class="visit-info">
+              <li>
+                <span class="vi-ico"><svg><use href="#i-pin"></use></svg></span>
+                <span><dt>주소</dt><dd>경기도 안양시 동안구 관악대로287번길 33, 1층</dd></span>
+              </li>
+              <li>
+                <span class="vi-ico"><svg><use href="#i-call"></use></svg></span>
+                <span><dt>전화</dt><dd><a href="tel:0507-1355-8088" class="hover:text-amber-300">0507-1355-8088</a> <span class="sub">(방문 전 재고 문의 환영)</span></dd></span>
+              </li>
+              <li>
+                <span class="vi-ico"><svg><use href="#i-clock"></use></svg></span>
+                <span><dt>영업시간</dt><dd>평일·토요일 10:00 ~ 20:00 <span class="sub">(일요일 휴무 / 예약 방문 우선)</span></dd></span>
+              </li>
+              <li>
+                <span class="vi-ico"><svg><use href="#i-wifi"></use></svg></span>
+                <span><dt>취급</dt><dd style="font-weight:600;color:#D7DFF0">SKT · KT · LG U+ 공식 판매점 · 인터넷 + IPTV 가입 및 결합 상담 / 알뜰폰 선불·후불 요금제</dd></span>
+              </li>
+            </ul>
 
-        <div class="flex flex-wrap gap-3 mt-8">
-          <a href="https://pcmap.place.naver.com/place/2092559756/booking?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202611171051&locale=ko&svcName=map_pcv5&entry=bmp" target="_blank" rel="noopener noreferrer"
-             class="bg-green-600 hover:bg-green-700 text-white font-bold px-5 py-3 rounded-xl text-sm transition">
-            네이버 방문 예약하기
-          </a>
-          <a href="https://open.kakao.com/o/sYeCrVYi" target="_blank" rel="noopener noreferrer"
-             class="bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-extrabold px-5 py-3 rounded-xl text-sm transition">
-            💛 카톡 오픈채팅
-          </a>
-          <a href="https://map.naver.com/p/entry/place/2092559756" target="_blank" rel="noopener noreferrer"
-             class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold px-5 py-3 rounded-xl text-sm transition">
-            네이버 지도 열기
-          </a>
+            <div class="flex flex-wrap gap-2 mt-6">
+              <a href="https://pcmap.place.naver.com/place/2092559756/booking?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202611171051&locale=ko&svcName=map_pcv5&entry=bmp" target="_blank" rel="noopener noreferrer"
+                 class="btn-green px-4 py-2.5 rounded-xl text-sm">
+                네이버 방문 예약하기
+              </a>
+              <a href="https://open.kakao.com/o/sYeCrVYi" target="_blank" rel="noopener noreferrer"
+                 class="btn-gold px-4 py-2.5 rounded-xl text-sm">
+                <svg class="icon" style="width:15px;height:15px"><use href="#i-chat"></use></svg> 카톡 오픈채팅
+              </a>
+              <a href="https://map.naver.com/p/entry/place/2092559756" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-white/10 border border-white/25 hover:bg-white/20 transition">
+                <svg class="icon" style="width:15px;height:15px"><use href="#i-pin"></use></svg> 네이버 지도 열기
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <figure class="visit-photo">
+              <img src="assets/store-exterior-800.jpg" width="800" height="766" loading="lazy"
+                   alt="우리동네 착한휴대폰 매장 외관" />
+              <span class="vp-tag">관악대로287번길 33 · 1층</span>
+            </figure>
+            <div class="mt-4 rounded-2xl border border-white/15 bg-white/[0.06] p-4">
+              <h3 class="text-base font-extrabold text-white mb-2">방문 전 꼭 확인해 주세요!</h3>
+              <p class="text-[13px] text-slate-200 leading-relaxed mb-3">
+                원하시는 색상과 용량의 단말기가 조기 품절될 수 있습니다. <strong class="text-amber-300">네이버 예약</strong>이나 <strong class="text-yellow-300">카톡 오픈채팅</strong>으로 방문 시간을 미리 남겨주시면 재고를 안전하게 빼두고 대기 없이 바로 개통해 드립니다.
+              </p>
+              <p class="text-[11px] text-slate-400">상호명: 우리동네 착한휴대폰 (다옴)</p>
+            </div>
+          </div>
         </div>
-      </div>
-
-      <!-- 매장 안내 카드 -->
-      <div class="bg-slate-800 border border-slate-700 p-7 rounded-2xl">
-        <h3 class="text-xl font-extrabold text-white mb-3">방문 전 꼭 확인해 주세요!</h3>
-        <p class="text-base text-slate-200 leading-relaxed mb-4">
-          원하시는 색상과 용량의 단말기가 조기 품절될 수 있습니다. <strong class="text-amber-300">네이버 예약</strong>이나 <strong class="text-yellow-300">카톡 오픈채팅</strong>으로 방문 시간을 미리 남겨주시면 재고를 안전하게 빼두고 대기 없이 바로 개통해 드립니다.
-        </p>
-        <p class="text-sm text-slate-400">
-          • 상호명: 우리동네 착한휴대폰 (다옴)
-        </p>
       </div>
     </div>
   </section>
 
+  <!-- 푸터 -->
+  <footer class="site-foot">
+    <div class="foot-inner">
+      <div class="foot-brand">
+        <b>우리동네 착한휴대폰</b>
+        <p>안양시 동안구 관양동, 관악대로287번길 33 1층.<br />SKT · KT · LG U+ 공식 판매점으로 휴대폰 개통부터 인터넷·TV 결합, 알뜰폰 상담까지 함께합니다.</p>
+      </div>
+      <div class="foot-col">
+        <h4>바로가기</h4>
+        <ul>
+          <li><a href="#price" onclick="switchTab(event, 'price')">실시간 시세표</a></li>
+          <li><a href="#internet" onclick="switchTab(event, 'internet')">인터넷·TV 가입 혜택</a></li>
+          <li><a href="#tips" onclick="switchTab(event, 'tips')">휴대폰 사용 꿀팁</a></li>
+          <li><a href="#guide" onclick="switchTab(event, 'guide')">개통 절차·오시는 길</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>매장 안내</h4>
+        <div class="foot-hours">
+          <b>평일·토요일</b> 10:00 ~ 20:00<br />
+          <b>일요일</b> 휴무 (예약 방문 우선)<br />
+          <a href="tel:0507-1355-8088" class="!text-white font-bold">T. 0507-1355-8088</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <div class="fb-row">
+        <span>상호명: 우리동네 착한휴대폰 (다옴)</span>
+        <span>주소: 경기도 안양시 동안구 관악대로287번길 33, 1층</span>
+        <span>TEL: 0507-1355-8088</span>
+      </div>
+      <p>본 사이트의 시세는 실시간 취급 기종 기준이며, 통신사 정책·재고에 따라 변경될 수 있습니다. 표기 금액은 제휴카드 결합이 없는 순수 할부원금 기준입니다.</p>
+      <p>© 2026 우리동네 착한휴대폰. All rights reserved.</p>
+    </div>
+  </footer>
+
   <!-- 모바일 하단 고정 액션바 -->
-  <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 p-2 flex gap-1.5 z-40 shadow-lg">
-    <a href="tel:0507-1355-8088" class="flex-1 bg-slate-900 text-white font-bold py-3 rounded-xl text-center text-xs">
-      📞 전화
+  <div class="mobile-bar md:hidden">
+    <a href="tel:0507-1355-8088" class="mb-call">
+      <svg><use href="#i-call"></use></svg> 전화
     </a>
-    <a href="https://open.kakao.com/o/sYeCrVYi" target="_blank" rel="noopener noreferrer"
-       class="flex-1 bg-yellow-400 text-slate-900 font-extrabold py-3 rounded-xl text-center text-xs">
-      💛 카톡 상담
+    <a href="https://open.kakao.com/o/sYeCrVYi" target="_blank" rel="noopener noreferrer" class="mb-kakao">
+      <svg><use href="#i-chat"></use></svg> 카톡 상담
     </a>
-    <a href="https://pcmap.place.naver.com/place/2092559756/booking?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202611171051&locale=ko&svcName=map_pcv5&entry=bmp" target="_blank" rel="noopener noreferrer"
-       class="flex-1 bg-green-600 text-white font-bold py-3 rounded-xl text-center text-xs">
-      📅 네이버 예약
+    <a href="https://pcmap.place.naver.com/place/2092559756/booking?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202611171051&locale=ko&svcName=map_pcv5&entry=bmp" target="_blank" rel="noopener noreferrer" class="mb-book">
+      <svg><use href="#i-calendar"></use></svg> 네이버 예약
     </a>
+  </div>
+
+  <!-- 데스크톱 플로팅 액션바 -->
+  <div class="float-bar" id="float-bar" aria-hidden="true">
+    <span class="fb-label">
+      <b>오늘 최저 <span id="float-lowest">시세 확인</span></b>
+      <span>제휴카드 없는 순수 할부원금</span>
+    </span>
+    <a href="#price" onclick="scrollToSection(event, 'price')" class="fb-main">시세표 보기</a>
+    <a href="https://open.kakao.com/o/sYeCrVYi" target="_blank" rel="noopener noreferrer" class="fb-kakao">카톡</a>
+    <button type="button" class="fb-close" onclick="document.getElementById('float-bar').classList.remove('is-on');" aria-label="닫기">×</button>
   </div>
 
   <script>
@@ -1177,7 +1457,7 @@ const PRICE_DB = {
       list.forEach(c => {
         if (!itemSupportsCarrier(item, c)) {
           if (!exclusive) {
-            parts.push(`<span class="inline-flex items-center gap-1 bg-slate-100 text-slate-400 border border-slate-200 px-1.5 py-0.5 rounded-md text-xs font-bold whitespace-nowrap"><span class="text-[10px] opacity-75">${dbCarrierTag(c)}</span>재고없음</span>`);
+            parts.push(`<span class="price-chip" style="background:#F4F6FA;color:#98A1B4;border:1px solid #E6EAF3"><span class="cp-tag">${dbCarrierTag(c)}</span>재고없음</span>`);
           }
           return;
         }
@@ -1188,16 +1468,16 @@ const PRICE_DB = {
         const selTag = (useKind === "sel") ? SEL_TAG : "";
         const label = dbPriceLabel(item, c, pid, useKind, type);
         if (label === "상담 문의" && carrierFilter === "ALL") {
-          parts.push(`<span class="inline-flex items-center gap-1 bg-slate-50 text-slate-500 border border-slate-200 px-1.5 py-0.5 rounded-md text-xs font-extrabold whitespace-nowrap"><span class="text-[10px] opacity-75">${dbCarrierTag(c)}</span>${selTag}상담 문의</span>`);
+          parts.push(`<span class="price-chip" style="background:#F7F9FD;color:#6B7488;border:1px solid #E6EAF3"><span class="cp-tag">${dbCarrierTag(c)}</span>${selTag}상담 문의</span>`);
           return;
         }
         if (label === "상담 문의") {
           parts.push(`<span class="text-xs font-bold text-slate-500">상담 문의</span>`);
           return;
         }
-        const color = c === "SKT" ? "bg-rose-50 text-rose-700 border-rose-200/80"
-          : (c === "LG" ? "bg-pink-50 text-pink-700 border-pink-200/80" : "bg-slate-100 text-slate-800 border-slate-300/80");
-        parts.push(`<span class="inline-flex items-center gap-1 ${color} border px-1.5 py-0.5 rounded-md text-xs font-extrabold whitespace-nowrap"><span class="text-[10px] opacity-75">${dbCarrierTag(c)}</span>${selTag}${label}</span>`);
+        const color = c === "SKT" ? "background:#FFF1F3;color:#B3243B;border:1px solid #FBD8DE"
+          : (c === "LG" ? "background:#FFF0F8;color:#B01E6B;border:1px solid #FAD6E9" : "background:#F1F4FA;color:#26324C;border:1px solid #E1E7F3");
+        parts.push(`<span class="price-chip" style="${color}"><span class="cp-tag">${dbCarrierTag(c)}</span>${selTag}${label}</span>`);
       });
       if (!parts.length) return '<span class="text-xs text-slate-400">-</span>';
       if (carrierFilter !== "ALL") return `<div class="flex justify-end whitespace-nowrap">${parts.join("")}</div>`;
@@ -2012,18 +2292,45 @@ const PRICE_DB = {
     }
     function renderCapBadges(item) {
       if (!item.capOptions || !item.capOptions.length) {
-        return item.capBadge ? `<span class="text-[10px] font-bold bg-blue-50 text-blue-600 border border-blue-200 px-1.5 py-0.5 rounded">${item.capBadge}</span>` : "";
+        return item.capBadge ? `<span class="cap-chip">${item.capBadge}</span>` : "";
       }
       if (item.capOptions.length === 1) {
-        return `<span class="text-[10px] font-bold bg-blue-50 text-blue-600 border border-blue-200 px-1.5 py-0.5 rounded">${item.capOptions[0].cap}</span>`;
+        return `<span class="cap-chip">${item.capOptions[0].cap}</span>`;
       }
       return item.capOptions.map(opt => {
         const active = opt.originalIndex === item.originalIndex;
-        const cls = active
-          ? "bg-blue-600 text-white border-blue-600 shadow-sm"
-          : "bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100";
-        return `<button type="button" data-gkey="${item.groupKey.replace(/"/g, '&quot;')}" onclick="event.stopPropagation(); selectListCapacity(this.dataset.gkey, ${opt.originalIndex})" class="text-[10px] font-extrabold border px-1.5 py-0.5 rounded transition cursor-pointer ${cls}">${opt.cap}</button>`;
+        return `<button type="button" data-gkey="${item.groupKey.replace(/"/g, '&quot;')}" onclick="event.stopPropagation(); selectListCapacity(this.dataset.gkey, ${opt.originalIndex})" class="cap-chip${active ? " is-active" : ""}">${opt.cap}</button>`;
       }).join("");
+    }
+
+    // 목록 표시용 — 현재 필터 기준 최저 할부원금과 할인율 배지 (계산 로직은 기존 함수 그대로 사용)
+    function bestListPrice(item) {
+      const list = (currentCarrierFilter && currentCarrierFilter !== "ALL") ? [currentCarrierFilter] : ["SKT", "KT", "LG"];
+      let min = null;
+      list.forEach(c => {
+        if (!itemSupportsCarrier(item, c)) return;
+        const pid = dbBasePlan(item, c);
+        ["MNP", "CHG"].forEach(t => {
+          const kind = dbPreferredKind(item, c, pid, t);
+          const p = dbPrice(item, c, pid, kind, t);
+          if (p !== null && (min === null || p < min)) min = p;
+        });
+      });
+      return min;
+    }
+    function listDealBadges(item) {
+      const min = bestListPrice(item);
+      const msrp = getMsrp(item);
+      if (min === null || !msrp || msrp <= 0 || min >= msrp) return "";
+      const pct = Math.round((1 - min / msrp) * 100);
+      if (pct < 5) return "";
+      return `<span class="disc-badge">출고가 대비 ${pct}%</span>`;
+    }
+    function bestListMonthly(item) {
+      const min = bestListPrice(item);
+      if (min === null) return "상담 문의";
+      if (min <= 0) return "0원";
+      return formatWon(Math.round(min / 24 / 1000) * 1000);
     }
 
     function renderPriceList() {
@@ -2147,7 +2454,7 @@ const PRICE_DB = {
       // PC 테이블 뷰 + 모바일 카드 뷰 동시 지원
       const desktopTable = `
         <div class="hidden md:block bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-          <table class="w-full text-left border-collapse">
+          <table class="w-full text-left border-collapse price-table">
             <thead>
               <tr class="bg-slate-100 text-slate-700 text-xs border-b border-slate-200">
                 <th class="py-3.5 px-3 font-bold whitespace-nowrap">구분</th>
@@ -2162,14 +2469,15 @@ const PRICE_DB = {
             </thead>
             <tbody class="divide-y divide-slate-100 text-sm">
               ${orderedWithIdx.map(item => `
-                <tr onclick="openPriceModal(${item.originalIndex})" class="hover:bg-blue-50/70 cursor-pointer transition group">
+                <tr onclick="openPriceModal(${item.originalIndex})" class="price-row hover:bg-blue-50/70 cursor-pointer transition group">
                   <td class="py-3.5 px-3 whitespace-nowrap">
                     <span class="inline-block bg-slate-100 text-slate-700 text-xs font-bold px-2 py-1 rounded-md whitespace-nowrap">${item.category}</span>
                   </td>
                   <td class="py-3.5 px-3">
-                    <div class="font-extrabold text-slate-900 group-hover:text-blue-700 transition whitespace-nowrap flex items-center gap-1.5">
+                    <div class="font-extrabold text-slate-900 group-hover:text-blue-700 transition whitespace-nowrap flex items-center gap-1.5 flex-wrap">
                       <span>${item.model}</span>
                       ${renderCapBadges(item)}
+                      ${listDealBadges(item)}
                     </div>
                     ${item.note ? `<div class="text-xs text-slate-400 mt-0.5">${item.note}</div>` : ""}
                   </td>
@@ -2194,34 +2502,38 @@ const PRICE_DB = {
         <div class="md:hidden space-y-3">
           ${orderedWithIdx.map(item => `
             <div onclick="openPriceModal(${item.originalIndex})"
-                 class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm active:scale-[0.99] transition cursor-pointer">
-              <div class="flex items-start justify-between gap-2 mb-3">
+                 class="price-card md:hidden bg-white rounded-2xl p-4 border border-slate-200 shadow-sm active:scale-[0.99] transition cursor-pointer">
+              <div class="pc-top">
                 <div>
                   <div class="flex items-center gap-1.5 mb-1">
-                    <span class="bg-slate-100 text-slate-700 text-[11px] font-bold px-2 py-0.5 rounded">${item.category}</span>
+                    <span class="pc-cat">${item.category}</span>
                     <span class="text-[11px] text-slate-400 font-semibold">${item.carrier}</span>
                   </div>
-                  <h3 class="font-extrabold text-base text-slate-900 flex items-center gap-1.5 flex-wrap"><span>${item.model}</span>${renderCapBadges(item)}</h3>
+                  <h3 class="font-extrabold text-base text-slate-900 flex items-center gap-1.5 flex-wrap"><span>${item.model}</span>${renderCapBadges(item)}${listDealBadges(item)}</h3>
                 </div>
-                <span class="shrink-0 bg-blue-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">
+                <span class="shrink-0 bg-blue-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg">
                   상세·부가선택 ›
                 </span>
               </div>
-              <div class="space-y-2 bg-slate-50 rounded-xl p-3 text-xs">
+              <div class="pc-body text-xs">
                 ${newMode
-                  ? `<div class="flex items-center justify-between gap-2">
-                  <span class="font-bold text-amber-700 shrink-0">신규가입</span>
+                  ? `<div class="pc-row">
+                  <span class="pc-label text-amber-700 shrink-0">신규가입</span>
                   <div class="text-right">${formatDbNewBadges(item, currentCarrierFilter)}</div>
                 </div>`
-                  : `<div class="flex items-center justify-between gap-2">
-                  <span class="font-bold text-blue-700 shrink-0">번호이동</span>
+                  : `<div class="pc-row">
+                  <span class="pc-label text-blue-700 shrink-0">번호이동</span>
                   <div class="text-right">${dbPriceBadges(item, "pub", "MNP", currentCarrierFilter)}</div>
                 </div>
-                <div class="border-t border-slate-200/70"></div>
-                <div class="flex items-center justify-between gap-2">
-                  <span class="font-bold text-emerald-700 shrink-0">기기변경</span>
+                <div class="border-t border-dashed border-slate-200"></div>
+                <div class="pc-row">
+                  <span class="pc-label text-emerald-700 shrink-0">기기변경</span>
                   <div class="text-right">${dbPriceBadges(item, "pub", "CHG", currentCarrierFilter)}</div>
                 </div>`}
+                <div class="pc-row">
+                  <span class="pc-label text-slate-500 shrink-0">24개월 할부 시</span>
+                  <span class="month-badge">월 약 <b>${bestListMonthly(item)}</b></span>
+                </div>
               </div>
             </div>
           `).join("")}
@@ -3781,6 +4093,86 @@ const PRICE_DB = {
     }
 
     renderInternetSection();
+  </script>
+
+  <!-- 리뉴얼 UI 보조 스크립트 (표시용 · 기존 계산/데이터 로직과 무관) -->
+  <script>
+    (function () {
+      function safe(fn) { try { fn(); } catch (e) { console.warn("[ui]", e); } }
+
+      // 1) 히어로 통계 — 오늘 최저 할부원금 / 취급 기종 수
+      safe(function () {
+        var items = phoneData.filter(function (it) {
+          if (typeof isExcludedModel === "function" && isExcludedModel(it.model)) return false;
+          if (String(it.category || "").indexOf("010") >= 0) return false;
+          return true;
+        });
+        var names = {};
+        items.forEach(function (it) {
+          var base = String(it.model || "").replace(/\s*(128GB|256GB|512GB|1TB|2TB)\s*$/i, "").trim();
+          if (base) names[base] = 1;
+        });
+        var count = Object.keys(names).length;
+        var countEl = document.getElementById("hero-models");
+        if (countEl && count) countEl.textContent = count + "종";
+
+        var min = null;
+        items.forEach(function (it) {
+          ["SKT", "KT", "LG"].forEach(function (c) {
+            if (typeof itemSupportsCarrier === "function" && !itemSupportsCarrier(it, c)) return;
+            var pid = dbBasePlan(it, c);
+            ["MNP", "CHG"].forEach(function (t) {
+              var kind = dbPreferredKind(it, c, pid, t);
+              var p = dbPrice(it, c, pid, kind, t);
+              if (p !== null && (min === null || p < min)) min = p;
+            });
+          });
+        });
+        var label = "확인 중";
+        if (min !== null) {
+          var short = fmtPriceWon(min);
+          label = short.indexOf("만") > -1 ? short + "원" : formatWon(min);
+        }
+        ["hero-lowest", "float-lowest"].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.textContent = label;
+        });
+      });
+
+      // 2) 섹션 등장 애니메이션
+      safe(function () {
+        var els = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
+        if (!("IntersectionObserver" in window)) {
+          els.forEach(function (el) { el.classList.add("in"); });
+          return;
+        }
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+          });
+        }, { rootMargin: "0px 0px -6% 0px", threshold: 0.06 });
+        els.forEach(function (el, i) {
+          el.style.transitionDelay = Math.min(i * 60, 300) + "ms";
+          io.observe(el);
+        });
+      });
+
+      // 3) 데스크톱 플로팅 액션바
+      safe(function () {
+        var bar = document.getElementById("float-bar");
+        if (!bar) return;
+        var dismissed = false;
+        var closeBtn = bar.querySelector(".fb-close");
+        if (closeBtn) closeBtn.addEventListener("click", function () { dismissed = true; });
+        var onScroll = function () {
+          if (dismissed) return;
+          var y = window.scrollY || document.documentElement.scrollTop || 0;
+          bar.classList.toggle("is-on", y > 640);
+        };
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+      });
+    })();
   </script>
 </body>
 </html>
