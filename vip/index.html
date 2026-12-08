@@ -1125,38 +1125,77 @@
     ];
 
     let phoneData = [
-      { category: "갤럭시", model: "갤럭시 Z 폴드8 256GB", carrier: "SKT / KT / LG", mnp: "SK 113만 / KT 113만 / LG 114만", chg: "SK 106만 / KT 113만 / LG 112만", note: "256GB" },
-      { category: "갤럭시", model: "갤럭시 Z 폴드8 512GB", carrier: "SKT / KT / LG", mnp: "SK 138만 / KT 156만 / LG 155만", chg: "SK 131만 / KT 156만 / LG 158만", note: "512GB" },
-      { category: "갤럭시", model: "갤럭시 Z 폴드8 울트라 256GB", carrier: "SKT / KT / LG", mnp: "SK 153만 / KT 166만 / LG 160만", chg: "SK 157만 / KT 169만 / LG 163만", note: "256GB" },
-      { category: "갤럭시", model: "갤럭시 Z 폴드8 울트라 512GB", carrier: "SKT / KT / LG", mnp: "SK 177만 / KT 182만 / LG 185만", chg: "SK 167만 / KT 185만 / LG 173만", note: "512GB" },
-      { category: "갤럭시", model: "갤럭시 Z 플립8 256GB", carrier: "SKT / KT / LG", mnp: "SK 64만 / KT 77만 / LG 71만", chg: "SK 68만 / KT 80만 / LG 75만", note: "256GB" },
-      { category: "갤럭시", model: "갤럭시 Z 플립8 512GB", carrier: "SKT / KT / LG", mnp: "SK 89만 / KT 93만 / LG 96만", chg: "SK 78만 / KT 96만 / LG 85만", note: "512GB" },
-      { category: "갤럭시", model: "갤럭시 S26 256GB", carrier: "SKT / KT / LG", mnp: "SK 16만 / KT 5만 / LG 0원", chg: "SK 20만 / KT 7만 / LG 20만", note: "256GB (NEW 포함)" },
-      { category: "갤럭시", model: "갤럭시 S26 512GB", carrier: "SKT / KT / LG", mnp: "SK 41만 / KT 30만 / LG 26만", chg: "SK 45만 / KT 32만 / LG 47만", note: "512GB (NEW 포함)" },
-      { category: "갤럭시", model: "갤럭시 S26+ 256GB", carrier: "SKT / KT / LG", mnp: "SK 36만 / KT 38만 / LG 20만", chg: "SK 40만 / KT 43만 / LG 46만", note: "256GB" },
-      { category: "갤럭시", model: "갤럭시 S26+ 512GB", carrier: "SKT / KT / LG", mnp: "SK 61만 / KT 63만 / LG 47만", chg: "SK 65만 / KT 68만 / LG 73만", note: "512GB" },
-      { category: "갤럭시", model: "갤럭시 S26 울트라 256GB", carrier: "SKT / KT / LG", mnp: "SK 70만 / KT 72만 / LG 51만", chg: "SK 74만 / KT 77만 / LG 80만", note: "256GB" },
-      { category: "갤럭시", model: "갤럭시 S26 울트라 512GB", carrier: "SKT / KT / LG", mnp: "SK 95만 / KT 97만 / LG 76만", chg: "SK 99만 / KT 102만 / LG 105만", note: "512GB" },
+      { category: "갤럭시", model: "갤럭시 Z 폴드8 256GB", carrier: "SKT / KT / LG", mnp: "SK 113만 / KT 109만 / LG 115만", chg: "SK 103만 / KT 114만 / LG 113만", note: "256GB" },
+      { category: "갤럭시", model: "갤럭시 Z 폴드8 512GB", carrier: "SKT / KT / LG", mnp: "SK 138만 / KT 152만 / LG 156만", chg: "SK 128만 / KT 157만 / LG 160만", note: "512GB" },
+      { category: "갤럭시", model: "갤럭시 Z 폴드8 1TB", carrier: "SKT / LG 전용", mnp: "SK 200만 / LG 224만", chg: "SK 190만 / LG 228만", note: "1TB" },
+      { category: "갤럭시", model: "갤럭시 Z 폴드8 울트라 256GB", carrier: "SKT / KT / LG", mnp: "SK 138만 / KT 162만 / LG 161만", chg: "SK 158만 / KT 170만 / LG 164만", note: "256GB" },
+      { category: "갤럭시", model: "갤럭시 Z 폴드8 울트라 512GB", carrier: "SKT / KT / LG", mnp: "SK 163만 / KT 178만 / LG 186만", chg: "SK 178만 / KT 186만 / LG 173만", note: "512GB" },
+      { category: "갤럭시", model: "갤럭시 Z 폴드8 울트라 1TB", carrier: "SKT / LG 전용", mnp: "SK 225만 / LG 264만", chg: "SK 240만 / LG 268만", note: "1TB" },
+      { category: "갤럭시", model: "갤럭시 Z 플립8 256GB", carrier: "SKT / KT / LG", mnp: "SK 48만 / KT 72만 / LG 71만", chg: "SK 68만 / KT 80만 / LG 74만", note: "256GB" },
+      { category: "갤럭시", model: "갤럭시 Z 플립8 512GB", carrier: "SKT / KT / LG", mnp: "SK 74만 / KT 89만 / LG 97만", chg: "SK 89만 / KT 97만 / LG 85만", note: "512GB" },
+      { category: "갤럭시", model: "갤럭시 S26 256GB", carrier: "SKT / KT / LG", mnp: "SK 5만 / KT 0만 / LG 0만", chg: "SK 15만 / KT 7만 / LG 20만", note: "256GB (NEW 포함)" },
+      { category: "갤럭시", model: "갤럭시 S26 512GB", carrier: "SKT / LG 전용", mnp: "SK 31만 / LG 20만", chg: "SK 41만 / LG 48만", note: "512GB" },
+      { category: "갤럭시", model: "갤럭시 S26 울트라 256GB", carrier: "SKT / KT / LG", mnp: "SK 60만 / KT 65만 / LG 46만", chg: "SK 70만 / KT 78만 / LG 81만", note: "256GB" },
+      { category: "갤럭시", model: "갤럭시 S26 울트라 512GB", carrier: "SKT 전용", mnp: "SK 85만", chg: "SK 95만", note: "512GB" },
+      { category: "갤럭시", model: "갤럭시 S26+ 256GB", carrier: "SKT / KT / LG", mnp: "SK 25만 / KT 30만 / LG 14만", chg: "SK 35만 / KT 43만 / LG 46만", note: "256GB" },
+      { category: "갤럭시", model: "갤럭시 S26+ 512GB", carrier: "SKT / LG 전용", mnp: "SK 51만 / LG 42만", chg: "SK 61만 / LG 74만", note: "512GB" },
+      { category: "갤럭시", model: "갤럭시 S26 New 256GB", carrier: "SKT / KT 전용", mnp: "SK 31만 / KT 26만", chg: "SK 41만 / KT 33만", note: "SK·KT 출고가 상이" },
+      { category: "갤럭시", model: "갤럭시 S26+ New 256GB", carrier: "KT 전용", mnp: "KT 45만", chg: "KT 58만", note: "KT 단독" },
+      { category: "갤럭시", model: "갤럭시 S25 울트라 256GB", carrier: "KT / LG 전용", mnp: "KT 61만 / LG 53만", chg: "KT 64만 / LG 60만", note: "256GB" },
+      { category: "갤럭시", model: "갤럭시 S25 256GB", carrier: "SKT / LG 전용", mnp: "SK 20만 / LG 9만", chg: "SK 25만 / LG 11만", note: "256GB" },
+      { category: "갤럭시", model: "갤럭시 S25 엣지 256GB", carrier: "SKT / KT / LG", mnp: "SK 31만 / KT 5만 / LG 10만", chg: "SK 6만 / KT 8만 / LG 18만", note: "256GB" },
+      { category: "갤럭시", model: "갤럭시 S25 엣지 512GB", carrier: "SKT 전용", mnp: "SK 57만", chg: "SK 32만", note: "512GB" },
       { category: "갤럭시", model: "갤럭시 S26 FE", carrier: "SKT / KT / LG", mnp: "SK 17만 / KT 26만 / LG 36만", chg: "SK 37만 / KT 26만 / LG 38만", note: "가성비 플래그십" },
-      { category: "갤럭시", model: "갤럭시 S25 엣지", carrier: "SKT / KT / LG", mnp: "SK 31만 / KT 5만 / LG 10만", chg: "SK 24만 / KT 8만 / LG 17만", note: "256GB · 512GB" },
-      { category: "아이폰", model: "아이폰 Duo 256GB", carrier: "SKT / KT / LG", mnp: "SK 256만 / KT 260만 / LG 271만", chg: "SK 276만 / KT 258만 / LG 275만", note: "256GB" },
-      { category: "아이폰", model: "아이폰 Duo 512GB", carrier: "SKT / KT / LG", mnp: "SK 286만 / KT 290만 / LG 301만", chg: "SK 306만 / KT 288만 / LG 305만", note: "512GB" },
-      { category: "아이폰", model: "아이폰 18 프로 256GB", carrier: "SKT / KT / LG", mnp: "SK 111만 / KT 104만 / LG 97만", chg: "SK 121만 / KT 110만 / LG 121만", note: "256GB" },
-      { category: "아이폰", model: "아이폰 18 프로 512GB", carrier: "SKT / KT / LG", mnp: "SK 142만 / KT 136만 / LG 128만", chg: "SK 152만 / KT 142만 / LG 152만", note: "512GB" },
-      { category: "아이폰", model: "아이폰 18 프로 맥스 256GB", carrier: "SKT / KT / LG", mnp: "SK 190만 / KT 150만 / LG 143만", chg: "SK 194만 / KT 156만 / LG 166만", note: "256GB" },
-      { category: "아이폰", model: "아이폰 18 프로 맥스 512GB", carrier: "SKT / KT / LG", mnp: "SK 220만 / KT 181만 / LG 173만", chg: "SK 224만 / KT 187만 / LG 196만", note: "512GB" },
-      { category: "아이폰", model: "아이폰 에어 256GB", carrier: "SKT / KT", mnp: "SK 22만 / KT 51만", chg: "SK 22만 / KT 48만", note: "256GB" },
-      { category: "효도/학생폰", model: "갤럭시 퀀텀7", carrier: "SKT 전용", mnp: "SK 41만원+선택약정", chg: "특가 문의", note: "SKT 전용 인기 중저가" },
-      { category: "효도/학생폰", model: "갤럭시 Jump5", carrier: "KT 전용", mnp: "KT 010신규 0원 (61요금제)", chg: "특가 문의", note: "KT 전용 가성비" },
-      { category: "효도/학생폰", model: "갤럭시 버디5", carrier: "LG 전용", mnp: "LG 0원 (47요금제)", chg: "LG 17만", note: "LG U+ 전용 가성비" },
-      { category: "효도/학생폰", model: "갤럭시 Wide9", carrier: "SKT 전용", mnp: "SK 0원 (33요금제)", chg: "특가 문의", note: "SKT 전용 효도폰" },
-      { category: "효도/학생폰", model: "갤럭시 A37", carrier: "SKT / KT", mnp: "KT 010신규 0원 (61요금제)", chg: "특가 문의", note: "실속형 5G 단말" },
-      { category: "효도/학생폰", model: "갤럭시 A18", carrier: "SKT / KT / LG", mnp: "SK 0원 (33요금제)", chg: "특가 문의", note: "효도·학생폰 추천" },
-      { category: "효도/학생폰", model: "갤럭시 A17", carrier: "KT", mnp: "KT 010신규 0원 (37요금제)", chg: "특가 문의", note: "효도·학생폰 추천" },
-      { category: "효도/학생폰", model: "산리오캐릭터즈 키즈폰", carrier: "KT 전용", mnp: "KT 010신규 0원 (37요금제)", chg: "특가 문의", note: "KT 초등학생 키즈폰" },
-      { category: "효도/학생폰", model: "폼폼푸린 키즈폰", carrier: "KT 전용", mnp: "KT 010신규 0원 (37요금제)", chg: "특가 문의", note: "KT 초등학생 키즈폰" },
-      { category: "효도/학생폰", model: "무너키즈폰2", carrier: "LG 전용", mnp: "LG 010신규 0원 (키즈요금제)", chg: "특가 문의", note: "LG U+ 초등학생 키즈폰" },
-      { category: "효도/학생폰", model: "스타일폴더2 (폴더폰2)", carrier: "SKT / LG", mnp: "SK 0원 (33요금제) / LG 0원 (33요금제)", chg: "SK 18만 / LG 0원 (33요금제)", note: "어르신 효도 폴더폰" }
+      { category: "아이폰", model: "아이폰 18 프로 256GB", carrier: "SKT / KT / LG", mnp: "SK 101만 / KT 99만 / LG 91만", chg: "SK 119만 / KT 110만 / LG 122만", note: "256GB" },
+      { category: "아이폰", model: "아이폰 18 프로 512GB", carrier: "SKT / KT / LG", mnp: "SK 132만 / KT 131만 / LG 122만", chg: "SK 150만 / KT 142만 / LG 153만", note: "512GB" },
+      { category: "아이폰", model: "아이폰 18 프로 1TB", carrier: "SKT / KT / LG", mnp: "SK 191만 / KT 192만 / LG 181만", chg: "SK 209만 / KT 203만 / LG 212만", note: "1TB" },
+      { category: "아이폰", model: "아이폰 18 프로 맥스 256GB", carrier: "SKT / KT / LG", mnp: "SK 190만 / KT 145만 / LG 137만", chg: "SK 195만 / KT 156만 / LG 168만", note: "256GB" },
+      { category: "아이폰", model: "아이폰 18 프로 맥스 512GB", carrier: "SKT / KT / LG", mnp: "SK 220만 / KT 176만 / LG 167만", chg: "SK 225만 / KT 187만 / LG 198만", note: "512GB" },
+      { category: "아이폰", model: "아이폰 18 프로 맥스 1TB", carrier: "SKT / KT / LG", mnp: "SK 279만 / KT 237만 / LG 226만", chg: "SK 284만 / KT 248만 / LG 257만", note: "1TB" },
+      { category: "아이폰", model: "아이폰 Duo 256GB", carrier: "SKT / KT / LG", mnp: "SK 256만 / KT 260만 / LG 270만", chg: "SK 276만 / KT 258만 / LG 275만", note: "256GB" },
+      { category: "아이폰", model: "아이폰 Duo 512GB", carrier: "SKT / KT / LG", mnp: "SK 286만 / KT 290만 / LG 300만", chg: "SK 306만 / KT 288만 / LG 305만", note: "512GB" },
+      { category: "아이폰", model: "아이폰 Duo 1TB", carrier: "SKT / KT / LG", mnp: "SK 345만 / KT 349만 / LG 359만", chg: "SK 365만 / KT 347만 / LG 364만", note: "1TB" },
+      { category: "아이폰", model: "아이폰 17 프로 256GB", carrier: "KT / LG 전용", mnp: "KT 84만 / LG 96만", chg: "KT 84만 / LG 119만", note: "256GB" },
+      { category: "아이폰", model: "아이폰 17 프로 512GB", carrier: "KT / LG 전용", mnp: "KT 116만 / LG 127만", chg: "KT 116만 / LG 150만", note: "512GB" },
+      { category: "아이폰", model: "아이폰 17 256GB", carrier: "SKT / LG 전용", mnp: "SK 61만 / LG 63만", chg: "SK 56만 / LG 86만", note: "256GB" },
+      { category: "아이폰", model: "아이폰 에어 256GB", carrier: "SKT / KT 전용", mnp: "SK 12만 / KT 41만", chg: "SK 17만 / KT 41만", note: "256GB" },
+      { category: "아이폰", model: "아이폰 에어 512GB", carrier: "SKT / KT 전용", mnp: "SK 42만 / KT 71만", chg: "SK 47만 / KT 71만", note: "512GB" },
+      { category: "아이폰", model: "아이폰 에어 1TB", carrier: "SKT / KT 전용", mnp: "SK 73만 / KT 102만", chg: "SK 78만 / KT 102만", note: "1TB" },
+      { category: "아이폰", model: "아이폰 15 프로 128GB", carrier: "SKT 전용", mnp: "SK 38만", chg: "SK 38만", note: "128GB" },
+      { category: "아이폰", model: "아이폰 15 프로 256GB", carrier: "SKT 전용", mnp: "SK 53만", chg: "SK 53만", note: "256GB" },
+      { category: "아이폰", model: "아이폰 16 플러스 128GB", carrier: "LG 전용", mnp: "LG 70만", chg: "LG 85만", note: "128GB · LG 전용" },
+      { category: "아이폰", model: "아이폰 16 프로 맥스 256GB", carrier: "LG 전용", mnp: "LG 125만", chg: "LG 140만", note: "256GB · LG 전용" },
+      { category: "아이폰", model: "아이폰 16 프로 맥스 512GB", carrier: "LG 전용", mnp: "LG 155만", chg: "LG 170만", note: "512GB · LG 전용" },
+      { category: "중저가", model: "갤럭시 Wide9", carrier: "SKT 전용", mnp: "SK 1만", chg: "SK 12만", note: "SKT 전용 · 33/라이트39 · 번이/기변 SK 33요금제 기준" },
+      { category: "중저가", model: "갤럭시 Wide8", carrier: "SKT 전용", mnp: "SK 0만", chg: "SK 11만", note: "SKT 전용 · 33/라이트39 · 번이/기변 SK 33요금제 기준" },
+      { category: "중저가", model: "갤럭시 A37", carrier: "SKT / KT 전용", mnp: "SK 35만 / KT 47만", chg: "SK 48만 / KT 47만", note: "5G · LTE · 번이/기변 SK 33요금제 / KT 베이직4GB 기준" },
+      { category: "중저가", model: "갤럭시 Jump5", carrier: "KT 전용", mnp: "KT 42만", chg: "KT 42만", note: "KT 전용 · 번이/기변 KT 베이직4GB 기준" },
+      { category: "중저가", model: "갤럭시 Jump4", carrier: "KT 전용", mnp: "KT 39만", chg: "KT 39만", note: "KT 전용 · 번이/기변 KT 베이직4GB 기준" },
+      { category: "중저가", model: "갤럭시 A18", carrier: "SKT / LG 전용", mnp: "SK 5만 / LG 16만", chg: "SK 16만 / LG 16만", note: "효도·학생폰 · 번이/기변 SK 33요금제 / LG 실속2 기준" },
+      { category: "중저가", model: "갤럭시 A17", carrier: "SKT 전용", mnp: "SK 13만", chg: "SK 24만", note: "SKT 전용 · 번이/기변 SK 33요금제 기준" },
+      { category: "중저가", model: "갤럭시 A36", carrier: "LG 전용", mnp: "LG 30만", chg: "LG 30만", note: "LG 전용 · 공시지원금 추정 · 번이/기변 LG 실속2 기준" },
+      { category: "중저가", model: "갤럭시 버디5", carrier: "LG 전용", mnp: "LG 0만", chg: "LG 34만", note: "LG 전용 · 47요금제 · 번이/기변 LG 실속2 기준" },
+      { category: "중저가", model: "갤럭시 퀀텀7", carrier: "SKT 전용", mnp: "SK 43만", chg: "SK 55만", note: "SKT 전용 · 번이/기변 SK 33요금제 기준" },
+      { category: "중저가", model: "갤럭시 퀀텀6", carrier: "SKT 전용", mnp: "SK 33만", chg: "SK 45만", note: "SKT 전용 · 번이/기변 SK 33요금제 기준" },
+      { category: "키즈/효도", model: "산리오캐릭터즈 키즈폰", carrier: "KT 전용", mnp: "KT 15만", chg: "KT 18만", note: "KT 전용 · LTE 키즈폰 · 번이/기변 KT 베이직4GB 기준" },
+      { category: "키즈/효도", model: "폼폼푸린 키즈폰", carrier: "KT 전용", mnp: "KT 17만", chg: "KT 7만", note: "KT 전용 · LTE 키즈폰 · 번이/기변 KT 베이직4GB 기준" },
+      { category: "키즈/효도", model: "무너키즈폰2", carrier: "LG 전용", mnp: "LG 16만", chg: "LG 16만", note: "LG 전용 · 키즈 요금제 · 번이/기변 LG 실속2 기준" },
+      { category: "키즈/효도", model: "스타일폴더2 (폴더폰2)", carrier: "SKT / LG 전용", mnp: "SK 8만 / LG 19만", chg: "SK 19만 / LG 19만", note: "SK 33 / LG 실속 · 번이/기변 SK 33요금제 / LG 실속2 기준" },
+      { category: "키즈/효도", model: "ZEM폰 포켓에디션2", carrier: "SKT 전용", mnp: "SK 0만", chg: "SK 9만", note: "SKT 전용 · ZEM 요금제 · 번이/기변 SK 33요금제 기준" },
+      { category: "010신규", model: "갤럭시 Wide9", carrier: "SKT 전용", mnp: "SK 10만", chg: "—", note: "010 신규가입 기준(SK 라이트39) · 번이/기변 아님" },
+      { category: "010신규", model: "갤럭시 Wide8", carrier: "SKT 전용", mnp: "SK 9만", chg: "—", note: "010 신규가입 기준(SK 라이트39) · 번이/기변 아님" },
+      { category: "010신규", model: "갤럭시 A37", carrier: "SKT / KT 전용", mnp: "SK 51만 / KT 0만", chg: "—", note: "010 신규가입 기준(SK 라이트39 · KT 61K) · 번이/기변 아님" },
+      { category: "010신규", model: "갤럭시 Jump5", carrier: "KT 전용", mnp: "KT 0만", chg: "—", note: "010 신규가입 기준(KT 61K) · 번이/기변 아님" },
+      { category: "010신규", model: "갤럭시 Jump4", carrier: "KT 전용", mnp: "KT 0만", chg: "—", note: "010 신규가입 기준(KT 61K) · 번이/기변 아님" },
+      { category: "010신규", model: "갤럭시 A18", carrier: "SKT / LG 전용", mnp: "SK 3만 / LG 11만", chg: "—", note: "010 신규가입 기준(SK 라이트39 · LG 실속2) · 번이/기변 아님" },
+      { category: "010신규", model: "갤럭시 A17", carrier: "SKT 전용", mnp: "SK 11만", chg: "—", note: "010 신규가입 기준(SK 라이트39) · 번이/기변 아님" },
+      { category: "010신규", model: "갤럭시 A36", carrier: "LG 전용", mnp: "LG 30만", chg: "—", note: "010 신규가입 기준(LG 실속2) · 번이/기변 아님" },
+      { category: "010신규", model: "갤럭시 버디5", carrier: "LG 전용", mnp: "LG 31만", chg: "—", note: "010 신규가입 기준(LG 실속2) · 번이/기변 아님" },
+      { category: "010신규", model: "산리오캐릭터즈 키즈폰", carrier: "KT 전용", mnp: "KT 0만", chg: "—", note: "010 신규가입 기준(KT 베이직4GB) · 번이/기변 아님" },
+      { category: "010신규", model: "폼폼푸린 키즈폰", carrier: "KT 전용", mnp: "KT 0만", chg: "—", note: "010 신규가입 기준(KT 베이직4GB) · 번이/기변 아님" },
+      { category: "010신규", model: "무너키즈폰2", carrier: "LG 전용", mnp: "LG 0만", chg: "—", note: "010 신규가입 기준(LG 실속2) · 번이/기변 아님" },
+      { category: "010신규", model: "스타일폴더2 (폴더폰2)", carrier: "SKT / LG 전용", mnp: "SK 7만 / LG 19만", chg: "—", note: "010 신규가입 기준(SK 라이트39 · LG 실속2) · 번이/기변 아님" },
+      { category: "010신규", model: "ZEM폰 포켓에디션2", carrier: "SKT 전용", mnp: "SK 0만", chg: "—", note: "010 신규가입 기준(SK 33) · 번이/기변 아님" }
     ];
 
     let currentCategory = "전체";
@@ -1943,7 +1982,6 @@
 
       document.getElementById("pm-summary-label").innerText =
         `${carrierDisplayName} · ${typeDisplayName} · 부가서비스 ${checkedCount}/${addons.length} 적용`;
-      document.getElementById("pm-final-price").innerText = planOptions ? stripPlanSuffix(calc.text) : calc.text;
 
       // 4-2. 출고가 → 통신사 공통지원금 → 매장 추가지원금 → 최종 할부원금
       const msrpEl = document.getElementById("pm-msrp");
@@ -1953,8 +1991,22 @@
       const storeEl = document.getElementById("pm-store");
       const discountEl = document.getElementById("pm-discount");
       const msrp = getMsrp(item);
-      const finalWon = priceTextToWon(calc.text);
       const commonWon = getCommonSubsidy(item, activeModalCarrier, activeModalPlan, activeModalType);
+      const rawFinalWon = priceTextToWon(calc.text);
+      let finalWon = rawFinalWon;
+      const finalText = planOptions ? stripPlanSuffix(calc.text) : calc.text;
+      let priceText = finalText;
+
+      // 매장 추가지원금은 음수가 될 수 없음 → 할부원금은 "출고가 − 공통지원금"을 넘지 않음
+      if (msrp && commonWon !== null && finalWon !== null) {
+        const capWon = Math.max(0, msrp - Math.min(commonWon, msrp));
+        if (finalWon > capWon) {
+          finalWon = capWon;
+          priceText = formatWon(capWon);
+        }
+      }
+      document.getElementById("pm-final-price").innerText = priceText;
+
       if (msrpEl) {
         msrpEl.innerText = msrp ? formatWon(msrp) : "미확인";
       }
