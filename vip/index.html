@@ -3261,6 +3261,9 @@ const PRICE_DB = {
         const disabled = (baseFinalWon === null || baseFinalWon < c.minWon);
         const isSel = !disabled && c.id === activePartnerCardId;
         const minMan = Math.round(c.minWon / 10000);
+        // ★ 카드 실물 디자인 썸네일 (assets/cards/{id}.jpg — id와 파일명 1:1 대응)
+        const cardImgSrc = c.img || ("../assets/cards/" + c.id + ".jpg");
+        const cardImgAlt = String(c.name).replace(/&/g, "&amp;") + " 카드 디자인";
         const onlyLabel = c.only === "samsung" ? "삼성(갤럭시) 전용" : (c.only === "iphone" ? "아이폰 전용" : "");
         const chips = [
           chip((c.totalLabel || "24개월") + " -" + wonToManText(c.total), "bg-rose-50 text-rose-600 border border-rose-100"),
@@ -3294,6 +3297,9 @@ const PRICE_DB = {
             <a href="${c.url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
                class="inline-flex items-center gap-0.5 mt-1.5 text-[10px] sm:text-[11px] font-extrabold text-blue-600 hover:text-blue-800 underline underline-offset-2">${activeModalCarrier === "KT" ? "아껴드림에서 발급 →" : "카드 발급 바로가기 →"}</a>
           </div>
+          <img src="${cardImgSrc}" alt="${cardImgAlt}" loading="lazy" decoding="async"
+               onerror="this.style.display='none'"
+               class="shrink-0 self-center h-10 sm:h-14 w-auto max-w-[76px] sm:max-w-[108px] object-contain rounded-[5px] ring-1 ring-slate-300/70 bg-white shadow-sm" />
         </div>`;
       };
 
