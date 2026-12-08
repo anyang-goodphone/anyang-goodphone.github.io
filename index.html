@@ -2151,6 +2151,7 @@ const PRICE_DB = {
         if (!el) return;
         const isOn = activeModalType === b.key;
         el.className = `py-2.5 px-1.5 rounded-xl border-2 ${isOn ? b.on + " font-extrabold" : "border-slate-200 bg-white text-slate-600 font-bold"} text-[11px] sm:text-sm text-center leading-tight transition`;
+        if (b.key === "NEW" && !showNewOption) el.classList.add("hidden");   // 고가 모델 010 버튼 숨김
       });
 
       // 2-1. 지원 유형 버튼 스타일
@@ -2334,7 +2335,7 @@ const PRICE_DB = {
       }
 
       const diffNoteEl = document.getElementById("pm-addon-diff-note");
-      if (!calc.isNumeric) {
+      if (finalWon === null && !calc.isNumeric) {
         diffNoteEl.innerText = "매장 방문 또는 전화 문의 시 정확한 맞춤 견적을 안내해 드립니다.";
       } else if (extraManwon === 0) {
         diffNoteEl.innerText = "부가서비스 전체 적용으로 최대 지원금 할인이 반영되었습니다.";
