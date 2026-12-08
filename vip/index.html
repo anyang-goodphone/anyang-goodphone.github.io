@@ -4185,6 +4185,21 @@ const PRICE_DB = {
     })();
   </script>
 
+  <style>
+    body.vip { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    body.vip input, body.vip textarea { -webkit-user-select: text; user-select: text; }
+    @media print { body.vip { display: none !important; } }
+    #vip-watermark {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      pointer-events: none;
+      opacity: 0.055;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='220'><text x='160' y='110' text-anchor='middle' fill='%231f160a' font-family='sans-serif' font-size='15' font-weight='700' transform='rotate(-26 160 110)'>VIP 지인 전용 · 외부 유출 금지</text></svg>");
+      background-repeat: repeat;
+    }
+  </style>
+  <div id="vip-watermark" aria-hidden="true"></div>
   <!-- ★ VIP 지인 전용몰 입장 게이트 -->
   <div id="vip-gate-modal" class="fixed inset-0 z-[90] hidden flex-col items-center justify-center p-4 bg-gradient-to-br from-[#120d06] via-[#1f160a] to-[#0b0804]">
     <div class="text-center mb-5">
@@ -4246,6 +4261,19 @@ const PRICE_DB = {
         modal.classList.add("flex");
         document.body.style.overflow = "hidden";
       }
+    })();
+    (function initVipProtection() {
+      var isInput = function (el) { return el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA"); };
+      document.addEventListener("contextmenu", function (e) { if (!isInput(e.target)) e.preventDefault(); });
+      document.addEventListener("copy", function (e) { if (!isInput(e.target)) e.preventDefault(); });
+      document.addEventListener("cut", function (e) { if (!isInput(e.target)) e.preventDefault(); });
+      document.addEventListener("selectstart", function (e) { if (!isInput(e.target)) e.preventDefault(); });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "F12") { e.preventDefault(); return; }
+        if ((e.ctrlKey || e.metaKey) && ["s", "u", "p", "c"].indexOf(String(e.key || "").toLowerCase()) >= 0 && !isInput(e.target)) {
+          e.preventDefault();
+        }
+      });
     })();
   </script>
 </body>
