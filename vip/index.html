@@ -1982,7 +1982,8 @@ const PRICE_DB = {
       const info = splitModelCapacity(current.model);
       const variants = phoneData
         .map((it, idx) => ({ it, idx, info: splitModelCapacity(it.model) }))
-        .filter(v => v.it.category === current.category && v.info.baseModel === info.baseModel && v.info.capacity);
+        .filter(v => v.it.category === current.category && v.info.baseModel === info.baseModel && v.info.capacity)
+        .filter(v => !isExcludedModel(v.it.model));   // ★ 1TB 등 취급 제외 용량은 버튼에서도 숨김
       if (variants.length <= 1) {
         wrap.classList.add("hidden");
         box.innerHTML = "";
@@ -2305,25 +2306,21 @@ const PRICE_DB = {
       if (msrpEl) {
         msrpEl.innerText = msrp ? formatWon(msrp) : "미확인";
       }
-      if (msrp && finalWon !== null && commonApplied !== null) {
-        const storeShownWon = Math.max(0, msrp - commonApplied - finalWon);
-        if (commonRow) commonRow.classList.remove("hidden");
-        if (storeRow) storeRow.classList.remove("hidden");
-        if (commonEl) commonEl.innerText = commonApplied > 0 ? "-" + formatWon(commonApplied) : "0원";
-        if (storeEl) storeEl.innerText = storeShownWon > 0 ? "-" + formatWon(storeShownWon) : "0원";
-        if (discountEl) discountEl.classList.add("hidden");
-      } else {
-        if (commonRow) commonRow.classList.add("hidden");
-        if (storeRow) storeRow.classList.add("hidden");
-        if (discountEl) {
-          if (msrp && finalWon !== null) {
-            const discountWon = Math.max(0, msrp - finalWon);
-            discountEl.innerText = discountWon > 0 ? `총 ${formatWon(discountWon)} 할인` : "정가 판매";
-            discountEl.classList.remove("hidden");
-          } else {
-            discountEl.classList.add("hidden");
-          }
-        }
+      // ★ 전 기종·전 통신사 4줄 고정 표시: 출고가 / 통신사 공시지원금 / 매장 추가지원금 / 최종 할부원금
+      if (commonRow) commonRow.classList.remove("hidden");
+      if (storeRow) storeRow.classList.remove("hidden");
+      if (discountEl) discountEl.classList.add("hidden");
+      const commonShowWon = (commonApplied === null || commonApplied === undefined) ? null : commonApplied;
+      const storeShowWon = (finalWon === null || commonShowWon === null || !msrp) ? null : Math.max(0, msrp - commonShowWon - finalWon);
+      if (commonEl) {
+        commonEl.innerText = commonShowWon === null ? "확인 중" : (commonShowWon > 0 ? "-" + formatWon(commonShowWon) : "0원");
+      }
+      if (storeEl) {
+        storeEl.innerText = storeShowWon === null ? "확인 중" : (storeShowWon > 0 ? "-" + formatWon(storeShowWon) : "0원");
+      }
+      if (finalWon === null && commonShowWon !== null && msrp && storeWon !== null) {
+        // 금액을 만들 수 없을 때도 최종 줄은 '상담 문의'로 남긴다
+        if (document.getElementById("pm-final-price")) document.getElementById("pm-final-price").innerText = "상담 문의";
       }
 
       // 요금제 선택 안내 문구 (아이폰 에어 3종은 동일, 저가형은 상담 시 확정)
