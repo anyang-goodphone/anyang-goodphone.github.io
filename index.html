@@ -454,10 +454,16 @@
       <div>
         <span class="text-blue-600 font-bold text-sm tracking-wide uppercase">Internet &amp; TV</span>
         <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-1">🌐 인터넷·TV 가입 혜택</h2>
-        <p class="text-slate-500 text-sm mt-1">통신 3사 요금과 사은품 혜택을 한눈에 비교하고, 톡톡 상담 또는 셀프 가입으로 신청하세요.</p>
+        <p class="text-slate-500 text-sm mt-1">통신 3사 요금과 사은품 혜택을 한눈에 비교하고, 네이버 방문예약·톡톡 상담 또는 셀프 가입으로 신청하세요.</p>
       </div>
-      <div class="text-xs text-slate-500 bg-blue-50 text-blue-800 font-semibold px-3 py-1.5 rounded-lg border border-blue-100 self-start">
-        💡 휴대폰 동시 가입 시 추가 혜택 적용
+      <div class="flex flex-col items-start gap-2">
+        <a href="https://m.booking.naver.com/booking/6/bizes/1746309/items/8093232?area=bmp&lang=ko&theme=place" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1.5 bg-green-600 hover:bg-green-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-sm shadow-sm transition">
+          📅 인터넷 가입상담 네이버 예약
+        </a>
+        <div class="text-xs text-slate-500 bg-blue-50 text-blue-800 font-semibold px-3 py-1.5 rounded-lg border border-blue-100">
+          💡 휴대폰 동시 가입 시 추가 혜택 적용
+        </div>
       </div>
     </div>
 
@@ -2744,7 +2750,7 @@ const PRICE_DB = {
     // ===== 네이버 예약 조건 복사 · 방문 상담 바로 접수 (2026-12-08) =====
     const SITE_LABEL = "공식 홈페이지";
     const WALKIN_ENDPOINT = "https://script.google.com/macros/s/AKfycbx23W4-Two8QR1dUE0IP75RbrQ93TH80BoYrQGcvuCQyBQcAeOFeN8GD76_zswC7X0JsQ/exec";
-    const NAVER_BOOKING_URL = "https://pcmap.place.naver.com/place/2092559756/booking?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202611171051&locale=ko&svcName=map_pcv5&entry=bmp";
+    const NAVER_BOOKING_URL = "https://m.booking.naver.com/booking/6/bizes/1746309/items/8093205?area=bmp&lang=ko&theme=place";
     let lastQuote = null;          // renderPriceModalUI가 매번 새로 담는다
     let walkinSending = false;
 
