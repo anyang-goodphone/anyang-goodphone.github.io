@@ -135,6 +135,44 @@
       </div>
     </div>
 
+    <!-- 3사 기준 요금제 안내 (아래 모든 시세의 기준 조건) -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 mb-5 overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-3 border-b border-slate-100 bg-slate-50/80">
+        <div class="flex items-center gap-2">
+          <span class="text-base leading-none">📋</span>
+          <span class="text-xs md:text-sm font-extrabold text-slate-900">3사 기준 요금제</span>
+          <span class="text-[11px] text-slate-500 font-semibold">아래 모든 시세의 기준 조건입니다</span>
+        </div>
+        <span class="text-[10px] md:text-[11px] font-extrabold text-blue-800 bg-blue-100 border border-blue-200 px-2 py-1 rounded-lg whitespace-nowrap">6개월(183일) 유지 기준</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 p-3">
+        <div class="flex items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="shrink-0 text-[10px] font-black text-white bg-rose-600 px-1.5 py-1 rounded-md leading-none">SKT</span>
+            <span class="text-xs md:text-sm font-extrabold text-slate-900 truncate">베스트109 요금제</span>
+          </div>
+          <span class="shrink-0 text-[11px] md:text-xs font-extrabold text-rose-700 whitespace-nowrap">월 109,000원</span>
+        </div>
+        <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-300 bg-slate-100 px-3 py-2.5">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="shrink-0 text-[10px] font-black text-white bg-slate-900 px-1.5 py-1 rounded-md leading-none">KT</span>
+            <span class="text-xs md:text-sm font-extrabold text-slate-900 truncate">초이스110 요금제</span>
+          </div>
+          <span class="shrink-0 text-[11px] md:text-xs font-extrabold text-slate-900 whitespace-nowrap">월 110,000원</span>
+        </div>
+        <div class="flex items-center justify-between gap-2 rounded-xl border border-pink-200 bg-pink-50 px-3 py-2.5">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="shrink-0 text-[10px] font-black text-white bg-pink-600 px-1.5 py-1 rounded-md leading-none">LG U+</span>
+            <span class="text-xs md:text-sm font-extrabold text-slate-900 truncate">플러스플랜115 요금제</span>
+          </div>
+          <span class="shrink-0 text-[11px] md:text-xs font-extrabold text-pink-700 whitespace-nowrap">월 115,000원</span>
+        </div>
+      </div>
+      <p class="px-4 pb-3 -mt-0.5 text-[10px] md:text-[11px] text-slate-500 font-semibold leading-relaxed">
+        ※ 효도·학생·키즈폰은 각 모델에 표기된 실속 요금제(예: 33·47·61요금제, 키즈요금제) 기준입니다.
+      </p>
+    </div>
+
     <!-- 2단 필터 바: 1) 기종 카테고리  2) 통신사 선택 -->
     <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 mb-5 space-y-3">
       <!-- 1단: 기종 분류 -->
@@ -177,6 +215,7 @@
     <div class="mt-4 bg-blue-50 border border-blue-100 rounded-xl p-4 text-xs md:text-sm text-blue-900 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
       <div>
         ※ 표기된 시세는 <strong>제휴카드 결합 조건이 전혀 없는 순수 현금/할부원금</strong> 기준입니다.<br />
+        ※ 기준 요금제: <strong>SKT 베스트109 요금제(월 109,000원) · KT 초이스110 요금제(월 110,000원) · LG U+ 플러스플랜115 요금제(월 115,000원)</strong> — 6개월(183일) 유지 기준이며, 효도·학생·키즈폰은 각 모델에 표기된 실속 요금제 기준입니다.<br />
         ※ 기종을 클릭하시면 <strong>통신사별 상세 비교 및 부가서비스 선택/미선택 시 변동 금액</strong>을 바로 계산해 보실 수 있습니다.
       </div>
       <a href="tel:0507-1355-8088" class="shrink-0 bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-lg text-xs md:text-sm transition">
@@ -189,20 +228,40 @@
   <div id="price-modal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" onclick="closePriceModal(event)">
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
       <!-- 모달 헤더 -->
-      <div class="p-5 sm:p-6 bg-slate-900 text-white flex items-start justify-between gap-4">
-        <div>
-          <div class="flex items-center gap-2 mb-1.5">
-            <span id="pm-category" class="bg-blue-600 text-white text-xs font-bold px-2.5 py-0.5 rounded-md">갤럭시</span>
-            <span id="pm-note" class="text-xs text-slate-300">256GB</span>
+      <div class="px-4 py-3 sm:px-6 sm:py-4 bg-slate-900 text-white flex items-start justify-between gap-3">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2 mb-1">
+            <span id="pm-category" class="bg-blue-600 text-white text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-md whitespace-nowrap">갤럭시</span>
+            <span id="pm-note" class="text-[10px] sm:text-xs text-slate-300 truncate">256GB</span>
           </div>
-          <h3 id="pm-model" class="text-xl sm:text-2xl font-extrabold leading-tight">갤럭시 S26 256GB</h3>
-          <p class="text-xs text-slate-400 mt-1">통신사와 부가서비스 조건을 선택하면 실시간 할부원금이 자동 계산됩니다.</p>
+          <h3 id="pm-model" class="text-base sm:text-2xl font-extrabold leading-tight truncate">갤럭시 S26 256GB</h3>
+          <p class="hidden sm:block text-xs text-slate-400 mt-1">통신사와 부가서비스 조건을 선택하면 실시간 할부원금이 자동 계산됩니다.</p>
         </div>
-        <button type="button" onclick="closePriceModal()" class="text-slate-400 hover:text-white text-2xl font-bold leading-none px-2">×</button>
+        <button type="button" onclick="closePriceModal()" class="shrink-0 text-slate-400 hover:text-white text-2xl font-bold leading-none px-1 -mt-0.5">×</button>
+      </div>
+
+      <!-- ★ 최종 할부원금 고정 요약 패널 (본문을 스크롤해도 항상 상단에 표시) -->
+      <div class="bg-gradient-to-br from-slate-900 to-blue-950 text-white px-4 pt-3 pb-2.5 sm:px-6 sm:pt-4 sm:pb-3 border-b border-white/10">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+              <span class="text-[10px] sm:text-xs font-bold text-slate-300">최종 예상 할부원금</span>
+              <span class="bg-amber-400/20 text-amber-300 text-[10px] font-bold px-1.5 py-0.5 rounded leading-none whitespace-nowrap">카드결합 없음</span>
+            </div>
+            <div id="pm-summary-label" class="text-[11px] sm:text-sm font-extrabold text-white leading-snug">SKT · 번호이동 · 부가서비스 선택</div>
+            <div id="pm-plan-note" class="mt-0.5 text-[10px] sm:text-xs font-bold text-blue-200 leading-snug">
+              <!-- JS 동적 생성 -->
+            </div>
+          </div>
+          <div class="shrink-0 text-right">
+            <span id="pm-final-price" class="block text-[26px] sm:text-4xl font-extrabold text-amber-400 leading-none">16만원</span>
+          </div>
+        </div>
+        <p id="pm-addon-diff-note" class="mt-1.5 text-[10px] sm:text-[11px] text-slate-300 leading-snug">기본 최대 지원금 조건 적용됨</p>
       </div>
 
       <!-- 모달 본문 -->
-      <div class="p-5 sm:p-6 overflow-y-auto space-y-6">
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-4 sm:space-y-5">
         <div id="pm-capacity-wrap" class="hidden">
           <div class="text-xs font-extrabold text-slate-600 mb-2">1-1. 용량 선택 (용량별 가격 자동 반영)</div>
           <div id="pm-capacity-buttons" class="flex flex-wrap gap-2"></div>
@@ -238,21 +297,6 @@
           </div>
           <div class="space-y-2" id="pm-addons-list">
             <!-- JS 동적 생성 -->
-          </div>
-        </div>
-
-        <!-- 최종 계산 결과 박스 -->
-        <div class="bg-gradient-to-br from-slate-900 to-blue-950 text-white rounded-2xl p-5 shadow-inner">
-          <div class="flex items-center justify-between text-xs text-slate-300 mb-2">
-            <span id="pm-summary-label">SKT · 번호이동 · 부가서비스 3종 적용</span>
-            <span class="bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded font-bold">카드결합 없음</span>
-          </div>
-          <div class="flex items-baseline justify-between border-t border-white/10 pt-3">
-            <span class="text-sm font-bold text-slate-200">최종 예상 할부원금</span>
-            <div class="text-right">
-              <span id="pm-final-price" class="text-2xl sm:text-3xl font-extrabold text-amber-400">16만원</span>
-              <p id="pm-addon-diff-note" class="text-xs text-slate-300 mt-0.5">기본 최대 지원금 조건 적용됨</p>
-            </div>
           </div>
         </div>
 
@@ -537,6 +581,20 @@
     const PUBLISHED_SHEET_ID = "2PACX-1vQk36D2HLYIjDdRRDV1VKEPKG4DLALusnPbEc9jczzB3YjTpwG_bAWcWpT1X9VFGfFgfUnSeuEolEtL";
     const TIPS_SHEET_NAME = "꿀팁";
 
+    // ★ 통신사별 기준 요금제 (6개월·183일 유지 기준)
+    const CARRIER_BASE_PLANS = {
+      SKT: { name: "베스트109 요금제", price: "월 109,000원" },
+      KT: { name: "초이스110 요금제", price: "월 110,000원" },
+      LG: { name: "플러스플랜115 요금제", price: "월 115,000원" }
+    };
+
+    // 효도·학생·키즈폰: 모델 비고에 적힌 실속 요금제(예: 33요금제, 키즈요금제)를 그대로 안내
+    function getBudgetPlanLabel(item) {
+      const src = `${item.mnp || ""} ${item.chg || ""} ${item.note || ""}`;
+      const m = src.match(/(\d{2,3}\s*요금제|키즈\s*요금제)/);
+      return m ? m[1].replace(/\s+/g, "") : "실속 요금제";
+    }
+
     // ★ 통신사별 실제 부가서비스 설정 (체크 해제 시 추가되는 금액 단위: 만원)
     const CARRIER_ADDONS = {
       SKT: [
@@ -573,22 +631,8 @@
       ],
       LG: [
         {
-          id: "lg_sam_google",
-          name: "교보문고 sam + 구글원 (월 16,500원)",
-          period: "개통일 포함 93일 유지 (94일째부터 해지 가능)",
-          desc: "전자책 구독 및 구글 클라우드 저장공간 결합 부가서비스",
-          addIfUnchecked: 3
-        },
-        {
-          id: "lg_vcoloring",
-          name: "V컬러링 음악감상 플러스 + 벨링 콘텐츠팩",
-          period: "개통일 포함 93일 유지 (94일째부터 해지 가능)",
-          desc: "영상 통화연결음 및 벨소리·음악감상 콘텐츠 팩",
-          addIfUnchecked: 3
-        },
-        {
           id: "lg_pass",
-          name: "휴대폰 폰교체패스",
+          name: "휴대폰 보험 (폰교체패스 · 파손/분실 보장)",
           period: "개통일 포함 93일 유지 (94일째부터 해지 가능)",
           desc: "단말기 파손·교체 및 케어 서비스",
           addIfUnchecked: 2
@@ -1343,8 +1387,20 @@
       const carrierDisplayName = activeModalCarrier === "LG" ? "LG U+" : activeModalCarrier;
       const typeDisplayName = activeModalType === "MNP" ? "번호이동" : "기기변경";
 
+      // 4-1. 선택한 통신사의 기준 요금제·유지기간 자동 안내 (고정 요약 패널)
+      const planNoteEl = document.getElementById("pm-plan-note");
+      const basePlan = CARRIER_BASE_PLANS[activeModalCarrier];
+      if (planNoteEl && basePlan) {
+        const isBudgetCategory = (item.category || "").indexOf("효도") >= 0;
+        if (isBudgetCategory) {
+          planNoteEl.innerHTML = `기준 요금제 <strong class="text-amber-200">${carrierDisplayName} ${getBudgetPlanLabel(item)}</strong> · 183일(6개월) 유지`;
+        } else {
+          planNoteEl.innerHTML = `기준 요금제 <strong class="text-amber-200">${carrierDisplayName} ${basePlan.name}</strong> · ${basePlan.price} · 183일(6개월) 유지`;
+        }
+      }
+
       document.getElementById("pm-summary-label").innerText =
-        `${carrierDisplayName} · ${typeDisplayName} · 부가서비스 ${checkedCount}/${addons.length}개 선택`;
+        `${carrierDisplayName} · ${typeDisplayName} · 부가서비스 ${checkedCount}/${addons.length} 적용`;
       document.getElementById("pm-final-price").innerText = calc.text;
 
       const diffNoteEl = document.getElementById("pm-addon-diff-note");
