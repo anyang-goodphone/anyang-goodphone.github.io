@@ -241,21 +241,26 @@
         <button type="button" onclick="closePriceModal()" class="shrink-0 text-slate-400 hover:text-white text-2xl font-bold leading-none px-1 -mt-0.5">×</button>
       </div>
 
-      <!-- ★ 최종 할부원금 고정 요약 패널 (본문을 스크롤해도 항상 상단에 표시) -->
+      <!-- ★ 가격 요약 패널: 출고가 → 총 할인 → 최종 할부원금 (본문 스크롤과 무관하게 상단 고정) -->
       <div class="bg-gradient-to-br from-slate-900 to-blue-950 text-white px-4 pt-3 pb-2.5 sm:px-6 sm:pt-4 sm:pb-3 border-b border-white/10">
-        <div class="flex items-start justify-between gap-3">
+        <div class="flex items-end justify-between gap-3">
           <div class="min-w-0 flex-1">
-            <div class="flex flex-wrap items-center gap-1.5 mb-1">
-              <span class="text-[10px] sm:text-xs font-bold text-slate-300">최종 예상 할부원금</span>
+            <div class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+              <span class="text-[10px] sm:text-xs font-bold text-slate-400">출고가</span>
+              <span id="pm-msrp" class="text-[11px] sm:text-sm font-bold text-slate-400 line-through decoration-slate-500/60">출고가 확인 중</span>
+              <span id="pm-discount" class="bg-emerald-400/15 text-emerald-300 border border-emerald-400/30 text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded-lg whitespace-nowrap">-</span>
+            </div>
+            <div class="mt-1 flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] sm:text-xs font-extrabold text-amber-300">최종 할부원금</span>
               <span class="bg-amber-400/20 text-amber-300 text-[10px] font-bold px-1.5 py-0.5 rounded leading-none whitespace-nowrap">카드결합 없음</span>
             </div>
-            <div id="pm-summary-label" class="text-[11px] sm:text-sm font-extrabold text-white leading-snug">SKT · 번호이동 · 부가서비스 선택</div>
+            <div id="pm-summary-label" class="mt-0.5 text-[11px] sm:text-[13px] font-extrabold text-white leading-snug">SKT · 번호이동 · 부가서비스 선택</div>
             <div id="pm-plan-note" class="mt-0.5 text-[10px] sm:text-xs font-bold text-blue-200 leading-snug">
               <!-- JS 동적 생성 -->
             </div>
           </div>
           <div class="shrink-0 text-right">
-            <span id="pm-final-price" class="block text-[26px] sm:text-4xl font-extrabold text-amber-400 leading-none">16만원</span>
+            <span id="pm-final-price" class="block text-[30px] sm:text-[42px] font-black text-amber-300 leading-none">16만원</span>
           </div>
         </div>
         <p id="pm-addon-diff-note" class="mt-1.5 text-[10px] sm:text-[11px] text-slate-300 leading-snug">기본 최대 지원금 조건 적용됨</p>
@@ -277,7 +282,7 @@
           <div id="pm-plan-select-wrap" class="hidden mt-3 rounded-xl border border-blue-200 bg-blue-50/70 p-3">
             <div class="flex flex-wrap items-baseline justify-between gap-1 mb-2">
               <span class="text-[11px] sm:text-xs font-extrabold text-blue-900">1-1. 기준 요금제 선택</span>
-              <span class="text-[10px] sm:text-[11px] font-bold text-blue-700">요금제를 바꿔도 할부원금은 동일합니다</span>
+              <span id="pm-plan-hint" class="text-[10px] sm:text-[11px] font-bold text-blue-700">요금제를 바꿔도 할부원금은 동일합니다</span>
             </div>
             <div class="grid grid-cols-3 gap-2" id="pm-plan-buttons">
               <!-- JS 동적 생성 -->
@@ -637,6 +642,96 @@
       const src = `${item.mnp || ""} ${item.chg || ""} ${item.note || ""}`;
       const m = src.match(/(\d{2,3}\s*요금제|키즈\s*요금제)/);
       return m ? m[1].replace(/\s+/g, "") : "실속 요금제";
+    }
+
+    // ★ 모델별 공식 출고가(MSRP, 원) — 통신사 공시·제조사 보도자료 기준 (2026-12 확인)
+    //   확실히 확인되지 않은 모델은 표에 넣지 않으며, 화면에는 “출고가 미확인”으로 표시됩니다.
+    const MODEL_MSRP = {
+      "갤럭시 Z 폴드8 256GB": 2278100,
+      "갤럭시 Z 폴드8 512GB": 2531100,
+      "갤럭시 Z 폴드8 울트라 256GB": 2577300,
+      "갤럭시 Z 폴드8 울트라 512GB": 2830300,
+      "갤럭시 Z 플립8 256GB": 1683000,
+      "갤럭시 Z 플립8 512GB": 1936000,
+      "갤럭시 S26 256GB": 1254000,
+      "갤럭시 S26 512GB": 1507000,
+      "갤럭시 S26+ 256GB": 1452000,
+      "갤럭시 S26+ 512GB": 1705000,
+      "갤럭시 S26 울트라 256GB": 1797400,
+      "갤럭시 S26 울트라 512GB": 2050400,
+      "갤럭시 S26 FE": 1045000,
+      "갤럭시 S25 엣지": 1496000,
+      "갤럭시 퀀텀7": 717200,
+      "갤럭시 Jump5": 545600,
+      "갤럭시 버디5": 528000,
+      "갤럭시 Wide9": 469700,
+      "갤럭시 A37": 598400,
+      "갤럭시 A18": 425700,
+      "갤럭시 A17": 319000,
+      "산리오캐릭터즈 키즈폰": 451000,
+      "폼폼푸린 키즈폰": 349800,
+      "무너키즈폰2": 369500,
+      "스타일폴더2 (폴더폰2)": 237600,
+      "아이폰 Duo 256GB": 3300000,
+      "아이폰 Duo 512GB": 3597000,
+      "아이폰 18 프로 256GB": 1991000,
+      "아이폰 18 프로 512GB": 2299000,
+      "아이폰 18 프로 맥스 256GB": 2200000,
+      "아이폰 18 프로 맥스 512GB": 2497000,
+      "아이폰 에어 256GB": 1584000
+    };
+
+    function formatWon(n) {
+      return Number(n).toLocaleString("ko-KR") + "원";
+    }
+
+    // 표시 중인 모델명으로 출고가를 찾는다 (공백·용량 표기 차이는 무시)
+    function getMsrp(item) {
+      if (!item || !item.model) return null;
+      if (MODEL_MSRP[item.model]) return MODEL_MSRP[item.model];
+      const key = String(item.model).replace(/\s+/g, "").toLowerCase();
+      for (const k in MODEL_MSRP) {
+        if (k.replace(/\s+/g, "").toLowerCase() === key) return MODEL_MSRP[k];
+      }
+      return null;
+    }
+
+    // "16만원" · "0원" · "41만원+선택약정" 같은 표기에서 원 단위 숫자만 뽑아낸다 (불가면 null)
+    function priceTextToWon(text) {
+      if (!text) return null;
+      const s = String(text).trim();
+      if (/^0\s*원/.test(s)) return 0;
+      const man = s.match(/^(\d+(?:\.\d+)?)\s*만/);
+      if (man) return Math.round(parseFloat(man[1]) * 10000);
+      const won = s.match(/^([\d,]+)\s*원/);
+      if (won) return parseInt(won[1].replace(/,/g, ""), 10);
+      return null;
+    }
+
+    // ★ 요금제별 공통지원금 차액 (단위: 원 / +값이면 공통지원금이 더 많아 할부원금이 낮아짐)
+    //   통신사 공시에서 확인된 값만 적습니다. 확인되지 않은 요금제는 0(=변동 없음).
+    //   ※ 아이폰 에어는 109·99·89 모두 공통지원금·리베이트 동일(사장님 확정) → 0 유지
+    const PLAN_SUBSIDY_DELTA = {
+      "SKT:109": 0,
+      "SKT:99": 0,
+      "SKT:89": 0,
+      "SKT:t_save": 0,
+      "SKT:light39": 0,
+      "SKT:zem_smart": 0,
+      "SKT:zem_best": 0,
+      "KT:t_save": 0,
+      "KT:light39": 0,
+      "KT:zem_smart": 0,
+      "KT:zem_best": 0,
+      "LG:t_save": 0,
+      "LG:light39": 0,
+      "LG:zem_smart": 0,
+      "LG:zem_best": 0
+    };
+
+    function getPlanSubsidyDelta(carrier, planId) {
+      const key = `${carrier}:${planId}`;
+      return Object.prototype.hasOwnProperty.call(PLAN_SUBSIDY_DELTA, key) ? PLAN_SUBSIDY_DELTA[key] : 0;
     }
 
     // ★ 통신사별 실제 부가서비스 설정 (체크 해제 시 추가되는 금액 단위: 만원)
@@ -1453,11 +1548,12 @@
           planButtonsEl.innerHTML = "";
         }
       }
-      // 4. 최종 가격 계산
+      // 4. 최종 가격 계산 (부가서비스 미가입 가산 + 요금제별 공통지원금 차액)
       const targetRawMap = activeModalType === "MNP" ? mnpParsed : chgParsed;
       const fallbackRaw = activeModalType === "MNP" ? item.mnp : item.chg;
       const baseStr = targetRawMap[activeModalCarrier] || fallbackRaw;
-      const calc = calculateAdjustedPrice(baseStr, extraManwon);
+      const planDeltaWon = getPlanSubsidyDelta(activeModalCarrier, activeModalPlan);
+      const calc = calculateAdjustedPrice(baseStr, extraManwon - planDeltaWon / 10000);
 
       const carrierDisplayName = activeModalCarrier === "LG" ? "LG U+" : activeModalCarrier;
       const typeDisplayName = activeModalType === "MNP" ? "번호이동" : "기기변경";
@@ -1480,6 +1576,38 @@
       document.getElementById("pm-summary-label").innerText =
         `${carrierDisplayName} · ${typeDisplayName} · 부가서비스 ${checkedCount}/${addons.length} 적용`;
       document.getElementById("pm-final-price").innerText = calc.text;
+
+      // 4-2. 출고가 → 총 할인 → 최종 할부원금
+      const msrpEl = document.getElementById("pm-msrp");
+      const discountEl = document.getElementById("pm-discount");
+      const msrp = getMsrp(item);
+      const finalWon = priceTextToWon(calc.text);
+      if (msrpEl && discountEl) {
+        if (msrp) {
+          msrpEl.innerText = formatWon(msrp);
+          msrpEl.classList.add("line-through");
+          if (finalWon !== null) {
+            const discountWon = Math.max(0, msrp - finalWon);
+            discountEl.innerText = discountWon > 0 ? `총 ${formatWon(discountWon)} 할인` : "정가 판매";
+            discountEl.classList.remove("hidden");
+          } else {
+            discountEl.classList.add("hidden");
+          }
+        } else {
+          msrpEl.innerText = "출고가 미확인";
+          msrpEl.classList.remove("line-through");
+          discountEl.classList.add("hidden");
+        }
+      }
+
+      // 요금제 선택 안내 문구 (아이폰 에어 3종은 동일, 저가형은 상담 시 확정)
+      const planHintEl = document.getElementById("pm-plan-hint");
+      if (planHintEl && planOptions) {
+        const allSame = planOptions.every(p => getPlanSubsidyDelta(activeModalCarrier, p.id) === 0);
+        planHintEl.innerText = allSame
+          ? "선택한 요금제로 개통되며 할부원금은 동일합니다"
+          : "요금제에 따라 공통지원금이 달라집니다";
+      }
 
       const diffNoteEl = document.getElementById("pm-addon-diff-note");
       if (!calc.isNumeric) {
