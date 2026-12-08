@@ -2001,9 +2001,37 @@ const PRICE_DB = {
         for (let i = 0; i < MODEL_RANK.length; i++) if (MODEL_RANK[i][0].test(name)) return MODEL_RANK[i][1];
         return 9;
       };
+      const budgetMinPrice = (item) => {
+        const list = (currentCarrierFilter && currentCarrierFilter !== "ALL")
+          ? [currentCarrierFilter]
+          : ["SKT", "KT", "LG"];
+        let minAny = Infinity;
+        let minMnp = Infinity;
+        list.forEach(c => {
+          if (!itemSupportsCarrier(item, c)) return;
+          const pid = dbBasePlan(item, c);
+          ["MNP", "CHG"].forEach(t => {
+            const pref = dbPreferredKind(item, c, pid, t);
+            const p = dbPrice(item, c, pid, pref, t);
+            if (p !== null) {
+              if (p < minAny) minAny = p;
+              if (t === "MNP" && p < minMnp) minMnp = p;
+            }
+          });
+        });
+        return [minMnp, minAny];
+      };
       const orderedWithIdx = groupedWithIdx
         .map((g, i) => ({ g, i }))
-        .sort((a, b) => (modelRank(a.g.displayModel || a.g.model) - modelRank(b.g.displayModel || b.g.model)) || (a.i - b.i))
+        .sort((a, b) => {
+          if (currentCategory === "중저가") {
+            const [am, aa] = budgetMinPrice(a.g);
+            const [bm, ba] = budgetMinPrice(b.g);
+            if (aa !== ba) return aa - ba;
+            if (am !== ba && am !== bm) return am - bm;
+          }
+          return (modelRank(a.g.displayModel || a.g.model) - modelRank(b.g.displayModel || b.g.model)) || (a.i - b.i);
+        })
         .map(x => x.g);
       const carrierTitle = currentCarrierFilter === "ALL" ? "통신 3사 비교" : `${currentCarrierFilter === "LG" ? "LG U+" : currentCarrierFilter} 기준`;
 
