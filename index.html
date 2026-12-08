@@ -179,7 +179,8 @@
         </div>
       </div>
       <p class="px-4 pb-3 -mt-0.5 text-[10px] md:text-[11px] text-slate-500 font-semibold leading-relaxed">
-        ※ 효도·학생·키즈폰은 각 모델에 표기된 실속 요금제(예: 33·47·61요금제, 키즈요금제) 기준입니다.
+        ※ 효도·학생·키즈폰은 모델별 실속 요금제(KT 베이직4GB 37요금제·키즈28·키즈38 / LG 데이터플랜 28·47·61요금제 / SKT 33·39요금제·ZEM) 기준입니다.<br />
+        ※ <strong>010 신규가입(키즈·실속형)</strong> 탭에서는 가격이 저렴한 키즈폰·실속형 모델의 010 신규가입 할부원금만 모아서 보실 수 있습니다.
       </p>
     </div>
 
@@ -193,6 +194,7 @@
           <button type="button" onclick="filterCategory('갤럭시')" class="tab-btn bg-slate-100 text-slate-600 px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-bold hover:bg-slate-200 transition">갤럭시</button>
           <button type="button" onclick="filterCategory('아이폰')" class="tab-btn bg-slate-100 text-slate-600 px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-bold hover:bg-slate-200 transition">아이폰</button>
           <button type="button" onclick="filterCategory('효도/학생폰')" class="tab-btn bg-slate-100 text-slate-600 px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-bold hover:bg-slate-200 transition">효도·학생·키즈폰</button>
+          <button type="button" onclick="filterCategory('010신규')" class="tab-btn bg-amber-50 text-amber-700 border border-amber-200 px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-bold hover:bg-amber-100 transition">010 신규가입 (키즈·실속형)</button>
         </div>
       </div>
 
@@ -302,14 +304,18 @@
         <!-- Step 2: 개통 유형 선택 -->
         <div>
           <label class="block text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2">2. 가입 유형 선택</label>
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid grid-cols-3 gap-2">
             <button type="button" id="btn-type-mnp" onclick="selectModalType('MNP')"
-                    class="py-3 px-4 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-900 font-extrabold text-sm text-center transition">
-              번호이동 (통신사 이동)
+                    class="py-2.5 px-1.5 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-900 font-extrabold text-[11px] sm:text-sm text-center leading-tight transition">
+              번호이동<br /><span class="text-[10px] sm:text-xs font-bold opacity-80">(통신사 이동)</span>
             </button>
             <button type="button" id="btn-type-chg" onclick="selectModalType('CHG')"
-                    class="py-3 px-4 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-sm text-center hover:bg-slate-50 transition">
-              기기변경 (통신사 유지)
+                    class="py-2.5 px-1.5 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-[11px] sm:text-sm text-center leading-tight hover:bg-slate-50 transition">
+              기기변경<br /><span class="text-[10px] sm:text-xs font-bold opacity-80">(통신사 유지)</span>
+            </button>
+            <button type="button" id="btn-type-new" onclick="selectModalType('NEW')"
+                    class="py-2.5 px-1.5 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-[11px] sm:text-sm text-center leading-tight hover:bg-slate-50 transition">
+              010 신규가입<br /><span class="text-[10px] sm:text-xs font-bold opacity-80">(신규 번호)</span>
             </button>
           </div>
         </div>
@@ -613,12 +619,43 @@
       LG: { name: "플러스플랜115 요금제", price: "월 115,000원" }
     };
 
-    // 기종·통신사별 기준 요금제 선택지 (요금제를 바꿔도 지원금·리베이트 동일 → 할부원금 변동 없음)
-    // - 아이폰 에어 + SKT : 109 / 99 / 89 요금제
-    // - 효도·학생·키즈폰(저가형) 전체 : T플랜 세이브 / 라이트39 / ZEM플랜 스마트 / ZEM플랜 베스트
-    function getPlanOptions(item, carrier) {
-      const model = item.model || "";
-      const category = item.category || "";
+    // ★ 키즈·실속형(저가) 모델 판별 — 요금제 선택지와 010 신규가입 라인업에 사용
+    function isBudgetModel(item) {
+      const model = (item && item.model) || "";
+      const category = (item && item.category) || "";
+      if (category.indexOf("효도") >= 0 || category.indexOf("010") >= 0) return true;
+      return /(퀀텀|Wide|A37|A18|A17|Jump|JUMP|버디|키즈폰|스타일폴더|폼폼|산리오|무너|폴더폰)/.test(model);
+    }
+
+    // 기종·통신사·가입유형별 기준 요금제 선택지
+    // - 일반 주력 : SKT 아이폰에어 109/99/89 · KT 초이스110(폰케어·유튜브)+베이직100 · LG 플러스플랜115~85
+    // - 키즈·실속형: SKT T플랜 세이브·라이트39·ZEM · KT 베이직4GB·키즈28·키즈38 · LG 데이터플랜300·9·31
+    function getPlanOptions(item, carrier, type) {
+      const model = (item && item.model) || "";
+      const t = type || activeModalType;
+      if (isBudgetModel(item)) {
+        // KT 저가형은 베이직4GB(37K) 기준 · 37K 미만 요금제는 선택 불가
+        if (carrier === "KT") {
+          return [
+            { id: "kt_basic4", label: "베이직4GB", price: "월 37,000원" },
+            { id: "kt_kids28", label: "키즈28", price: "월 28,000원" },
+            { id: "kt_kids38", label: "키즈38", price: "월 38,000원" }
+          ];
+        }
+        if (carrier === "LG") {
+          return [
+            { id: "lg_ess1", label: "데이터플랜300", price: "월 28,000원" },
+            { id: "lg_ess2", label: "데이터플랜9", price: "월 47,000원" },
+            { id: "lg_val1", label: "데이터플랜31", price: "월 61,000원" }
+          ];
+        }
+        return [
+          { id: "t_save", label: "T플랜 세이브", price: "월 33,000원" },
+          { id: "light39", label: "라이트39", price: "월 39,000원" },
+          { id: "zem_smart", label: "ZEM플랜 스마트", price: "" },
+          { id: "zem_best", label: "ZEM플랜 베스트", price: "" }
+        ];
+      }
       if (carrier === "SKT" && model.indexOf("에어") >= 0) {
         return [
           { id: "109", label: "109요금제", price: "월 109,000원" },
@@ -626,37 +663,43 @@
           { id: "89", label: "89요금제", price: "월 89,000원" }
         ];
       }
-      if (category.indexOf("효도") >= 0) {
-        return [
-          { id: "t_save", label: "T플랜 세이브", price: "" },
-          { id: "light39", label: "라이트39", price: "" },
-          { id: "zem_smart", label: "ZEM플랜 스마트", price: "" },
-          { id: "zem_best", label: "ZEM플랜 베스트", price: "" }
-        ];
-      }
-      // KT 110 요금제는 폰케어·유튜브 프리미엄 중 선택 (둘 다 110K 정책 → 할부원금 동일)
+      // KT: 초이스110 폰케어·유튜브 프리미엄(110K, 할부원금 동일) + 베이직100(100K, 지원금 차액 반영)
       if (carrier === "KT") {
-        return [
+        const opts = [
           { id: "kt_care", label: "초이스110 폰케어", price: "월 110,000원" },
           { id: "kt_yt", label: "초이스110 유튜브 프리미엄", price: "월 110,000원" }
         ];
+        if (KT_PLAN_PRICE_UP[baseModelKey(model)]) {
+          opts.push({ id: "kt_basic100", label: "베이직100 (100K)", price: "월 100,000원" });
+        }
+        return opts;
       }
-      // LG U+ 105요금제 이상은 티빙·데일리 중 선택 (할부원금 동일)
+      // LG U+: 번호이동 115·105(티빙/데일리)·95·85 / 기기변경 115·105(티빙/데일리)·95
       if (carrier === "LG") {
-        return [
-          { id: "lg_tving", label: "플러스플랜115 티빙", price: "월 115,000원" },
-          { id: "lg_daily", label: "플러스플랜115 데일리", price: "월 115,000원" }
+        const opts = [
+          { id: "lg_115_tving", label: "플러스플랜115 티빙", price: "월 115,000원" },
+          { id: "lg_115_daily", label: "플러스플랜115 데일리", price: "월 115,000원" },
+          { id: "lg_105_tving", label: "플러스플랜105 티빙", price: "월 105,000원" },
+          { id: "lg_105_daily", label: "플러스플랜105 데일리", price: "월 105,000원" },
+          { id: "lg_95", label: "플러스플랜95", price: "월 95,000원" }
         ];
+        if (t === "CHG") return opts;
+        return opts.concat([{ id: "lg_85", label: "데이터플랜MAX 85", price: "월 85,000원" }]);
       }
       return null;
     }
 
-    // 기종별 기본 선택 요금제 (키즈폰은 ZEM플랜 스마트, 그 외 저가형은 T플랜 세이브)
-    function getDefaultPlanId(item, options) {
+    // 기종별 기본 선택 요금제 (키즈폰은 ZEM플랜 스마트, KT 저가형은 베이직4GB, LG 47요금제 모델은 데이터플랜9)
+    function getDefaultPlanId(item, options, carrier) {
       if (!options || !options.length) return "109";
-      const isKids = (item.model || "").indexOf("키즈폰") >= 0;
-      if (isKids && options.some(p => p.id === "zem_smart")) return "zem_smart";
-      if (options.some(p => p.id === "109")) return "109";
+      if (carrier === "SKT") {
+        const isKids = ((item && item.model) || "").indexOf("키즈폰") >= 0;
+        if (isKids && options.some(p => p.id === "zem_smart")) return "zem_smart";
+      }
+      if (carrier === "LG" && isBudgetModel(item)) {
+        const src = `${(item && item.mnp) || ""} ${(item && item.chg) || ""} ${(item && item.note) || ""}`;
+        if (/47\s*요금제/.test(src) && options.some(p => p.id === "lg_ess2")) return "lg_ess2";
+      }
       return options[0].id;
     }
 
@@ -708,6 +751,14 @@
       return Number(n).toLocaleString("ko-KR") + "원";
     }
 
+    // 모델명 비교용 키 (공백·괄호·용량 제거)
+    function normalizeModel(name) {
+      return String(name || "").replace(/\(.*?\)/g, "").replace(/\s+/g, "").toUpperCase();
+    }
+    function baseModelKey(name) {
+      return normalizeModel(String(name || "").replace(/\s*(128GB|256GB|512GB|1TB|2TB)\s*$/i, ""));
+    }
+
     // 가격 표기에서 "(33요금제)" 같은 요금제 괄호를 떼어낸다 (요금제는 선택 버튼·요약에만 표시)
     function stripPlanSuffix(text) {
       if (!text) return text;
@@ -750,17 +801,80 @@
     };
 
     function getPlanSubsidy(item, carrier, planId) {
-      const row = item && item.model ? PLAN_SUBSIDY_BY_MODEL[item.model] : null;
+      const model = (item && item.model) || "";
+      const row = PLAN_SUBSIDY_BY_MODEL[model] || PLAN_SUBSIDY_BY_MODEL[baseModelKey(model)];
       if (!row || !row[carrier]) return null;
       const v = row[carrier][planId];
       return typeof v === "number" ? v : null;
     }
 
+    // ★ 2026-12-08 3사 단가표 요금제 구간 차액 (단위: 원)
+    //   값은 "선택 요금제로 개통할 때 기준 요금제보다 할부원금이 얼마나 오르는지" (+면 비싸짐).
+    //   공통지원금 + 리베이트(R/B) 차이를 번호이동 / 기기변경 / 010신규 각각 반영했습니다.
+    //   · KT 주력 : 초이스110(110K, 폰케어·유튜브) → 베이직100(100K)
+    //   · KT 저가형: 베이직4GB(37K) → 키즈38(61K)   ※ 키즈28은 37K 이상 구간이라 차액 없음
+    const KT_PLAN_PRICE_UP = {
+      "갤럭시 Z 폴드8": { kt_basic100: { MNP: 150000, CHG: 130000, NEW: 0 } },
+      "갤럭시 Z 폴드8 울트라": { kt_basic100: { MNP: 200000, CHG: 180000, NEW: 0 } },
+      "갤럭시 Z 플립8": { kt_basic100: { MNP: 200000, CHG: 180000, NEW: 0 } },
+      "갤럭시 S26": { kt_basic100: { MNP: 100000, CHG: 80000, NEW: 0 } },
+      "갤럭시 S26+": { kt_basic100: { MNP: 100000, CHG: 80000, NEW: 0 } },
+      "갤럭시 S26 울트라": { kt_basic100: { MNP: 100000, CHG: 80000, NEW: 0 } },
+      "갤럭시 S26 FE": { kt_basic100: { MNP: 0, CHG: 0, NEW: 0 } },
+      "갤럭시 S25 엣지": { kt_basic100: { MNP: 30000, CHG: 30000, NEW: 0 } },
+      "아이폰 Duo": { kt_basic100: { MNP: 80000, CHG: 80000, NEW: 0 } },
+      "아이폰 18 프로": { kt_basic100: { MNP: 50000, CHG: 30000, NEW: 0 } },
+      "아이폰 18 프로 맥스": { kt_basic100: { MNP: 68000, CHG: 48000, NEW: 18000 } },
+      "아이폰 에어": { kt_basic100: { MNP: 30000, CHG: 30000, NEW: 0 } },
+      "갤럭시 A37": { kt_kids38: { MNP: 278000, CHG: 298000, NEW: 450000 } },
+      "갤럭시 Jump5": { kt_kids38: { MNP: 228000, CHG: 298000, NEW: 450000 } },
+      "산리오캐릭터즈 키즈폰": { kt_kids38: { MNP: 79000, CHG: 79000, NEW: 0 } },
+      "폼폼푸린 키즈폰": { kt_kids38: { MNP: 114000, CHG: 114000, NEW: 0 } }
+    };
+
+    // ★ LG U+ 요금제 구간별 지원금 차액 (원, 단가표 공통지원금+R/B)
+    //   주력: 플러스플랜115 기준 → 105(-8만) · 95(-13만) · 85(-22만)  /  저가형: 실속1(데이터플랜300) 기준
+    const LG_PLAN_SUPPORT = {
+      lg_115_tving: { MNP: 0, CHG: 0, NEW: 0 },
+      lg_115_daily: { MNP: 0, CHG: 0, NEW: 0 },
+      lg_105_tving: { MNP: -80000, CHG: -80000, NEW: -30000 },
+      lg_105_daily: { MNP: -80000, CHG: -80000, NEW: -30000 },
+      lg_95: { MNP: -130000, CHG: -130000, NEW: -50000 },
+      lg_85: { MNP: -220000, CHG: -220000, NEW: -80000 },
+      lg_ess1: { MNP: 150000, CHG: 110000, NEW: 50000 },
+      lg_ess2: { MNP: 220000, CHG: 140000, NEW: 70000 },
+      lg_val1: { MNP: 250000, CHG: 200000, NEW: 100000 }
+    };
+
+    // 요금제·가입유형별 지원금(원). 값이 클수록 할부원금이 낮아짐
+    function getPlanSupportFor(item, carrier, planId, type) {
+      const t = type || "MNP";
+      if (carrier === "LG") {
+        const row = LG_PLAN_SUPPORT[planId];
+        if (!row) return null;
+        return typeof row[t] === "number" ? row[t] : row.MNP;
+      }
+      if (carrier === "KT") {
+        if (planId === "kt_care" || planId === "kt_yt" || planId === "kt_basic4" || planId === "kt_kids28") return 0;
+        const row = KT_PLAN_PRICE_UP[baseModelKey((item && item.model) || "")];
+        const up = row && row[planId] ? row[planId][t] : undefined;
+        if (typeof up !== "number") return null;
+        return -up;
+      }
+      return null;
+    }
+
     // 선택한 요금제와 기본 요금제의 공통지원금 차액 (원 단위, +면 할부원금 하락)
-    function getPlanSubsidyDelta(item, carrier, planId, options) {
+    function getPlanSubsidyDelta(item, carrier, planId, options, type) {
+      const t = type || activeModalType;
+      const ktLgSel = getPlanSupportFor(item, carrier, planId, t);
+      if (ktLgSel !== null) {
+        const baseVal = getPlanSupportFor(item, carrier, getDefaultPlanId(item, options, carrier), t);
+        return ktLgSel - (baseVal === null ? 0 : baseVal);
+      }
       const selected = getPlanSubsidy(item, carrier, planId);
       if (selected === null) return 0;
-      const base = getPlanSubsidy(item, carrier, getDefaultPlanId(item, options));
+      const base = getPlanSubsidy(item, carrier, getDefaultPlanId(item, options, carrier));
       if (base === null) return 0;
       return selected - base;
     }
@@ -1045,6 +1159,38 @@
       return `<div class="flex flex-nowrap gap-1 justify-end whitespace-nowrap">${badges.join("")}</div>`;
     }
 
+    // ★ 010 신규가입 가격 — 단가표·시트에 "010신규"로 표시된 금액을 읽고,
+    //    키즈·실속형 모델은 표기가 없으면 해당 라인의 가격을 신규가입가로 사용합니다.
+    function getNewPriceRaw(item, carrier) {
+      if (!item) return null;
+      const raws = [item.mnp, item.chg, item.note].filter(Boolean);
+      for (let i = 0; i < raws.length; i++) {
+        const seg = parseCarrierPrices(raws[i])[carrier];
+        if (seg && /010\s*신규/.test(seg)) return seg.replace(/^.*?010\s*신규\s*/, "").trim();
+      }
+      if (isBudgetModel(item)) {
+        for (let i = 0; i < raws.length; i++) {
+          const seg = parseCarrierPrices(raws[i])[carrier];
+          if (seg) return seg;
+        }
+      }
+      return null;
+    }
+
+    function getNewPriceMap(item) {
+      return { SKT: getNewPriceRaw(item, "SKT"), KT: getNewPriceRaw(item, "KT"), LG: getNewPriceRaw(item, "LG") };
+    }
+
+    function formatNewPriceBadges(item, carrierFilter) {
+      const m = getNewPriceMap(item);
+      const parts = [];
+      if (m.SKT) parts.push(`SK ${m.SKT}`);
+      if (m.KT) parts.push(`KT ${m.KT}`);
+      if (m.LG) parts.push(`LG ${m.LG}`);
+      if (!parts.length) return `<span class="text-xs text-slate-400">특가 문의</span>`;
+      return formatPriceBadges(parts.join(" / "), carrierFilter);
+    }
+
     // 1. 시세표 구글 시트 콜백
     window.handleSheetResponse = function(response) {
       try {
@@ -1222,13 +1368,18 @@
       const container = document.getElementById("price-list-container");
       if (!container) return;
 
+      const newMode = currentCategory === "010신규";
       const keyword = (document.getElementById("phone-search")?.value || "").trim().toLowerCase();
 
       const filteredWithIdx = phoneData
         .map((item, idx) => ({ ...item, originalIndex: idx }))
         .filter(item => {
-          const matchCat = currentCategory === "전체" || item.category === currentCategory;
-          const matchKey = !keyword || item.model.toLowerCase().includes(keyword) || item.note.toLowerCase().includes(keyword);
+          const matchCat = currentCategory === "전체"
+            ? true
+            : currentCategory === "010신규"
+              ? isBudgetModel(item)
+              : item.category === currentCategory;
+          const matchKey = !keyword || item.model.toLowerCase().includes(keyword) || String(item.note || "").toLowerCase().includes(keyword);
           if (!matchCat || !matchKey) return false;
 
           if (currentCarrierFilter !== "ALL") {
@@ -1278,8 +1429,10 @@
                 <th class="py-3.5 px-3 font-bold whitespace-nowrap">구분</th>
                 <th class="py-3.5 px-3 font-bold">기종명</th>
                 <th class="py-3.5 px-2 font-bold text-center whitespace-nowrap">통신사</th>
-                <th class="py-3.5 px-3 font-bold text-right text-blue-700 whitespace-nowrap">번호이동 (${carrierTitle})</th>
-                <th class="py-3.5 px-3 font-bold text-right text-emerald-700 whitespace-nowrap">기기변경 (${carrierTitle})</th>
+                ${newMode
+                  ? `<th class="py-3.5 px-3 font-bold text-right text-amber-700 whitespace-nowrap">010 신규가입 (${carrierTitle})</th>`
+                  : `<th class="py-3.5 px-3 font-bold text-right text-blue-700 whitespace-nowrap">번호이동 (${carrierTitle})</th>
+                <th class="py-3.5 px-3 font-bold text-right text-emerald-700 whitespace-nowrap">기기변경 (${carrierTitle})</th>`}
                 <th class="py-3.5 px-3 font-bold text-center whitespace-nowrap">상세견적</th>
               </tr>
             </thead>
@@ -1297,8 +1450,10 @@
                     ${item.note ? `<div class="text-xs text-slate-400 mt-0.5">${item.note}</div>` : ""}
                   </td>
                   <td class="py-3.5 px-2 text-center text-xs text-slate-600 font-semibold whitespace-nowrap">${item.carrier}</td>
-                  <td class="py-3.5 px-3 text-right">${formatPriceBadges(item.mnp, currentCarrierFilter)}</td>
-                  <td class="py-3.5 px-3 text-right">${formatPriceBadges(item.chg, currentCarrierFilter)}</td>
+                  ${newMode
+                    ? `<td class="py-3.5 px-3 text-right">${formatNewPriceBadges(item, currentCarrierFilter)}</td>`
+                    : `<td class="py-3.5 px-3 text-right">${formatPriceBadges(item.mnp, currentCarrierFilter)}</td>
+                  <td class="py-3.5 px-3 text-right">${formatPriceBadges(item.chg, currentCarrierFilter)}</td>`}
                   <td class="py-3.5 px-3 text-center whitespace-nowrap">
                     <span class="inline-block bg-blue-50 group-hover:bg-blue-600 text-blue-600 group-hover:text-white text-xs font-bold px-3 py-1.5 rounded-lg transition whitespace-nowrap">
                       조건선택 ›
@@ -1329,7 +1484,12 @@
                 </span>
               </div>
               <div class="space-y-2 bg-slate-50 rounded-xl p-3 text-xs">
-                <div class="flex items-center justify-between gap-2">
+                ${newMode
+                  ? `<div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-amber-700 shrink-0">010 신규가입</span>
+                  <div class="text-right">${formatNewPriceBadges(item, currentCarrierFilter)}</div>
+                </div>`
+                  : `<div class="flex items-center justify-between gap-2">
                   <span class="font-bold text-blue-700 shrink-0">번호이동</span>
                   <div class="text-right">${formatPriceBadges(item.mnp, currentCarrierFilter)}</div>
                 </div>
@@ -1337,7 +1497,7 @@
                 <div class="flex items-center justify-between gap-2">
                   <span class="font-bold text-emerald-700 shrink-0">기기변경</span>
                   <div class="text-right">${formatPriceBadges(item.chg, currentCarrierFilter)}</div>
-                </div>
+                </div>`}
               </div>
             </div>
           `).join("")}
@@ -1410,7 +1570,7 @@
       const item = phoneData[newIndex];
       if (!item) return;
       activeModalIndex = newIndex;
-      activeModalPlan = getDefaultPlanId(item, getPlanOptions(item, activeModalCarrier));
+      activeModalPlan = getDefaultPlanId(item, getPlanOptions(item, activeModalCarrier, activeModalType), activeModalCarrier);
       document.getElementById("pm-category").innerText = item.category;
       document.getElementById("pm-note").innerText = item.note || item.carrier;
       document.getElementById("pm-model").innerText = item.model;
@@ -1459,8 +1619,8 @@
         activeModalCarrier = availableCarriers[0];
       }
 
-      activeModalType = "MNP";
-      activeModalPlan = getDefaultPlanId(item, getPlanOptions(item, activeModalCarrier));
+      activeModalType = (currentCategory === "010신규" || String(item.category || "").indexOf("010") >= 0) ? "NEW" : "MNP";
+      activeModalPlan = getDefaultPlanId(item, getPlanOptions(item, activeModalCarrier, activeModalType), activeModalCarrier);
       initModalAddons(activeModalCarrier);
       renderModalCapacityButtons(index);
       renderPriceModalUI();
@@ -1478,7 +1638,7 @@
     function selectModalCarrier(carrier) {
       activeModalCarrier = carrier;
       const carrierItem = phoneData[activeModalIndex] || {};
-      activeModalPlan = getDefaultPlanId(carrierItem, getPlanOptions(carrierItem, carrier));
+      activeModalPlan = getDefaultPlanId(carrierItem, getPlanOptions(carrierItem, carrier, activeModalType), carrier);
       initModalAddons(carrier);
       renderPriceModalUI();
     }
@@ -1490,6 +1650,13 @@
 
     function selectModalType(type) {
       activeModalType = type;
+      const item = phoneData[activeModalIndex];
+      const opts = item ? getPlanOptions(item, activeModalCarrier, activeModalType) : null;
+      if (opts && opts.length && !opts.some(p => p.id === activeModalPlan)) {
+        // 가입유형을 바꿔 선택지가 사라질 때(예: LG 85 → 기기변경) 가장 가까운 요금제로 이동
+        if (activeModalPlan === "lg_85" && opts.some(p => p.id === "lg_95")) activeModalPlan = "lg_95";
+        else activeModalPlan = opts[0].id;
+      }
       renderPriceModalUI();
     }
 
@@ -1528,16 +1695,17 @@
                 </button>`;
       }).join("");
 
-      // 2. 가입 유형 버튼 스타일
-      const btnMnp = document.getElementById("btn-type-mnp");
-      const btnChg = document.getElementById("btn-type-chg");
-      if (activeModalType === "MNP") {
-        btnMnp.className = "py-3 px-4 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-900 font-extrabold text-xs sm:text-sm text-center transition";
-        btnChg.className = "py-3 px-4 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs sm:text-sm text-center hover:bg-slate-50 transition";
-      } else {
-        btnMnp.className = "py-3 px-4 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs sm:text-sm text-center hover:bg-slate-50 transition";
-        btnChg.className = "py-3 px-4 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 font-extrabold text-xs sm:text-sm text-center transition";
-      }
+      // 2. 가입 유형 버튼 스타일 (번호이동 / 기기변경 / 010 신규가입)
+      [
+        { id: "btn-type-mnp", key: "MNP", on: "border-blue-600 bg-blue-50 text-blue-900" },
+        { id: "btn-type-chg", key: "CHG", on: "border-emerald-600 bg-emerald-50 text-emerald-900" },
+        { id: "btn-type-new", key: "NEW", on: "border-amber-500 bg-amber-50 text-amber-900" }
+      ].forEach(b => {
+        const el = document.getElementById(b.id);
+        if (!el) return;
+        const isOn = activeModalType === b.key;
+        el.className = `py-2.5 px-1.5 rounded-xl border-2 ${isOn ? b.on + " font-extrabold" : "border-slate-200 bg-white text-slate-600 font-bold"} text-[11px] sm:text-sm text-center leading-tight transition`;
+      });
 
       // 3. 부가서비스 체크박스 리스트 렌더링 & 미체크 가산금 합산
       const addons = CARRIER_ADDONS[activeModalCarrier] || [];
@@ -1579,13 +1747,13 @@
         `;
       }).join("");
 
-      // 3-1. 기준 요금제 선택 UI (아이폰 에어+SKT 3종 / 키즈폰 2종 / 효도·학생폰 2종)
-      const planOptions = getPlanOptions(item, activeModalCarrier);
+      // 3-1. 기준 요금제 선택 UI (주력 모델 · 키즈·실속형 모델별 요금제)
+      const planOptions = getPlanOptions(item, activeModalCarrier, activeModalType);
       const planWrapEl = document.getElementById("pm-plan-select-wrap");
       const planButtonsEl = document.getElementById("pm-plan-buttons");
       if (planWrapEl && planButtonsEl) {
         if (planOptions) {
-          if (!planOptions.some(p => p.id === activeModalPlan)) activeModalPlan = planOptions[0].id;
+          if (!planOptions.some(p => p.id === activeModalPlan)) activeModalPlan = getDefaultPlanId(item, planOptions, activeModalCarrier);
           planWrapEl.classList.remove("hidden");
           planButtonsEl.className = `grid gap-2 ${planOptions.length === 3 ? "grid-cols-3" : "grid-cols-2"}`;
           planButtonsEl.innerHTML = planOptions.map(p => {
@@ -1601,14 +1769,15 @@
         }
       }
       // 4. 최종 가격 계산 (부가서비스 미가입 가산 + 요금제별 공통지원금 차액)
-      const targetRawMap = activeModalType === "MNP" ? mnpParsed : chgParsed;
-      const fallbackRaw = activeModalType === "MNP" ? item.mnp : item.chg;
+      const newParsed = getNewPriceMap(item);
+      const targetRawMap = activeModalType === "NEW" ? newParsed : (activeModalType === "MNP" ? mnpParsed : chgParsed);
+      const fallbackRaw = activeModalType === "MNP" ? item.mnp : (activeModalType === "CHG" ? item.chg : "특가 문의");
       const baseStr = targetRawMap[activeModalCarrier] || fallbackRaw;
-      const planDeltaWon = getPlanSubsidyDelta(item, activeModalCarrier, activeModalPlan, planOptions);
+      const planDeltaWon = getPlanSubsidyDelta(item, activeModalCarrier, activeModalPlan, planOptions, activeModalType);
       const calc = calculateAdjustedPrice(baseStr, extraManwon - planDeltaWon / 10000);
 
       const carrierDisplayName = activeModalCarrier === "LG" ? "LG U+" : activeModalCarrier;
-      const typeDisplayName = activeModalType === "MNP" ? "번호이동" : "기기변경";
+      const typeDisplayName = activeModalType === "MNP" ? "번호이동" : (activeModalType === "CHG" ? "기기변경" : "010 신규가입");
 
       // 4-1. 선택한 통신사의 기준 요금제·유지기간 자동 안내 (고정 요약 패널)
       const planNoteEl = document.getElementById("pm-plan-note");
@@ -1655,7 +1824,7 @@
       // 요금제 선택 안내 문구 (아이폰 에어 3종은 동일, 저가형은 상담 시 확정)
       const planHintEl = document.getElementById("pm-plan-hint");
       if (planHintEl && planOptions) {
-        const allSame = planOptions.every(p => getPlanSubsidyDelta(item, activeModalCarrier, p.id, planOptions) === 0);
+        const allSame = planOptions.every(p => getPlanSubsidyDelta(item, activeModalCarrier, p.id, planOptions, activeModalType) === 0);
         planHintEl.innerText = allSame
           ? "선택한 요금제로 개통되며 할부원금은 동일합니다"
           : "요금제에 따라 공통지원금이 달라집니다";
