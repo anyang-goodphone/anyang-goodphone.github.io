@@ -433,6 +433,75 @@
     </div>
   </section>
 
+  <!-- ★ 견적 모달: 기종 액정 속 견적 스타일 (2026.12) -->
+  <style>
+    #price-modal .pm-hero{position:relative;overflow:hidden;padding:14px 12px 10px;border-bottom:1px solid rgba(255,255,255,.08);
+      background:radial-gradient(130% 95% at 82% 2%,rgba(56,116,255,.30),transparent 62%),radial-gradient(95% 80% at 6% 96%,rgba(236,72,153,.16),transparent 62%),linear-gradient(158deg,#0b1224 0%,#0d1730 46%,#070c1a 100%)}
+    #price-modal .pm-hero-glow{position:absolute;left:-25%;right:-25%;bottom:-55%;height:75%;pointer-events:none;
+      background:radial-gradient(58% 100% at 50% 100%,rgba(37,99,235,.40),transparent 72%)}
+    #price-modal .pm-hero-stage{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:10px}
+    #price-modal .pm-device-photo{position:relative;flex:0 0 auto;width:122px;max-height:236px;object-fit:contain;transform:rotate(-8deg);opacity:.95;
+      filter:drop-shadow(0 14px 22px rgba(0,0,0,.55));-webkit-mask-image:linear-gradient(#000 80%,transparent 100%);mask-image:linear-gradient(#000 80%,transparent 100%)}
+    #price-modal .pm-device-photo.pm-no-photo{display:none}
+    #price-modal .pm-phone{position:relative;z-index:2;flex:0 0 auto;width:272px;max-width:100%;padding:7px;border-radius:38px;
+      background:linear-gradient(158deg,#4b5568 0%,#1b2233 38%,#0a0f1c 100%);border:1px solid rgba(255,255,255,.18);
+      box-shadow:0 18px 38px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 6px rgba(0,0,0,.6)}
+    #price-modal .pm-phone-body{position:relative;border-radius:32px;overflow:hidden;background:linear-gradient(180deg,#070b16,#0b1426 55%,#05080f)}
+    #price-modal .pm-key{position:absolute;background:linear-gradient(180deg,#5b6479,#2b3243);border-radius:2px;z-index:4}
+    #price-modal .pm-key-power{right:-2px;top:104px;width:2px;height:38px}
+    #price-modal .pm-key-vol{left:-2px;top:92px;width:2px;height:26px}
+    #price-modal .pm-screen{position:relative;display:flex;flex-direction:column;min-height:398px;padding:20px 14px 18px;border-radius:32px}
+    #price-modal .pm-notch{position:absolute;top:7px;left:50%;margin-left:-3px;width:6px;height:6px;border-radius:50%;background:#04060c;z-index:3;
+      box-shadow:0 0 0 1px rgba(255,255,255,.10),inset 0 0 3px rgba(120,170,255,.5)}
+    #price-modal .pm-status{display:flex;align-items:center;justify-content:space-between;padding:0 2px;font-size:8px;font-weight:800;color:rgba(226,232,240,.55)}
+    #price-modal .pm-status-icons{display:inline-flex;align-items:center;gap:3px;color:rgba(226,232,240,.75)}
+    #price-modal .pm-status-icons svg{display:block;fill:currentColor}
+    #price-modal .pm-quote{margin:auto 0;padding:6px 0 2px}
+    #price-modal .pm-quote-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+    #price-modal .pm-quote-tag{font-size:8px;font-weight:900;letter-spacing:.18em;color:#7dd3fc;opacity:.9}
+    #price-modal .pm-quote-device{max-width:64%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-size:9.5px;font-weight:800;color:rgba(255,255,255,.72)}
+    #price-modal .pm-lines{display:flex;flex-direction:column}
+    #price-modal .pm-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;font-size:11px;border-bottom:1px dashed rgba(255,255,255,.08)}
+    #price-modal .pm-line>span:first-child{color:rgba(226,232,240,.55);font-weight:700;letter-spacing:-.01em}
+    #price-modal .pm-line>span:last-child{color:#e9eef7;font-weight:800;font-variant-numeric:tabular-nums}
+    #price-modal #pm-common{color:#7dd3fc}
+    #price-modal #pm-store,#price-modal #pm-card-discount{color:#6ee7b7}
+    #price-modal .pm-final{margin-top:10px;text-align:center}
+    #price-modal .pm-final-label{font-size:8.5px;font-weight:900;letter-spacing:.2em;color:#fbbf24;opacity:.9}
+    #price-modal .pm-final-value{margin-top:3px;line-height:1}
+    #price-modal #pm-final-price{display:inline-block;font-size:34px;font-weight:900;letter-spacing:-.03em;line-height:1.05;color:#fcd34d;font-variant-numeric:tabular-nums;text-shadow:0 0 26px rgba(252,211,77,.45)}
+    #price-modal .pm-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:6px}
+    #price-modal .pm-choice{margin-top:7px;padding:4px 6px;border-radius:8px;font-size:8.5px;line-height:1.35;font-weight:800;text-align:center;color:#fcd34d;
+      background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35)}
+    #price-modal .pm-meta{margin-top:5px;font-size:9px;line-height:1.35;font-weight:700;text-align:center;color:rgba(226,232,240,.6)}
+    #price-modal .pm-meta--plan{color:rgba(191,219,254,.78)}
+    #price-modal .pm-meta--plan strong{color:#fde68a}
+    #price-modal .pm-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin-top:6px}
+    #price-modal .pm-chip{white-space:nowrap;font-size:8px;font-weight:800;padding:2px 5px;border-radius:999px;background:rgba(148,163,184,.16);color:rgba(226,232,240,.7)}
+    #price-modal .pm-chip.on{background:rgba(52,211,153,.18);color:#6ee7b7}
+    #price-modal .pm-chip.off{background:rgba(248,113,113,.16);color:#fca5a5}
+    #price-modal .pm-home{width:74px;height:3.5px;margin:10px auto 0;border-radius:999px;background:rgba(255,255,255,.35)}
+    #price-modal .pm-diff-note{position:relative;z-index:1;margin:8px 4px 0;font-size:9.5px;line-height:1.35;font-weight:700;text-align:center;color:rgba(226,232,240,.55)}
+    #price-modal #pm-phone[data-family="iphone"]{padding:6px;border-radius:44px}
+    #price-modal #pm-phone[data-family="iphone"] .pm-phone-body{border-radius:38px}
+    #price-modal #pm-phone[data-family="iphone"] .pm-screen{border-radius:38px;padding-top:26px}
+    #price-modal #pm-phone[data-family="iphone"] .pm-notch{left:50%;width:58px;height:14px;margin-left:-29px;border-radius:999px;top:8px}
+    #price-modal #pm-phone[data-family="fold"] .pm-screen::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:18px;margin-left:-9px;pointer-events:none;
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.055),transparent)}
+    #price-modal #pm-phone[data-family="flip"] .pm-screen::after{content:"";position:absolute;left:0;right:0;top:58%;height:16px;pointer-events:none;
+      background:linear-gradient(180deg,transparent,rgba(255,255,255,.055),transparent)}
+    #price-modal #pm-phone[data-family="folder"] .pm-phone-body::after{content:"";position:absolute;left:10px;right:10px;bottom:7px;height:1px;background:rgba(255,255,255,.12)}
+    @media (max-width:640px){
+      #price-modal .pm-hero{padding:12px 8px 8px}
+      #price-modal .pm-phone{width:100%;max-width:326px;border-radius:36px}
+      #price-modal .pm-screen{min-height:358px;padding:20px 13px 16px}
+      #price-modal #pm-final-price{font-size:33px}
+      #price-modal .pm-device-photo{position:absolute;right:-2%;top:-6px;width:46%;max-height:196px;transform:rotate(-10deg);opacity:.26;z-index:0;
+        -webkit-mask-image:linear-gradient(155deg,#000 42%,transparent 86%);mask-image:linear-gradient(155deg,#000 42%,transparent 86%)}
+      #price-modal .pm-phone{z-index:2;margin:0 auto}
+    }
+  </style>
+
   <!-- ★ 기종별 상세 가격 & 부가서비스 체크 시뮬레이터 모달 ★ -->
   <div id="price-modal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" onclick="closePriceModal(event)">
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
@@ -449,46 +518,60 @@
         <button type="button" onclick="closePriceModal()" class="shrink-0 text-slate-400 hover:text-white text-2xl font-bold leading-none px-1 -mt-0.5">×</button>
       </div>
 
-      <!-- ★ 가격 요약 패널: 출고가 → 총 할인 → 최종 할부원금 (본문 스크롤과 무관하게 상단 고정) -->
-      <div class="bg-gradient-to-br from-slate-900 to-blue-950 text-white px-4 pt-3 pb-2.5 sm:px-6 sm:pt-4 sm:pb-3 border-b border-white/10">
-        <div class="flex items-end justify-between gap-3">
-          <div class="min-w-0 flex-1">
-            <div class="space-y-0.5 text-[10px] sm:text-xs">
-              <div class="flex items-center justify-between gap-3">
-                <span class="font-bold text-slate-400">출고가</span>
-                <span id="pm-msrp" class="font-bold text-slate-300">확인 중</span>
-              </div>
-              <div id="pm-common-row" class="flex items-center justify-between gap-3">
-                <span class="font-bold text-slate-400">통신사 공통지원금</span>
-                <span id="pm-common" class="font-extrabold text-sky-300">-</span>
-              </div>
-              <div id="pm-store-row" class="flex items-center justify-between gap-3">
-                <span class="font-bold text-slate-400">매장 추가지원금</span>
-                <span id="pm-store" class="font-extrabold text-emerald-300">-</span>
-              </div>
-              <div id="pm-card-row" class="items-center justify-between gap-3" style="display:none">
-                <span class="font-bold text-slate-400">제휴카드 할인</span>
-                <span id="pm-card-discount" class="font-extrabold text-emerald-300">-</span>
+      <!-- ★ 가격 요약 패널: 기종 공식 제품 이미지 + 스마트폰 액정 속 견적 (본문 스크롤과 무관하게 상단 고정) -->
+      <div class="pm-hero">
+        <div class="pm-hero-glow" aria-hidden="true"></div>
+        <div class="pm-hero-stage">
+          <img id="pm-device-img" class="pm-device-photo" alt="" aria-hidden="true"
+               onerror="this.classList.add('pm-no-photo');this.style.display='none';" />
+          <div id="pm-phone" class="pm-phone" data-family="galaxy">
+            <div class="pm-phone-body">
+              <span class="pm-key pm-key-power" aria-hidden="true"></span>
+              <span class="pm-key pm-key-vol" aria-hidden="true"></span>
+              <div class="pm-screen">
+                <div class="pm-notch" aria-hidden="true"></div>
+                <div class="pm-status" aria-hidden="true">
+                  <span class="pm-status-time">9:41</span>
+                  <span class="pm-status-icons">
+                    <svg viewBox="0 0 18 11" width="11" height="7"><rect x="0" y="7" width="3" height="4" rx="1"></rect><rect x="5" y="5" width="3" height="6" rx="1"></rect><rect x="10" y="2.5" width="3" height="8.5" rx="1"></rect><rect x="15" y="0" width="3" height="11" rx="1"></rect></svg>
+                    <svg viewBox="0 0 16 12" width="10" height="8"><path d="M8 11.2 5.6 8.6a3.4 3.4 0 0 1 4.8 0L8 11.2Zm0-4.6a6.2 6.2 0 0 0-4.4 1.8L2.2 7a8.2 8.2 0 0 1 11.6 0l-1.4 1.4A6.2 6.2 0 0 0 8 6.6Zm0-3.8A10 10 0 0 0 .9 5.6L-.5 4.2a12 12 0 0 1 17 0l-1.4 1.4A10 10 0 0 0 8 2.8Z"></path></svg>
+                    <svg viewBox="0 0 22 11" width="14" height="7"><rect x="0.5" y="0.5" width="18" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".55"></rect><rect x="2" y="2" width="14" height="7" rx="2"></rect><rect x="20" y="3.4" width="1.6" height="4.2" rx=".8" fill-opacity=".55"></rect></svg>
+                  </span>
+                </div>
+                <div class="pm-quote">
+                  <div class="pm-quote-top">
+                    <span class="pm-quote-tag">견적서</span>
+                    <span id="pm-quote-device" class="pm-quote-device">갤럭시 S26</span>
+                  </div>
+                  <div class="pm-lines">
+                    <div class="pm-line"><span>출고가</span><span id="pm-msrp">확인 중</span></div>
+                    <div id="pm-common-row" class="pm-line"><span>통신사 공통지원금</span><span id="pm-common">-</span></div>
+                    <div id="pm-store-row" class="pm-line"><span>매장 추가지원금</span><span id="pm-store">-</span></div>
+                    <div id="pm-card-row" class="pm-line" style="display:none"><span>제휴카드 할인</span><span id="pm-card-discount">-</span></div>
+                  </div>
+                  <div class="pm-final">
+                    <div class="pm-final-label">최종 할부원금</div>
+                    <div class="pm-final-value"><span id="pm-final-price">16만원</span></div>
+                    <div class="pm-badges">
+                      <span id="pm-card-badge" class="bg-amber-400/20 text-amber-300 text-[10px] font-bold px-1.5 py-0.5 rounded leading-none whitespace-nowrap">카드결합 없음</span>
+                      <span id="pm-discount" class="hidden bg-emerald-400/15 text-emerald-300 border border-emerald-400/30 text-[10px] font-extrabold px-2 py-0.5 rounded-lg whitespace-nowrap">-</span>
+                    </div>
+                  </div>
+                  <div id="pm-choice-badge" class="hidden pm-choice">
+                    <!-- 선택약정 유리 안내 -->
+                  </div>
+                  <div id="pm-summary-label" class="pm-meta">SKT · 번호이동</div>
+                  <div id="pm-plan-note" class="pm-meta pm-meta--plan">
+                    <!-- JS 동적 생성 -->
+                  </div>
+                  <div id="pm-addon-chips" class="pm-chips" aria-label="부가서비스 적용 내역"></div>
+                </div>
+                <div class="pm-home" aria-hidden="true"></div>
               </div>
             </div>
-            <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
-              <span class="text-[10px] sm:text-xs font-extrabold text-amber-300">최종 할부원금</span>
-              <span id="pm-card-badge" class="bg-amber-400/20 text-amber-300 text-[10px] font-bold px-1.5 py-0.5 rounded leading-none whitespace-nowrap">카드결합 없음</span>
-              <span id="pm-discount" class="hidden bg-emerald-400/15 text-emerald-300 border border-emerald-400/30 text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded-lg whitespace-nowrap">-</span>
-            </div>
-            <div id="pm-choice-badge" class="hidden mt-1.5 rounded-lg bg-amber-400/15 border border-amber-300/40 px-2 py-1 text-[10px] sm:text-[11px] font-extrabold text-amber-200 leading-snug">
-              <!-- 선택약정 유리 안내 -->
-            </div>
-            <div id="pm-summary-label" class="mt-0.5 text-[11px] sm:text-[13px] font-extrabold text-white leading-snug">SKT · 번호이동 · 부가서비스 선택</div>
-            <div id="pm-plan-note" class="mt-0.5 text-[10px] sm:text-xs font-bold text-blue-200 leading-snug">
-              <!-- JS 동적 생성 -->
-            </div>
-          </div>
-          <div class="shrink-0 text-right">
-            <span id="pm-final-price" class="block text-[30px] sm:text-[42px] font-black text-amber-300 leading-none">16만원</span>
           </div>
         </div>
-        <p id="pm-addon-diff-note" class="mt-1.5 text-[10px] sm:text-[11px] text-slate-300 leading-snug">기본 최대 지원금 조건 적용됨</p>
+        <p id="pm-addon-diff-note" class="pm-diff-note">기본 최대 지원금 조건 적용됨</p>
       </div>
 
       <!-- 모달 본문 -->
@@ -613,7 +696,7 @@
         <div id="autopay-light-box" class="bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-2">
           <div class="text-xs sm:text-[13px] font-bold text-slate-800 leading-relaxed">
             <span class="inline-block bg-amber-600 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded mr-1 align-middle">필수</span>
-            제휴카드 할인 프로모션 가입 시 할인받으실 금액만큼 개통하신 매장에서 <span class="text-rose-600 font-extrabold">24개월 할부결제</span>가 되어야 하며, 전월 실적 달성 시 당월 할인금액이 적용됩니다. <span class="text-rose-600 font-extrabold">개통하신 매장에 카드번호와 유효기간을 알려주셔야 제휴카드 할인 프로모션이 적용됩니다.</span>
+            제휴카드 할인 프로모션 가입 시 할인받으실 금액만큼 개통하신 매장에서 <span id="autopay-light-term" class="text-rose-600 font-extrabold">24개월 할부결제</span>가 되어야 하며, 전월 실적 달성 시 당월 할인금액이 적용됩니다. <span class="text-rose-600 font-extrabold">개통하신 매장에 카드번호와 유효기간을 알려주셔야 제휴카드 할인 프로모션이 적용됩니다.</span>
           </div>
           <label class="flex items-start gap-2 cursor-pointer select-none bg-white px-2.5 py-2 rounded-xl border border-amber-200/80 hover:bg-amber-50/50 transition">
             <input type="checkbox" id="autopay-chk-light" onchange="toggleAutoPayConfirmBtn()" class="mt-0.5 w-4 h-4 accent-emerald-600 rounded shrink-0" />
@@ -643,6 +726,18 @@
           <label class="flex items-start gap-2 cursor-pointer select-none bg-white px-2.5 py-2 rounded-xl border border-amber-200/80 hover:bg-amber-50/50 transition">
             <input type="checkbox" id="autopay-chk-master" onchange="toggleAutoPayConfirmBtn()" class="mt-0.5 w-4 h-4 accent-emerald-600 rounded shrink-0" />
             <span class="text-[11px] sm:text-xs font-extrabold text-slate-800 leading-snug">마스터카드(Mastercard) 브랜드 발급 필수를 확인했습니다.</span>
+          </label>
+        </div>
+
+        <!-- 4) 36개월 전용 카드 -->
+        <div id="autopay-36-box" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3 space-y-2">
+          <div class="text-xs sm:text-[13px] font-bold text-slate-800 leading-relaxed">
+            <span class="inline-block bg-rose-600 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded mr-1 align-middle">36개월</span>
+            이 카드는 <span class="text-rose-600 font-extrabold">24개월이 아닌 36개월 할부 전용</span> 상품입니다. 표시된 할인액은 월 할인액 × 36개월 기준이며, 36개월 동안 카드 조건(전월 실적·자동이체)을 유지하셔야 합니다.
+          </div>
+          <label class="flex items-start gap-2 cursor-pointer select-none bg-white px-2.5 py-2 rounded-xl border border-amber-200/80 hover:bg-amber-50/50 transition">
+            <input type="checkbox" id="autopay-chk-36" onchange="toggleAutoPayConfirmBtn()" class="mt-0.5 w-4 h-4 accent-emerald-600 rounded shrink-0" />
+            <span class="text-[11px] sm:text-xs font-extrabold text-slate-800 leading-snug">36개월 할부 전용 상품임을 확인했습니다.</span>
           </label>
         </div>
 
@@ -1942,7 +2037,7 @@ const PRICE_DB = {
         url: "https://m.lottecard.co.kr/spa/card/cards/credit/catalog/card-detail?vtCdKndC=P15762-A15762" },
       { id: "lgu_hana_family", name: "U+Family 하나카드", only: "all", minWon: 100000, perf: "전월 30만원 이상", monthly: 24000, monthlyLabel: "월 최대 24,000원", total: 576000, autoPay: "required", extraNote: "통신요금 68,000원↑ 시",
         url: "https://m.hanacard.co.kr/MPACMM101M.web?CD_PD_SEQ=9235" },
-      { id: "lgu_woori36", name: "LG U+ X 36 우리카드", only: "all", minWon: 100000, perf: "전월 40만원 이상", monthly: 21000, total: 504000, autoPay: "required", extraNote: "36개월형", totalLabel: "24개월 환산",
+      { id: "lgu_woori36", name: "LG U+ X 36 우리카드", only: "all", minWon: 100000, perf: "전월 40만원 이상", monthly: 21000, total: 756000, months: 36, autoPay: "required", extraNote: "36개월 전용", totalLabel: "36개월 총 할인",
         url: "https://m.wooricard.com/dcmw/yh1/crd/crd01/M1CRD101S02.do?cdPrdCd=500056&canvasser=88936107" }
     ];
 
@@ -2634,6 +2729,76 @@ const PRICE_DB = {
       renderPriceModalUI();
     }
 
+    // ★ 기종별 공식 제품 이미지 (삼성 모바일프레스·삼성닷컴 / 애플 스토어 공식 제품컷, 2026-12-09)
+    const DEVICE_PHOTOS = {
+      "galaxy-s26": "../assets/phones/galaxy-s26.webp",
+      "galaxy-s26-plus": "../assets/phones/galaxy-s26-plus.webp",
+      "galaxy-s26-ultra": "../assets/phones/galaxy-s26-ultra.webp",
+      "galaxy-s26-fe": "../assets/phones/galaxy-s26-fe.webp",
+      "galaxy-s25-edge": "../assets/phones/galaxy-s25-edge.webp",
+      "galaxy-z-fold8": "../assets/phones/galaxy-z-fold8.webp",
+      "galaxy-z-fold8-ultra": "../assets/phones/galaxy-z-fold8-ultra.webp",
+      "galaxy-z-flip8": "../assets/phones/galaxy-z-flip8.webp",
+      "galaxy-wide9": "../assets/phones/galaxy-wide9.webp",
+      "galaxy-jump5": "../assets/phones/galaxy-jump5.webp",
+      "iphone-18-pro": "../assets/phones/iphone-18-pro.webp",
+      "iphone-18-pro-max": "../assets/phones/iphone-18-pro-max.webp",
+      "iphone-duo": "../assets/phones/iphone-duo.webp",
+      "iphone-air": "../assets/phones/iphone-air.webp",
+      "iphone-17": "../assets/phones/iphone-17.webp",
+      "iphone-17-pro": "../assets/phones/iphone-17-pro.webp"
+    };
+    function devicePhotoSlug(model) {
+      const m = String(model || "");
+      if (/아이폰\s*18\s*프로\s*맥스/.test(m)) return "iphone-18-pro-max";
+      if (/아이폰\s*18\s*프로/.test(m)) return "iphone-18-pro";
+      if (/아이폰\s*Duo/i.test(m)) return "iphone-duo";
+      if (/아이폰\s*17\s*프로/.test(m)) return "iphone-17-pro";
+      if (/아이폰\s*17/.test(m)) return "iphone-17";
+      if (/아이폰\s*에어/.test(m)) return "iphone-air";
+      if (/Z\s*폴드8\s*울트라/.test(m)) return "galaxy-z-fold8-ultra";
+      if (/Z\s*폴드8/.test(m)) return "galaxy-z-fold8";
+      if (/Z\s*플립8/.test(m)) return "galaxy-z-flip8";
+      if (/S26\s*울트라/.test(m)) return "galaxy-s26-ultra";
+      if (/S26\+/.test(m)) return "galaxy-s26-plus";
+      if (/S26\s*FE/.test(m)) return "galaxy-s26-fe";
+      if (/S26/.test(m)) return "galaxy-s26";
+      if (/S25\s*엣지/.test(m)) return "galaxy-s25-edge";
+      if (/Wide9/i.test(m)) return "galaxy-wide9";
+      if (/Jump5/i.test(m)) return "galaxy-jump5";
+      return "";
+    }
+    // 액정 목업 형태: 아이폰(다이나믹아일랜드) / 갤럭시 바형(펀치홀) / 폴드 / 플립 / 폴더폰
+    function deviceFamily(model) {
+      const m = String(model || "");
+      if (m.indexOf("아이폰") === 0) return "iphone";
+      if (/Z\s*폴드/.test(m)) return "fold";
+      if (/Z\s*플립/.test(m)) return "flip";
+      if (/스타일폴더|폴더폰/.test(m)) return "folder";
+      return "galaxy";
+    }
+    function applyDeviceSkin(item) {
+      const model = (item && item.model) || "";
+      const phoneEl = document.getElementById("pm-phone");
+      if (phoneEl) phoneEl.setAttribute("data-family", deviceFamily(model));
+      const nameEl = document.getElementById("pm-quote-device");
+      if (nameEl) nameEl.innerText = baseModelKey(model) || model;
+      const img = document.getElementById("pm-device-img");
+      if (!img) return;
+      const slug = devicePhotoSlug(model);
+      const src = slug ? (DEVICE_PHOTOS[slug] || "") : "";
+      if (src) {
+        if (img.getAttribute("src") !== src) img.setAttribute("src", src);
+        img.alt = (baseModelKey(model) || model) + " 공식 제품 이미지";
+        img.classList.remove("pm-no-photo");
+        img.style.display = "";
+      } else {
+        img.removeAttribute("src");
+        img.classList.add("pm-no-photo");
+        img.style.display = "none";
+      }
+    }
+
     function openPriceModal(index) {
       const item = phoneData[index];
       if (!item) return;
@@ -2730,6 +2895,7 @@ const PRICE_DB = {
         typeRowEl.classList.toggle("grid-cols-2", !showNewOption);
       }
       if (!item) return;
+      applyDeviceSkin(item);
 
       const cUpper = item.carrier.toUpperCase();
       const mnpParsed = parseCarrierPrices(item.mnp);
@@ -2871,8 +3037,28 @@ const PRICE_DB = {
         }
       }
 
+      // ★ 부가서비스는 개수(N/M) 대신 실제 이름으로 표시한다 (상담예약·조건복사에 그대로 전달)
+      const addonCheckedNames = addons.filter(a => checkedAddons[a.id]).map(a => a.name);
+      const addonUncheckedNames = addons.filter(a => !checkedAddons[a.id]).map(a => a.name);
+      const addonSummary = !addons.length
+        ? "필수 부가 없음"
+        : (addonUncheckedNames.length === 0
+            ? "적용: " + addonCheckedNames.join(", ")
+            : (addonCheckedNames.length === 0
+                ? "모두 미적용 (" + addonUncheckedNames.join(", ") + ")"
+                : "적용: " + addonCheckedNames.join(", ") + " / 미적용: " + addonUncheckedNames.join(", ")));
+
       document.getElementById("pm-summary-label").innerText =
-        `${carrierDisplayName} · ${typeDisplayName} · 부가서비스 ${checkedCount}/${addons.length} 적용`;
+        `${carrierDisplayName} · ${typeDisplayName}`;
+
+      // 액정 안 부가서비스 칩: 가입(✓) / 미가입(✕)을 이름으로 표시
+      const chipsEl = document.getElementById("pm-addon-chips");
+      if (chipsEl) {
+        const shortAddonName = (n) => String(n).replace(/\([^)]*\)/g, "").replace(/\s+/g, " ").trim();
+        chipsEl.innerHTML = addons.length
+          ? addons.map(a => `<span class="pm-chip ${checkedAddons[a.id] ? "on" : "off"}">${checkedAddons[a.id] ? "✓" : "✕"} ${shortAddonName(a.name)}</span>`).join("")
+          : `<span class="pm-chip">필수 부가 없음</span>`;
+      }
 
       // 4-2. 출고가 → 통신사 공시지원금 → 매장 추가지원금 → 최종 할부원금 (PRICE_DB 단일 계산)
       const msrpEl = document.getElementById("pm-msrp");
@@ -3046,7 +3232,6 @@ const PRICE_DB = {
         const bp2 = CARRIER_BASE_PLANS[activeModalCarrier];
         return bp2 ? carrierDisplayName + " " + bp2.name + (bp2.price ? " (" + bp2.price + ")" : "") : carrierDisplayName;
       })();
-      const addonUncheckedNames = addons.filter(a => !checkedAddons[a.id]).map(a => a.name);
       lastQuote = {
         site: SITE_LABEL,
         model: item.model,
@@ -3054,8 +3239,8 @@ const PRICE_DB = {
         type: typeDisplayName,
         subsidy: isChoice ? "선택약정 25% 할인" : "통신사 공통지원금",
         plan: quotePlanLabel,
-        addons: checkedCount + "/" + addons.length + " 적용" + (addonUncheckedNames.length ? " (미적용: " + addonUncheckedNames.join(", ") + ")" : ""),
-        card: selectedCard ? selectedCard.name + " (24개월 -" + wonToManText(selectedCard.total) + ")" : "미선택",
+        addons: addonSummary,
+        card: selectedCard ? selectedCard.name + " (" + (Number(selectedCard.months) === 36 ? "36개월" : "24개월") + " -" + wonToManText(selectedCard.total) + ")" : "미선택",
         finalPrice: displayFinalText,
         finalWon: displayFinalWon
       };
@@ -3088,11 +3273,13 @@ const PRICE_DB = {
     let pendingAutoPayCardId = null;
     let pendingAutoPayNeedReq = false;
     let pendingAutoPayNeedMaster = false;
+    let pendingAutoPayNeed36 = false;
 
     function openAutoPayModal(card) {
       pendingAutoPayCardId = card.id;
       pendingAutoPayNeedReq = card.autoPay === "required";
       pendingAutoPayNeedMaster = card.network === "Master";
+      pendingAutoPayNeed36 = Number(card.months) === 36;
 
       const titleEl = document.getElementById("autopay-modal-title");
       if (titleEl) titleEl.textContent = "⚠️ 제휴카드 할인 필수 안내";
@@ -3103,6 +3290,10 @@ const PRICE_DB = {
       if (reqBox) reqBox.classList.toggle("hidden", !pendingAutoPayNeedReq);
       const masterBox = document.getElementById("autopay-master-box");
       if (masterBox) masterBox.classList.toggle("hidden", !pendingAutoPayNeedMaster);
+      const box36 = document.getElementById("autopay-36-box");
+      if (box36) box36.classList.toggle("hidden", !pendingAutoPayNeed36);
+      const lightTermEl = document.getElementById("autopay-light-term");
+      if (lightTermEl) lightTermEl.textContent = pendingAutoPayNeed36 ? "36개월 할부결제" : "24개월 할부결제";
 
       const noteEl = document.getElementById("autopay-card-note");
       if (noteEl) {
@@ -3118,9 +3309,11 @@ const PRICE_DB = {
       const chkLight = document.getElementById("autopay-chk-light");
       const chkReq = document.getElementById("autopay-chk-req");
       const chkMaster = document.getElementById("autopay-chk-master");
+      const chk36 = document.getElementById("autopay-chk-36");
       if (chkLight) chkLight.checked = false;
       if (chkReq) chkReq.checked = false;
       if (chkMaster) chkMaster.checked = false;
+      if (chk36) chk36.checked = false;
 
       toggleAutoPayConfirmBtn();
       const modal = document.getElementById("autopay-modal");
@@ -3131,9 +3324,11 @@ const PRICE_DB = {
       const chkLight = document.getElementById("autopay-chk-light");
       const chkReq = document.getElementById("autopay-chk-req");
       const chkMaster = document.getElementById("autopay-chk-master");
+      const chk36 = document.getElementById("autopay-chk-36");
       if (!chkLight || !chkLight.checked) return false;
       if (pendingAutoPayNeedReq && (!chkReq || !chkReq.checked)) return false;
       if (pendingAutoPayNeedMaster && (!chkMaster || !chkMaster.checked)) return false;
+      if (pendingAutoPayNeed36 && (!chk36 || !chk36.checked)) return false;
       return true;
     }
 
@@ -3147,6 +3342,7 @@ const PRICE_DB = {
       pendingAutoPayCardId = null;
       pendingAutoPayNeedReq = false;
       pendingAutoPayNeedMaster = false;
+      pendingAutoPayNeed36 = false;
       const modal = document.getElementById("autopay-modal");
       if (modal) { modal.classList.add("hidden"); modal.classList.remove("flex"); }
     }
@@ -3157,6 +3353,7 @@ const PRICE_DB = {
       pendingAutoPayCardId = null;
       pendingAutoPayNeedReq = false;
       pendingAutoPayNeedMaster = false;
+      pendingAutoPayNeed36 = false;
       const modal = document.getElementById("autopay-modal");
       if (modal) { modal.classList.add("hidden"); modal.classList.remove("flex"); }
       renderPriceModalUI();
@@ -3204,6 +3401,10 @@ const PRICE_DB = {
 
     function sortPartnerCards(cards) {
       return (cards || []).slice().sort(function (a, b) {
+        // ★ 36개월 전용 카드는 24개월 카드와 섞지 않고 항상 목록 맨 아래로
+        const ga = (Number(a.months) === 36) ? 1 : 0;
+        const gb = (Number(b.months) === 36) ? 1 : 0;
+        if (ga !== gb) return ga - gb;
         const sa = cardMinSpendMan(a);
         const sb = cardMinSpendMan(b);
         if (sa !== sb) return sa - sb;
@@ -3265,6 +3466,9 @@ const PRICE_DB = {
         const cardImgSrc = c.img || ("../assets/cards/" + c.id + ".jpg");
         const cardImgAlt = String(c.name).replace(/&/g, "&amp;") + " 카드 디자인";
         const onlyLabel = c.only === "samsung" ? "삼성(갤럭시) 전용" : (c.only === "iphone" ? "아이폰 전용" : "");
+        const termLabel = Number(c.months) === 36
+          ? `<span class="inline-block bg-rose-600 text-white text-[9px] sm:text-[10px] font-extrabold px-1.5 py-0.5 rounded leading-none">36개월 전용</span>`
+          : "";
         const chips = [
           chip((c.totalLabel || "24개월") + " -" + wonToManText(c.total), "bg-rose-50 text-rose-600 border border-rose-100"),
           chip("최소 할부 " + minMan + "만원", "bg-slate-100 text-slate-600"),
@@ -3290,6 +3494,7 @@ const PRICE_DB = {
               <span class="text-xs sm:text-[13px] font-extrabold text-slate-900 leading-snug">${String(c.name).replace(/&/g, "&amp;")}</span>
               ${c.sub ? `<span class="text-[10px] font-bold text-slate-500">${c.sub}</span>` : ""}
               ${onlyLabel ? `<span class="inline-block bg-blue-600 text-white text-[9px] sm:text-[10px] font-extrabold px-1.5 py-0.5 rounded leading-none">${onlyLabel}</span>` : ""}
+              ${termLabel}
             </div>
             <div class="text-[10px] sm:text-[11px] font-bold text-slate-600 mt-0.5">${c.perf} · ${c.monthlyLabel || "월 " + formatWon(c.monthly)}${c.cashback ? " 캐시백" : ""}</div>
             <div class="mt-1 flex flex-wrap items-center gap-1">${chips}</div>
@@ -3322,7 +3527,7 @@ const PRICE_DB = {
         "· 기종: " + q.model,
         "· 통신사 / 가입유형: " + q.carrier + " / " + q.type,
         "· 지원방식 / 요금제: " + q.subsidy + " / " + q.plan,
-        "· 부가서비스: " + q.addons,
+        "· 부가서비스 " + q.addons,
         "· 제휴카드: " + q.card,
         "· 최종 할부원금: " + q.finalPrice
       ].join("\n");
