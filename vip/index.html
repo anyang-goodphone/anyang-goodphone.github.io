@@ -1187,14 +1187,31 @@
       return { SKT: getNewPriceRaw(item, "SKT"), KT: getNewPriceRaw(item, "KT"), LG: getNewPriceRaw(item, "LG") };
     }
 
-    function formatNewPriceBadges(item, carrierFilter) {
-      const m = getNewPriceMap(item);
+    function formatNewPriceBadges(item, carrierFilter) {      const m = getNewPriceMap(item);
       const parts = [];
       if (m.SKT) parts.push(`SK ${m.SKT}`);
       if (m.KT) parts.push(`KT ${m.KT}`);
       if (m.LG) parts.push(`LG ${m.LG}`);
       if (!parts.length) return `<span class="text-xs text-slate-400">특가 문의</span>`;
       return formatPriceBadges(parts.join(" / "), carrierFilter);
+    }
+
+    // ★ 해당 모델이 선택한 통신사를 실제로 취급하는지 판단
+    //   ("SKT 전용"이 KT 필터에 걸리는 문제 방지 — 통신사 토큰 단위로 비교)
+    function itemCarrierTokens(item) {
+      return String((item && item.carrier) || "")
+        .toUpperCase()
+        .split(/[^A-Z]+/)
+        .filter(Boolean);
+    }
+
+    function itemSupportsCarrier(item, carrier) {
+      if (!item) return false;
+      if (itemCarrierTokens(item).indexOf(carrier) >= 0) return true;
+      if (parseCarrierPrices(item.mnp)[carrier]) return true;
+      if (parseCarrierPrices(item.chg)[carrier]) return true;
+      if (getNewPriceRaw(item, carrier)) return true;
+      return false;
     }
 
     // 1. 시세표 구글 시트 콜백
@@ -1388,17 +1405,7 @@
           const matchKey = !keyword || item.model.toLowerCase().includes(keyword) || String(item.note || "").toLowerCase().includes(keyword);
           if (!matchCat || !matchKey) return false;
 
-          if (currentCarrierFilter !== "ALL") {
-            const cText = item.carrier.toUpperCase();
-            const mnpP = parseCarrierPrices(item.mnp);
-            const chgP = parseCarrierPrices(item.chg);
-            const supportsCarrier =
-              cText.includes(currentCarrierFilter) ||
-              (currentCarrierFilter === "LG" && cText.includes("LG")) ||
-              Boolean(mnpP[currentCarrierFilter]) ||
-              Boolean(chgP[currentCarrierFilter]);
-            if (!supportsCarrier) return false;
-          }
+          if (currentCarrierFilter !== "ALL" && !itemSupportsCarrier(item, currentCarrierFilter)) return false;
           return true;
         });
 
@@ -1585,7 +1592,7 @@
       const mnpParsed = parseCarrierPrices(item.mnp);
       const chgParsed = parseCarrierPrices(item.chg);
       ["SKT", "KT", "LG"].forEach(c => {
-        if (cUpper.includes(c) || mnpParsed[c] || chgParsed[c]) availableCarriers.push(c);
+        if (itemSupportsCarrier(item, c)) availableCarriers.push(c);
       });
       if (availableCarriers.length === 0) availableCarriers.push("SKT", "KT", "LG");
       if (!availableCarriers.includes(activeModalCarrier)) {
@@ -1612,7 +1619,7 @@
       const chgParsed = parseCarrierPrices(item.chg);
 
       ["SKT", "KT", "LG"].forEach(c => {
-        if (cUpper.includes(c) || mnpParsed[c] || chgParsed[c]) {
+        if (itemSupportsCarrier(item, c)) {
           availableCarriers.push(c);
         }
       });
@@ -1682,7 +1689,7 @@
       // 1. 통신사 선택 버튼 렌더링
       const selectorEl = document.getElementById("pm-carrier-selector");
       selectorEl.innerHTML = ["SKT", "KT", "LG"].map(c => {
-        const isSupported = cUpper.includes(c) || mnpParsed[c] || chgParsed[c];
+        const isSupported = itemSupportsCarrier(item, c);
         const isSelected = activeModalCarrier === c;
         const label = c === "LG" ? "LG U+" : c;
 
