@@ -270,7 +270,6 @@ body.tx .hero h1 .hl{
   display:inline-block; padding:.01em .16em .05em; margin:0 -.02em;
   border-radius:.12em;
   background:linear-gradient(96deg,#FFC629 0%,#FFDA78 55%,#FFC629 100%);
-  box-shadow:0 .08em .3em -.1em rgba(255,198,41,.45);
 }
 .hero h1 .gold{ color:var(--sun); }
 .hero p.lead{ font-size:clamp(.9rem,1.3vw,1.0625rem); line-height:1.78; color:#CBD5EA; max-width:33rem; }
