@@ -87,6 +87,10 @@ body.tx::before{
 ::selection{ background:rgba(255,198,41,.55); color:#0B1633; }
 
 body.tx h1,body.tx h2,body.tx h3,body.tx h4{ letter-spacing:-.028em; color:var(--ink); }
+/* 어두운 배경 위 제목은 흰색 유지 */
+body.tx .text-white h1,body.tx .text-white h2,body.tx .text-white h3,body.tx .text-white h4,
+body.tx .text-white .text-white h3{ color:#fff; }
+body.tx #price-modal h3,body.tx #walkin-modal h3,body.tx #tip-modal h3{ color:inherit; }
 body.tx table,body.tx .num{ font-variant-numeric:tabular-nums; }
 
 /* ---------- 공통 레이아웃 ---------- */
