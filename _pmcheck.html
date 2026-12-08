@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>PM mobile check</title>
+<style>
+  body{margin:0;background:#111827;font-family:sans-serif;display:flex;gap:16px;padding:12px;align-items:flex-start}
+  .col{display:flex;flex-direction:column;gap:6px}
+  .lbl{color:#e5e7eb;font-size:12px;font-weight:700}
+  iframe{border:1px solid #374151;background:#fff}
+</style></head>
+<body>
+  <div class="col"><div class="lbl">390 x 844</div><iframe id="a" src="index.html" width="390" height="844"></iframe></div>
+  <div class="col"><div class="lbl">360 x 740</div><iframe id="b" src="index.html" width="360" height="740"></iframe></div>
+  <script>
+    function openIn(fr, idx){
+      try{
+        var w = fr.contentWindow, d = fr.contentDocument;
+        if (!w || !w.openPriceModal) return;
+        w.openPriceModal(idx);
+      }catch(e){}
+    }
+    ['a','b'].forEach(function(id){
+      var fr = document.getElementById(id);
+      fr.addEventListener('load', function(){
+        setTimeout(function(){ openIn(fr, 0); }, 1200);
+      });
+    });
+  </script>
+</body></html>
