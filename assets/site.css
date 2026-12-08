@@ -75,7 +75,7 @@ body.tx::before{
   content:"";
   position:fixed; inset:0;
   pointer-events:none;
-  z-index:0;
+  z-index:-1;
   background-image:
     linear-gradient(to right, rgba(11,22,51,.045) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(11,22,51,.045) 1px, transparent 1px);
@@ -83,7 +83,6 @@ body.tx::before{
   -webkit-mask-image:radial-gradient(120% 90% at 50% 0%, #000 0%, rgba(0,0,0,.45) 38%, transparent 78%);
           mask-image:radial-gradient(120% 90% at 50% 0%, #000 0%, rgba(0,0,0,.45) 38%, transparent 78%);
 }
-body.tx > *{ position:relative; z-index:1; }
 
 ::selection{ background:rgba(255,198,41,.55); color:#0B1633; }
 
@@ -262,11 +261,11 @@ body.tx .hero h1{
   margin:.9rem 0 .85rem; font-size:clamp(1.95rem,4.6vw,3.35rem); line-height:1.16;
   font-weight:880; letter-spacing:-.045em; color:#fff;
 }
-body.tx .hero h1 .hl{ position:relative; color:#fff; white-space:nowrap; }
+body.tx .hero h1 .hl{ position:relative; color:#0B1633; white-space:nowrap; }
 body.tx .hero h1 .hl::after{
-  content:""; position:absolute; left:-.06em; right:-.06em; bottom:.1em; height:.36em; z-index:-1;
-  border-radius:.12em;
-  background:linear-gradient(90deg, rgba(255,198,41,.92), rgba(255,198,41,.55));
+  content:""; position:absolute; left:-.1em; right:-.1em; bottom:.04em; height:.42em; z-index:-1;
+  border-radius:.1em;
+  background:linear-gradient(90deg, rgba(255,198,41,.98), rgba(255,214,99,.9));
   transform:skewX(-8deg);
 }
 .hero h1 .gold{ color:var(--sun); }
@@ -433,13 +432,13 @@ body.tx .price-table td{ border-color:#EEF1F8 !important; }
 .price-chip .cp-tag{ font-size:.625rem; font-weight:800; opacity:.7; }
 .cap-chip{
   display:inline-flex; align-items:center; justify-content:center;
-  min-width:2.1rem; padding:.14rem .38rem; border-radius:6px;
-  font-size:.625rem; font-weight:800; letter-spacing:.01em;
+  min-width:1.9rem; padding:.1rem .34rem; border-radius:6px;
+  font-size:.5625rem; font-weight:800; letter-spacing:.01em; line-height:1.35;
   background:#EFF3FD; color:var(--brand); border:1px solid #DDE5F8;
 }
 button.cap-chip{ cursor:pointer; transition:.15s ease; }
 button.cap-chip:hover{ background:#E2EAFC; }
-button.cap-chip.is-active{ background:linear-gradient(135deg,#1B3E9E,#12295F); color:#fff; border-color:transparent; box-shadow:0 6px 12px -8px rgba(27,62,158,.9); }
+button.cap-chip.is-active{ background:linear-gradient(135deg,#1B3E9E,#12295F); color:#fff; border-color:transparent; box-shadow:0 0 0 1px rgba(27,62,158,.18); }
 .disc-badge{
   display:inline-flex; align-items:center; gap:.15rem;
   padding:.1rem .34rem; border-radius:5px;
