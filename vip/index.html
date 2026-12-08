@@ -4185,12 +4185,18 @@ const PRICE_DB = {
     })();
   </script>
 
-  <!-- ★ VIP 지인 전용몰 첫 접속 안내 팝업 -->
-  <div id="vip-gate-modal" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+  <!-- ★ VIP 지인 전용몰 입장 게이트 -->
+  <div id="vip-gate-modal" class="fixed inset-0 z-[90] hidden flex-col items-center justify-center p-4 bg-gradient-to-br from-[#120d06] via-[#1f160a] to-[#0b0804]">
+    <div class="text-center mb-5">
+      <div class="inline-flex items-center gap-2 bg-amber-400/15 border border-amber-400/35 text-amber-300 text-xs font-extrabold px-3.5 py-1.5 rounded-full mb-2">
+        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+        VIP 지인 전용 비공개 몰
+      </div>
+      <h2 class="text-white text-xl sm:text-2xl font-extrabold tracking-tight">우리동네 착한휴대폰</h2>
+    </div>
     <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden border border-amber-200">
-      <div class="px-5 py-4 bg-gradient-to-r from-[#1f160a] to-[#3a2811] text-white">
-        <span class="inline-block bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[10px] font-extrabold px-2 py-0.5 rounded-full mb-1.5">VIP 지인 전용</span>
-        <h3 class="text-lg sm:text-xl font-extrabold leading-snug">우리동네 착한휴대폰 VIP 지인몰 안내</h3>
+      <div class="px-5 py-4 bg-gradient-to-r from-[#24190c] to-[#3d2a12] text-white">
+        <h3 class="text-base sm:text-lg font-extrabold leading-snug">입장 전 꼭 확인해 주세요</h3>
       </div>
       <div class="p-5 space-y-4">
         <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2">
@@ -4207,7 +4213,7 @@ const PRICE_DB = {
         </label>
         <button type="button" id="vip-gate-btn" disabled onclick="acceptVipGate()"
           class="w-full py-3.5 rounded-2xl font-extrabold text-sm transition bg-slate-200 text-slate-400 cursor-not-allowed">
-          확인하고 입장하기
+          확인하고 사이트 입장하기
         </button>
       </div>
     </div>
