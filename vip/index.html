@@ -171,7 +171,7 @@
             <span class="shrink-0 text-[10px] font-black text-white bg-pink-600 px-1.5 py-1 rounded-md leading-none">LG U+</span>
             <span class="min-w-0">
               <span class="block text-xs md:text-sm font-extrabold text-slate-900 truncate leading-tight">플러스플랜115</span>
-              <span class="block text-[10px] md:text-[11px] font-bold text-pink-700/80 truncate leading-tight">요금제</span>
+              <span class="block text-[10px] md:text-[11px] font-bold text-pink-700/80 truncate leading-tight">티빙 / 데일리</span>
             </span>
           </div>
           <span class="shrink-0 text-[11px] md:text-xs font-extrabold text-pink-700 whitespace-nowrap">월 115,000원</span>
@@ -224,7 +224,7 @@
     <div class="mt-4 bg-blue-50 border border-blue-100 rounded-xl p-4 text-xs md:text-sm text-blue-900 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
       <div>
         ※ 표기된 시세는 <strong>제휴카드 결합 조건이 전혀 없는 순수 현금/할부원금</strong> 기준입니다.<br />
-        ※ 기준 요금제: <strong>SKT 베스트109 요금제(월 109,000원) · KT 초이스110 요금제(폰케어·유튜브 프리미엄 중 선택, 월 110,000원) · LG U+ 플러스플랜115 요금제(월 115,000원)</strong> — 6개월(183일) 유지 기준이며, 효도·학생·키즈폰은 각 모델에 표기된 실속 요금제 기준입니다.<br />
+        ※ 기준 요금제: <strong>SKT 베스트109 요금제(월 109,000원) · KT 초이스110 요금제(폰케어·유튜브 프리미엄 중 선택, 월 110,000원) · LG U+ 플러스플랜115 요금제(티빙·데일리 중 선택, 월 115,000원)</strong> — 6개월(183일) 유지 기준이며, 효도·학생·키즈폰은 각 모델에 표기된 실속 요금제 기준입니다.<br />
         ※ 기종을 클릭하시면 <strong>통신사별 상세 비교 및 부가서비스 선택/미선택 시 변동 금액</strong>을 바로 계산해 보실 수 있습니다.
       </div>
       <a href="tel:0507-1355-8088" class="shrink-0 bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-lg text-xs md:text-sm transition">
@@ -638,6 +638,13 @@
         return [
           { id: "kt_care", label: "초이스110 폰케어", price: "월 110,000원" },
           { id: "kt_yt", label: "초이스110 유튜브 프리미엄", price: "월 110,000원" }
+        ];
+      }
+      // LG U+ 105요금제 이상은 티빙·데일리 중 선택 (할부원금 동일)
+      if (carrier === "LG") {
+        return [
+          { id: "lg_tving", label: "플러스플랜115 티빙", price: "월 115,000원" },
+          { id: "lg_daily", label: "플러스플랜115 데일리", price: "월 115,000원" }
         ];
       }
       return null;
