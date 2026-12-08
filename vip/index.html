@@ -377,9 +377,6 @@
             <p id="pm-card-notice" class="text-[10px] sm:text-[11px] leading-snug font-bold text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2">카드 신규 발급 조건(최근 6개월 이내 해당 카드사 이용 이력이 없는 최초 신규 대상, 개통일 포함 14일 이내 등록 필수)</p>
             <p id="pm-card-savedream" class="hidden mt-1.5 text-[10px] sm:text-[11px] leading-snug font-extrabold text-blue-800 bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-2">KT 제휴카드는 <a href="https://savedream.co.kr" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2">아껴드림(https://savedream.co.kr)</a>을 통해 신청해 주세요</p>
             <div id="pm-card-list" class="mt-2 space-y-2"></div>
-            <div id="pm-card-empty" class="hidden mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-3 text-[11px] sm:text-xs font-bold text-amber-900 leading-snug">
-              LG U+ 제휴카드 정보는 준비 중입니다. 매장 상담 시 맞춤 안내해 드립니다.
-            </div>
           </div>
         </div>
       </div>
@@ -1514,6 +1511,30 @@ const PRICE_DB = {
       { id: "kt_samsung_s", name: "KT 할부 S 삼성카드", only: "all", minWon: 100000, perf: "전월 40만원 이상", monthly: 22000, total: 528000, autoPay: "none", url: KT_SAVEDREAM_URL }
     ];
 
+    // ★ LG U+ 제휴카드 10종 (2026년 12월 기준, 최저 전월실적 × 24개월)
+    const LGU_PARTNER_CARDS = [
+      { id: "lgu_kb", name: "LGU+ 라이트할부 II KB국민카드", only: "all", minWon: 50000, perf: "전월 30만원 이상", monthly: 25000, total: 600000, autoPay: "none",
+        url: "https://m.kbcard.com/CRD/DVIEW/MCAMCXHIACRC0002?mainCC=b&allianceCode=09329&solicitorcode=7029329000" },
+      { id: "lgu_samsung_light", name: "U+ 라이트 삼성카드", only: "all", minWon: 100000, perf: "전월 40만원 이상", monthly: 22000, total: 528000, autoPay: "none",
+        url: "https://www.samsungcard.com/home/card/cardinfo/PGHPPCCCardCardinfoDetails001?code=AAP1893" },
+      { id: "lgu_samsung", name: "LG U+ 삼성카드", only: "all", minWon: 100000, perf: "전월 30만원 이상", monthly: 20000, total: 480000, autoPay: "required",
+        url: "https://www.samsungcard.com/home/card/cardinfo/PGHPPCCCardCardinfoDetails001?code=AAP1663&alncmpC=QKQRCD&affcode=QKQRCD&webViewFirstPage=true" },
+      { id: "lgu_hyundai", name: "현대카드 M Edition3", sub: "(통신할인형 2.0)", only: "all", minWon: 50000, perf: "전월 50만원 이상", monthly: 29000, total: 696000, autoPay: "required", extraNote: "전월 2건 이상",
+        url: "https://card.hyundaicard.com/EVENT?id=LGUAPGG&agentCode=L600100000000&eventCode=KTT6S&pmotDtlCn=LGUAPGG&pmotClasCd=C0&tmYn=N&seprStagCd=X2" },
+      { id: "lgu_shinhan_plus", name: "LG U+ 스마트플랜 Plus 신한카드", only: "all", minWon: 50000, perf: "전월 30만원 이상", monthly: 22000, total: 528000, autoPay: "required", network: "Master", cashback: true,
+        url: "https://www.shinhancard.com/pconts/html/card/apply/credit/1196321_2207.html" },
+      { id: "lgu_shinhan_bora", name: "LG U+ Bora 신한카드 BigPlus", only: "all", minWon: 50000, perf: "전월 40만원 이상", monthly: 22000, total: 528000, autoPay: "required", network: "Master", cashback: true,
+        url: "https://www.shinhancard.com/pconts/html/card/apply/credit/1202226_2207.html" },
+      { id: "lgu_lotte_loca", name: "LG U+ x LOCA 롯데카드", only: "all", minWon: 50000, perf: "전월 30만원 이상", monthly: 21000, total: 504000, autoPay: "required",
+        url: "https://m.lottecard.co.kr/spa/card/booth?bId=92276&vtCdKndC=P14073-A14073" },
+      { id: "lgu_lotte_loca_light", name: "LG U+ x LOCA 라이트할부 롯데카드", only: "all", minWon: 100000, perf: "전월 50만원 이상", monthly: 34000, total: 816000, autoPay: "none",
+        url: "https://m.lottecard.co.kr/spa/card/cards/credit/catalog/card-detail?vtCdKndC=P15762-A15762" },
+      { id: "lgu_hana_family", name: "U+Family 하나카드", only: "all", minWon: 100000, perf: "전월 30만원 이상", monthly: 24000, monthlyLabel: "월 최대 24,000원", total: 576000, autoPay: "required", extraNote: "통신요금 68,000원↑ 시",
+        url: "https://m.hanacard.co.kr/MPACMM101M.web?CD_PD_SEQ=9235" },
+      { id: "lgu_woori36", name: "LG U+ X 36 우리카드", only: "all", minWon: 100000, perf: "전월 40만원 이상", monthly: 21000, total: 504000, autoPay: "required", extraNote: "36개월형", totalLabel: "24개월 환산",
+        url: "https://m.wooricard.com/dcmw/yh1/crd/crd01/M1CRD101S02.do?cdPrdCd=500056&canvasser=88936107" }
+    ];
+
     let currentCategory = "전체";
     let currentCarrierFilter = "ALL"; // ALL, SKT, KT, LG
     let currentTipCategory = "전체";
@@ -2530,18 +2551,18 @@ const PRICE_DB = {
               </span>`;
     }
 
-    // 통신사별 제휴카드 목록 (LG U+는 null → 준비 중 안내)
+    // 통신사별 제휴카드 목록 (SKT 10종 · KT 8종 · LG U+ 10종)
     function partnerCardsForCarrier(carrier) {
       if (carrier === "SKT") return SKT_PARTNER_CARDS;
       if (carrier === "KT") return KT_PARTNER_CARDS;
+      if (carrier === "LG") return LGU_PARTNER_CARDS;
       return null;
     }
 
-    // 제휴카드 목록 렌더링 — 통신사별 카드만 노출, LG U+는 준비 중 안내
+    // 제휴카드 목록 렌더링 — 선택한 통신사의 카드만 노출
     function renderPartnerCardList(item, baseFinalWon) {
       const listEl = document.getElementById("pm-card-list");
       if (!listEl) return;
-      const emptyEl = document.getElementById("pm-card-empty");
       const noticeEl = document.getElementById("pm-card-notice");
       const savedreamEl = document.getElementById("pm-card-savedream");
       const appliedEl = document.getElementById("pm-card-applied-badge");
@@ -2550,11 +2571,11 @@ const PRICE_DB = {
       const hasCards = !!cards;
       if (noticeEl) noticeEl.classList.toggle("hidden", !hasCards);
       if (savedreamEl) savedreamEl.classList.toggle("hidden", activeModalCarrier !== "KT");
-      if (emptyEl) emptyEl.classList.toggle("hidden", hasCards);
       if (subtitleEl) {
+        const carrierLabel = activeModalCarrier === "LG" ? "LG U+" : activeModalCarrier;
         subtitleEl.innerText = hasCards
-          ? (activeModalCarrier === "KT" ? "KT 제휴카드 " + cards.length + "종" : "SKT 제휴카드 " + cards.length + "종") + " · 2026년 12월 행사 기준"
-          : "LG U+ 제휴카드 · 준비 중";
+          ? carrierLabel + " 제휴카드 " + cards.length + "종 · 2026년 12월 행사 기준"
+          : "제휴카드 정보 준비 중";
       }
       if (!hasCards) {
         if (appliedEl) appliedEl.classList.add("hidden");
@@ -2586,7 +2607,7 @@ const PRICE_DB = {
         const minMan = Math.round(c.minWon / 10000);
         const onlyLabel = c.only === "samsung" ? "삼성(갤럭시) 전용" : (c.only === "iphone" ? "아이폰 전용" : "");
         const chips = [
-          chip("24개월 -" + wonToManText(c.total), "bg-rose-50 text-rose-600 border border-rose-100"),
+          chip((c.totalLabel || "24개월") + " -" + wonToManText(c.total), "bg-rose-50 text-rose-600 border border-rose-100"),
           chip("최소 할부 " + minMan + "만원", "bg-slate-100 text-slate-600"),
           c.autoPay === "required"
             ? chip("자동이체 필수" + (c.autoPayNote ? "(" + c.autoPayNote + ")" : ""), "bg-amber-50 text-amber-700 border border-amber-200")
@@ -2611,7 +2632,7 @@ const PRICE_DB = {
               ${c.sub ? `<span class="text-[10px] font-bold text-slate-500">${c.sub}</span>` : ""}
               ${onlyLabel ? `<span class="inline-block bg-blue-600 text-white text-[9px] sm:text-[10px] font-extrabold px-1.5 py-0.5 rounded leading-none">${onlyLabel}</span>` : ""}
             </div>
-            <div class="text-[10px] sm:text-[11px] font-bold text-slate-600 mt-0.5">${c.perf} · 월 ${formatWon(c.monthly)}${c.cashback ? " 캐시백" : ""}</div>
+            <div class="text-[10px] sm:text-[11px] font-bold text-slate-600 mt-0.5">${c.perf} · ${c.monthlyLabel || "월 " + formatWon(c.monthly)}${c.cashback ? " 캐시백" : ""}</div>
             <div class="mt-1 flex flex-wrap items-center gap-1">${chips}</div>
             ${noteText ? `<div class="mt-1 text-[10px] sm:text-[11px] font-extrabold ${disabled ? "text-rose-600" : "text-slate-500"}">${noteText}</div>` : ""}
             <a href="${c.url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
