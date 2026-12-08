@@ -10,17 +10,20 @@
   <div class="col"><div class="lbl">390 x 844</div><iframe id="a" src="index.html" width="390" height="844"></iframe></div>
   <div class="col"><div class="lbl">360 x 740</div><iframe id="b" src="index.html" width="360" height="740"></iframe></div>
   <script>
-    function openIn(fr, idx){
-      try{
-        var w = fr.contentWindow, d = fr.contentDocument;
-        if (!w || !w.openPriceModal) return;
-        w.openPriceModal(idx);
-      }catch(e){}
-    }
+    var q = new URLSearchParams(location.search).get('m') || '';
     ['a','b'].forEach(function(id){
       var fr = document.getElementById(id);
       fr.addEventListener('load', function(){
-        setTimeout(function(){ openIn(fr, 0); }, 1200);
+        setTimeout(function(){
+          try{
+            var d = fr.contentDocument;
+            var rows = [].slice.call(d.querySelectorAll('[onclick^="openPriceModal"]'));
+            var el = q ? rows.filter(function(e){ return e.textContent.indexOf(q) > -1; })[0] : rows[0];
+            if (!el) return;
+            var m = /openPriceModal\((\d+)\)/.exec(el.getAttribute('onclick'));
+            if (m) fr.contentWindow.openPriceModal(Number(m[1]));
+          }catch(e){}
+        }, 1200);
       });
     });
   </script>
