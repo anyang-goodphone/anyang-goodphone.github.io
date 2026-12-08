@@ -2921,8 +2921,11 @@ const PRICE_DB = {
         body: JSON.stringify(payload)
       })
         .then(function () {
-          showStatus("ok", "✅ 접수되었습니다! 조건 확인 후 입력하신 연락처로 연락드리겠습니다.");
-          if (btn) btn.textContent = "접수 완료";
+          walkinSending = false;
+          if (btn) { btn.disabled = false; btn.textContent = "접수하기"; }
+          if (form) form.reset();
+          closeWalkinModal();
+          showPriceToast("✅ 방문 상담이 접수되었습니다! 확인 후 연락드리겠습니다.");
           if (typeof gtag === "function") gtag("event", "walkin_submit", { site: SITE_LABEL });
         })
         .catch(function () {
