@@ -338,6 +338,14 @@ body.tx .hero h1 .hl{
   .hero-shot{ transform:none; }
   .float-card{ display:none; }
   .hero-shot img{ aspect-ratio:16/11; }
+  .hero-cta{ gap:.5rem; }
+  .hero-cta .cta-sub{ display:none; }
+  .hero-cta .cta-main{ width:100%; }
+  .hero-stats{ gap:.5rem .9rem; margin-top:1.15rem; padding-top:.9rem; }
+  .hero-stat{ min-width:4.2rem; }
+  .hero-stat b{ font-size:1rem; }
+  .hero-stat span{ font-size:.625rem; }
+  .hero p.lead{ font-size:.875rem; }
 }
 
 /* ---------- 신뢰 스트립 ---------- */

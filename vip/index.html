@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <!-- 디자인 시스템 (2026.12 리뉴얼) -->
-  <link rel="stylesheet" href="../assets/site.css?v=20261208d" />
+  <link rel="stylesheet" href="../assets/site.css?v=20261208e" />
   <style>
     html { scroll-behavior: smooth; }
     /* 커스텀 체크박스 스타일 */
@@ -2332,6 +2332,12 @@ const PRICE_DB = {
       if (min <= 0) return "0원";
       return formatWon(Math.round(min / 24 / 1000) * 1000);
     }
+    function listNote(item) {
+      const note = String(item.note || "").trim();
+      if (!note) return "";
+      if (/^\d+\s*(GB|TB)$/i.test(note) && item.capOptions && item.capOptions.length) return "";
+      return note;
+    }
 
     function renderPriceList() {
       const container = document.getElementById("price-list-container");
@@ -2479,7 +2485,7 @@ const PRICE_DB = {
                       ${renderCapBadges(item)}
                       ${listDealBadges(item)}
                     </div>
-                    ${item.note ? `<div class="text-xs text-slate-400 mt-0.5">${item.note}</div>` : ""}
+                    ${listNote(item) ? `<div class="text-xs text-slate-400 mt-0.5">${listNote(item)}</div>` : ""}
                   </td>
                   <td class="py-3.5 px-2 text-center text-xs text-slate-600 font-semibold whitespace-nowrap">${item.carrier}</td>
                   ${newMode
