@@ -433,54 +433,45 @@
     </div>
   </section>
 
-  <!-- ★ 견적 모달: 실제 스마트폰 제품 이미지 위 견적 오버레이 + 전체 스크롤 (2026.12) -->
+  <!-- ★ 견적 모달: 왼쪽 기종 실사 + 오른쪽 컴팩트 견적 화면 + 전체 스크롤 (2026.12) -->
   <style>
-    #price-modal .pm-hero{position:relative;overflow:hidden;padding:14px 14px 10px;border-bottom:1px solid rgba(255,255,255,.08);
-      background:radial-gradient(130% 95% at 82% 2%,rgba(56,116,255,.30),transparent 62%),radial-gradient(95% 80% at 6% 96%,rgba(236,72,153,.16),transparent 62%),linear-gradient(158deg,#0b1224 0%,#0d1730 46%,#070c1a 100%)}
+    #price-modal .pm-hero{position:relative;overflow:hidden;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.08);
+      background:radial-gradient(120% 95% at 22% 50%,rgba(56,116,255,.22),transparent 58%),radial-gradient(95% 80% at 88% 15%,rgba(37,99,235,.22),transparent 60%),linear-gradient(158deg,#0b1224 0%,#0d1730 46%,#070c1a 100%)}
     #price-modal .pm-hero-glow{position:absolute;left:-25%;right:-25%;bottom:-55%;height:75%;pointer-events:none;
-      background:radial-gradient(58% 100% at 50% 100%,rgba(37,99,235,.40),transparent 72%)}
-    #price-modal .pm-hero-stage{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-height:262px;padding:6px 0}
-    #price-modal .pm-device-photo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(1.06);max-height:278px;width:auto;max-width:88%;object-fit:contain;opacity:1;pointer-events:none;z-index:1;
-      filter:drop-shadow(0 16px 28px rgba(0,0,0,.65))}
+      background:radial-gradient(58% 100% at 50% 100%,rgba(37,99,235,.32),transparent 72%)}
+    #price-modal .pm-hero-stage{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:14px}
+    #price-modal .pm-device-photo{flex:0 0 auto;width:168px;max-height:170px;object-fit:contain;opacity:1 !important;display:block;
+      filter:drop-shadow(0 10px 20px rgba(0,0,0,.48))}
     #price-modal .pm-device-photo.pm-no-photo{display:none}
-    #price-modal .pm-phone{position:relative;z-index:2;width:100%;max-width:308px;margin:0 auto}
-    #price-modal .pm-phone-body{position:relative;border-radius:20px;overflow:hidden;
-      background:rgba(7,12,24,.54);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
-      border:1px solid rgba(255,255,255,.26);box-shadow:0 16px 36px rgba(0,0,0,.50),inset 0 1px 0 rgba(255,255,255,.22)}
+    #price-modal .pm-phone{position:relative;flex:1;min-width:0;max-width:340px}
+    #price-modal .pm-phone-body{position:relative;border-radius:16px;overflow:hidden;
+      background:rgba(15,23,42,.90);
+      border:1px solid rgba(255,255,255,.22);box-shadow:0 12px 28px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16)}
     #price-modal .pm-key,#price-modal .pm-notch,#price-modal .pm-status,#price-modal .pm-home{display:none}
-    #price-modal .pm-screen{position:relative;display:flex;flex-direction:column;padding:13px 15px 12px}
+    #price-modal .pm-screen{position:relative;display:flex;flex-direction:column;padding:10px 13px}
     #price-modal .pm-quote{margin:0;padding:0}
-    #price-modal .pm-quote-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px}
-    #price-modal .pm-quote-tag{font-size:8.5px;font-weight:900;letter-spacing:.18em;color:#7dd3fc;opacity:.95}
-    #price-modal .pm-quote-device{max-width:66%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-size:10px;font-weight:800;color:rgba(255,255,255,.85)}
+    #price-modal .pm-quote-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+    #price-modal .pm-quote-tag{font-size:8.5px;font-weight:900;letter-spacing:.16em;color:#7dd3fc;opacity:.95}
+    #price-modal .pm-quote-device{max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-size:10px;font-weight:800;color:rgba(255,255,255,.88)}
     #price-modal .pm-lines{display:flex;flex-direction:column}
-    #price-modal .pm-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;font-size:11.5px;border-bottom:1px dashed rgba(255,255,255,.12)}
-    #price-modal .pm-line>span:first-child{color:rgba(226,232,240,.72);font-weight:700;letter-spacing:-.01em}
-    #price-modal .pm-line>span:last-child{color:#f8fafc;font-weight:800;font-variant-numeric:tabular-nums}
+    #price-modal .pm-line{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 0;font-size:11px;border-bottom:1px dashed rgba(255,255,255,.12)}
+    #price-modal .pm-line>span:first-child{color:rgba(226,232,240,.75);font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+    #price-modal .pm-line>span:last-child{color:#f8fafc;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
     #price-modal #pm-common{color:#7dd3fc}
     #price-modal #pm-store,#price-modal #pm-card-discount{color:#6ee7b7}
-    #price-modal .pm-final{margin-top:8px;text-align:center}
-    #price-modal .pm-final-label{font-size:9px;font-weight:900;letter-spacing:.2em;color:#fbbf24;opacity:.95}
-    #price-modal .pm-final-value{margin-top:2px;line-height:1}
-    #price-modal #pm-final-price{display:inline-block;font-size:32px;font-weight:900;letter-spacing:-.03em;line-height:1.05;color:#fcd34d;font-variant-numeric:tabular-nums;text-shadow:0 0 26px rgba(252,211,77,.45)}
-    #price-modal .pm-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:5px}
-    #price-modal .pm-choice{margin-top:6px;padding:4px 6px;border-radius:8px;font-size:9px;line-height:1.35;font-weight:800;text-align:center;color:#fcd34d;
-      background:rgba(251,191,36,.15);border:1px solid rgba(251,191,36,.38)}
-    #price-modal .pm-meta{margin-top:5px;font-size:9.5px;line-height:1.35;font-weight:700;text-align:center;color:rgba(226,232,240,.75)}
-    #price-modal .pm-meta--plan{color:rgba(191,219,254,.9)}
-    #price-modal .pm-meta--plan strong{color:#fde68a}
-    #price-modal .pm-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin-top:5px}
-    #price-modal .pm-chip{white-space:nowrap;font-size:8.5px;font-weight:800;padding:2px 6px;border-radius:999px;background:rgba(148,163,184,.20);color:rgba(226,232,240,.82)}
-    #price-modal .pm-chip.on{background:rgba(52,211,153,.22);color:#6ee7b7}
-    #price-modal .pm-chip.off{background:rgba(248,113,113,.20);color:#fca5a5}
-    #price-modal .pm-diff-note{position:relative;z-index:1;margin:7px 4px 0;font-size:9.5px;line-height:1.35;font-weight:700;text-align:center;color:rgba(226,232,240,.62)}
+    #price-modal .pm-final{margin-top:6px;padding-top:5px;border-top:1px solid rgba(255,255,255,.12);display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+    #price-modal .pm-final-label{font-size:10px;font-weight:900;letter-spacing:.04em;color:#fbbf24;opacity:.95;white-space:nowrap}
+    #price-modal .pm-final-value{line-height:1;text-align:right}
+    #price-modal #pm-final-price{display:inline-block;font-size:24px;font-weight:900;letter-spacing:-.03em;line-height:1.05;color:#fcd34d;font-variant-numeric:tabular-nums;text-shadow:0 0 20px rgba(252,211,77,.38)}
+    #price-modal .pm-badges,#price-modal .pm-choice,#price-modal .pm-meta,#price-modal .pm-chips,#price-modal .pm-diff-note{display:none !important}
     @media (max-width:640px){
-      #price-modal .pm-hero{padding:12px 10px 8px}
-      #price-modal .pm-hero-stage{min-height:224px}
-      #price-modal .pm-device-photo{max-height:236px;max-width:86%}
-      #price-modal .pm-phone{max-width:296px}
-      #price-modal .pm-screen{padding:11px 13px 10px}
-      #price-modal #pm-final-price{font-size:30px}
+      #price-modal .pm-hero{padding:10px}
+      #price-modal .pm-hero-stage{gap:10px}
+      #price-modal .pm-device-photo{width:104px;max-height:142px}
+      #price-modal .pm-screen{padding:9px 10px}
+      #price-modal .pm-line{font-size:10.5px;padding:2.5px 0}
+      #price-modal .pm-final-label{font-size:9.5px}
+      #price-modal #pm-final-price{font-size:21px}
     }
   </style>
 
