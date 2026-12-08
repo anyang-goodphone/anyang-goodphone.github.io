@@ -433,80 +433,62 @@
     </div>
   </section>
 
-  <!-- ★ 견적 모달: 기종 액정 속 견적 스타일 (2026.12) -->
+  <!-- ★ 견적 모달: 실제 스마트폰 제품 이미지 위 견적 오버레이 + 전체 스크롤 (2026.12) -->
   <style>
-    #price-modal .pm-hero{position:relative;overflow:hidden;padding:14px 12px 10px;border-bottom:1px solid rgba(255,255,255,.08);
+    #price-modal .pm-hero{position:relative;overflow:hidden;padding:14px 14px 10px;border-bottom:1px solid rgba(255,255,255,.08);
       background:radial-gradient(130% 95% at 82% 2%,rgba(56,116,255,.30),transparent 62%),radial-gradient(95% 80% at 6% 96%,rgba(236,72,153,.16),transparent 62%),linear-gradient(158deg,#0b1224 0%,#0d1730 46%,#070c1a 100%)}
     #price-modal .pm-hero-glow{position:absolute;left:-25%;right:-25%;bottom:-55%;height:75%;pointer-events:none;
       background:radial-gradient(58% 100% at 50% 100%,rgba(37,99,235,.40),transparent 72%)}
-    #price-modal .pm-hero-stage{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:10px}
-    #price-modal .pm-device-photo{position:relative;flex:0 0 auto;width:122px;max-height:236px;object-fit:contain;transform:rotate(-8deg);opacity:.95;
-      filter:drop-shadow(0 14px 22px rgba(0,0,0,.55));-webkit-mask-image:linear-gradient(#000 80%,transparent 100%);mask-image:linear-gradient(#000 80%,transparent 100%)}
+    #price-modal .pm-hero-stage{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-height:242px;padding:4px 0}
+    #price-modal .pm-device-photo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-height:256px;width:auto;max-width:78%;object-fit:contain;opacity:.92;pointer-events:none;z-index:1;
+      filter:drop-shadow(0 16px 28px rgba(0,0,0,.65))}
     #price-modal .pm-device-photo.pm-no-photo{display:none}
-    #price-modal .pm-phone{position:relative;z-index:2;flex:0 0 auto;width:272px;max-width:100%;padding:7px;border-radius:38px;
-      background:linear-gradient(158deg,#4b5568 0%,#1b2233 38%,#0a0f1c 100%);border:1px solid rgba(255,255,255,.18);
-      box-shadow:0 18px 38px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 6px rgba(0,0,0,.6)}
-    #price-modal .pm-phone-body{position:relative;border-radius:32px;overflow:hidden;background:linear-gradient(180deg,#070b16,#0b1426 55%,#05080f)}
-    #price-modal .pm-key{position:absolute;background:linear-gradient(180deg,#5b6479,#2b3243);border-radius:2px;z-index:4}
-    #price-modal .pm-key-power{right:-2px;top:104px;width:2px;height:38px}
-    #price-modal .pm-key-vol{left:-2px;top:92px;width:2px;height:26px}
-    #price-modal .pm-screen{position:relative;display:flex;flex-direction:column;min-height:364px;padding:20px 14px 16px;border-radius:32px}
-    #price-modal .pm-notch{position:absolute;top:7px;left:50%;margin-left:-3px;width:6px;height:6px;border-radius:50%;background:#04060c;z-index:3;
-      box-shadow:0 0 0 1px rgba(255,255,255,.10),inset 0 0 3px rgba(120,170,255,.5)}
-    #price-modal .pm-status{display:flex;align-items:center;justify-content:space-between;padding:0 2px;font-size:8px;font-weight:800;color:rgba(226,232,240,.55)}
-    #price-modal .pm-status-icons{display:inline-flex;align-items:center;gap:3px;color:rgba(226,232,240,.75)}
-    #price-modal .pm-status-icons svg{display:block;fill:currentColor}
-    #price-modal .pm-quote{margin:auto 0;padding:6px 0 2px}
-    #price-modal .pm-quote-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
-    #price-modal .pm-quote-tag{font-size:8px;font-weight:900;letter-spacing:.18em;color:#7dd3fc;opacity:.9}
-    #price-modal .pm-quote-device{max-width:64%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-size:9.5px;font-weight:800;color:rgba(255,255,255,.72)}
+    #price-modal .pm-phone{position:relative;z-index:2;width:100%;max-width:316px;margin:0 auto}
+    #price-modal .pm-phone-body{position:relative;border-radius:20px;overflow:hidden;
+      background:rgba(7,12,24,.76);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+      border:1px solid rgba(255,255,255,.22);box-shadow:0 16px 36px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18)}
+    #price-modal .pm-key,#price-modal .pm-notch,#price-modal .pm-status,#price-modal .pm-home{display:none}
+    #price-modal .pm-screen{position:relative;display:flex;flex-direction:column;padding:13px 15px 12px}
+    #price-modal .pm-quote{margin:0;padding:0}
+    #price-modal .pm-quote-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px}
+    #price-modal .pm-quote-tag{font-size:8.5px;font-weight:900;letter-spacing:.18em;color:#7dd3fc;opacity:.95}
+    #price-modal .pm-quote-device{max-width:66%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-size:10px;font-weight:800;color:rgba(255,255,255,.85)}
     #price-modal .pm-lines{display:flex;flex-direction:column}
-    #price-modal .pm-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;font-size:11px;border-bottom:1px dashed rgba(255,255,255,.08)}
-    #price-modal .pm-line>span:first-child{color:rgba(226,232,240,.55);font-weight:700;letter-spacing:-.01em}
-    #price-modal .pm-line>span:last-child{color:#e9eef7;font-weight:800;font-variant-numeric:tabular-nums}
+    #price-modal .pm-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;font-size:11.5px;border-bottom:1px dashed rgba(255,255,255,.12)}
+    #price-modal .pm-line>span:first-child{color:rgba(226,232,240,.72);font-weight:700;letter-spacing:-.01em}
+    #price-modal .pm-line>span:last-child{color:#f8fafc;font-weight:800;font-variant-numeric:tabular-nums}
     #price-modal #pm-common{color:#7dd3fc}
     #price-modal #pm-store,#price-modal #pm-card-discount{color:#6ee7b7}
-    #price-modal .pm-final{margin-top:10px;text-align:center}
-    #price-modal .pm-final-label{font-size:8.5px;font-weight:900;letter-spacing:.2em;color:#fbbf24;opacity:.9}
-    #price-modal .pm-final-value{margin-top:3px;line-height:1}
-    #price-modal #pm-final-price{display:inline-block;font-size:34px;font-weight:900;letter-spacing:-.03em;line-height:1.05;color:#fcd34d;font-variant-numeric:tabular-nums;text-shadow:0 0 26px rgba(252,211,77,.45)}
-    #price-modal .pm-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:6px}
-    #price-modal .pm-choice{margin-top:7px;padding:4px 6px;border-radius:8px;font-size:8.5px;line-height:1.35;font-weight:800;text-align:center;color:#fcd34d;
-      background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35)}
-    #price-modal .pm-meta{margin-top:5px;font-size:9px;line-height:1.35;font-weight:700;text-align:center;color:rgba(226,232,240,.6)}
-    #price-modal .pm-meta--plan{color:rgba(191,219,254,.78)}
+    #price-modal .pm-final{margin-top:8px;text-align:center}
+    #price-modal .pm-final-label{font-size:9px;font-weight:900;letter-spacing:.2em;color:#fbbf24;opacity:.95}
+    #price-modal .pm-final-value{margin-top:2px;line-height:1}
+    #price-modal #pm-final-price{display:inline-block;font-size:32px;font-weight:900;letter-spacing:-.03em;line-height:1.05;color:#fcd34d;font-variant-numeric:tabular-nums;text-shadow:0 0 26px rgba(252,211,77,.45)}
+    #price-modal .pm-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:5px}
+    #price-modal .pm-choice{margin-top:6px;padding:4px 6px;border-radius:8px;font-size:9px;line-height:1.35;font-weight:800;text-align:center;color:#fcd34d;
+      background:rgba(251,191,36,.15);border:1px solid rgba(251,191,36,.38)}
+    #price-modal .pm-meta{margin-top:5px;font-size:9.5px;line-height:1.35;font-weight:700;text-align:center;color:rgba(226,232,240,.75)}
+    #price-modal .pm-meta--plan{color:rgba(191,219,254,.9)}
     #price-modal .pm-meta--plan strong{color:#fde68a}
-    #price-modal .pm-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin-top:6px}
-    #price-modal .pm-chip{white-space:nowrap;font-size:8px;font-weight:800;padding:2px 5px;border-radius:999px;background:rgba(148,163,184,.16);color:rgba(226,232,240,.7)}
-    #price-modal .pm-chip.on{background:rgba(52,211,153,.18);color:#6ee7b7}
-    #price-modal .pm-chip.off{background:rgba(248,113,113,.16);color:#fca5a5}
-    #price-modal .pm-home{width:74px;height:3.5px;margin:10px auto 0;border-radius:999px;background:rgba(255,255,255,.35)}
-    #price-modal .pm-diff-note{position:relative;z-index:1;margin:8px 4px 0;font-size:9.5px;line-height:1.35;font-weight:700;text-align:center;color:rgba(226,232,240,.55)}
-    #price-modal #pm-phone[data-family="iphone"]{padding:6px;border-radius:44px}
-    #price-modal #pm-phone[data-family="iphone"] .pm-phone-body{border-radius:38px}
-    #price-modal #pm-phone[data-family="iphone"] .pm-screen{border-radius:38px;padding-top:26px}
-    #price-modal #pm-phone[data-family="iphone"] .pm-notch{left:50%;width:58px;height:14px;margin-left:-29px;border-radius:999px;top:8px}
-    #price-modal #pm-phone[data-family="fold"] .pm-screen::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:18px;margin-left:-9px;pointer-events:none;
-      background:linear-gradient(90deg,transparent,rgba(255,255,255,.055),transparent)}
-    #price-modal #pm-phone[data-family="flip"] .pm-screen::after{content:"";position:absolute;left:0;right:0;top:58%;height:16px;pointer-events:none;
-      background:linear-gradient(180deg,transparent,rgba(255,255,255,.055),transparent)}
-    #price-modal #pm-phone[data-family="folder"] .pm-phone-body::after{content:"";position:absolute;left:10px;right:10px;bottom:7px;height:1px;background:rgba(255,255,255,.12)}
+    #price-modal .pm-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin-top:5px}
+    #price-modal .pm-chip{white-space:nowrap;font-size:8.5px;font-weight:800;padding:2px 6px;border-radius:999px;background:rgba(148,163,184,.20);color:rgba(226,232,240,.82)}
+    #price-modal .pm-chip.on{background:rgba(52,211,153,.22);color:#6ee7b7}
+    #price-modal .pm-chip.off{background:rgba(248,113,113,.20);color:#fca5a5}
+    #price-modal .pm-diff-note{position:relative;z-index:1;margin:7px 4px 0;font-size:9.5px;line-height:1.35;font-weight:700;text-align:center;color:rgba(226,232,240,.62)}
     @media (max-width:640px){
-      #price-modal .pm-hero{padding:12px 8px 8px}
-      #price-modal .pm-phone{width:100%;max-width:300px;border-radius:36px}
-      #price-modal .pm-screen{min-height:336px;padding:20px 13px 14px}
-      #price-modal #pm-final-price{font-size:33px}
-      #price-modal .pm-device-photo{position:absolute;right:-6%;top:-8px;width:48%;max-height:200px;transform:rotate(-10deg);opacity:.42;z-index:0;
-        -webkit-mask-image:linear-gradient(155deg,#000 42%,transparent 86%);mask-image:linear-gradient(155deg,#000 42%,transparent 86%)}
-      #price-modal .pm-phone{z-index:2;margin:0 auto}
+      #price-modal .pm-hero{padding:12px 10px 8px}
+      #price-modal .pm-hero-stage{min-height:224px}
+      #price-modal .pm-device-photo{max-height:236px;max-width:86%}
+      #price-modal .pm-phone{max-width:296px}
+      #price-modal .pm-screen{padding:11px 13px 10px}
+      #price-modal #pm-final-price{font-size:30px}
     }
   </style>
 
   <!-- ★ 기종별 상세 가격 & 부가서비스 체크 시뮬레이터 모달 ★ -->
   <div id="price-modal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" onclick="closePriceModal(event)">
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
-      <!-- 모달 헤더 -->
-      <div class="px-4 py-3 sm:px-6 sm:py-4 bg-slate-900 text-white flex items-start justify-between gap-3">
+      <!-- 모달 헤더 (상단 고정) -->
+      <div class="shrink-0 px-4 py-3 sm:px-6 sm:py-4 bg-slate-900 text-white flex items-start justify-between gap-3">
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2 mb-1">
             <span id="pm-category" class="bg-blue-600 text-white text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-md whitespace-nowrap">갤럭시</span>
@@ -518,7 +500,9 @@
         <button type="button" onclick="closePriceModal()" class="shrink-0 text-slate-400 hover:text-white text-2xl font-bold leading-none px-1 -mt-0.5">×</button>
       </div>
 
-      <!-- ★ 가격 요약 패널: 기종 공식 제품 이미지 + 스마트폰 액정 속 견적 (본문 스크롤과 무관하게 상단 고정) -->
+      <!-- 모달 전체 스크롤 영역 (제품 이미지·견적 + 선택 본문 + 하단 버튼 함께 스크롤) -->
+      <div id="pm-scroll-area" class="flex-1 overflow-y-auto overscroll-contain">
+      <!-- ★ 가격 요약 패널: 실제 제품 이미지 위에 가격 견적 오버레이 -->
       <div class="pm-hero">
         <div class="pm-hero-glow" aria-hidden="true"></div>
         <div class="pm-hero-stage">
@@ -575,7 +559,7 @@
       </div>
 
       <!-- 모달 본문 -->
-      <div class="p-4 sm:p-6 overflow-y-auto space-y-4 sm:space-y-5">
+      <div class="p-4 sm:p-6 space-y-4 sm:space-y-5">
         <div id="pm-capacity-wrap" class="hidden">
           <div class="text-xs font-extrabold text-slate-600 mb-2">1-1. 용량 선택 (용량별 가격 자동 반영)</div>
           <div id="pm-capacity-buttons" class="flex flex-wrap gap-2"></div>
@@ -682,6 +666,7 @@
           📞 재고·가격 문의 0507-1355-8088
         </a>
       </div>
+      </div><!-- /#pm-scroll-area -->
     </div>
   </div>
 
@@ -2821,6 +2806,8 @@ const PRICE_DB = {
       const item = phoneData[index];
       if (!item) return;
       activeModalIndex = index;
+      const scrollEl = document.getElementById("pm-scroll-area");
+      if (scrollEl) scrollEl.scrollTop = 0;
       setPartnerCardAccordion(false);
 
       document.getElementById("pm-category").innerText = item.category;
