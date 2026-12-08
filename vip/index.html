@@ -275,6 +275,9 @@
               <span class="bg-amber-400/20 text-amber-300 text-[10px] font-bold px-1.5 py-0.5 rounded leading-none whitespace-nowrap">카드결합 없음</span>
               <span id="pm-discount" class="hidden bg-emerald-400/15 text-emerald-300 border border-emerald-400/30 text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded-lg whitespace-nowrap">-</span>
             </div>
+            <div id="pm-choice-badge" class="hidden mt-1.5 rounded-lg bg-amber-400/15 border border-amber-300/40 px-2 py-1 text-[10px] sm:text-[11px] font-extrabold text-amber-200 leading-snug">
+              <!-- 선택약정 유리 안내 -->
+            </div>
             <div id="pm-summary-label" class="mt-0.5 text-[11px] sm:text-[13px] font-extrabold text-white leading-snug">SKT · 번호이동 · 부가서비스 선택</div>
             <div id="pm-plan-note" class="mt-0.5 text-[10px] sm:text-xs font-bold text-blue-200 leading-snug">
               <!-- JS 동적 생성 -->
@@ -311,7 +314,7 @@
           </div>
         </div>
 
-        <!-- Step 2: 개통 유형 선택 -->
+        <!-- Step 2: 가입 유형 선택 -->
         <div>
           <label class="block text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2">2. 가입 유형 선택</label>
           <div class="grid grid-cols-3 gap-2">
@@ -328,6 +331,22 @@
               010 신규가입<br /><span class="text-[10px] sm:text-xs font-bold opacity-80">(신규 번호)</span>
             </button>
           </div>
+        </div>
+
+        <!-- Step 2-1: 지원 유형 선택 (공통지원금 / 선택약정 25%) -->
+        <div>
+          <label class="block text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2">2-1. 지원 유형 선택</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btn-sub-common" onclick="selectSubsidyType('COMMON')"
+                    class="py-2.5 px-2 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-900 font-extrabold text-[11px] sm:text-sm text-center leading-tight transition">
+              통신사 공통지원금
+            </button>
+            <button type="button" id="btn-sub-choice" onclick="selectSubsidyType('CHOICE')"
+                    class="py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-[11px] sm:text-sm text-center leading-tight hover:bg-slate-50 transition">
+              선택약정 25% 할인
+            </button>
+          </div>
+          <p id="pm-choice-note" class="hidden mt-1.5 text-[10px] sm:text-[11px] font-bold text-blue-800 leading-snug"></p>
         </div>
 
         <!-- Step 3: 부가서비스 가입 여부 체크박스 (체크/해제 시 가격 실시간 변동!) -->
@@ -848,6 +867,42 @@
       if (!row || !row[carrier]) return null;
       const v = row[carrier][planId];
       return typeof v === "number" ? v : null;
+    }
+
+    // ★ 지원 유형: 공통지원금(공시) / 선택약정 25%
+    let activeSubsidyType = "COMMON";
+    const SITE_MARGIN_MAN = 15; // 공식 홈페이지 마진 20만 (VIP 지인몰은 15만으로 치환됨)
+
+    function selectSubsidyType(t) {
+      activeSubsidyType = t;
+      renderPriceModalUI();
+    }
+
+    // 선택약정 개통 시 매장 추가지원금(원) — 확인된 기준만 계산, 미확인은 null
+    //  SKT: 선약 R/B + 히든/부가 6만 − 마진 (+ 추가지원 플러스 정책 충족 시 +5만)
+    function getChoiceStoreSupport(item, carrier, type) {
+      const marginWon = SITE_MARGIN_MAN * 10000;
+      if (carrier !== "SKT") return null;
+      const rb = 50000;      // SKT 단가표 선약 리베이트(확인된 공통값)
+      const hidden = 60000;  // 히든/부가
+      const model = (item && item.model) || "";
+      let needWon = 200000;
+      if (/(폴드8|플립8|S26|Wide)/.test(model)) needWon = 150000;
+      else if (/(S26 FE|18 프로|Duo|17 프로|17 256|에어)/.test(model)) needWon = 100000;
+      if (type === "CHG") needWon = Math.min(needWon, 150000);
+      const plusWon = (rb + hidden) >= needWon ? 50000 : 0;
+      return Math.max(0, rb + hidden + plusWon - marginWon);
+    }
+
+    function getPlanMonthlyPrice(item, carrier, planId, options) {
+      if (options) {
+        const p = options.find(o => o.id === planId) || options[0];
+        const m = p && p.price ? String(p.price).match(/([\d,]+)\s*원/) : null;
+        if (m) return parseInt(m[1].replace(/,/g, ""), 10);
+      }
+      const base = CARRIER_BASE_PLANS[carrier];
+      const m2 = base && base.price ? String(base.price).match(/([\d,]+)\s*원/) : null;
+      return m2 ? parseInt(m2[1].replace(/,/g, ""), 10) : 0;
     }
 
     // ★ 2026-12-08 3사 단가표 요금제 구간 차액 (단위: 원)
@@ -1808,6 +1863,7 @@
       }
 
       activeModalType = (currentCategory === "010신규" || String(item.category || "").indexOf("010") >= 0) ? "NEW" : "MNP";
+      activeSubsidyType = "COMMON";
       activeModalPlan = getDefaultPlanId(item, getPlanOptions(item, activeModalCarrier, activeModalType), activeModalCarrier);
       initModalAddons(activeModalCarrier);
       renderModalCapacityButtons(index);
@@ -1893,6 +1949,17 @@
         if (!el) return;
         const isOn = activeModalType === b.key;
         el.className = `py-2.5 px-1.5 rounded-xl border-2 ${isOn ? b.on + " font-extrabold" : "border-slate-200 bg-white text-slate-600 font-bold"} text-[11px] sm:text-sm text-center leading-tight transition`;
+      });
+
+      // 2-1. 지원 유형 버튼 스타일
+      [
+        { id: "btn-sub-common", key: "COMMON", on: "border-blue-600 bg-blue-50 text-blue-900" },
+        { id: "btn-sub-choice", key: "CHOICE", on: "border-indigo-600 bg-indigo-50 text-indigo-900" }
+      ].forEach(b => {
+        const el = document.getElementById(b.id);
+        if (!el) return;
+        const isOn = activeSubsidyType === b.key;
+        el.className = `py-2.5 px-2 rounded-xl border-2 ${isOn ? b.on + " font-extrabold" : "border-slate-200 bg-white text-slate-600 font-bold"} text-[11px] sm:text-sm text-center leading-tight transition`;
       });
 
       // 3. 부가서비스 체크박스 리스트 렌더링 & 미체크 가산금 합산
@@ -1997,12 +2064,26 @@
       const msrp = getMsrp(item);
       const commonWon = getCommonSubsidy(item, activeModalCarrier, activeModalPlan, activeModalType);
       const rawFinalWon = priceTextToWon(calc.text);
+      const planPriceWon = getPlanMonthlyPrice(item, activeModalCarrier, activeModalPlan, planOptions);
+      const choiceDiscountWon = planPriceWon * 6; // 월요금 25% × 24개월
+      const choiceSupport = getChoiceStoreSupport(item, activeModalCarrier, activeModalType);
       let finalWon = rawFinalWon;
       const finalText = planOptions ? stripPlanSuffix(calc.text) : calc.text;
       let priceText = finalText;
+      let commonApplied = commonWon === null ? null : (msrp ? Math.min(commonWon, msrp) : commonWon);
 
-      // 매장 추가지원금은 음수가 될 수 없음 → 할부원금은 "출고가 − 공통지원금"을 넘지 않음
-      if (msrp && commonWon !== null && finalWon !== null) {
+      if (activeSubsidyType === "CHOICE") {
+        commonApplied = 0;
+        if (msrp && choiceSupport !== null) {
+          const storeSupport = Math.min(choiceSupport, msrp);
+          finalWon = Math.max(0, msrp - storeSupport);
+          priceText = `${Math.ceil(finalWon / 10000)}만원`;
+        } else {
+          finalWon = null;
+          priceText = "상담 문의";
+        }
+      } else if (msrp && commonWon !== null && finalWon !== null) {
+        // 매장 추가지원금은 음수가 될 수 없음 → 할부원금은 "출고가 − 공통지원금"을 넘지 않음
         const capWon = Math.max(0, msrp - Math.min(commonWon, msrp));
         if (finalWon > capWon) {
           finalWon = capWon;
@@ -2011,15 +2092,36 @@
       }
       document.getElementById("pm-final-price").innerText = priceText;
 
+      // 선택약정 유리 배지 (공통지원금 < 24개월 요금할인 총액)
+      const badgeEl = document.getElementById("pm-choice-badge");
+      if (badgeEl) {
+        if (commonWon !== null && planPriceWon > 0 && commonWon < choiceDiscountWon) {
+          badgeEl.innerHTML = `💡 선택약정 가입 유리 &nbsp;|&nbsp; 24개월 요금할인 총 ${formatWon(choiceDiscountWon)} > 공통지원금 ${formatWon(commonWon)} · 매장 상담 시 맞춤 비교`;
+          badgeEl.classList.remove("hidden");
+        } else {
+          badgeEl.classList.add("hidden");
+        }
+      }
+      const choiceNoteEl = document.getElementById("pm-choice-note");
+      if (choiceNoteEl) {
+        if (activeSubsidyType === "CHOICE") {
+          choiceNoteEl.innerText = planPriceWon > 0
+            ? `선택약정 24개월 총 요금할인 ${formatWon(choiceDiscountWon)} (월 ${formatWon(planPriceWon)} × 25% × 24개월) · 매장 추가지원금은 마진 반영 후 금액입니다`
+            : "선택약정 24개월 요금할인은 요금제 월정액의 25%입니다";
+          choiceNoteEl.classList.remove("hidden");
+        } else {
+          choiceNoteEl.classList.add("hidden");
+        }
+      }
+
       if (msrpEl) {
         msrpEl.innerText = msrp ? formatWon(msrp) : "미확인";
       }
-      if (msrp && finalWon !== null && commonWon !== null) {
-        const commonApplied = Math.min(commonWon, msrp);
+      if (msrp && finalWon !== null && commonApplied !== null) {
         const storeWon = Math.max(0, msrp - commonApplied - finalWon);
         if (commonRow) commonRow.classList.remove("hidden");
         if (storeRow) storeRow.classList.remove("hidden");
-        if (commonEl) commonEl.innerText = "-" + formatWon(commonApplied);
+        if (commonEl) commonEl.innerText = commonApplied > 0 ? "-" + formatWon(commonApplied) : "0원";
         if (storeEl) storeEl.innerText = storeWon > 0 ? "-" + formatWon(storeWon) : "0원";
         if (discountEl) discountEl.classList.add("hidden");
       } else {
