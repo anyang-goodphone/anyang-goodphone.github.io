@@ -939,10 +939,14 @@ const PRICE_DB = {
     const DB_MARGIN_MAN = 20;   // PRICE_DB는 마진 20만 기준으로 생성됨 (지인몰은 15만으로 다시 계산)
     const DB_TYPE_IDX = { NEW: 0, MNP: 1, CHG: 2 };
     // 표시 규칙: 매장 추가지원금이 0원이면 원 단위 그대로, 있으면 만원 단위 올림(상한=출고가−공시지원금)
+    // 부가서비스 미체크 가산(extraWon)은 0원(마진 20만 이상) 모델에서도 반드시 할부원금에 반영되도록
+    // 실제 적용 추가지원금 상한을 capWon으로 먼저 자른 뒤 extraWon을 더한다.
     function dbDisplayPrice(msrp, sub, store, extraWon) {
       const capWon = Math.max(0, msrp - (sub || 0));
-      const raw = Math.max(0, capWon - store + (extraWon || 0));
-      if (!store) return { won: raw, text: formatWon(raw) };
+      const appliedStore = Math.min(store || 0, capWon);
+      const extra = extraWon || 0;
+      const raw = Math.max(0, capWon - appliedStore + extra);
+      if (!appliedStore && !extra) return { won: raw, text: formatWon(raw) };
       let up = Math.ceil(raw / 10000) * 10000;
       if (up > capWon) up = capWon;
       const text = up === 0 ? "0원" : (up % 10000 === 0 ? (up / 10000) + "만원" : formatWon(up));
