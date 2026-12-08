@@ -344,10 +344,10 @@ body.tx .hero h1 .hl{
   .hero-cta{ gap:.5rem; }
   .hero-cta .cta-sub{ display:none; }
   .hero-cta .cta-main{ width:100%; }
-  .hero-stats{ gap:.5rem .9rem; margin-top:1.15rem; padding-top:.9rem; }
-  .hero-stat{ min-width:4.2rem; }
-  .hero-stat b{ font-size:1rem; }
-  .hero-stat span{ font-size:.625rem; }
+  .hero-stats{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.5rem .45rem; margin-top:1.15rem; padding-top:.9rem; }
+  .hero-stat{ min-width:0; }
+  .hero-stat b{ font-size:.9375rem; }
+  .hero-stat span{ font-size:.5625rem; white-space:nowrap; }
   .hero p.lead{ font-size:.875rem; }
 }
 
