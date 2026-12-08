@@ -967,7 +967,11 @@ const PRICE_DB = {
       const sup = dbSupportWon(item, carrier, planId, 0);
       return sup === null ? null : sup;
     }
-    function dbNewPriceAt(item, carrier, planId) { return dbPriceWon(item, carrier, planId, 1); }
+    // ★ LG U+는 공식 공시지원금(유플러스닷컴) 확인 전까지 추정치를 쓰지 않는다 → 상담 문의
+    function dbNewPriceAt(item, carrier, planId) {
+      if (carrier === "LG") return null;
+      return dbPriceWon(item, carrier, planId, 1);
+    }
     function dbNewPrice(item, carrier) { return dbPriceWon(item, carrier, null, 1); }
     function dbChoicePrice(item, carrier, planId, type) {
       const idx = type === "NEW" ? 2 : (type === "MNP" ? 3 : 4);
@@ -986,7 +990,10 @@ const PRICE_DB = {
       list.forEach(c => {
         if (!itemSupportsCarrier(item, c)) return;
         const p = dbNewPrice(item, c);
-        if (p === null) return;
+        if (p === null) {
+          if (c === "LG") parts.push("LG 상담 문의");
+          return;
+        }
         const tag = c === "SKT" ? "SK" : (c === "LG" ? "LG" : "KT");
         parts.push(tag + " " + priceLabel(p));
       });
@@ -2244,8 +2251,9 @@ const PRICE_DB = {
         commonApplied = (activeSubsidyType === "CHOICE") ? 0 : Math.min(dbCom || 0, msrp || 0);
         finalWon = Math.max(0, dbPlanPrice + extraManwon * 10000);
         priceText = null;
-      } else if (msrp && dbCommonWon(item, activeModalCarrier, activeModalPlan) !== null) {
-        commonApplied = Math.min(dbCommonWon(item, activeModalCarrier, activeModalPlan), msrp);
+      } else if (activeModalType === "NEW" && activeModalCarrier === "LG") {
+        finalWon = null;
+        priceText = "상담 문의";
       }
       // 최종 할부원금 표시 규칙:
       //  · 매장 추가지원금이 0원이면 → 출고가 − 공통지원금 원 단위 금액 그대로(예: 96,700원)
