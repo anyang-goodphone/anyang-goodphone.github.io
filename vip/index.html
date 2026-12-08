@@ -2336,10 +2336,12 @@ const PRICE_DB = {
       compareTbody.innerHTML = ["SKT", "KT", "LG"].map(c => {
         const cLabel = c === "LG" ? "LG U+" : c;
         const cExtra = c === activeModalCarrier ? extraManwon : 0;
+        const cPlanIds = dbPlanIds(item, c);
+        const cPlan = cPlanIds.indexOf(activeModalPlan) >= 0 ? activeModalPlan : (cPlanIds[0] || activeModalPlan);
         const cell = (t) => {
           if (c === activeModalCarrier && t === activeModalType) return priceText;
           if (!itemSupportsCarrier(item, c)) return "-";
-          return comparePriceText(item, c, activeModalPlan, t, activeSubsidyType, cExtra);
+          return comparePriceText(item, c, cPlan, t, activeSubsidyType, cExtra);
         };
         const mnpShow = cell("MNP");
         const chgShow = cell("CHG");
