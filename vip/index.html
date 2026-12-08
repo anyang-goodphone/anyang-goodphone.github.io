@@ -370,6 +370,7 @@
                   <th class="py-2 px-3">통신사</th>
                   <th class="py-2 px-3 text-blue-700">번호이동</th>
                   <th class="py-2 px-3 text-emerald-700">기기변경</th>
+                  <th class="py-2 px-3 text-amber-700">010 신규</th>
                 </tr>
               </thead>
               <tbody id="pm-compare-tbody" class="divide-y divide-slate-200/70 font-bold">
@@ -2330,24 +2331,63 @@ const PRICE_DB = {
         diffNoteEl.innerText = `부가서비스 일부 미가입으로 기본 시세 대비 +${extraManwon}만원 반영되었습니다.`;
       }
 
-      // 5. 3사 비교 미니 표 (각 통신사별 기본 최대지원금 기준 동시 비교)
+      // 5. 3사 비교 미니 표 (현재 선택된 지원유형·요금제·부가조건 그대로 각 통신사 계산)
       const compareTbody = document.getElementById("pm-compare-tbody");
       compareTbody.innerHTML = ["SKT", "KT", "LG"].map(c => {
         const cLabel = c === "LG" ? "LG U+" : c;
         const cExtra = c === activeModalCarrier ? extraManwon : 0;
-        const mnpVal = mnpParsed[c] ? calculateAdjustedPrice(mnpParsed[c], cExtra).text : "-";
-        const chgVal = chgParsed[c] ? calculateAdjustedPrice(chgParsed[c], cExtra).text : "-";
-        const mnpShow = planOptions ? stripPlanSuffix(mnpVal) : mnpVal;
-        const chgShow = planOptions ? stripPlanSuffix(chgVal) : chgVal;
+        const cell = (t) => {
+          if (c === activeModalCarrier && t === activeModalType) return priceText;
+          if (!itemSupportsCarrier(item, c)) return "-";
+          return comparePriceText(item, c, activeModalPlan, t, activeSubsidyType, cExtra);
+        };
+        const mnpShow = cell("MNP");
+        const chgShow = cell("CHG");
+        const newShow = cell("NEW");
         const highlight = c === activeModalCarrier ? "bg-blue-50/80" : "bg-white";
         return `
           <tr class="${highlight}">
             <td class="py-2 px-3 text-slate-800">${cLabel} ${c === activeModalCarrier ? "✓" : ""}</td>
             <td class="py-2 px-3 text-blue-700">${mnpShow}</td>
             <td class="py-2 px-3 text-emerald-700">${chgShow}</td>
+            <td class="py-2 px-3 text-amber-700">${newShow}</td>
           </tr>
         `;
       }).join("");
+    }
+
+    // 통신 3사 비교 표용: 현재 지원유형(공시/선택약정)·요금제·부가조건 기준 할부원금
+    function comparePriceText(item, carrier, planId, type, subsidy, addManwon) {
+      const msrp = getMsrp(item);
+      if (!msrp) return "-";
+      let won = null;
+      let commonApplied = 0;
+      if (subsidy === "CHOICE") {
+        won = dbChoicePrice(item, carrier, planId, type);
+        commonApplied = 0;
+      } else if (type === "NEW") {
+        won = dbNewPriceAt(item, carrier, planId);
+        const dbc = dbCommonWon(item, carrier, planId);
+        commonApplied = dbc === null ? 0 : dbc;
+      } else {
+        const raw = type === "MNP" ? item.mnp : item.chg;
+        const seg = parseCarrierPrices(raw)[carrier];
+        if (!seg) return "-";
+        const opts = getPlanOptions(item, carrier, type);
+        const deltaMan = getPlanSubsidyDelta(item, carrier, planId, opts, type) / 10000;
+        won = priceTextToWon(calculateAdjustedPrice(seg, addManwon - deltaMan).text);
+        const cw = getCommonSubsidy(item, carrier, planId, type);
+        commonApplied = cw === null ? 0 : Math.min(cw, msrp);
+      }
+      if (won === null) return "-";
+      if (subsidy === "CHOICE" || type === "NEW") won += addManwon * 10000;
+      won = Math.max(0, won);
+      const capWon = Math.max(0, msrp - commonApplied);
+      const store = capWon - won;
+      if (store <= 0) return formatWon(won);
+      const disp = Math.ceil(won / 10000) * 10000;
+      if (disp > capWon) return formatWon(capWon);
+      return disp === 0 ? "0원" : `${disp / 10000}만원`;
     }
 
     function closePriceModal(e) {
