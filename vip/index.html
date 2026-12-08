@@ -2090,15 +2090,20 @@
           priceText = formatWon(capWon);
         }
       }
-      // 최종 할부원금은 항상 만원 단위 올림으로만 표시 (예: 96,700원 → 10만원)
+      // 최종 할부원금 표시 규칙:
+      //  · 매장 추가지원금이 0원이면 → 출고가 − 공통지원금 원 단위 금액 그대로(예: 96,700원)
+      //  · 매장 추가지원금이 있으면 → 만원 단위 올림(예: 10만원)으로 간단히
       if (finalWon !== null) {
-        let displayWon = Math.ceil(finalWon / 10000) * 10000;
-        if (msrp && commonApplied !== null) {
-          const capWon = Math.max(0, msrp - commonApplied);
-          if (displayWon > capWon) displayWon = Math.floor(capWon / 10000) * 10000;
+        const capWon = (msrp && commonApplied !== null) ? Math.max(0, msrp - commonApplied) : null;
+        const exactStore = capWon === null ? null : Math.max(0, msrp - commonApplied - finalWon);
+        if (exactStore !== null && exactStore === 0) {
+          priceText = formatWon(finalWon);
+        } else {
+          let displayWon = Math.ceil(finalWon / 10000) * 10000;
+          if (capWon !== null && displayWon > capWon) displayWon = Math.floor(capWon / 10000) * 10000;
+          finalWon = displayWon;
+          priceText = displayWon === 0 ? "0원" : `${displayWon / 10000}만원`;
         }
-        finalWon = displayWon;
-        priceText = displayWon === 0 ? "0원" : `${displayWon / 10000}만원`;
       }
       document.getElementById("pm-final-price").innerText = priceText;
 
