@@ -599,17 +599,37 @@
       LG: { name: "플러스플랜115 요금제", price: "월 115,000원" }
     };
 
-    // 아이폰 에어 + SKT : 109·99·89 요금제 중 선택 (지원금·리베이트 동일하여 할부원금 변동 없음)
+    // 기종·통신사별 기준 요금제 선택지 (요금제를 바꿔도 지원금·리베이트 동일 → 할부원금 변동 없음)
+    // - 아이폰 에어 + SKT : 109 / 99 / 89 요금제
+    // - 효도·학생·키즈폰(저가형) 전체 : T플랜 세이브 / 라이트39 / ZEM플랜 스마트 / ZEM플랜 베스트
     function getPlanOptions(item, carrier) {
-      const isAir = (item.model || "").indexOf("에어") >= 0;
-      if (carrier === "SKT" && isAir) {
+      const model = item.model || "";
+      const category = item.category || "";
+      if (carrier === "SKT" && model.indexOf("에어") >= 0) {
         return [
           { id: "109", label: "109요금제", price: "월 109,000원" },
           { id: "99", label: "99요금제", price: "월 99,000원" },
           { id: "89", label: "89요금제", price: "월 89,000원" }
         ];
       }
+      if (category.indexOf("효도") >= 0) {
+        return [
+          { id: "t_save", label: "T플랜 세이브", price: "" },
+          { id: "light39", label: "라이트39", price: "" },
+          { id: "zem_smart", label: "ZEM플랜 스마트", price: "" },
+          { id: "zem_best", label: "ZEM플랜 베스트", price: "" }
+        ];
+      }
       return null;
+    }
+
+    // 기종별 기본 선택 요금제 (키즈폰은 ZEM플랜 스마트, 그 외 저가형은 T플랜 세이브)
+    function getDefaultPlanId(item, options) {
+      if (!options || !options.length) return "109";
+      const isKids = (item.model || "").indexOf("키즈폰") >= 0;
+      if (isKids && options.some(p => p.id === "zem_smart")) return "zem_smart";
+      if (options.some(p => p.id === "109")) return "109";
+      return options[0].id;
     }
 
     // 효도·학생·키즈폰: 모델 비고에 적힌 실속 요금제(예: 33요금제, 키즈요금제)를 그대로 안내
@@ -1245,7 +1265,7 @@
       const item = phoneData[newIndex];
       if (!item) return;
       activeModalIndex = newIndex;
-      activeModalPlan = "109";
+      activeModalPlan = getDefaultPlanId(item, getPlanOptions(item, activeModalCarrier));
       document.getElementById("pm-category").innerText = item.category;
       document.getElementById("pm-note").innerText = item.note || item.carrier;
       document.getElementById("pm-model").innerText = item.model;
@@ -1295,7 +1315,7 @@
       }
 
       activeModalType = "MNP";
-      activeModalPlan = "109";
+      activeModalPlan = getDefaultPlanId(item, getPlanOptions(item, activeModalCarrier));
       initModalAddons(activeModalCarrier);
       renderModalCapacityButtons(index);
       renderPriceModalUI();
@@ -1312,7 +1332,8 @@
 
     function selectModalCarrier(carrier) {
       activeModalCarrier = carrier;
-      activeModalPlan = "109";
+      const carrierItem = phoneData[activeModalIndex] || {};
+      activeModalPlan = getDefaultPlanId(carrierItem, getPlanOptions(carrierItem, carrier));
       initModalAddons(carrier);
       renderPriceModalUI();
     }
@@ -1411,7 +1432,7 @@
         `;
       }).join("");
 
-      // 3-1. 기준 요금제 선택 UI (아이폰 에어 + SKT 선택 시에만 표시)
+      // 3-1. 기준 요금제 선택 UI (아이폰 에어+SKT 3종 / 키즈폰 2종 / 효도·학생폰 2종)
       const planOptions = getPlanOptions(item, activeModalCarrier);
       const planWrapEl = document.getElementById("pm-plan-select-wrap");
       const planButtonsEl = document.getElementById("pm-plan-buttons");
@@ -1419,11 +1440,12 @@
         if (planOptions) {
           if (!planOptions.some(p => p.id === activeModalPlan)) activeModalPlan = planOptions[0].id;
           planWrapEl.classList.remove("hidden");
+          planButtonsEl.className = `grid gap-2 ${planOptions.length === 3 ? "grid-cols-3" : "grid-cols-2"}`;
           planButtonsEl.innerHTML = planOptions.map(p => {
             const isSel = p.id === activeModalPlan;
             return `<button type="button" onclick="selectModalPlan('${p.id}')"
                       class="py-2.5 px-2 rounded-xl border-2 ${isSel ? "border-blue-600 bg-white text-blue-900 shadow-sm" : "border-blue-100 bg-white/70 text-slate-600 hover:bg-white"} text-[11px] sm:text-sm font-extrabold leading-tight transition">
-                      ${p.label}<span class="block text-[10px] sm:text-[11px] font-bold ${isSel ? "text-blue-600" : "text-slate-400"} mt-0.5">${p.price}</span>
+                      ${p.label}${p.price ? `<span class="block text-[10px] sm:text-[11px] font-bold ${isSel ? "text-blue-600" : "text-slate-400"} mt-0.5">${p.price}</span>` : ""}
                     </button>`;
           }).join("");
         } else {
@@ -1445,11 +1467,11 @@
       const basePlan = CARRIER_BASE_PLANS[activeModalCarrier];
       if (planNoteEl && basePlan) {
         const isBudgetCategory = (item.category || "").indexOf("효도") >= 0;
-        if (isBudgetCategory) {
-          planNoteEl.innerHTML = `기준 요금제 <strong class="text-amber-200">${carrierDisplayName} ${getBudgetPlanLabel(item)}</strong> · 183일(6개월) 유지`;
-        } else if (planOptions) {
+        if (planOptions) {
           const selectedPlan = planOptions.find(p => p.id === activeModalPlan) || planOptions[0];
-          planNoteEl.innerHTML = `기준 요금제 <strong class="text-amber-200">${carrierDisplayName} ${selectedPlan.label}</strong> · ${selectedPlan.price} · 183일(6개월) 유지`;
+          planNoteEl.innerHTML = `기준 요금제 <strong class="text-amber-200">${carrierDisplayName} ${selectedPlan.label}</strong>${selectedPlan.price ? " · " + selectedPlan.price : ""} · 183일(6개월) 유지`;
+        } else if (isBudgetCategory) {
+          planNoteEl.innerHTML = `기준 요금제 <strong class="text-amber-200">${carrierDisplayName} ${getBudgetPlanLabel(item)}</strong> · 183일(6개월) 유지`;
         } else {
           planNoteEl.innerHTML = `기준 요금제 <strong class="text-amber-200">${carrierDisplayName} ${basePlan.name}</strong> · ${basePlan.price} · 183일(6개월) 유지`;
         }
