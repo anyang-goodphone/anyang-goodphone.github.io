@@ -2484,7 +2484,7 @@ const PRICE_DB = {
                     <div class="font-extrabold text-slate-900 group-hover:text-blue-700 transition whitespace-nowrap flex items-center gap-1.5 flex-wrap">
                       <span>${item.model}</span>
                       ${renderCapBadges(item)}
-                      ${listDealBadges(item)}
+                      ${newMode ? "" : listDealBadges(item)}
                     </div>
                     ${listNote(item) ? `<div class="text-xs text-slate-400 mt-0.5">${listNote(item)}</div>` : ""}
                   </td>
@@ -2516,7 +2516,7 @@ const PRICE_DB = {
                     <span class="pc-cat">${item.category}</span>
                     <span class="text-[11px] text-slate-400 font-semibold">${item.carrier}</span>
                   </div>
-                  <h3 class="font-extrabold text-base text-slate-900 flex items-center gap-1.5 flex-wrap"><span>${item.model}</span>${renderCapBadges(item)}${listDealBadges(item)}</h3>
+                  <h3 class="font-extrabold text-base text-slate-900 flex items-center gap-1.5 flex-wrap"><span>${item.model}</span>${renderCapBadges(item)}${newMode ? "" : listDealBadges(item)}</h3>
                 </div>
                 <span class="shrink-0 bg-blue-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg">
                   상세·부가선택 ›
@@ -2537,10 +2537,10 @@ const PRICE_DB = {
                   <span class="pc-label text-emerald-700 shrink-0">기기변경</span>
                   <div class="text-right">${dbPriceBadges(item, "pub", "CHG", currentCarrierFilter)}</div>
                 </div>`}
-                <div class="pc-row">
+                ${newMode ? "" : `<div class="pc-row">
                   <span class="pc-label text-slate-500 shrink-0">24개월 할부 시</span>
                   <span class="month-badge">월 약 <b>${bestListMonthly(item)}</b></span>
-                </div>
+                </div>`}
               </div>
             </div>
           `).join("")}
