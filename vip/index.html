@@ -723,6 +723,7 @@
       if (!options || !options.length) return "109";
       const note = `${(item && item.note) || ""} ${(item && item.mnp) || ""}`;
       if (carrier === "SKT") {
+        if (/(33\s*요금제|SK\s*33)/.test(note) && options.some(p => p.id === "t_save")) return "t_save";
         if (/라이트\s*39/.test(note) && options.some(p => p.id === "light39")) return "light39";
         const isKids = ((item && item.model) || "").indexOf("키즈폰") >= 0;
         if (isKids && options.some(p => p.id === "zem_smart")) return "zem_smart";
