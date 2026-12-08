@@ -856,7 +856,7 @@
     //   공통지원금이 클수록 할부원금이 낮아짐(요금제 차액 = 선택 구간 - 기본 구간)
     //   단가표에 해당 구간이 공개되지 않은 통신사(KT·LG)는 0(변동 없음)
     const PLAN_SUBSIDY_BY_MODEL = {
-      "갤럭시 Wide9": { SKT: { t_save: 350000, zem_smart: 350000, light39: 373000, zem_best: 373000 } },
+      "갤럭시 Wide9": { SKT: { t_save: 350000, zem_smart: 350000, light39: 373400, zem_best: 373400 } },
       "갤럭시 A18": { SKT: { t_save: 270000, zem_smart: 270000, light39: 293000, zem_best: 293000 } },
       "갤럭시 퀀텀7": { SKT: { t_save: 173000, zem_smart: 173000, light39: 215000, zem_best: 215000 } },
       "갤럭시 A37": { SKT: { t_save: 68000, zem_smart: 68000, light39: 92000, zem_best: 92000 } },
@@ -1243,7 +1243,7 @@
       { category: "키즈/효도", model: "무너키즈폰2", carrier: "LG 전용", mnp: "LG 16만", chg: "LG 16만", note: "LG 전용 · 키즈 요금제 · 번이/기변 LG 실속2 기준" },
       { category: "키즈/효도", model: "스타일폴더2 (폴더폰2)", carrier: "SKT / LG 전용", mnp: "SK 13만 / LG 19만", chg: "SK 19만 / LG 19만", note: "SK 33 / LG 실속 · 번이/기변 SK 33요금제 / LG 실속2 기준" },
       { category: "키즈/효도", model: "ZEM폰 포켓에디션2", carrier: "SKT 전용", mnp: "SK 3만", chg: "SK 9만", note: "SKT 전용 · ZEM 요금제 · 번이/기변 SK 33요금제 기준" },
-      { category: "010신규", model: "갤럭시 Wide9", carrier: "SKT 전용", mnp: "SK 10만", chg: "—", note: "010 신규가입 기준(SK 라이트39) · 번이/기변 아님" },
+      { category: "010신규", model: "갤럭시 Wide9", carrier: "SKT 전용", mnp: "SK 119,700원", chg: "—", note: "010 신규가입 기준(SK 33요금제) · 번이/기변 아님" },
       { category: "010신규", model: "갤럭시 Wide8", carrier: "SKT 전용", mnp: "SK 9만", chg: "—", note: "010 신규가입 기준(SK 라이트39) · 번이/기변 아님" },
       { category: "010신규", model: "갤럭시 A37", carrier: "SKT / KT 전용", mnp: "SK 51만 / KT 0만", chg: "—", note: "010 신규가입 기준(SK 라이트39 · KT 61K) · 번이/기변 아님" },
       { category: "010신규", model: "갤럭시 Jump5", carrier: "KT 전용", mnp: "KT 0만", chg: "—", note: "010 신규가입 기준(KT 61K) · 번이/기변 아님" },
@@ -1404,9 +1404,16 @@
         const seg = parseCarrierPrices(raws[i])[carrier];
         if (seg && /010\s*신규/.test(seg)) return seg.replace(/^.*?010\s*신규\s*/, "").trim();
       }
-      if (isBudgetModel(item)) {
+      if (String(item.category || "").indexOf("010") >= 0) {
         for (let i = 0; i < raws.length; i++) {
           const seg = parseCarrierPrices(raws[i])[carrier];
+          if (seg) return seg;
+        }
+      } else {
+        const key = baseModelKey(item.model);
+        const newItem = (phoneData || []).find(x => String(x.category || "").indexOf("010") >= 0 && baseModelKey(x.model) === key);
+        if (newItem) {
+          const seg = parseCarrierPrices(newItem.mnp)[carrier];
           if (seg) return seg;
         }
       }
