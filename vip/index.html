@@ -2100,9 +2100,13 @@
           priceText = formatWon(finalWon);
         } else {
           let displayWon = Math.ceil(finalWon / 10000) * 10000;
-          if (capWon !== null && displayWon > capWon) displayWon = Math.floor(capWon / 10000) * 10000;
+          if (capWon !== null && displayWon > capWon) {
+            displayWon = capWon;
+            priceText = formatWon(capWon);
+          } else {
+            priceText = displayWon === 0 ? "0원" : `${displayWon / 10000}만원`;
+          }
           finalWon = displayWon;
-          priceText = displayWon === 0 ? "0원" : `${displayWon / 10000}만원`;
         }
       }
       document.getElementById("pm-final-price").innerText = priceText;
