@@ -699,16 +699,20 @@
       return null;
     }
 
-    // 기종별 기본 선택 요금제 (키즈폰은 ZEM플랜 스마트, KT 저가형은 베이직4GB, LG 47요금제 모델은 데이터플랜9)
+    // 기종별 기본 선택 요금제 (시트 비고에 적힌 기준 요금제를 우선 적용)
     function getDefaultPlanId(item, options, carrier) {
       if (!options || !options.length) return "109";
+      const note = `${(item && item.note) || ""} ${(item && item.mnp) || ""}`;
       if (carrier === "SKT") {
+        if (/라이트\s*39/.test(note) && options.some(p => p.id === "light39")) return "light39";
         const isKids = ((item && item.model) || "").indexOf("키즈폰") >= 0;
         if (isKids && options.some(p => p.id === "zem_smart")) return "zem_smart";
       }
-      if (carrier === "LG" && isBudgetModel(item)) {
-        const src = `${(item && item.mnp) || ""} ${(item && item.chg) || ""} ${(item && item.note) || ""}`;
-        if (/47\s*요금제/.test(src) && options.some(p => p.id === "lg_ess2")) return "lg_ess2";
+      if (carrier === "KT") {
+        if (/(61K|61\s*요금제|키즈38)/.test(note) && options.some(p => p.id === "kt_kids38")) return "kt_kids38";
+      }
+      if (carrier === "LG") {
+        if (/(실속\s*2|47\s*요금제)/.test(note) && options.some(p => p.id === "lg_ess2")) return "lg_ess2";
       }
       return options[0].id;
     }
