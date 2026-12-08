@@ -3006,7 +3006,10 @@ const PRICE_DB = {
       const cardRowEl = document.getElementById("pm-card-row");
       const cardDiscountEl = document.getElementById("pm-card-discount");
       if (cardRowEl) cardRowEl.style.display = selectedCard ? "flex" : "none";
-      if (cardDiscountEl) cardDiscountEl.innerText = selectedCard ? "-" + wonToManText(cardDiscountWon) : "-";
+      if (cardDiscountEl) {
+        if (selectedCard) animateWonText(cardDiscountEl, cardDiscountWon, "-", "-" + formatWon(cardDiscountWon));
+        else cardDiscountEl.innerText = "-";
+      }
       if (finalWon === null && commonShowWon !== null && msrp && storeWon !== null) {
         // 금액을 만들 수 없을 때도 최종 줄은 '상담 문의'로 남긴다
         if (document.getElementById("pm-final-price")) document.getElementById("pm-final-price").innerText = "상담 문의";
