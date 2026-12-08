@@ -682,8 +682,8 @@
         return [
           { id: "t_save", label: "T플랜 세이브", price: "월 33,000원" },
           { id: "light39", label: "라이트39", price: "월 39,000원" },
-          { id: "zem_smart", label: "ZEM플랜 스마트", price: "" },
-          { id: "zem_best", label: "ZEM플랜 베스트", price: "" }
+          { id: "zem_smart", label: "ZEM플랜 스마트", price: "월 19,800원" },
+          { id: "zem_best", label: "ZEM플랜 베스트", price: "월 26,000원" }
         ];
       }
       if (carrier === "SKT" && model.indexOf("에어") >= 0) {
@@ -900,7 +900,7 @@
       if (options) {
         const p = options.find(o => o.id === planId) || options[0];
         const m = p && p.price ? String(p.price).match(/([\d,]+)\s*원/) : null;
-        if (m) return parseInt(m[1].replace(/,/g, ""), 10);
+        return m ? parseInt(m[1].replace(/,/g, ""), 10) : 0;
       }
       const base = CARRIER_BASE_PLANS[carrier];
       const m2 = base && base.price ? String(base.price).match(/([\d,]+)\s*원/) : null;
