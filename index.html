@@ -669,7 +669,7 @@
           { id: "kt_care", label: "초이스110 폰케어", price: "월 110,000원" },
           { id: "kt_yt", label: "초이스110 유튜브 프리미엄", price: "월 110,000원" }
         ];
-        if (KT_PLAN_PRICE_UP[baseModelKey(model)]) {
+        if (KT_PLAN_PRICE_UP_BY_KEY[baseModelKey(model)]) {
           opts.push({ id: "kt_basic100", label: "베이직100 (100K)", price: "월 100,000원" });
         }
         return opts;
@@ -832,6 +832,13 @@
       "폼폼푸린 키즈폰": { kt_kids38: { MNP: 114000, CHG: 114000, NEW: 0 } }
     };
 
+    // 모델명 정규화 인덱스 (공백·괄호·용량 무시하고 찾기 위함)
+    const KT_PLAN_PRICE_UP_BY_KEY = (function () {
+      const map = {};
+      Object.keys(KT_PLAN_PRICE_UP).forEach(function (k) { map[normalizeModel(k)] = KT_PLAN_PRICE_UP[k]; });
+      return map;
+    })();
+
     // ★ LG U+ 요금제 구간별 지원금 차액 (원, 단가표 공통지원금+R/B)
     //   주력: 플러스플랜115 기준 → 105(-8만) · 95(-13만) · 85(-22만)  /  저가형: 실속1(데이터플랜300) 기준
     const LG_PLAN_SUPPORT = {
@@ -856,7 +863,7 @@
       }
       if (carrier === "KT") {
         if (planId === "kt_care" || planId === "kt_yt" || planId === "kt_basic4" || planId === "kt_kids28") return 0;
-        const row = KT_PLAN_PRICE_UP[baseModelKey((item && item.model) || "")];
+        const row = KT_PLAN_PRICE_UP_BY_KEY[baseModelKey(((item && item.model) || "").replace(/\s*(128GB|256GB|512GB|1TB|2TB)\s*$/i, ""))];
         const up = row && row[planId] ? row[planId][t] : undefined;
         if (typeof up !== "number") return null;
         return -up;
