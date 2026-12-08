@@ -685,6 +685,12 @@
       return Number(n).toLocaleString("ko-KR") + "원";
     }
 
+    // 가격 표기에서 "(33요금제)" 같은 요금제 괄호를 떼어낸다 (요금제는 선택 버튼·요약에만 표시)
+    function stripPlanSuffix(text) {
+      if (!text) return text;
+      return String(text).replace(/\s*\(\s*[^)]*요금제\s*\)/g, "").trim();
+    }
+
     // 표시 중인 모델명으로 출고가를 찾는다 (공백·용량 표기 차이는 무시)
     function getMsrp(item) {
       if (!item || !item.model) return null;
@@ -1575,7 +1581,7 @@
 
       document.getElementById("pm-summary-label").innerText =
         `${carrierDisplayName} · ${typeDisplayName} · 부가서비스 ${checkedCount}/${addons.length} 적용`;
-      document.getElementById("pm-final-price").innerText = calc.text;
+      document.getElementById("pm-final-price").innerText = planOptions ? stripPlanSuffix(calc.text) : calc.text;
 
       // 4-2. 출고가 → 총 할인 → 최종 할부원금
       const msrpEl = document.getElementById("pm-msrp");
@@ -1625,12 +1631,14 @@
         const cExtra = c === activeModalCarrier ? extraManwon : 0;
         const mnpVal = mnpParsed[c] ? calculateAdjustedPrice(mnpParsed[c], cExtra).text : "-";
         const chgVal = chgParsed[c] ? calculateAdjustedPrice(chgParsed[c], cExtra).text : "-";
+        const mnpShow = planOptions ? stripPlanSuffix(mnpVal) : mnpVal;
+        const chgShow = planOptions ? stripPlanSuffix(chgVal) : chgVal;
         const highlight = c === activeModalCarrier ? "bg-blue-50/80" : "bg-white";
         return `
           <tr class="${highlight}">
             <td class="py-2 px-3 text-slate-800">${cLabel} ${c === activeModalCarrier ? "✓" : ""}</td>
-            <td class="py-2 px-3 text-blue-700">${mnpVal}</td>
-            <td class="py-2 px-3 text-emerald-700">${chgVal}</td>
+            <td class="py-2 px-3 text-blue-700">${mnpShow}</td>
+            <td class="py-2 px-3 text-emerald-700">${chgShow}</td>
           </tr>
         `;
       }).join("");
