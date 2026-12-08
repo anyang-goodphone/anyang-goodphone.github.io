@@ -2079,7 +2079,7 @@ const PRICE_DB = {
       const orderedWithIdx = groupedWithIdx
         .map((g, i) => ({ g, i }))
         .sort((a, b) => {
-          if (currentCategory === "중저가") {
+          if (currentCategory === "중저가" || currentCategory === "키즈/효도") {
             const [am, aa] = budgetMinPrice(a.g);
             const [bm, ba] = budgetMinPrice(b.g);
             if (aa !== ba) return aa - ba;
