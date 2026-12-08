@@ -1863,11 +1863,16 @@ const PRICE_DB = {
         capBadge: g.capacities.length > 1 ? g.capacities.join(" · ") : (g.capacities[0] || "")
       }));
 
-      // ★ 표시 순서: 갤럭시 S26 시리즈를 Z8 시리즈보다 위에
+      // ★ 표시 순서: S26 → S26+ → S26 울트라 → S26 FE → S25 엣지 → Z 플립8 → Z 폴드8 → Z 폴드8 울트라
       const MODEL_RANK = [
-        [/^갤럭시 S26( FE|\+| 울트라)?/, 0],
-        [/^갤럭시 Z 폴드8/, 1],
-        [/^갤럭시 Z 플립8/, 2]
+        [/^갤럭시 S26(?!\+| 울트라| FE)/, 0],
+        [/^갤럭시 S26\+/, 1],
+        [/^갤럭시 S26 울트라/, 2],
+        [/^갤럭시 S26 FE/, 3],
+        [/^갤럭시 S25 엣지/, 4],
+        [/^갤럭시 Z 플립8/, 5],
+        [/^갤럭시 Z 폴드8(?! 울트라)/, 6],
+        [/^갤럭시 Z 폴드8 울트라/, 7]
       ];
       const modelRank = (name) => {
         for (let i = 0; i < MODEL_RANK.length; i++) if (MODEL_RANK[i][0].test(name)) return MODEL_RANK[i][1];
