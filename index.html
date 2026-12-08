@@ -644,16 +644,20 @@
           </div>
         </div>
 
-        <!-- 4. 제휴카드 할인 선택 (SKT 10종 · KT 8종 · 2026년 12월 행사 기준) -->
+        <!-- 4. 제휴카드 할인 선택 (접힘 아코디언: 제휴카드 할인 받고 싶어요 ▾) -->
         <div id="pm-card-section" class="rounded-2xl border-2 border-slate-200 bg-white overflow-hidden">
-          <div class="flex items-center justify-between gap-2 px-3 sm:px-3.5 py-2.5 bg-slate-50 border-b border-slate-200">
+          <button type="button" id="pm-card-toggle" aria-expanded="false" onclick="togglePartnerCardAccordion()"
+                  class="w-full text-left flex items-center justify-between gap-2 px-3 sm:px-3.5 py-3 bg-slate-50 hover:bg-slate-100 transition cursor-pointer">
             <div class="min-w-0">
-              <h4 class="text-xs sm:text-sm font-extrabold text-slate-800">4. 제휴카드 할인 선택</h4>
-              <p id="pm-card-subtitle" class="text-[10px] sm:text-[11px] font-bold text-slate-500 mt-0.5">SKT 제휴카드 10종 · 2026년 12월 행사 기준</p>
+              <h4 class="text-xs sm:text-sm font-extrabold text-slate-800">4. 제휴카드 할인 받고 싶어요</h4>
+              <p id="pm-card-subtitle" class="text-[10px] sm:text-[11px] font-bold text-slate-500 mt-0.5">SKT 제휴카드 10종 · 눌러서 카드 선택하기</p>
             </div>
-            <span id="pm-card-applied-badge" class="hidden shrink-0 bg-emerald-100 text-emerald-700 text-[10px] font-extrabold px-2 py-0.5 rounded whitespace-nowrap">적용됨</span>
-          </div>
-          <div class="px-3 sm:px-3.5 py-2.5">
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="pm-card-applied-badge" class="hidden bg-emerald-100 text-emerald-700 text-[10px] font-extrabold px-2 py-0.5 rounded whitespace-nowrap">적용됨</span>
+              <span id="pm-card-chevron" class="text-slate-500 text-xs font-extrabold transition-transform duration-200 inline-block">▼</span>
+            </div>
+          </button>
+          <div id="pm-card-body" class="hidden px-3 sm:px-3.5 py-2.5 border-t border-slate-200">
             <p id="pm-card-notice" class="text-[10px] sm:text-[11px] leading-snug font-bold text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2">카드 신규 발급 조건(최근 6개월 이내 해당 카드사 이용 이력이 없는 최초 신규 대상, 개통일 포함 14일 이내 등록 필수)</p>
             <p id="pm-card-savedream" class="hidden mt-1.5 text-[10px] sm:text-[11px] leading-snug font-extrabold text-blue-800 bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-2">KT 제휴카드는 <a href="https://savedream.co.kr" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2">아껴드림(https://savedream.co.kr)</a>을 통해 신청해 주세요</p>
             <div id="pm-card-list" class="mt-2 space-y-2"></div>
@@ -2799,10 +2803,25 @@ const PRICE_DB = {
       }
     }
 
+    function setPartnerCardAccordion(open) {
+      const body = document.getElementById("pm-card-body");
+      const btn = document.getElementById("pm-card-toggle");
+      const chev = document.getElementById("pm-card-chevron");
+      if (body) body.classList.toggle("hidden", !open);
+      if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (chev) chev.style.transform = open ? "rotate(180deg)" : "";
+    }
+    function togglePartnerCardAccordion() {
+      const body = document.getElementById("pm-card-body");
+      if (!body) return;
+      setPartnerCardAccordion(body.classList.contains("hidden"));
+    }
+
     function openPriceModal(index) {
       const item = phoneData[index];
       if (!item) return;
       activeModalIndex = index;
+      setPartnerCardAccordion(false);
 
       document.getElementById("pm-category").innerText = item.category;
       document.getElementById("pm-note").innerText = item.note || item.carrier;
@@ -3504,7 +3523,7 @@ const PRICE_DB = {
           </div>
           <img src="${cardImgSrc}" alt="${cardImgAlt}" decoding="async"
                onerror="this.style.display='none'"
-               class="shrink-0 self-center h-11 sm:h-16 w-auto max-w-[82px] sm:max-w-[114px] object-contain rounded-[6px] bg-slate-100 p-[3px] ring-1 ring-slate-300/60 shadow-sm" />
+               class="shrink-0 self-center w-[70px] h-[45px] sm:w-[92px] sm:h-[58px] object-contain rounded-[6px] bg-slate-100 p-[3px] ring-1 ring-slate-300/60 shadow-sm" />
         </div>`;
       };
 
