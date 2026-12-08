@@ -450,7 +450,7 @@
     #price-modal .pm-key{position:absolute;background:linear-gradient(180deg,#5b6479,#2b3243);border-radius:2px;z-index:4}
     #price-modal .pm-key-power{right:-2px;top:104px;width:2px;height:38px}
     #price-modal .pm-key-vol{left:-2px;top:92px;width:2px;height:26px}
-    #price-modal .pm-screen{position:relative;display:flex;flex-direction:column;min-height:398px;padding:20px 14px 18px;border-radius:32px}
+    #price-modal .pm-screen{position:relative;display:flex;flex-direction:column;min-height:364px;padding:20px 14px 16px;border-radius:32px}
     #price-modal .pm-notch{position:absolute;top:7px;left:50%;margin-left:-3px;width:6px;height:6px;border-radius:50%;background:#04060c;z-index:3;
       box-shadow:0 0 0 1px rgba(255,255,255,.10),inset 0 0 3px rgba(120,170,255,.5)}
     #price-modal .pm-status{display:flex;align-items:center;justify-content:space-between;padding:0 2px;font-size:8px;font-weight:800;color:rgba(226,232,240,.55)}
@@ -494,7 +494,7 @@
     @media (max-width:640px){
       #price-modal .pm-hero{padding:12px 8px 8px}
       #price-modal .pm-phone{width:100%;max-width:326px;border-radius:36px}
-      #price-modal .pm-screen{min-height:358px;padding:20px 13px 16px}
+      #price-modal .pm-screen{min-height:336px;padding:20px 13px 14px}
       #price-modal #pm-final-price{font-size:33px}
       #price-modal .pm-device-photo{position:absolute;right:-2%;top:-6px;width:46%;max-height:196px;transform:rotate(-10deg);opacity:.26;z-index:0;
         -webkit-mask-image:linear-gradient(155deg,#000 42%,transparent 86%);mask-image:linear-gradient(155deg,#000 42%,transparent 86%)}
@@ -2782,7 +2782,7 @@ const PRICE_DB = {
       const phoneEl = document.getElementById("pm-phone");
       if (phoneEl) phoneEl.setAttribute("data-family", deviceFamily(model));
       const nameEl = document.getElementById("pm-quote-device");
-      if (nameEl) nameEl.innerText = baseModelKey(model) || model;
+      if (nameEl) nameEl.innerText = String(model).replace(/\s*(128GB|256GB|512GB|1TB|2TB)\s*$/i, "").trim() || model;
       const img = document.getElementById("pm-device-img");
       if (!img) return;
       const slug = devicePhotoSlug(model);
@@ -3029,11 +3029,11 @@ const PRICE_DB = {
         const isBudgetCategory = (item.category || "").indexOf("효도") >= 0;
         if (planOptions) {
           const selectedPlan = planOptions.find(p => p.id === activeModalPlan) || planOptions[0];
-          planNoteEl.innerHTML = `기준 요금제 <strong class="text-amber-200">${carrierDisplayName} ${selectedPlan.label}</strong>${selectedPlan.price ? " · " + selectedPlan.price : ""} · 183일(6개월) 유지`;
+          planNoteEl.innerHTML = `기준 요금제 <strong class="text-amber-200">${carrierDisplayName} ${selectedPlan.label}</strong>${selectedPlan.price ? " · " + selectedPlan.price : ""} · 183일 유지`;
         } else if (isBudgetCategory) {
-          planNoteEl.innerHTML = `기준 요금제 <strong class="text-amber-200">${carrierDisplayName} ${getBudgetPlanLabel(item)}</strong> · 183일(6개월) 유지`;
+          planNoteEl.innerHTML = `기준 요금제 <strong class="text-amber-200">${carrierDisplayName} ${getBudgetPlanLabel(item)}</strong> · 183일 유지`;
         } else {
-          planNoteEl.innerHTML = `기준 요금제 <strong class="text-amber-200">${carrierDisplayName} ${basePlan.name}</strong> · ${basePlan.price} · 183일(6개월) 유지`;
+          planNoteEl.innerHTML = `기준 요금제 <strong class="text-amber-200">${carrierDisplayName} ${basePlan.name}</strong> · ${basePlan.price} · 183일 유지`;
         }
       }
 
