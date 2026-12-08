@@ -261,12 +261,12 @@ body.tx .hero h1{
   margin:.9rem 0 .85rem; font-size:clamp(1.95rem,4.6vw,3.35rem); line-height:1.16;
   font-weight:880; letter-spacing:-.045em; color:#fff;
 }
-body.tx .hero h1 .hl{ position:relative; color:#0B1633; white-space:nowrap; }
-body.tx .hero h1 .hl::after{
-  content:""; position:absolute; left:-.1em; right:-.1em; bottom:.04em; height:.42em; z-index:-1;
-  border-radius:.1em;
-  background:linear-gradient(90deg, rgba(255,198,41,.98), rgba(255,214,99,.9));
-  transform:skewX(-8deg);
+body.tx .hero h1 .hl{
+  position:relative; color:#0B1633; white-space:nowrap;
+  display:inline-block; padding:.01em .16em .05em; margin:0 -.02em;
+  border-radius:.12em;
+  background:linear-gradient(96deg,#FFC629 0%,#FFDA78 55%,#FFC629 100%);
+  box-shadow:0 .08em .3em -.1em rgba(255,198,41,.45);
 }
 .hero h1 .gold{ color:var(--sun); }
 .hero p.lead{ font-size:clamp(.9rem,1.3vw,1.0625rem); line-height:1.78; color:#CBD5EA; max-width:33rem; }
@@ -432,8 +432,8 @@ body.tx .price-table td{ border-color:#EEF1F8 !important; }
 .price-chip .cp-tag{ font-size:.625rem; font-weight:800; opacity:.7; }
 .cap-chip{
   display:inline-flex; align-items:center; justify-content:center;
-  min-width:1.9rem; padding:.1rem .34rem; border-radius:6px;
-  font-size:.5625rem; font-weight:800; letter-spacing:.01em; line-height:1.35;
+  min-width:1.9rem; padding:.12rem .38rem; border-radius:6px;
+  font-size:.625rem; font-weight:800; letter-spacing:.01em; line-height:1.35;
   background:#EFF3FD; color:var(--brand); border:1px solid #DDE5F8;
 }
 button.cap-chip{ cursor:pointer; transition:.15s ease; }
@@ -717,6 +717,9 @@ body.tx .foot-col h4{ color:#fff; font-size:.75rem; font-weight:800; letter-spac
 @media (min-width:768px){ .float-bar{ display:flex; } }
 
 /* ---------- 모달 보정 ---------- */
+body.tx #price-modal, body.tx #walkin-modal, body.tx #tip-modal, body.tx #internet-self-modal{ z-index:70 !important; }
+body.tx #autopay-modal{ z-index:75 !important; }
+body.tx #pm-toast{ z-index:80 !important; }
 body.tx #price-modal > div, body.tx #walkin-modal > div, body.tx #autopay-modal > div, body.tx #tip-modal > div{
   border-radius:22px; border:1px solid rgba(255,255,255,.4);
 }

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>모바일 미리보기</title>
+<style>
+  html,body{margin:0;background:#20242e;font-family:system-ui,sans-serif}
+  .row{display:flex;gap:28px;padding:20px;align-items:flex-start}
+  .device{background:#111;border-radius:34px;padding:10px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+  .device h2{color:#9aa4b8;font-size:12px;margin:2px 0 8px;text-align:center;font-weight:600}
+  iframe{border:0;border-radius:26px;background:#fff;display:block}
+</style>
+</head>
+<body>
+  <div class="row">
+    <div class="device">
+      <h2>iPhone · 390 × 844</h2>
+      <iframe id="f1" width="390" height="844" title="mobile 390"></iframe>
+    </div>
+    <div class="device">
+      <h2>Galaxy · 360 × 780</h2>
+      <iframe id="f2" width="360" height="780" title="mobile 360"></iframe>
+    </div>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const y = parseInt(q.get("y") || "0", 10);
+    const tab = q.get("tab") || "";
+    const base = "/?preview=1" + (tab ? "#" + tab : "");
+    ["f1", "f2"].forEach((id) => {
+      const f = document.getElementById(id);
+      f.src = base;
+      f.addEventListener("load", () => {
+        try { f.contentWindow.scrollTo(0, y); } catch (e) {}
+        setTimeout(() => { try { f.contentWindow.scrollTo(0, y); } catch (e) {} }, 600);
+      });
+    });
+  </script>
+</body>
+</html>
