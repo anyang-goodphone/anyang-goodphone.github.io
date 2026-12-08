@@ -659,7 +659,7 @@
       "갤럭시 S26 울트라 256GB": 1797400,
       "갤럭시 S26 울트라 512GB": 2050400,
       "갤럭시 S26 FE": 1045000,
-      "갤럭시 S25 엣지": 1496000,
+      "갤럭시 S25 엣지": 1254000,
       "갤럭시 퀀텀7": 717200,
       "갤럭시 Jump5": 545600,
       "갤럭시 버디5": 528000,
@@ -713,30 +713,32 @@
       return null;
     }
 
-    // ★ 요금제별 공통지원금 차액 (단위: 원 / +값이면 공통지원금이 더 많아 할부원금이 낮아짐)
-    //   통신사 공시에서 확인된 값만 적습니다. 확인되지 않은 요금제는 0(=변동 없음).
-    //   ※ 아이폰 에어는 109·99·89 모두 공통지원금·리베이트 동일(사장님 확정) → 0 유지
-    const PLAN_SUBSIDY_DELTA = {
-      "SKT:109": 0,
-      "SKT:99": 0,
-      "SKT:89": 0,
-      "SKT:t_save": 0,
-      "SKT:light39": 0,
-      "SKT:zem_smart": 0,
-      "SKT:zem_best": 0,
-      "KT:t_save": 0,
-      "KT:light39": 0,
-      "KT:zem_smart": 0,
-      "KT:zem_best": 0,
-      "LG:t_save": 0,
-      "LG:light39": 0,
-      "LG:zem_smart": 0,
-      "LG:zem_best": 0
+    // ★ 저가형 요금제 구간별 공통지원금 (단위: 원) — 2026-12-08 3사 단가표 기준
+    //   SKT 단가표: S_33 구간(T플랜 세이브· ZEM플랜 스마트) / R_43 구간(라이트39· ZEM플랜 베스트)
+    //   공통지원금이 클수록 할부원금이 낮아짐(요금제 차액 = 선택 구간 - 기본 구간)
+    //   단가표에 해당 구간이 공개되지 않은 통신사(KT·LG)는 0(변동 없음)
+    const PLAN_SUBSIDY_BY_MODEL = {
+      "갤럭시 Wide9": { SKT: { t_save: 350000, zem_smart: 350000, light39: 373000, zem_best: 373000 } },
+      "갤럭시 A18": { SKT: { t_save: 270000, zem_smart: 270000, light39: 293000, zem_best: 293000 } },
+      "갤럭시 퀀텀7": { SKT: { t_save: 173000, zem_smart: 173000, light39: 215000, zem_best: 215000 } },
+      "갤럭시 A37": { SKT: { t_save: 68000, zem_smart: 68000, light39: 92000, zem_best: 92000 } },
+      "스타일폴더2 (폴더폰2)": { SKT: { t_save: 50000, zem_smart: 50000, light39: 66000, zem_best: 66000 } }
     };
 
-    function getPlanSubsidyDelta(carrier, planId) {
-      const key = `${carrier}:${planId}`;
-      return Object.prototype.hasOwnProperty.call(PLAN_SUBSIDY_DELTA, key) ? PLAN_SUBSIDY_DELTA[key] : 0;
+    function getPlanSubsidy(item, carrier, planId) {
+      const row = item && item.model ? PLAN_SUBSIDY_BY_MODEL[item.model] : null;
+      if (!row || !row[carrier]) return null;
+      const v = row[carrier][planId];
+      return typeof v === "number" ? v : null;
+    }
+
+    // 선택한 요금제와 기본 요금제의 공통지원금 차액 (원 단위, +면 할부원금 하락)
+    function getPlanSubsidyDelta(item, carrier, planId, options) {
+      const selected = getPlanSubsidy(item, carrier, planId);
+      if (selected === null) return 0;
+      const base = getPlanSubsidy(item, carrier, getDefaultPlanId(item, options));
+      if (base === null) return 0;
+      return selected - base;
     }
 
     // ★ 통신사별 실제 부가서비스 설정 (체크 해제 시 추가되는 금액 단위: 만원)
@@ -1557,7 +1559,7 @@
       const targetRawMap = activeModalType === "MNP" ? mnpParsed : chgParsed;
       const fallbackRaw = activeModalType === "MNP" ? item.mnp : item.chg;
       const baseStr = targetRawMap[activeModalCarrier] || fallbackRaw;
-      const planDeltaWon = getPlanSubsidyDelta(activeModalCarrier, activeModalPlan);
+      const planDeltaWon = getPlanSubsidyDelta(item, activeModalCarrier, activeModalPlan, planOptions);
       const calc = calculateAdjustedPrice(baseStr, extraManwon - planDeltaWon / 10000);
 
       const carrierDisplayName = activeModalCarrier === "LG" ? "LG U+" : activeModalCarrier;
@@ -1608,7 +1610,7 @@
       // 요금제 선택 안내 문구 (아이폰 에어 3종은 동일, 저가형은 상담 시 확정)
       const planHintEl = document.getElementById("pm-plan-hint");
       if (planHintEl && planOptions) {
-        const allSame = planOptions.every(p => getPlanSubsidyDelta(activeModalCarrier, p.id) === 0);
+        const allSame = planOptions.every(p => getPlanSubsidyDelta(item, activeModalCarrier, p.id, planOptions) === 0);
         planHintEl.innerText = allSame
           ? "선택한 요금제로 개통되며 할부원금은 동일합니다"
           : "요금제에 따라 공통지원금이 달라집니다";
