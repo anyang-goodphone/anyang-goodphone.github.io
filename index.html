@@ -273,6 +273,16 @@
           <div class="grid grid-cols-3 gap-2" id="pm-carrier-selector">
             <!-- JS 동적 생성 -->
           </div>
+          <!-- 기준 요금제 선택 (아이폰 에어 + SKT 선택 시 3종) -->
+          <div id="pm-plan-select-wrap" class="hidden mt-3 rounded-xl border border-blue-200 bg-blue-50/70 p-3">
+            <div class="flex flex-wrap items-baseline justify-between gap-1 mb-2">
+              <span class="text-[11px] sm:text-xs font-extrabold text-blue-900">1-1. 기준 요금제 선택</span>
+              <span class="text-[10px] sm:text-[11px] font-bold text-blue-700">요금제를 바꿔도 할부원금은 동일합니다</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2" id="pm-plan-buttons">
+              <!-- JS 동적 생성 -->
+            </div>
+          </div>
         </div>
 
         <!-- Step 2: 개통 유형 선택 -->
@@ -589,6 +599,19 @@
       LG: { name: "플러스플랜115 요금제", price: "월 115,000원" }
     };
 
+    // 아이폰 에어 + SKT : 109·99·89 요금제 중 선택 (지원금·리베이트 동일하여 할부원금 변동 없음)
+    function getPlanOptions(item, carrier) {
+      const isAir = (item.model || "").indexOf("에어") >= 0;
+      if (carrier === "SKT" && isAir) {
+        return [
+          { id: "109", label: "109요금제", price: "월 109,000원" },
+          { id: "99", label: "99요금제", price: "월 99,000원" },
+          { id: "89", label: "89요금제", price: "월 89,000원" }
+        ];
+      }
+      return null;
+    }
+
     // 효도·학생·키즈폰: 모델 비고에 적힌 실속 요금제(예: 33요금제, 키즈요금제)를 그대로 안내
     function getBudgetPlanLabel(item) {
       const src = `${item.mnp || ""} ${item.chg || ""} ${item.note || ""}`;
@@ -730,6 +753,7 @@
     let activeModalIndex = 0;
     let activeModalCarrier = "SKT";
     let activeModalType = "MNP"; // MNP or CHG
+    let activeModalPlan = "109"; // SKT 기준 요금제 선택 (아이폰 에어: 109 / 99 / 89)
     let checkedAddons = {}; // { id: true/false }
 
     function switchTab(e, tabName, updateHash = true) {
@@ -1221,6 +1245,7 @@
       const item = phoneData[newIndex];
       if (!item) return;
       activeModalIndex = newIndex;
+      activeModalPlan = "109";
       document.getElementById("pm-category").innerText = item.category;
       document.getElementById("pm-note").innerText = item.note || item.carrier;
       document.getElementById("pm-model").innerText = item.model;
@@ -1270,6 +1295,7 @@
       }
 
       activeModalType = "MNP";
+      activeModalPlan = "109";
       initModalAddons(activeModalCarrier);
       renderModalCapacityButtons(index);
       renderPriceModalUI();
@@ -1286,7 +1312,13 @@
 
     function selectModalCarrier(carrier) {
       activeModalCarrier = carrier;
+      activeModalPlan = "109";
       initModalAddons(carrier);
+      renderPriceModalUI();
+    }
+
+    function selectModalPlan(planId) {
+      activeModalPlan = planId;
       renderPriceModalUI();
     }
 
@@ -1379,6 +1411,26 @@
         `;
       }).join("");
 
+      // 3-1. 기준 요금제 선택 UI (아이폰 에어 + SKT 선택 시에만 표시)
+      const planOptions = getPlanOptions(item, activeModalCarrier);
+      const planWrapEl = document.getElementById("pm-plan-select-wrap");
+      const planButtonsEl = document.getElementById("pm-plan-buttons");
+      if (planWrapEl && planButtonsEl) {
+        if (planOptions) {
+          if (!planOptions.some(p => p.id === activeModalPlan)) activeModalPlan = planOptions[0].id;
+          planWrapEl.classList.remove("hidden");
+          planButtonsEl.innerHTML = planOptions.map(p => {
+            const isSel = p.id === activeModalPlan;
+            return `<button type="button" onclick="selectModalPlan('${p.id}')"
+                      class="py-2.5 px-2 rounded-xl border-2 ${isSel ? "border-blue-600 bg-white text-blue-900 shadow-sm" : "border-blue-100 bg-white/70 text-slate-600 hover:bg-white"} text-[11px] sm:text-sm font-extrabold leading-tight transition">
+                      ${p.label}<span class="block text-[10px] sm:text-[11px] font-bold ${isSel ? "text-blue-600" : "text-slate-400"} mt-0.5">${p.price}</span>
+                    </button>`;
+          }).join("");
+        } else {
+          planWrapEl.classList.add("hidden");
+          planButtonsEl.innerHTML = "";
+        }
+      }
       // 4. 최종 가격 계산
       const targetRawMap = activeModalType === "MNP" ? mnpParsed : chgParsed;
       const fallbackRaw = activeModalType === "MNP" ? item.mnp : item.chg;
@@ -1395,6 +1447,9 @@
         const isBudgetCategory = (item.category || "").indexOf("효도") >= 0;
         if (isBudgetCategory) {
           planNoteEl.innerHTML = `기준 요금제 <strong class="text-amber-200">${carrierDisplayName} ${getBudgetPlanLabel(item)}</strong> · 183일(6개월) 유지`;
+        } else if (planOptions) {
+          const selectedPlan = planOptions.find(p => p.id === activeModalPlan) || planOptions[0];
+          planNoteEl.innerHTML = `기준 요금제 <strong class="text-amber-200">${carrierDisplayName} ${selectedPlan.label}</strong> · ${selectedPlan.price} · 183일(6개월) 유지`;
         } else {
           planNoteEl.innerHTML = `기준 요금제 <strong class="text-amber-200">${carrierDisplayName} ${basePlan.name}</strong> · ${basePlan.price} · 183일(6개월) 유지`;
         }
