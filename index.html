@@ -256,14 +256,24 @@
       <div class="bg-gradient-to-br from-slate-900 to-blue-950 text-white px-4 pt-3 pb-2.5 sm:px-6 sm:pt-4 sm:pb-3 border-b border-white/10">
         <div class="flex items-end justify-between gap-3">
           <div class="min-w-0 flex-1">
-            <div class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-              <span class="text-[10px] sm:text-xs font-bold text-slate-400">출고가</span>
-              <span id="pm-msrp" class="text-[11px] sm:text-sm font-bold text-slate-400 line-through decoration-slate-500/60">출고가 확인 중</span>
-              <span id="pm-discount" class="bg-emerald-400/15 text-emerald-300 border border-emerald-400/30 text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded-lg whitespace-nowrap">-</span>
+            <div class="space-y-0.5 text-[10px] sm:text-xs">
+              <div class="flex items-center justify-between gap-3">
+                <span class="font-bold text-slate-400">출고가</span>
+                <span id="pm-msrp" class="font-bold text-slate-300">확인 중</span>
+              </div>
+              <div id="pm-common-row" class="flex items-center justify-between gap-3">
+                <span class="font-bold text-slate-400">통신사 공통지원금</span>
+                <span id="pm-common" class="font-extrabold text-sky-300">-</span>
+              </div>
+              <div id="pm-store-row" class="flex items-center justify-between gap-3">
+                <span class="font-bold text-slate-400">매장 추가지원금</span>
+                <span id="pm-store" class="font-extrabold text-emerald-300">-</span>
+              </div>
             </div>
-            <div class="mt-1 flex flex-wrap items-center gap-1.5">
+            <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
               <span class="text-[10px] sm:text-xs font-extrabold text-amber-300">최종 할부원금</span>
               <span class="bg-amber-400/20 text-amber-300 text-[10px] font-bold px-1.5 py-0.5 rounded leading-none whitespace-nowrap">카드결합 없음</span>
+              <span id="pm-discount" class="hidden bg-emerald-400/15 text-emerald-300 border border-emerald-400/30 text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded-lg whitespace-nowrap">-</span>
             </div>
             <div id="pm-summary-label" class="mt-0.5 text-[11px] sm:text-[13px] font-extrabold text-white leading-snug">SKT · 번호이동 · 부가서비스 선택</div>
             <div id="pm-plan-note" class="mt-0.5 text-[10px] sm:text-xs font-bold text-blue-200 leading-snug">
@@ -838,6 +848,83 @@
       Object.keys(KT_PLAN_PRICE_UP).forEach(function (k) { map[normalizeModel(k)] = KT_PLAN_PRICE_UP[k]; });
       return map;
     })();
+
+    // ★ 통신사 공통지원금 (원) — 2026-12-08 3사 단가표의 "공통지원금" 칸 그대로
+    //   · KT 주력: 모델·요금제별 [110K, 베이직100] 공통지원금 (010·번호이동·기기변경 동일)
+    const KT_COMMON_MAIN = {
+      "갤럭시 Z 폴드8": [600000, 600000],
+      "갤럭시 Z 폴드8 울트라": [500000, 500000],
+      "갤럭시 Z 플립8": [500000, 500000],
+      "갤럭시 S26 256GB": [600000, 600000],
+      "갤럭시 S26 512GB": [750000, 750000],
+      "갤럭시 S26+": [600000, 600000],
+      "갤럭시 S26 울트라": [600000, 600000],
+      "갤럭시 S25 엣지": [600000, 600000],
+      "아이폰 Duo": [450000, 450000],
+      "아이폰 18 프로": [450000, 450000],
+      "아이폰 18 프로 맥스": [201000, 183000],
+      "아이폰 에어": [700000, 700000],
+      "갤럭시 S26 FE": [500000, 500000]
+    };
+
+    //   · KT 저가형: 베이직4GB(37K) / 키즈38(61K) 공통지원금 (010·번호이동·기기변경 각각)
+    const KT_COMMON_LOW = {
+      "갤럭시 A37": { kt_basic4: { MNP: 69000, CHG: 69000, NEW: 200000 }, kt_kids28: { MNP: 69000, CHG: 69000, NEW: 200000 }, kt_kids38: { MNP: 147000, CHG: 147000, NEW: 400000 } },
+      "갤럭시 Jump5": { kt_basic4: { MNP: 69000, CHG: 69000, NEW: 200000 }, kt_kids28: { MNP: 69000, CHG: 69000, NEW: 200000 }, kt_kids38: { MNP: 147000, CHG: 147000, NEW: 400000 } },
+      "산리오캐릭터즈 키즈폰": { kt_basic4: { MNP: 71000, CHG: 71000, NEW: 393000 }, kt_kids28: { MNP: 71000, CHG: 71000, NEW: 393000 }, kt_kids38: { MNP: 150000, CHG: 150000, NEW: 393000 } },
+      "폼폼푸린 키즈폰": { kt_basic4: { MNP: 69000, CHG: 69000, NEW: 305000 }, kt_kids28: { MNP: 69000, CHG: 69000, NEW: 305000 }, kt_kids38: { MNP: 183000, CHG: 183000, NEW: 305000 } }
+    };
+
+    //   · LG U+: 요금제 구간별 공통지원금 (단가표 신규 칸) — 전 모델 공통
+    const LG_COMMON = {
+      lg_115_tving: 200000, lg_115_daily: 200000,
+      lg_105_tving: 170000, lg_105_daily: 170000,
+      lg_95: 150000, lg_85: 120000,
+      lg_ess1: 50000, lg_ess2: 70000, lg_val1: 100000
+    };
+
+    const KT_COMMON_MAIN_BY_KEY = (function () {
+      const map = {};
+      Object.keys(KT_COMMON_MAIN).forEach(function (k) { map[normalizeModel(k)] = KT_COMMON_MAIN[k]; });
+      return map;
+    })();
+    const KT_COMMON_LOW_BY_KEY = (function () {
+      const map = {};
+      Object.keys(KT_COMMON_LOW).forEach(function (k) { map[normalizeModel(k)] = KT_COMMON_LOW[k]; });
+      return map;
+    })();
+
+    // 선택 조건의 통신사 공통지원금(원). 모르면 null → 화면에는 총 할인만 표기
+    function getCommonSubsidy(item, carrier, planId, type) {
+      const t = type || "MNP";
+      const model = (item && item.model) || "";
+      const modelKeyFull = normalizeModel(model);
+      const modelKeyBase = baseModelKey(model);
+      if (carrier === "LG") {
+        const v = LG_COMMON[planId];
+        return typeof v === "number" ? v : null;
+      }
+      if (carrier === "KT") {
+        const low = KT_COMMON_LOW_BY_KEY[modelKeyFull] || KT_COMMON_LOW_BY_KEY[modelKeyBase];
+        if (low) {
+          const row = low[planId];
+          if (!row) return null;
+          return typeof row[t] === "number" ? row[t] : row.MNP;
+        }
+        const main = KT_COMMON_MAIN_BY_KEY[modelKeyFull] || KT_COMMON_MAIN_BY_KEY[modelKeyBase];
+        if (main) {
+          if (planId === "kt_basic100") return main[1];
+          return main[0];
+        }
+        return null;
+      }
+      if (carrier === "SKT") {
+        // SKT 저가형 단가표의 구간별 공통지원금(추가지원금) 값
+        const v = getPlanSubsidy(item, carrier, planId);
+        return typeof v === "number" ? v : null;
+      }
+      return null;
+    }
 
     // ★ LG U+ 요금제 구간별 지원금 차액 (원, 단가표 공통지원금+R/B)
     //   주력: 플러스플랜115 기준 → 105(-8만) · 95(-13만) · 85(-22만)  /  저가형: 실속1(데이터플랜300) 기준
@@ -1814,26 +1901,38 @@
         `${carrierDisplayName} · ${typeDisplayName} · 부가서비스 ${checkedCount}/${addons.length} 적용`;
       document.getElementById("pm-final-price").innerText = planOptions ? stripPlanSuffix(calc.text) : calc.text;
 
-      // 4-2. 출고가 → 총 할인 → 최종 할부원금
+      // 4-2. 출고가 → 통신사 공통지원금 → 매장 추가지원금 → 최종 할부원금
       const msrpEl = document.getElementById("pm-msrp");
+      const commonRow = document.getElementById("pm-common-row");
+      const storeRow = document.getElementById("pm-store-row");
+      const commonEl = document.getElementById("pm-common");
+      const storeEl = document.getElementById("pm-store");
       const discountEl = document.getElementById("pm-discount");
       const msrp = getMsrp(item);
       const finalWon = priceTextToWon(calc.text);
-      if (msrpEl && discountEl) {
-        if (msrp) {
-          msrpEl.innerText = formatWon(msrp);
-          msrpEl.classList.add("line-through");
-          if (finalWon !== null) {
+      const commonWon = getCommonSubsidy(item, activeModalCarrier, activeModalPlan, activeModalType);
+      if (msrpEl) {
+        msrpEl.innerText = msrp ? formatWon(msrp) : "미확인";
+      }
+      if (msrp && finalWon !== null && commonWon !== null) {
+        const commonApplied = Math.min(commonWon, msrp);
+        const storeWon = Math.max(0, msrp - commonApplied - finalWon);
+        if (commonRow) commonRow.classList.remove("hidden");
+        if (storeRow) storeRow.classList.remove("hidden");
+        if (commonEl) commonEl.innerText = "-" + formatWon(commonApplied);
+        if (storeEl) storeEl.innerText = storeWon > 0 ? "-" + formatWon(storeWon) : "0원";
+        if (discountEl) discountEl.classList.add("hidden");
+      } else {
+        if (commonRow) commonRow.classList.add("hidden");
+        if (storeRow) storeRow.classList.add("hidden");
+        if (discountEl) {
+          if (msrp && finalWon !== null) {
             const discountWon = Math.max(0, msrp - finalWon);
             discountEl.innerText = discountWon > 0 ? `총 ${formatWon(discountWon)} 할인` : "정가 판매";
             discountEl.classList.remove("hidden");
           } else {
             discountEl.classList.add("hidden");
           }
-        } else {
-          msrpEl.innerText = "출고가 미확인";
-          msrpEl.classList.remove("line-through");
-          discountEl.classList.add("hidden");
         }
       }
 
