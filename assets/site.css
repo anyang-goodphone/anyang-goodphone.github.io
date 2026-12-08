@@ -728,6 +728,10 @@ body.tx .foot-col h4{ color:#fff; font-size:.75rem; font-weight:800; letter-spac
 body.tx #price-modal, body.tx #walkin-modal, body.tx #tip-modal, body.tx #internet-self-modal{ z-index:70 !important; }
 body.tx #autopay-modal{ z-index:75 !important; }
 body.tx #pm-toast{ z-index:80 !important; }
+/* 모달 내부: 헤더·요약·하단 버튼은 고정, 본문만 스크롤 */
+body.tx #price-modal > div > div{ flex-shrink:0; }
+body.tx #price-modal > div > div[class*="overflow-y-auto"]{ flex:1 1 auto; min-height:0; }
+body.tx #price-modal > div > div:first-child{ position:relative; z-index:1; }
 body.tx #price-modal > div, body.tx #walkin-modal > div, body.tx #autopay-modal > div, body.tx #tip-modal > div{
   border-radius:22px; border:1px solid rgba(255,255,255,.4);
 }
