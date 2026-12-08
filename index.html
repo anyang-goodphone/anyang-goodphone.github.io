@@ -193,7 +193,8 @@
           <button type="button" onclick="filterCategory('전체')" class="tab-btn active bg-blue-600 text-white px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-bold transition">전체</button>
           <button type="button" onclick="filterCategory('갤럭시')" class="tab-btn bg-slate-100 text-slate-600 px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-bold hover:bg-slate-200 transition">갤럭시</button>
           <button type="button" onclick="filterCategory('아이폰')" class="tab-btn bg-slate-100 text-slate-600 px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-bold hover:bg-slate-200 transition">아이폰</button>
-          <button type="button" onclick="filterCategory('효도/학생폰')" class="tab-btn bg-slate-100 text-slate-600 px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-bold hover:bg-slate-200 transition">효도·학생·키즈폰</button>
+          <button type="button" onclick="filterCategory('중저가')" class="tab-btn bg-slate-100 text-slate-600 px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-bold hover:bg-slate-200 transition">중저가</button>
+          <button type="button" onclick="filterCategory('키즈/효도')" class="tab-btn bg-slate-100 text-slate-600 px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-bold hover:bg-slate-200 transition">키즈·효도폰</button>
           <button type="button" onclick="filterCategory('010신규')" class="tab-btn bg-amber-50 text-amber-700 border border-amber-200 px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-bold hover:bg-amber-100 transition">010 신규가입 (키즈·실속형)</button>
         </div>
       </div>
@@ -634,7 +635,7 @@
       const model = (item && item.model) || "";
       const category = (item && item.category) || "";
       if (category.indexOf("효도") >= 0 || category.indexOf("010") >= 0) return true;
-      return /(퀀텀|Wide|A37|A18|A17|Jump|JUMP|버디|키즈폰|스타일폴더|폼폼|산리오|무너|폴더폰)/.test(model);
+      return /(퀀텀|Wide|A37|A36|A17|A18|Jump|JUMP|버디|키즈폰|스타일폴더|폼폼|산리오|무너|폴더폰|ZEM|포켓에디션)/.test(model);
     }
 
     // 기종·통신사·가입유형별 기준 요금제 선택지
@@ -725,36 +726,64 @@
     const MODEL_MSRP = {
       "갤럭시 Z 폴드8 256GB": 2278100,
       "갤럭시 Z 폴드8 512GB": 2531100,
+      "갤럭시 Z 폴드8 1TB": 3152600,
       "갤럭시 Z 폴드8 울트라 256GB": 2577300,
       "갤럭시 Z 폴드8 울트라 512GB": 2830300,
+      "갤럭시 Z 폴드8 울트라 1TB": 3451800,
       "갤럭시 Z 플립8 256GB": 1683000,
       "갤럭시 Z 플립8 512GB": 1936000,
       "갤럭시 S26 256GB": 1254000,
       "갤럭시 S26 512GB": 1507000,
+      "갤럭시 S26 New 256GB": 1403600,
+      "갤럭시 S26+": 1452000,
       "갤럭시 S26+ 256GB": 1452000,
       "갤럭시 S26+ 512GB": 1705000,
+      "갤럭시 S26+ New 256GB": 1601600,
       "갤럭시 S26 울트라 256GB": 1797400,
       "갤럭시 S26 울트라 512GB": 2050400,
+      "갤럭시 S25 울트라 256GB": 1698400,
+      "갤럭시 S25 256GB": 1155000,
+      "갤럭시 S25 엣지 256GB": 1254000,
+      "갤럭시 S25 엣지 512GB": 1507000,
       "갤럭시 S26 FE": 1045000,
-      "갤럭시 S25 엣지": 1254000,
       "갤럭시 퀀텀7": 717200,
-      "갤럭시 Jump5": 545600,
-      "갤럭시 버디5": 528000,
+      "갤럭시 퀀텀6": 618200,
       "갤럭시 Wide9": 469700,
+      "갤럭시 Wide8": 374000,
       "갤럭시 A37": 598400,
+      "갤럭시 Jump5": 545600,
+      "갤럭시 Jump4": 449900,
+      "갤럭시 A36": 499400,
+      "갤럭시 버디5": 528000,
       "갤럭시 A18": 425700,
       "갤럭시 A17": 319000,
+      "갤럭시 무너키즈폰2": 369500,
+      "갤럭시 산리오캐릭터즈 키즈폰": 451000,
+      "갤럭시 폼폼푸린 키즈폰": 349800,
+      "무너키즈폰2": 369500,
       "산리오캐릭터즈 키즈폰": 451000,
       "폼폼푸린 키즈폰": 349800,
-      "무너키즈폰2": 369500,
       "스타일폴더2 (폴더폰2)": 237600,
       "아이폰 Duo 256GB": 3300000,
       "아이폰 Duo 512GB": 3597000,
+      "아이폰 Duo 1TB": 4191000,
       "아이폰 18 프로 256GB": 1991000,
       "아이폰 18 프로 512GB": 2299000,
+      "아이폰 18 프로 1TB": 2893000,
       "아이폰 18 프로 맥스 256GB": 2200000,
       "아이폰 18 프로 맥스 512GB": 2497000,
-      "아이폰 에어 256GB": 1584000
+      "아이폰 18 프로 맥스 1TB": 3091000,
+      "아이폰 17 프로 256GB": 1782000,
+      "아이폰 17 프로 512GB": 2090000,
+      "아이폰 17 256GB": 1452000,
+      "아이폰 에어 256GB": 1584000,
+      "아이폰 에어 512GB": 1881000,
+      "아이폰 에어 1TB": 2189000,
+      "아이폰 15 프로 128GB": 1540000,
+      "아이폰 15 프로 256GB": 1694000,
+      "아이폰 16 플러스 128GB": 1350000,
+      "아이폰 16 프로 맥스 256GB": 1900000,
+      "아이폰 16 프로 맥스 512GB": 2200000
     };
 
     function formatWon(n) {
@@ -836,6 +865,10 @@
       "아이폰 18 프로": { kt_basic100: { MNP: 50000, CHG: 30000, NEW: 0 } },
       "아이폰 18 프로 맥스": { kt_basic100: { MNP: 68000, CHG: 48000, NEW: 18000 } },
       "아이폰 에어": { kt_basic100: { MNP: 30000, CHG: 30000, NEW: 0 } },
+      "갤럭시 S25 울트라": { kt_basic100: { MNP: 30000, CHG: 30000, NEW: 0 } },
+      "아이폰 17 프로": { kt_basic100: { MNP: 30000, CHG: 30000, NEW: 0 } },
+      "갤럭시 S26 New": { kt_basic100: { MNP: 100000, CHG: 80000, NEW: 0 } },
+      "갤럭시 S26+ New": { kt_basic100: { MNP: 100000, CHG: 80000, NEW: 0 } },
       "갤럭시 A37": { kt_kids38: { MNP: 278000, CHG: 298000, NEW: 450000 } },
       "갤럭시 Jump5": { kt_kids38: { MNP: 228000, CHG: 298000, NEW: 450000 } },
       "산리오캐릭터즈 키즈폰": { kt_kids38: { MNP: 79000, CHG: 79000, NEW: 0 } },
@@ -864,6 +897,16 @@
       "아이폰 18 프로": [450000, 450000],
       "아이폰 18 프로 맥스": [201000, 183000],
       "아이폰 에어": [700000, 700000],
+      "아이폰 에어 512GB": [700000, 700000],
+      "아이폰 에어 1TB": [700000, 700000],
+      "갤럭시 S25 울트라 256GB": [600000, 600000],
+      "아이폰 17 프로 256GB": [450000, 450000],
+      "아이폰 17 프로 512GB": [450000, 450000],
+      "아이폰 18 프로 1TB": [450000, 450000],
+      "아이폰 18 프로 맥스 1TB": [201000, 183000],
+      "아이폰 Duo 1TB": [450000, 450000],
+      "갤럭시 S26 New 256GB": [750000, 750000],
+      "갤럭시 S26+ New 256GB": [600000, 600000],
       "갤럭시 S26 FE": [500000, 500000]
     };
 
@@ -1210,15 +1253,15 @@
       if (/^0\s*원/.test(clean)) {
         const rest = clean.replace(/^0\s*원/, "").trim();
         if (addManwon <= 0) return { text: clean, isNumeric: true };
-        return { text: `${addManwon}만원${rest ? " " + rest : ""}`, isNumeric: true };
+        return { text: `${Math.ceil(addManwon)}만원${rest ? " " + rest : ""}`, isNumeric: true };
       }
-      // "113만", "113만원", "41만원+선택약정" 등 매칭
+      // "113만", "113만원", "41만원+선택약정" 등 매칭 (소수점은 만원 단위 올림)
       const match = clean.match(/^(\d+(?:\.\d+)?)\s*만(원)?(.*)$/);
       if (match) {
         const baseNum = parseFloat(match[1]);
         const suffix = match[3] ? match[3].trim() : "";
-        const total = Math.max(0, baseNum + addManwon);
-        const formatted = total === 0 ? "0원" : `${Number.isInteger(total) ? total : total.toFixed(1)}만원`;
+        const total = Math.max(0, Math.ceil(baseNum + addManwon));
+        const formatted = total === 0 ? "0원" : `${total}만원`;
         return { text: `${formatted}${suffix ? " " + suffix : ""}`, isNumeric: true };
       }
       return { text: clean, isNumeric: false };
@@ -1488,8 +1531,10 @@
           const matchCat = currentCategory === "전체"
             ? true
             : currentCategory === "010신규"
-              ? isBudgetModel(item)
-              : item.category === currentCategory;
+              ? String(item.category || "").indexOf("010") >= 0
+              : currentCategory === "키즈/효도"
+                ? /(효도|키즈)/.test(String(item.category || ""))
+                : item.category === currentCategory;
           const matchKey = !keyword || item.model.toLowerCase().includes(keyword) || String(item.note || "").toLowerCase().includes(keyword);
           if (!matchCat || !matchKey) return false;
 
