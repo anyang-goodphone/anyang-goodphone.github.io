@@ -2349,7 +2349,8 @@ const PRICE_DB = {
         const cLabel = c === "LG" ? "LG U+" : c;
         const cExtra = c === activeModalCarrier ? extraManwon : 0;
         const cPlanIds = dbPlanIds(item, c);
-        const cPlan = cPlanIds.indexOf(activeModalPlan) >= 0 ? activeModalPlan : (cPlanIds[0] || activeModalPlan);
+        // 통신사별 기준 요금제로 비교 (JS는 숫자형 키를 오름차순으로 정렬하므로 cPlanIds[0]을 쓰지 않는다)
+        const cPlan = cPlanIds.indexOf(activeModalPlan) >= 0 ? activeModalPlan : (dbBasePlan(item, c) || activeModalPlan);
         const cell = (t) => {
           if (c === activeModalCarrier && t === activeModalType) return priceText;
           if (!itemSupportsCarrier(item, c)) return "-";
