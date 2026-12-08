@@ -1163,12 +1163,24 @@ const PRICE_DB = {
     }
     const SEL_TAG = '<span class="text-[9px] font-extrabold opacity-70">선약</span>';
     function dbCarrierTag(c) { return c === "SKT" ? "SK" : (c === "LG" ? "LG" : "KT"); }
+    // 진짜 통신사 단독 출시 전용 모델(와이드9·점프4/5·버디5·퀀텀7·키즈폰)만 true,
+    // 아이폰·갤럭시 플래그십/A37/A18/스타일폴더2 등 공용 모델은 재고가 없는 통신사를 '재고없음'으로 표시
+    function isCarrierExclusiveModel(item) {
+      const m = String((item && (item.displayModel || item.model)) || "");
+      return /Wide9|Jump4|Jump5|버디5|퀀텀7|산리오|폼폼푸린|무너/.test(m);
+    }
     // 메인 시세표 뱃지 (번호이동 · 기기변경 · 010 신규)
     function dbPriceBadges(item, kind, type, carrierFilter, lgPlanOverride) {
       const list = (carrierFilter && carrierFilter !== "ALL") ? [carrierFilter] : ["SKT", "KT", "LG"];
+      const exclusive = isCarrierExclusiveModel(item);
       const parts = [];
       list.forEach(c => {
-        if (!itemSupportsCarrier(item, c)) return;
+        if (!itemSupportsCarrier(item, c)) {
+          if (!exclusive) {
+            parts.push(`<span class="inline-flex items-center gap-1 bg-slate-100 text-slate-400 border border-slate-200 px-1.5 py-0.5 rounded-md text-xs font-bold whitespace-nowrap"><span class="text-[10px] opacity-75">${dbCarrierTag(c)}</span>재고없음</span>`);
+          }
+          return;
+        }
         const pid = (c === "LG" && lgPlanOverride) ? lgPlanOverride : dbBasePlan(item, c);
         // 공시보다 선택약정 할부원금이 낮으면 선약 기준으로 표기 (선약 배지)
         const prefKind = (kind === "pub") ? dbPreferredKind(item, c, pid, type) : kind;
@@ -1539,15 +1551,15 @@ const PRICE_DB = {
       { category: "갤럭시", model: "갤럭시 Z 플립8 256GB", carrier: "SKT / KT / LG", mnp: "", chg: "", note: "256GB" },
       { category: "갤럭시", model: "갤럭시 Z 플립8 512GB", carrier: "SKT / KT / LG", mnp: "", chg: "", note: "512GB" },
       { category: "갤럭시", model: "갤럭시 S26 256GB", carrier: "SKT / KT / LG", mnp: "", chg: "", note: "256GB · 특가 행사" },
-      { category: "갤럭시", model: "갤럭시 S26 512GB", carrier: "SKT / LG 전용", mnp: "", chg: "", note: "512GB" },
+      { category: "갤럭시", model: "갤럭시 S26 512GB", carrier: "SKT / LG", mnp: "", chg: "", note: "512GB" },
       { category: "갤럭시", model: "갤럭시 S26 울트라 256GB", carrier: "SKT / KT / LG", mnp: "", chg: "", note: "256GB" },
-      { category: "갤럭시", model: "갤럭시 S26 울트라 512GB", carrier: "SKT 전용", mnp: "", chg: "", note: "512GB" },
+      { category: "갤럭시", model: "갤럭시 S26 울트라 512GB", carrier: "SKT", mnp: "", chg: "", note: "512GB" },
       { category: "갤럭시", model: "갤럭시 S26+ 256GB", carrier: "SKT / KT / LG", mnp: "", chg: "", note: "256GB" },
-      { category: "갤럭시", model: "갤럭시 S26+ 512GB", carrier: "SKT / LG 전용", mnp: "", chg: "", note: "512GB" },
-      { category: "갤럭시", model: "갤럭시 S26 New 256GB", carrier: "SKT / KT 전용", mnp: "", chg: "", note: "SK·KT 출고가 상이" },
-      { category: "갤럭시", model: "갤럭시 S26+ New 256GB", carrier: "KT 전용", mnp: "", chg: "", note: "KT 단독" },
+      { category: "갤럭시", model: "갤럭시 S26+ 512GB", carrier: "SKT / LG", mnp: "", chg: "", note: "512GB" },
+      { category: "갤럭시", model: "갤럭시 S26 New 256GB", carrier: "SKT / KT", mnp: "", chg: "", note: "SK·KT 출고가 상이" },
+      { category: "갤럭시", model: "갤럭시 S26+ New 256GB", carrier: "KT", mnp: "", chg: "", note: "KT 단독" },
       { category: "갤럭시", model: "갤럭시 S25 엣지 256GB", carrier: "SKT / KT / LG", mnp: "", chg: "", note: "256GB" },
-      { category: "갤럭시", model: "갤럭시 S25 엣지 512GB", carrier: "SKT 전용", mnp: "", chg: "", note: "512GB" },
+      { category: "갤럭시", model: "갤럭시 S25 엣지 512GB", carrier: "SKT", mnp: "", chg: "", note: "512GB" },
       { category: "갤럭시", model: "갤럭시 S26 FE", carrier: "SKT / KT / LG", mnp: "", chg: "", note: "가성비 플래그십" },
       { category: "아이폰", model: "아이폰 18 프로 256GB", carrier: "SKT / KT / LG", mnp: "", chg: "", note: "256GB" },
       { category: "아이폰", model: "아이폰 18 프로 512GB", carrier: "SKT / KT / LG", mnp: "", chg: "", note: "512GB" },
@@ -1558,28 +1570,28 @@ const PRICE_DB = {
       { category: "아이폰", model: "아이폰 Duo 256GB", carrier: "SKT / KT / LG", mnp: "", chg: "", note: "256GB" },
       { category: "아이폰", model: "아이폰 Duo 512GB", carrier: "SKT / KT / LG", mnp: "", chg: "", note: "512GB" },
       { category: "아이폰", model: "아이폰 Duo 1TB", carrier: "KT / LG", mnp: "", chg: "", note: "1TB" },
-      { category: "아이폰", model: "아이폰 17 프로 256GB", carrier: "KT 전용", mnp: "", chg: "", note: "256GB" },
-      { category: "아이폰", model: "아이폰 17 프로 512GB", carrier: "KT 전용", mnp: "", chg: "", note: "512GB" },
-      { category: "아이폰", model: "아이폰 17 256GB", carrier: "SKT / LG 전용", mnp: "", chg: "", note: "256GB" },
-      { category: "아이폰", model: "아이폰 에어 256GB", carrier: "KT 전용", mnp: "", chg: "", note: "256GB · KT 전용" },
-      { category: "아이폰", model: "아이폰 에어 512GB", carrier: "SKT / KT 전용", mnp: "", chg: "", note: "512GB" },
-      { category: "아이폰", model: "아이폰 에어 1TB", carrier: "KT 전용", mnp: "", chg: "", note: "1TB" },
-      { category: "아이폰", model: "아이폰 15 프로 128GB", carrier: "SKT 전용", mnp: "", chg: "", note: "128GB" },
-      { category: "아이폰", model: "아이폰 15 프로 256GB", carrier: "SKT 전용", mnp: "", chg: "", note: "256GB" },
+      { category: "아이폰", model: "아이폰 17 프로 256GB", carrier: "KT", mnp: "", chg: "", note: "256GB" },
+      { category: "아이폰", model: "아이폰 17 프로 512GB", carrier: "KT", mnp: "", chg: "", note: "512GB" },
+      { category: "아이폰", model: "아이폰 17 256GB", carrier: "SKT / LG", mnp: "", chg: "", note: "256GB" },
+      { category: "아이폰", model: "아이폰 에어 256GB", carrier: "KT", mnp: "", chg: "", note: "256GB" },
+      { category: "아이폰", model: "아이폰 에어 512GB", carrier: "SKT / KT", mnp: "", chg: "", note: "512GB" },
+      { category: "아이폰", model: "아이폰 에어 1TB", carrier: "KT", mnp: "", chg: "", note: "1TB" },
+      { category: "아이폰", model: "아이폰 15 프로 128GB", carrier: "SKT", mnp: "", chg: "", note: "128GB" },
+      { category: "아이폰", model: "아이폰 15 프로 256GB", carrier: "SKT", mnp: "", chg: "", note: "256GB" },
       { category: "아이폰", model: "아이폰 16 플러스 128GB", carrier: "LG 전용", mnp: "", chg: "", note: "128GB · LG 전용" },
       { category: "아이폰", model: "아이폰 16 프로 맥스 256GB", carrier: "LG 전용", mnp: "", chg: "", note: "256GB · LG 전용" },
       { category: "아이폰", model: "아이폰 16 프로 맥스 512GB", carrier: "LG 전용", mnp: "", chg: "", note: "512GB · LG 전용" },
       { category: "중저가", model: "갤럭시 Wide9", carrier: "SKT 전용", mnp: "", chg: "", note: "SKT 전용 · T플랜 세이브(월 33,000원) 기준 · 특가 행사" },
-      { category: "중저가", model: "갤럭시 A37", carrier: "SKT / KT 전용", mnp: "", chg: "", note: "5G · LTE · SKT T플랜 세이브 / KT 베이직50GB 기준" },
+      { category: "중저가", model: "갤럭시 A37", carrier: "SKT / KT", mnp: "", chg: "", note: "5G · LTE · SKT T플랜 세이브 / KT 베이직50GB 기준" },
       { category: "중저가", model: "갤럭시 Jump5", carrier: "KT 전용", mnp: "", chg: "", note: "KT 전용 · 베이직50GB(월 61,000원) 기준" },
       { category: "중저가", model: "갤럭시 Jump4", carrier: "KT 전용", mnp: "", chg: "", note: "KT 전용 · 베이직50GB(월 61,000원) 기준 · 특가 행사" },
-      { category: "중저가", model: "갤럭시 A18", carrier: "SKT / LG 전용", mnp: "", chg: "", note: "효도·학생폰 · SKT T플랜 세이브 / LG 데이터플랜9GB 기준" },
+      { category: "중저가", model: "갤럭시 A18", carrier: "SKT / LG", mnp: "", chg: "", note: "효도·학생폰 · SKT T플랜 세이브 / LG 데이터플랜9GB 기준" },
       { category: "중저가", model: "갤럭시 버디5", carrier: "LG 전용", mnp: "", chg: "", note: "LG 전용 · 데이터플랜9GB(월 47,000원) 기준" },
       { category: "중저가", model: "갤럭시 퀀텀7", carrier: "SKT 전용", mnp: "", chg: "", note: "SKT 전용 · T플랜 세이브(월 33,000원) 기준" },
       { category: "키즈/효도", model: "산리오캐릭터즈 키즈폰", carrier: "KT 전용", mnp: "", chg: "", note: "KT 전용 · LTE 키즈폰 · 키즈28(월 28,000원) 기준" },
       { category: "키즈/효도", model: "폼폼푸린 키즈폰", carrier: "KT 전용", mnp: "", chg: "", note: "KT 전용 · LTE 키즈폰 · 키즈28(월 28,000원) 기준" },
       { category: "키즈/효도", model: "무너키즈폰2", carrier: "LG 전용", mnp: "", chg: "", note: "LG 전용 · 키즈22(월 22,000원) 기준" },
-      { category: "키즈/효도", model: "스타일폴더2 (폴더폰2)", carrier: "SKT / LG 전용", mnp: "", chg: "", note: "SKT T플랜 세이브 / LG 데이터플랜9GB 기준" },
+      { category: "키즈/효도", model: "스타일폴더2 (폴더폰2)", carrier: "SKT / LG", mnp: "", chg: "", note: "SKT T플랜 세이브 / LG 데이터플랜9GB 기준" },
       { category: "010신규", model: "갤럭시 Wide9", carrier: "SKT 전용", mnp: "", chg: "", note: "010 신규가입 기준(SKT T플랜 세이브) · 번이/기변 아님" },
       { category: "010신규", model: "갤럭시 A37", carrier: "SKT / KT 전용", mnp: "", chg: "", note: "010 신규가입 기준(SKT 라이트39 · KT 베이직50GB) · 번이/기변 아님" },
       { category: "010신규", model: "갤럭시 Jump5", carrier: "KT 전용", mnp: "", chg: "", note: "010 신규가입 기준(KT 베이직50GB) · 번이/기변 아님" },
@@ -2371,7 +2383,8 @@ const PRICE_DB = {
         const label = c === "LG" ? "LG U+" : c;
 
         if (!isSupported) {
-          return `<button type="button" disabled class="py-2.5 px-3 rounded-xl border border-slate-100 bg-slate-50 text-slate-300 text-xs sm:text-sm font-bold cursor-not-allowed">${label} (미취급)</button>`;
+          const unavailTag = isCarrierExclusiveModel(item) ? "미취급" : "재고없음";
+          return `<button type="button" disabled class="py-2.5 px-3 rounded-xl border border-slate-100 bg-slate-50 text-slate-300 text-xs sm:text-sm font-bold cursor-not-allowed">${label} (${unavailTag})</button>`;
         }
         const activeStyle = c === "SKT"
           ? "border-rose-600 bg-rose-50 text-rose-700"
