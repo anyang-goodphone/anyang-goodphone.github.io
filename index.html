@@ -690,6 +690,13 @@
           if (model.indexOf("버디5") >= 0) {
             return [{ id: "lg_ess2", label: "데이터플랜9GB", price: "월 47,000원" }];
           }
+          // ★ 키즈폰 010 신규는 어린이 요금제만 노출 (2026-12-08 지시)
+          if (model.indexOf("키즈") >= 0 && t === "NEW") {
+            return [
+              { id: "lg_kids22", label: "키즈22", price: "월 22,000원" },
+              { id: "lg_kids300", label: "데이터플랜300MB(키즈+0.7GB)", price: "월 28,000원" }
+            ];
+          }
           if (model.indexOf("키즈") >= 0) {
             return [
               { id: "lg_kids22", label: "키즈22", price: "월 22,000원" },
@@ -1029,12 +1036,13 @@ const PRICE_DB = {
     }
     function dbCarrierTag(c) { return c === "SKT" ? "SK" : (c === "LG" ? "LG" : "KT"); }
     // 메인 시세표 뱃지 (번호이동 · 기기변경 · 010 신규)
-    function dbPriceBadges(item, kind, type, carrierFilter) {
+    function dbPriceBadges(item, kind, type, carrierFilter, lgPlanOverride) {
       const list = (carrierFilter && carrierFilter !== "ALL") ? [carrierFilter] : ["SKT", "KT", "LG"];
       const parts = [];
       list.forEach(c => {
         if (!itemSupportsCarrier(item, c)) return;
-        const label = dbPriceLabel(item, c, dbBasePlan(item, c), kind, type);
+        const pid = (c === "LG" && lgPlanOverride) ? lgPlanOverride : dbBasePlan(item, c);
+        const label = dbPriceLabel(item, c, pid, kind, type);
         if (label === "상담 문의" && carrierFilter === "ALL") {
           parts.push(`<span class="inline-flex items-center gap-1 bg-slate-50 text-slate-500 border border-slate-200 px-1.5 py-0.5 rounded-md text-xs font-extrabold whitespace-nowrap"><span class="text-[10px] opacity-75">${dbCarrierTag(c)}</span>상담 문의</span>`);
           return;
@@ -1053,7 +1061,9 @@ const PRICE_DB = {
     }
     // 010 신규가입 열 = 공시지원금 기준 010 신규
     function formatDbNewBadges(item, carrierFilter) {
-      return dbPriceBadges(item, "pub", "NEW", carrierFilter);
+      // 키즈폰 010 신규 열은 어린이 요금제(키즈22) 기준으로 계산한다
+      const kidsOnly = /키즈폰|무너/.test(String((item && item.model) || ""));
+      return dbPriceBadges(item, "pub", "NEW", carrierFilter, kidsOnly ? "lg_kids22" : null);
     }
 
     // ★ 더 이상 취급하지 않는 기종 (1TB 전 용량 · S25 울트라 · 아이폰16 시리즈 · 단종 저가형)
@@ -1438,7 +1448,7 @@ const PRICE_DB = {
       { category: "중저가", model: "갤럭시 퀀텀7", carrier: "SKT 전용", mnp: "", chg: "", note: "SKT 전용 · 번이/기변 SK 33요금제 기준" },
       { category: "키즈/효도", model: "산리오캐릭터즈 키즈폰", carrier: "KT 전용", mnp: "", chg: "", note: "KT 전용 · LTE 키즈폰 · 번이/기변 KT 베이직4GB 기준" },
       { category: "키즈/효도", model: "폼폼푸린 키즈폰", carrier: "KT 전용", mnp: "", chg: "", note: "KT 전용 · LTE 키즈폰 · 번이/기변 KT 베이직4GB 기준" },
-      { category: "키즈/효도", model: "무너키즈폰2", carrier: "LG 전용", mnp: "", chg: "", note: "LG 전용 · 키즈 요금제 · 번이/기변 LG 실속2 기준" },
+      { category: "키즈/효도", model: "무너키즈폰2", carrier: "LG 전용", mnp: "", chg: "", note: "LG 전용 · 010 신규=키즈22/300MB · 번이/기변 LG 실속2 기준" },
       { category: "키즈/효도", model: "스타일폴더2 (폴더폰2)", carrier: "SKT / LG 전용", mnp: "", chg: "", note: "SK 33 / LG 실속 · 번이/기변 SK 33요금제 / LG 실속2 기준" },
       { category: "키즈/효도", model: "ZEM폰 포켓에디션2", carrier: "SKT 전용", mnp: "", chg: "", note: "SKT 전용 · ZEM 요금제 · 번이/기변 SK 33요금제 기준" },
       { category: "010신규", model: "갤럭시 Wide9", carrier: "SKT 전용", mnp: "", chg: "", note: "010 신규가입 기준(SK 33요금제) · 번이/기변 아님" },
