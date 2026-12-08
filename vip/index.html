@@ -269,10 +269,14 @@
                 <span class="font-bold text-slate-400">매장 추가지원금</span>
                 <span id="pm-store" class="font-extrabold text-emerald-300">-</span>
               </div>
+              <div id="pm-card-row" class="items-center justify-between gap-3" style="display:none">
+                <span class="font-bold text-slate-400">제휴카드 할인</span>
+                <span id="pm-card-discount" class="font-extrabold text-emerald-300">-</span>
+              </div>
             </div>
             <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
               <span class="text-[10px] sm:text-xs font-extrabold text-amber-300">최종 할부원금</span>
-              <span class="bg-amber-400/20 text-amber-300 text-[10px] font-bold px-1.5 py-0.5 rounded leading-none whitespace-nowrap">카드결합 없음</span>
+              <span id="pm-card-badge" class="bg-amber-400/20 text-amber-300 text-[10px] font-bold px-1.5 py-0.5 rounded leading-none whitespace-nowrap">카드결합 없음</span>
               <span id="pm-discount" class="hidden bg-emerald-400/15 text-emerald-300 border border-emerald-400/30 text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded-lg whitespace-nowrap">-</span>
             </div>
             <div id="pm-choice-badge" class="hidden mt-1.5 rounded-lg bg-amber-400/15 border border-amber-300/40 px-2 py-1 text-[10px] sm:text-[11px] font-extrabold text-amber-200 leading-snug">
@@ -360,22 +364,22 @@
           </div>
         </div>
 
-        <!-- 3사 한눈에 비교 미니 표 -->
-        <div>
-          <h4 class="text-xs font-extrabold text-slate-500 mb-2">참고: 현재 선택 조건 기준 통신 3사 한눈에 비교</h4>
-          <div class="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
-            <table class="w-full text-xs sm:text-sm text-center">
-              <thead class="bg-slate-100 text-slate-600 font-bold border-b border-slate-200">
-                <tr>
-                  <th class="py-2 px-3">통신사</th>
-                  <th class="py-2 px-3 text-blue-700">번호이동</th>
-                  <th class="py-2 px-3 text-emerald-700">기기변경</th>
-                  <th id="pm-compare-new-th" class="py-2 px-3 text-amber-700">010 신규</th>
-                </tr>
-              </thead>
-              <tbody id="pm-compare-tbody" class="divide-y divide-slate-200/70 font-bold">
-              </tbody>
-            </table>
+        <!-- 4. 제휴카드 할인 선택 (SKT 10종 · KT 8종 · 2026년 12월 행사 기준) -->
+        <div id="pm-card-section" class="rounded-2xl border-2 border-slate-200 bg-white overflow-hidden">
+          <div class="flex items-center justify-between gap-2 px-3 sm:px-3.5 py-2.5 bg-slate-50 border-b border-slate-200">
+            <div class="min-w-0">
+              <h4 class="text-xs sm:text-sm font-extrabold text-slate-800">4. 제휴카드 할인 선택</h4>
+              <p id="pm-card-subtitle" class="text-[10px] sm:text-[11px] font-bold text-slate-500 mt-0.5">SKT 제휴카드 10종 · 2026년 12월 행사 기준</p>
+            </div>
+            <span id="pm-card-applied-badge" class="hidden shrink-0 bg-emerald-100 text-emerald-700 text-[10px] font-extrabold px-2 py-0.5 rounded whitespace-nowrap">적용됨</span>
+          </div>
+          <div class="px-3 sm:px-3.5 py-2.5">
+            <p id="pm-card-notice" class="text-[10px] sm:text-[11px] leading-snug font-bold text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2">카드 신규 발급 조건(최근 6개월 이내 해당 카드사 이용 이력이 없는 최초 신규 대상, 개통일 포함 14일 이내 등록 필수)</p>
+            <p id="pm-card-savedream" class="hidden mt-1.5 text-[10px] sm:text-[11px] leading-snug font-extrabold text-blue-800 bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-2">KT 제휴카드는 <a href="https://savedream.co.kr" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2">아껴드림(https://savedream.co.kr)</a>을 통해 신청해 주세요</p>
+            <div id="pm-card-list" class="mt-2 space-y-2"></div>
+            <div id="pm-card-empty" class="hidden mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-3 text-[11px] sm:text-xs font-bold text-amber-900 leading-snug">
+              LG U+ 제휴카드 정보는 준비 중입니다. 매장 상담 시 맞춤 안내해 드립니다.
+            </div>
           </div>
         </div>
       </div>
@@ -1472,6 +1476,44 @@ const PRICE_DB = {
       { category: "010신규", model: "스타일폴더2 (폴더폰2)", carrier: "SKT / LG 전용", mnp: "", chg: "", note: "010 신규가입 기준(SKT 라이트39 · LG 데이터플랜9GB) · 번이/기변 아님" },
     ];
 
+    // ★ SKT 제휴카드 10종 (2026년 12월 행사 기준) — 최저 전월실적 구간 월 할인액 × 24개월을 최종 할부원금에서 차감
+    //  only: "all" 전 기종 / "samsung" 갤럭시 전용 / "iphone" 아이폰 전용 · minWon: 최소 할부원금(원)
+    const SKT_PARTNER_CARDS = [
+      { id: "sc_tlight", name: "T라이트 삼성카드", only: "samsung", minWon: 100000, perf: "전월 40만원 이상", monthly: 22000, total: 528000, autoPay: "none",
+        url: "https://www.samsungcard.com/home/card/cardinfo/PGHPPCCCardCardinfoDetails001?code=AAP1613&alncmpC=QKTCWHP&affcode=QKTCWHP&webViewFirstPage=true" },
+      { id: "sc_tnah", name: "SK T나는혜택 삼성카드", only: "all", minWon: 100000, perf: "전월 30만원 이상", monthly: 20000, total: 480000, autoPay: "required", autoPayNote: "매월 1.5만원↑",
+        url: "https://www.samsungcard.com/home/card/cardinfo/PGHPPCCCardCardinfoDetails001?code=AAP1752&alncmpC=QKQRCD&affcode=QKQRCD&webViewFirstPage=true" },
+      { id: "sh_tlife", name: "SK T&Life 신한카드", only: "all", minWon: 50000, perf: "전월 30만원 이상", monthly: 19000, total: 456000, autoPay: "required", network: "Master",
+        url: "https://www.shinhancard.com/pconts/html/card/apply/credit/2013495_2207.html?EntryLoc2=4531&btnApp=dp01" },
+      { id: "lt_tlight", name: "롯데 T라이트 카드", only: "all", minWon: 50000, perf: "전월 50만원 이상", monthly: 35000, total: 840000, autoPay: "none", cashback: true,
+        url: "https://m.lottecard.co.kr/spa/card/booth?bId=106377&vtCdKndC=P15909-A15909" },
+      { id: "wo_tlight", name: "T라이트 우리카드", only: "all", minWon: 100000, perf: "전월 40만원 이상", monthly: 21000, total: 504000, autoPay: "none",
+        url: "https://m.wooricard.com/dcmw/yh1/mlk/mlk06/M1MLK206S00.do" },
+      { id: "hy_med3", name: "현대카드 M Edition3", sub: "(라이트할부형 2.0)", only: "all", minWon: 50000, perf: "전월 50만원 이상", monthly: 29000, total: 696000, autoPay: "none", extraNote: "전월 2건 이상",
+        url: "https://www.hyundaicard.com/cpc/cr/CPCCR0201_01.hc?cardWcd=MSKTE3#cardDetailHash" },
+      { id: "kb_tlight", name: "T 라이트 KB국민카드", only: "all", minWon: 50000, perf: "전월 30만원 이상", monthly: 25000, total: 600000, autoPay: "none",
+        url: "https://m.kbcard.com/CRD/DVIEW/MCAMCXHIACRC0002?mainCC=b&solicitorcode=7029327000&allianceCode=09327" },
+      { id: "sh_tlight", name: "T라이트 신한카드", only: "all", minWon: 50000, perf: "전월 30만원 이상", monthly: 22000, total: 528000, autoPay: "none", network: "Master",
+        url: "http://m.site.naver.com/0JM2M" },
+      { id: "nh_tlight", name: "NH농협 T라이트카드", only: "all", minWon: 50000, perf: "전월 40만원 이상", monthly: 23000, total: 552000, autoPay: "none", cashback: true,
+        url: "http://m.site.naver.com/0JM3W" },
+      { id: "sh_pineapple", name: "신한카드 파인애플", only: "iphone", minWon: 50000, perf: "전월 30만원 이상", monthly: 22000, total: 528000, autoPay: "none", network: "Visa",
+        url: "https://www.shinhancard.com/pconts/html/card/apply/credit/1195357_2207.html" }
+    ];
+
+    // ★ KT 제휴카드 8종 (2026년 12월 기준, 최저 전월실적 × 24개월) — 발급은 전부 아껴드림(https://savedream.co.kr) 경유
+    const KT_SAVEDREAM_URL = "https://savedream.co.kr";
+    const KT_PARTNER_CARDS = [
+      { id: "kt_bc", name: "KT SUPER DC BC 바로카드", only: "all", minWon: 100000, perf: "전월 40만원 이상", monthly: 13000, total: 312000, autoPay: "required", url: KT_SAVEDREAM_URL },
+      { id: "kt_samsung", name: "KT 삼성카드", only: "all", minWon: 100000, perf: "전월 30만원 이상", monthly: 20000, total: 480000, autoPay: "required", url: KT_SAVEDREAM_URL },
+      { id: "kt_nh", name: "KT 할부 Plus NH농협카드", only: "all", minWon: 100000, perf: "전월 40만원 이상", monthly: 22000, total: 528000, autoPay: "required", cashback: true, url: KT_SAVEDREAM_URL },
+      { id: "kt_shinhan_family", name: "KT 가족만족 할부 신한카드", only: "all", minWon: 50000, perf: "전월 30만원 이상", monthly: 22000, total: 528000, autoPay: "required", network: "Master", url: KT_SAVEDREAM_URL },
+      { id: "kt_lotte", name: "KT 할부 롯데카드", only: "all", minWon: 100000, perf: "전월 50만원 이상", monthly: 35000, total: 840000, autoPay: "none", cashback: true, url: KT_SAVEDREAM_URL },
+      { id: "kt_kb", name: "KT 할부 Plus KB국민카드", only: "all", minWon: 50000, perf: "전월 30만원 이상", monthly: 25000, total: 600000, autoPay: "none", url: KT_SAVEDREAM_URL },
+      { id: "kt_hyundai", name: "현대카드 M Edition3", sub: "(통신할인형 2.0)", only: "all", minWon: 50000, perf: "전월 50만원 이상", monthly: 29000, total: 696000, autoPay: "required", extraNote: "전월 2건 이상", cashback: true, url: KT_SAVEDREAM_URL },
+      { id: "kt_samsung_s", name: "KT 할부 S 삼성카드", only: "all", minWon: 100000, perf: "전월 40만원 이상", monthly: 22000, total: 528000, autoPay: "none", url: KT_SAVEDREAM_URL }
+    ];
+
     let currentCategory = "전체";
     let currentCarrierFilter = "ALL"; // ALL, SKT, KT, LG
     let currentTipCategory = "전체";
@@ -1483,6 +1525,7 @@ const PRICE_DB = {
     let activeModalType = "MNP"; // MNP or CHG
     let activeModalPlan = "109"; // SKT 기준 요금제 선택 (아이폰 에어: 109 / 99 / 89)
     let checkedAddons = {}; // { id: true/false }
+    let activePartnerCardId = null; // SKT 제휴카드 선택 (null = 미적용)
 
     function switchTab(e, tabName, updateHash = true) {
       if (e) e.preventDefault();
@@ -2084,6 +2127,7 @@ const PRICE_DB = {
       activeSubsidyType = dbDefaultSubsidyType(item, activeModalCarrier, activeModalType);
       activeModalPlan = getDefaultPlanId(item, getPlanOptions(item, activeModalCarrier, activeModalType), activeModalCarrier);
       initModalAddons(activeModalCarrier);
+      activePartnerCardId = null;   // 모달을 열면 제휴카드 미적용 상태로 시작
       renderModalCapacityButtons(index);
       renderPriceModalUI();
 
@@ -2145,8 +2189,6 @@ const PRICE_DB = {
         typeRowEl.classList.toggle("grid-cols-3", showNewOption);
         typeRowEl.classList.toggle("grid-cols-2", !showNewOption);
       }
-      const compareNewTh = document.getElementById("pm-compare-new-th");
-      if (compareNewTh) compareNewTh.classList.toggle("hidden", !showNewOption);
       if (!item) return;
 
       const cUpper = item.carrier.toUpperCase();
@@ -2314,6 +2356,22 @@ const PRICE_DB = {
         finalWon = shown.won;
         priceText = shown.text;
       }
+
+      // ★ 제휴카드 할인 (SKT 10종 · KT 8종) — 최저 전월실적 구간 월 할인액 × 24개월을 최종 할부원금에서 차감
+      //  기기·가입유형·요금제·부가서비스 변경으로 최소 할부원금에 못 미치면 선택을 자동 해제한다.
+      const carrierCards = partnerCardsForCarrier(activeModalCarrier);   // LG U+는 null(준비 중)
+      if (!carrierCards) activePartnerCardId = null;
+      const baseFinalWon = finalWon;                       // 카드 할인 적용 전 최종 할부원금
+      let selectedCard = null;
+      if (activePartnerCardId) {
+        const cand = carrierCards.filter(c => c.id === activePartnerCardId)[0] || null;
+        const selectable = cand && cardAvailableForDevice(cand, item) && baseFinalWon !== null && baseFinalWon >= cand.minWon;
+        if (selectable) selectedCard = cand;
+        else activePartnerCardId = null;                   // 조건 변경으로 선택 불가 → 자동 해제
+      }
+      const cardDiscountWon = selectedCard ? selectedCard.total : 0;
+      const displayFinalWon = baseFinalWon === null ? null : Math.max(0, baseFinalWon - cardDiscountWon);
+      const displayFinalText = displayFinalWon === null ? priceText : wonToManText(displayFinalWon);
       function animateWonText(el, targetWon, prefix, finalText) {
         if (!el) return;
         if (el._animRaf) { cancelAnimationFrame(el._animRaf); el._animRaf = null; }
@@ -2344,7 +2402,7 @@ const PRICE_DB = {
       }
 
       const finalEl = document.getElementById("pm-final-price");
-      animateWonText(finalEl, finalWon, "", priceText);
+      animateWonText(finalEl, displayFinalWon, "", displayFinalText);
 
 
       // 지원방식 비교 배지 — 공통지원금 30만원 이상은 고가 요금제 유지 전제라 비교하지 않는다.
@@ -2393,6 +2451,21 @@ const PRICE_DB = {
         const storeText = storeShowWon === null ? "확인 중" : (storeShowWon > 0 ? "-" + formatWon(storeShowWon) : "0원");
         animateWonText(storeEl, storeShowWon, "-", storeText);
       }
+      // 제휴카드 적용 상태 반영 (배지 문구·색, 카드 할인 줄)
+      const cardBadgeEl = document.getElementById("pm-card-badge");
+      if (cardBadgeEl) {
+        if (selectedCard) {
+          cardBadgeEl.innerText = "제휴카드 -" + wonToManText(cardDiscountWon) + " 적용";
+          cardBadgeEl.className = "bg-emerald-400/20 text-emerald-300 border border-emerald-400/40 text-[10px] font-extrabold px-1.5 py-0.5 rounded leading-none whitespace-nowrap";
+        } else {
+          cardBadgeEl.innerText = "카드결합 없음";
+          cardBadgeEl.className = "bg-amber-400/20 text-amber-300 text-[10px] font-bold px-1.5 py-0.5 rounded leading-none whitespace-nowrap";
+        }
+      }
+      const cardRowEl = document.getElementById("pm-card-row");
+      const cardDiscountEl = document.getElementById("pm-card-discount");
+      if (cardRowEl) cardRowEl.style.display = selectedCard ? "flex" : "none";
+      if (cardDiscountEl) cardDiscountEl.innerText = selectedCard ? "-" + wonToManText(cardDiscountWon) : "-";
       if (finalWon === null && commonShowWon !== null && msrp && storeWon !== null) {
         // 금액을 만들 수 없을 때도 최종 줄은 '상담 문의'로 남긴다
         if (document.getElementById("pm-final-price")) document.getElementById("pm-final-price").innerText = "상담 문의";
@@ -2416,53 +2489,138 @@ const PRICE_DB = {
         diffNoteEl.innerText = `부가서비스 일부 미가입으로 기본 시세 대비 +${extraManwon}만원 반영되었습니다.`;
       }
 
-      // 5. 3사 비교 미니 표 (현재 선택된 지원유형·요금제·부가조건 그대로 각 통신사 계산)
-      const compareTbody = document.getElementById("pm-compare-tbody");
-      compareTbody.innerHTML = ["SKT", "KT", "LG"].map(c => {
-        const cLabel = c === "LG" ? "LG U+" : c;
-        const cExtra = c === activeModalCarrier ? extraManwon : 0;
-        const cPlanIds = dbPlanIds(item, c);
-        // 통신사별 기준 요금제로 비교 (JS는 숫자형 키를 오름차순으로 정렬하므로 cPlanIds[0]을 쓰지 않는다)
-        const cPlan = cPlanIds.indexOf(activeModalPlan) >= 0 ? activeModalPlan : (dbBasePlan(item, c) || activeModalPlan);
-        const cell = (t) => {
-          if (c === activeModalCarrier && t === activeModalType) return priceText;
-          if (!itemSupportsCarrier(item, c)) return "-";
-          return comparePriceText(item, c, cPlan, t, activeSubsidyType, cExtra);
-        };
-        const mnpShow = cell("MNP");
-        const chgShow = cell("CHG");
-        const newShow = showNewOption ? cell("NEW") : "";
-        const highlight = c === activeModalCarrier ? "bg-blue-50/80" : "bg-white";
-        return `
-          <tr class="${highlight}">
-            <td class="py-2 px-3 text-slate-800">${cLabel} ${c === activeModalCarrier ? "✓" : ""}</td>
-            <td class="py-2 px-3 text-blue-700">${mnpShow}</td>
-            <td class="py-2 px-3 text-emerald-700">${chgShow}</td>
-            ${showNewOption ? `<td class="py-2 px-3 text-amber-700">${newShow}</td>` : ""}
-          </tr>
-        `;
-      }).join("");
+      // 5. 제휴카드 목록 (SKT 10종 · 단말기 전용 카드 구분 · 최소 할부원금 미달 시 선택 불가)
+      renderPartnerCardList(item, baseFinalWon);
     }
 
-    // 통신 3사 비교 표용: 현재 지원유형(공시/선택약정)·요금제·부가조건 기준 할부원금
-    function comparePriceText(item, carrier, planId, type, subsidy, addManwon) {
-      const dbM = dbEntry(item) ? dbEntry(item).m : null;
-      const msrp = dbM || getMsrp(item);
-      if (!msrp) return "-";
-      // 메인 표와 100% 동일 규칙: 공시/선택약정 중 할부원금이 더 낮은 쪽을 표기
-      const pubStore = dbStore(item, carrier, planId, "pub", type);
-      const pubSub = dbSub(item, carrier, planId);
-      const selStore = dbStore(item, carrier, planId, "sel", type);
-      let best = null;
-      if (pubStore !== null && pubSub !== null) {
-        best = { kind: "pub", sub: pubSub, store: pubStore, won: dbDisplayPrice(msrp, pubSub, pubStore, addManwon * 10000).won };
+    // ★ 제휴카드 단말기 구분: 갤럭시 → samsung / 아이폰 → iphone / 그 외 → other
+    function cardDeviceKey(item) {
+      const model = (item && item.model) || "";
+      if (model.indexOf("갤럭시") >= 0) return "samsung";
+      if (model.indexOf("아이폰") >= 0) return "iphone";
+      return "other";
+    }
+
+    function cardAvailableForDevice(card, item) {
+      if (!card) return false;
+      if (!card.only || card.only === "all") return true;
+      return cardDeviceKey(item) === card.only;
+    }
+
+    // 금액 표기: 10만원 이상은 만원 단위("52.8만원"), 그 밖은 원 단위("12,000원")
+    function wonToManText(won) {
+      if (won === null || won === undefined || isNaN(won)) return "-";
+      const n = Number(won);
+      if (n === 0) return "0원";
+      if (n % 10000 === 0) return (n / 10000).toLocaleString("ko-KR") + "만원";
+      if (n >= 100000 && n % 1000 === 0) return (n / 10000).toFixed(1) + "만원";
+      return formatWon(n);
+    }
+
+    // 카드 선택/해제 (선택된 카드를 다시 누르면 해제)
+    function selectPartnerCard(id) {
+      const next = id || null;
+      activePartnerCardId = (next && next === activePartnerCardId) ? null : next;
+      renderPriceModalUI();
+    }
+
+    function cardRadioDot(on) {
+      return `<span class="mt-0.5 w-4 h-4 shrink-0 rounded-full border-2 ${on ? "border-emerald-500 bg-emerald-500" : "border-slate-300 bg-white"} flex items-center justify-center">
+                <span class="w-1.5 h-1.5 rounded-full ${on ? "bg-white" : "bg-transparent"}"></span>
+              </span>`;
+    }
+
+    // 통신사별 제휴카드 목록 (LG U+는 null → 준비 중 안내)
+    function partnerCardsForCarrier(carrier) {
+      if (carrier === "SKT") return SKT_PARTNER_CARDS;
+      if (carrier === "KT") return KT_PARTNER_CARDS;
+      return null;
+    }
+
+    // 제휴카드 목록 렌더링 — 통신사별 카드만 노출, LG U+는 준비 중 안내
+    function renderPartnerCardList(item, baseFinalWon) {
+      const listEl = document.getElementById("pm-card-list");
+      if (!listEl) return;
+      const emptyEl = document.getElementById("pm-card-empty");
+      const noticeEl = document.getElementById("pm-card-notice");
+      const savedreamEl = document.getElementById("pm-card-savedream");
+      const appliedEl = document.getElementById("pm-card-applied-badge");
+      const subtitleEl = document.getElementById("pm-card-subtitle");
+      const cards = partnerCardsForCarrier(activeModalCarrier);
+      const hasCards = !!cards;
+      if (noticeEl) noticeEl.classList.toggle("hidden", !hasCards);
+      if (savedreamEl) savedreamEl.classList.toggle("hidden", activeModalCarrier !== "KT");
+      if (emptyEl) emptyEl.classList.toggle("hidden", hasCards);
+      if (subtitleEl) {
+        subtitleEl.innerText = hasCards
+          ? (activeModalCarrier === "KT" ? "KT 제휴카드 " + cards.length + "종" : "SKT 제휴카드 " + cards.length + "종") + " · 2026년 12월 행사 기준"
+          : "LG U+ 제휴카드 · 준비 중";
       }
-      if (selStore !== null) {
-        const selWon = dbDisplayPrice(msrp, 0, selStore, addManwon * 10000).won;
-        if (!best || selWon < best.won) best = { kind: "sel", sub: 0, store: selStore, won: selWon };
+      if (!hasCards) {
+        if (appliedEl) appliedEl.classList.add("hidden");
+        listEl.innerHTML = "";
+        return;
       }
-      if (!best) return "상담 문의";
-      return dbDisplayPrice(msrp, best.sub, best.store, addManwon * 10000).text + (best.kind === "sel" ? " 선약" : "");
+      const selected = cards.filter(c => c.id === activePartnerCardId)[0] || null;
+      if (appliedEl) {
+        appliedEl.classList.toggle("hidden", !selected);
+        if (selected) appliedEl.innerText = "-" + wonToManText(selected.total);
+      }
+
+      const noneOn = !activePartnerCardId;
+      const noneHtml = `
+        <div role="radio" aria-checked="${noneOn}" tabindex="0" onclick="selectPartnerCard(null)"
+             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectPartnerCard(null);}"
+             class="cursor-pointer select-none rounded-xl border-2 ${noneOn ? "border-slate-800 bg-slate-50" : "border-slate-200 bg-white hover:border-slate-300"} px-3 py-2.5 flex items-start gap-2.5 transition">
+          ${cardRadioDot(noneOn)}
+          <div class="min-w-0">
+            <div class="text-xs sm:text-[13px] font-extrabold text-slate-900">카드 할인 적용 안 함</div>
+            <div class="text-[10px] sm:text-[11px] font-bold text-slate-500 mt-0.5">제휴카드 미적용 금액으로 표시됩니다</div>
+          </div>
+        </div>`;
+
+      const chip = (text, tone) => `<span class="inline-block text-[10px] font-extrabold px-1.5 py-0.5 rounded leading-none ${tone}">${text}</span>`;
+      const cardHtml = (c) => {
+        const disabled = (baseFinalWon === null || baseFinalWon < c.minWon);
+        const isSel = !disabled && c.id === activePartnerCardId;
+        const minMan = Math.round(c.minWon / 10000);
+        const onlyLabel = c.only === "samsung" ? "삼성(갤럭시) 전용" : (c.only === "iphone" ? "아이폰 전용" : "");
+        const chips = [
+          chip("24개월 -" + wonToManText(c.total), "bg-rose-50 text-rose-600 border border-rose-100"),
+          chip("최소 할부 " + minMan + "만원", "bg-slate-100 text-slate-600"),
+          c.autoPay === "required"
+            ? chip("자동이체 필수" + (c.autoPayNote ? "(" + c.autoPayNote + ")" : ""), "bg-amber-50 text-amber-700 border border-amber-200")
+            : chip("자동이체 불필요", "bg-slate-100 text-slate-500"),
+          c.network ? chip(c.network, "bg-indigo-50 text-indigo-600 border border-indigo-100") : "",
+          c.extraNote ? chip(c.extraNote, "bg-emerald-50 text-emerald-700 border border-emerald-100") : "",
+          c.cashback ? chip("캐시백", "bg-emerald-50 text-emerald-700 border border-emerald-100") : ""
+        ].filter(Boolean).join("");
+        const noteText = baseFinalWon === null
+          ? "할부원금 확인 후 선택할 수 있습니다"
+          : (disabled ? `최소 할부원금 ${minMan}만원 이상 필요 (현재 ${wonToManText(baseFinalWon)})` : "");
+        const clickAttr = disabled
+          ? 'aria-disabled="true"'
+          : `tabindex="0" onclick="selectPartnerCard('${c.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectPartnerCard('${c.id}');}"`;
+        return `
+        <div role="radio" aria-checked="${isSel}" ${clickAttr}
+             class="select-none rounded-xl border-2 ${isSel ? "border-emerald-500 bg-emerald-50/70" : (disabled ? "border-slate-200 bg-slate-50/70 opacity-70" : "border-slate-200 bg-white hover:border-emerald-300")} ${disabled ? "cursor-not-allowed" : "cursor-pointer"} px-3 py-2.5 flex items-start gap-2.5 transition">
+          ${cardRadioDot(isSel)}
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-1">
+              <span class="text-xs sm:text-[13px] font-extrabold text-slate-900 leading-snug">${String(c.name).replace(/&/g, "&amp;")}</span>
+              ${c.sub ? `<span class="text-[10px] font-bold text-slate-500">${c.sub}</span>` : ""}
+              ${onlyLabel ? `<span class="inline-block bg-blue-600 text-white text-[9px] sm:text-[10px] font-extrabold px-1.5 py-0.5 rounded leading-none">${onlyLabel}</span>` : ""}
+            </div>
+            <div class="text-[10px] sm:text-[11px] font-bold text-slate-600 mt-0.5">${c.perf} · 월 ${formatWon(c.monthly)}${c.cashback ? " 캐시백" : ""}</div>
+            <div class="mt-1 flex flex-wrap items-center gap-1">${chips}</div>
+            ${noteText ? `<div class="mt-1 text-[10px] sm:text-[11px] font-extrabold ${disabled ? "text-rose-600" : "text-slate-500"}">${noteText}</div>` : ""}
+            <a href="${c.url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+               class="inline-flex items-center gap-0.5 mt-1.5 text-[10px] sm:text-[11px] font-extrabold text-blue-600 hover:text-blue-800 underline underline-offset-2">${activeModalCarrier === "KT" ? "아껴드림에서 발급 →" : "카드 발급 바로가기 →"}</a>
+          </div>
+        </div>`;
+      };
+
+      listEl.innerHTML = noneHtml + cards.filter(c => cardAvailableForDevice(c, item)).map(cardHtml).join("");
     }
 
     function closePriceModal(e) {
