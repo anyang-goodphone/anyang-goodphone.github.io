@@ -401,6 +401,33 @@
     </div>
   </div>
 
+  <!-- ★ 자동이체 필수 제휴카드 확인 팝업 -->
+  <div id="autopay-modal" class="fixed inset-0 z-[65] hidden bg-slate-900/70 backdrop-blur-sm items-center justify-center p-3 sm:p-4" onclick="closeAutoPayModal(event)">
+    <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
+      <div class="px-4 py-3 sm:px-5 bg-amber-600 text-white flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h3 class="text-base sm:text-lg font-extrabold leading-tight">⚠️ 자동이체 등록 필수 안내</h3>
+          <p id="autopay-card-name" class="text-[11px] sm:text-xs text-amber-100 font-bold mt-0.5 truncate">-</p>
+        </div>
+        <button type="button" onclick="closeAutoPayModal()" class="shrink-0 text-amber-100 hover:text-white text-2xl font-bold leading-none px-1">×</button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-4">
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs sm:text-sm font-bold text-slate-800 leading-relaxed">
+          카드 수령 후 고객센터를 통해 <span class="text-rose-600 font-extrabold">반드시 휴대폰 자동이체 변경을 완료</span>해주셔야 할인 적용이 됩니다.
+          <div id="autopay-card-note" class="mt-1.5 text-[11px] sm:text-xs font-extrabold text-amber-800 hidden"></div>
+        </div>
+        <label class="flex items-start gap-2.5 cursor-pointer select-none p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition">
+          <input type="checkbox" id="autopay-confirm-chk" onchange="toggleAutoPayConfirmBtn()" class="mt-0.5 w-4 h-4 accent-emerald-600 rounded shrink-0" />
+          <span class="text-xs sm:text-[13px] font-extrabold text-slate-800 leading-snug">위 내용을 확인했습니다. (카드 수령 후 자동이체 변경 필수)</span>
+        </label>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeAutoPayModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs sm:text-sm transition">취소</button>
+          <button type="button" id="autopay-confirm-btn" onclick="confirmAutoPayCard()" disabled class="flex-1 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-extrabold py-2.5 rounded-xl text-xs sm:text-sm transition">확인</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ★ 조건 복사 안내 토스트 -->
   <div id="pm-toast" class="fixed left-1/2 bottom-6 z-[70] -translate-x-1/2 opacity-0 transition-all duration-300 hidden px-4 w-full max-w-md">
     <div class="bg-slate-900/95 text-white text-[13px] sm:text-sm font-bold px-4 py-3 rounded-2xl shadow-2xl text-center leading-snug"></div>
@@ -2652,10 +2679,66 @@ const PRICE_DB = {
       return formatWon(n);
     }
 
-    // 카드 선택/해제 (선택된 카드를 다시 누르면 해제)
+    let pendingAutoPayCardId = null;
+
+    function openAutoPayModal(card) {
+      pendingAutoPayCardId = card.id;
+      const nameEl = document.getElementById("autopay-card-name");
+      if (nameEl) nameEl.textContent = card.name;
+      const noteEl = document.getElementById("autopay-card-note");
+      if (noteEl) {
+        if (card.autoPayNote) {
+          noteEl.textContent = "※ 자동이체 조건: " + card.autoPayNote;
+          noteEl.classList.remove("hidden");
+        } else {
+          noteEl.textContent = "";
+          noteEl.classList.add("hidden");
+        }
+      }
+      const chk = document.getElementById("autopay-confirm-chk");
+      if (chk) chk.checked = false;
+      toggleAutoPayConfirmBtn();
+      const modal = document.getElementById("autopay-modal");
+      if (modal) { modal.classList.remove("hidden"); modal.classList.add("flex"); }
+    }
+
+    function toggleAutoPayConfirmBtn() {
+      const chk = document.getElementById("autopay-confirm-chk");
+      const btn = document.getElementById("autopay-confirm-btn");
+      if (btn) btn.disabled = !(chk && chk.checked);
+    }
+
+    function closeAutoPayModal(e) {
+      if (e && e.target !== document.getElementById("autopay-modal")) return;
+      pendingAutoPayCardId = null;
+      const modal = document.getElementById("autopay-modal");
+      if (modal) { modal.classList.add("hidden"); modal.classList.remove("flex"); }
+    }
+
+    function confirmAutoPayCard() {
+      const chk = document.getElementById("autopay-confirm-chk");
+      if (!chk || !chk.checked || !pendingAutoPayCardId) return;
+      activePartnerCardId = pendingAutoPayCardId;
+      pendingAutoPayCardId = null;
+      const modal = document.getElementById("autopay-modal");
+      if (modal) { modal.classList.add("hidden"); modal.classList.remove("flex"); }
+      renderPriceModalUI();
+    }
+
+    // 카드 선택/해제 (선택된 카드를 다시 누르면 해제, 자동이체 필수 카드는 확인 팝업 후 선택)
     function selectPartnerCard(id) {
       const next = id || null;
-      activePartnerCardId = (next && next === activePartnerCardId) ? null : next;
+      if (!next || next === activePartnerCardId) {
+        activePartnerCardId = null;
+        renderPriceModalUI();
+        return;
+      }
+      const card = getPartnerCardsForCarrier(activeModalCarrier).find(c => c.id === next);
+      if (card && card.autoPay === "required") {
+        openAutoPayModal(card);
+        return;
+      }
+      activePartnerCardId = next;
       renderPriceModalUI();
     }
 
