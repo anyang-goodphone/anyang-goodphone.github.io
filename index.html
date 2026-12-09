@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <!-- 디자인 시스템 (2026.12 리뉴얼) -->
-  <link rel="stylesheet" href="assets/site.css?v=20261209n" />
+  <link rel="stylesheet" href="assets/site.css?v=20261209o" />
   <style>
     html { scroll-behavior: smooth; }
     /* 커스텀 체크박스 스타일 */
@@ -894,6 +894,10 @@
               1G
             </button>
           </div>
+        </div>
+        <div id="inet-tv-wrap" class="md:col-span-2">
+          <div class="text-xs font-bold text-slate-400 mb-2">TV 요금제</div>
+          <div class="flex flex-wrap gap-2" id="inet-tv-tabs"></div>
         </div>
       </div>
     </div>
@@ -4707,10 +4711,18 @@ const PRICE_DB = {
     let currentInetCarrier = "SKB";
     let currentInetType = "bundle";
     let currentInetSpeed = "500M";
+    let currentInetTv = 0;
+
+    const INET_TV_LABELS = {
+      SKB: ["B tv 스탠다드 (235채널)", "B tv 올 (255채널)"],
+      KT: ["지니TV 라이트 (240채널)", "지니TV 모든G (250채널)"],
+      LGU: ["U+tv 실속형 (219채널)", "U+tv 프리미엄 (253채널)"]
+    };
 
     function selectInetCarrier(c) {
       if (!INTERNET_PLANS[c]) return;
       currentInetCarrier = c;
+      currentInetTv = 0;
       renderInternetSection();
     }
     function selectInetType(t) {
@@ -4719,6 +4731,10 @@ const PRICE_DB = {
     }
     function selectInetSpeed(s) {
       currentInetSpeed = s;
+      renderInternetSection();
+    }
+    function selectInetTv(i) {
+      currentInetTv = Number(i) || 0;
       renderInternetSection();
     }
 
@@ -4749,7 +4765,27 @@ const PRICE_DB = {
       });
 
       const list = carrierData[currentInetType];
-      const mainPlan = list[0];
+      const tvWrap = document.getElementById("inet-tv-wrap");
+      const tvTabs = document.getElementById("inet-tv-tabs");
+      if (tvWrap && tvTabs) {
+        if (currentInetType === "bundle" && Array.isArray(carrierData.bundle)) {
+          tvWrap.classList.remove("hidden");
+          if (currentInetTv >= carrierData.bundle.length) currentInetTv = 0;
+          const labels = INET_TV_LABELS[currentInetCarrier] || [];
+          tvTabs.innerHTML = carrierData.bundle.map((it, i) => {
+            const on = i === currentInetTv;
+            const label = labels[i] || it.product;
+            return '<button type="button" onclick="selectInetTv(' + i + ')" data-inet-tv="' + i + '" class="' +
+              (on
+                ? "inet-tv-btn px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-bold border transition bg-blue-600 text-white border-blue-600"
+                : "inet-tv-btn px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-bold border transition bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100") +
+              '">' + label + '</button>';
+          }).join("");
+        } else {
+          tvWrap.classList.add("hidden");
+        }
+      }
+      const mainPlan = currentInetType === "bundle" ? (carrierData.bundle[currentInetTv] || carrierData.bundle[0]) : list[0];
       const spInfo = mainPlan.speeds[currentInetSpeed] || mainPlan.speeds["500M"];
       const priceText = d => `미결합 ${d.fee} / ${mob.short} ${d.joined}`;
 
