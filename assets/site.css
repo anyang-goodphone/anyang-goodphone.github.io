@@ -934,6 +934,53 @@ body.tx .mvn-hero h2,body.tx.vip .mvn-hero h2,#mvno .mvn-hero h2{font-size:1.35r
 .mvn-tr{cursor:pointer}
 .mvn-tr:hover td{background:#F4F7FD}
 
+/* --- 알뜰폰 단말 상세 견적 팝업 (스마트폰 견적 모달 #price-modal .pm-hero 와 동일 디자인) --- */
+#mvn-plan-modal .mvn-md{max-width:560px;padding:0}
+#mvn-plan-modal .mvn-md-x{z-index:30;top:6px;right:8px;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.mvn-qhero{position:sticky;top:0;z-index:20;overflow:hidden;padding:12px 14px 14px;border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 8px 22px rgba(3,7,18,.30);
+  background:radial-gradient(120% 95% at 22% 50%,rgba(56,116,255,.22),transparent 58%),radial-gradient(95% 80% at 88% 15%,rgba(37,99,235,.22),transparent 60%),linear-gradient(158deg,#0b1224 0%,#0d1730 46%,#070c1a 100%)}
+.mvn-qhero-glow{position:absolute;left:-25%;right:-25%;bottom:-55%;height:75%;pointer-events:none;
+  background:radial-gradient(58% 100% at 50% 100%,rgba(37,99,235,.32),transparent 72%)}
+.mvn-qhero-inner{position:relative;z-index:1}
+.mvn-qhero-head{margin:0 0 10px;padding-right:1.6rem}
+.mvn-qhero-badges{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.4rem}
+.mvn-qhero-badge{display:inline-flex;align-items:center;font-size:.625rem;font-weight:900;letter-spacing:-.01em;line-height:1;padding:.28rem .45rem;border-radius:6px;
+  background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.35)}
+.mvn-qhero-badge.mode{background:rgba(255,255,255,.12);color:#DBEAFE;border:1px solid rgba(147,197,253,.35);box-shadow:none}
+.mvn-qhero-title{color:#fff;font-size:1.0625rem;font-weight:900;letter-spacing:-.03em;line-height:1.3}
+.mvn-qhero-title span{font-size:.6875rem;font-weight:800;color:#93A7CC;margin-left:.35rem;letter-spacing:0}
+.mvn-qhero-sub{margin-top:.15rem;font-size:.6875rem;font-weight:800;color:#A9BDE0;letter-spacing:-.01em}
+.mvn-qhero-stage{display:flex;align-items:center;justify-content:center;gap:14px}
+.mvn-qhero-img{flex:0 0 auto;width:168px;max-height:170px;object-fit:contain;display:block;filter:drop-shadow(0 10px 20px rgba(0,0,0,.48))}
+.mvn-qhero-phone{position:relative;flex:1;min-width:0;max-width:340px}
+.mvn-qhero-body{position:relative;border-radius:16px;overflow:hidden;background:rgba(15,23,42,.90);
+  border:1px solid rgba(255,255,255,.22);box-shadow:0 12px 28px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16)}
+.mvn-qhero-screen{position:relative;display:flex;flex-direction:column;padding:10px 13px}
+.mvn-qhero-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+.mvn-qhero-tag{font-size:8.5px;font-weight:900;letter-spacing:.16em;color:#7DD3FC;opacity:.95}
+.mvn-qhero-dev{max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-size:10px;font-weight:800;color:rgba(255,255,255,.88)}
+.mvn-qhero-lines{display:flex;flex-direction:column}
+.mvn-qhero-line{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 0;font-size:11px;border-bottom:1px dashed rgba(255,255,255,.12)}
+.mvn-qhero-line>span:first-child{color:rgba(226,232,240,.75);font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.mvn-qhero-line>span:last-child{color:#F8FAFC;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mvn-qhero-line .common{color:#7DD3FC}
+.mvn-qhero-line .store{color:#6EE7B7}
+.mvn-qhero-final{margin-top:6px;padding-top:5px;border-top:1px solid rgba(255,255,255,.12);display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.mvn-qhero-final-label{font-size:10px;font-weight:900;letter-spacing:.04em;color:#FBBF24;opacity:.95;white-space:nowrap}
+.mvn-qhero-final-value{line-height:1;text-align:right}
+.mvn-qhero-final-value b{display:inline-block;font-size:24px;font-weight:900;letter-spacing:-.03em;line-height:1.05;color:#FCD34D;font-variant-numeric:tabular-nums;text-shadow:0 0 20px rgba(252,211,77,.38)}
+.mvn-qrows{padding-top:14px;padding-bottom:12px;border-bottom:1px solid #E2E8F0}
+.mvn-qrows .mvn-row b{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:640px){
+  .mvn-qhero{padding:10px}
+  .mvn-qhero-stage{gap:10px}
+  .mvn-qhero-img{width:104px;max-height:142px}
+  .mvn-qhero-screen{padding:9px 10px}
+  .mvn-qhero-line{font-size:10.5px;padding:2.5px 0}
+  .mvn-qhero-final-label{font-size:9.5px}
+  .mvn-qhero-final-value b{font-size:21px}
+}
+
 /* --- VIP 게이트 제목 / 섹션 간 이동 배너 --- */
 #vip-gate-modal h2,#vip-gate-modal h3{color:#ffffff !important}
 .mvn-linkband{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;background:radial-gradient(560px 220px at 88% 0%,rgba(56,189,248,.24),transparent 66%),linear-gradient(135deg,#0B1633,#16244A);border-radius:18px;padding:20px 22px;color:#fff;box-shadow:0 10px 26px rgba(11,22,51,.14)}
