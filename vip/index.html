@@ -5232,6 +5232,7 @@ const PRICE_DB = {
     if (p.c) rows += row("결합", "+" + gb(p.c) + " · " + c.combLabel);
     if (p.p) rows += row("프로모션", "+" + gb(p.p) + " · 24개월");
     if (p.q) rows += row("QoS", qosText(p.q));
+    var overWarn = !p.q ? '<div style="margin:6px 0 8px;padding:6px 10px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:11.5px;font-weight:700;line-height:1.4;">⚠️ 데이터 초과 사용 시 추가 과금될 수 있습니다</div>' : "";
 
     var promo = "";
     if (p.list && Number(p.list) > Number(p.fee)) {
@@ -5243,6 +5244,7 @@ const PRICE_DB = {
       '<span class="mvn-badge ' + (p.net === "5G" ? "g5" : "lte") + '">' + p.net + '</span></div>' +
       '<div class="mvn-fee"><b>' + won(p.fee) + '원</b><span>/월</span>' + promo + '</div>' +
       '<div class="mvn-rows">' + rows + '</div>' +
+      overWarn +
       '<div class="mvn-total"><span>총 제공 데이터</span><b>' + esc(totalOf(p)) + '</b></div>' +
       '<div class="mvn-more">상세 조건 보기 ›</div>' +
       '</article>';
@@ -5329,6 +5331,7 @@ const PRICE_DB = {
       '</div>' +
       '<div class="mvn-md-rows">' + rows + '</div>' +
       '<div class="mvn-md-total"><span>총 제공 데이터</span><b>' + esc(totalOf(p)) + '</b></div>' +
+      (!p.q ? '<div style="margin-top:8px;padding:8px 12px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:12px;font-weight:700;line-height:1.45;">⚠️ QoS(속도제한 무제한) 미제공 요금제로, 데이터 초과 사용 시 추가 과금될 수 있습니다.</div>' : "") +
       '<div class="mvn-md-notice"><b>' + esc(c.name) + ' 가입 안내</b><br>' + c.notices.map(esc).join(" · ") + '</div>' +
       '<div class="mvn-md-cta"><button type="button" class="mvn-btn apply" data-mvn-consult>상담 신청</button>' + CTA_HTML + '</div>');
   }
