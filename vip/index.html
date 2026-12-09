@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <!-- 디자인 시스템 (2026.12 리뉴얼) -->
-  <link rel="stylesheet" href="../assets/site.css?v=20261209h" />
+  <link rel="stylesheet" href="../assets/site.css?v=20261209i" />
   <style>
     html { scroll-behavior: smooth; }
     /* 커스텀 체크박스 스타일 */
@@ -912,9 +912,21 @@
       </div>
 
       <div class="mvn-tabs" role="tablist" aria-label="알뜰폰 메뉴">
-        <button type="button" class="mvn-tab is-active" data-mvn-tab="postpaid" role="tab" aria-selected="true">후불 유심 요금제</button>
-        <button type="button" class="mvn-tab" data-mvn-tab="device" role="tab" aria-selected="false">알뜰폰 단말기</button>
-        <button type="button" class="mvn-tab" data-mvn-tab="prepaid" role="tab" aria-selected="false">선불 요금제</button>
+        <button type="button" class="mvn-tab is-active" data-mvn-tab="postpaid" role="tab" aria-selected="true">
+          <svg class="mvn-tab-i" aria-hidden="true"><use href="#i-phone"></use></svg>
+          <span class="mvn-tab-t">후불 유심 요금제</span>
+          <span class="mvn-tab-s">4사 요금제 비교</span>
+        </button>
+        <button type="button" class="mvn-tab" data-mvn-tab="device" role="tab" aria-selected="false">
+          <svg class="mvn-tab-i" aria-hidden="true"><use href="#i-tag"></use></svg>
+          <span class="mvn-tab-t">알뜰폰 단말기</span>
+          <span class="mvn-tab-s">3종 · 0원 조건</span>
+        </button>
+        <button type="button" class="mvn-tab" data-mvn-tab="prepaid" role="tab" aria-selected="false">
+          <svg class="mvn-tab-i" aria-hidden="true"><use href="#i-card"></use></svg>
+          <span class="mvn-tab-t">선불 요금제</span>
+          <span class="mvn-tab-s">행사 특가 6종</span>
+        </button>
       </div>
 
       <!-- 1) 후불 유심 요금제 -->

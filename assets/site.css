@@ -772,11 +772,16 @@ body.tx .mvn-hero h2,body.tx.vip .mvn-hero h2,#mvno .mvn-hero h2{font-size:1.35r
 .mvn-hero-tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.85rem}
 .mvn-hero-tags span{font-size:.6875rem;font-weight:800;color:#DCE7FB;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);padding:.28rem .6rem;border-radius:999px}
 .mvn-hero-cta{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1rem}
-.mvn-tabs{display:flex;gap:.4rem;overflow-x:auto;padding:0 0 .3rem;margin:0 0 14px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.mvn-tabs::-webkit-scrollbar{display:none}
-.mvn-tab{flex:0 0 auto;border:1px solid #E2E8F0;background:#fff;color:#475569;font-weight:800;font-size:.8125rem;padding:.62rem 1rem;border-radius:999px;cursor:pointer;transition:all .16s}
-.mvn-tab:hover{background:#F8FAFC}
-.mvn-tab.is-active{background:#0B1633;border-color:#0B1633;color:#fff;box-shadow:0 6px 16px rgba(11,22,51,.18)}
+.mvn-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem;margin:0 0 16px}
+.mvn-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.22rem;border:1.5px solid #D5DEEE;background:#fff;color:#16233F;font-weight:800;font-size:.8125rem;padding:.85rem .4rem;border-radius:14px;cursor:pointer;transition:all .16s;line-height:1.2;box-shadow:0 1px 2px rgba(11,22,51,.05)}
+.mvn-tab:hover{background:#F4F7FD;border-color:#9FB6E3}
+.mvn-tab-i{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;color:#5470A8}
+.mvn-tab-t{font-size:.8125rem;font-weight:850;letter-spacing:-.02em;text-align:center}
+.mvn-tab-s{font-size:.625rem;font-weight:700;color:#6B7A96;text-align:center;letter-spacing:-.01em}
+.mvn-tab.is-active{background:#0B1633;border-color:#0B1633;color:#fff;box-shadow:0 8px 20px rgba(11,22,51,.22)}
+.mvn-tab.is-active .mvn-tab-i{color:#FFD863}
+.mvn-tab.is-active .mvn-tab-s{color:#B9C8E6}
+@media(min-width:768px){.mvn-tab{padding:1rem .6rem;gap:.26rem}.mvn-tab-t{font-size:.9375rem}.mvn-tab-s{font-size:.6875rem}.mvn-tab-i{width:21px;height:21px}}
 .mvn-panel.hidden{display:none}
 .mvn-box{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:14px 16px;margin-bottom:14px}
 .mvn-filter{display:grid;gap:12px}
