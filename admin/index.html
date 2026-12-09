@@ -332,7 +332,7 @@
           </div>
           <p class="px-4 py-2.5 text-[10px] text-slate-500 bg-slate-50/70 leading-relaxed">
             계산 기준 (다옴 시트 '전체 정산' 수식 동일) · <strong>총 매출</strong> = 시트 총 열 합계 + P/B /
-            <strong>부가세</strong> = 총 매출 × 10% /
+            <strong>부가세</strong> = 총 매출 ÷ 11 (부가세 포함 정산금 역산) /
             <strong>실 매출</strong> = 총 매출 − 부가세 − P/B.
             시트를 불러오면 시트 값 기준, 아니면 오프라인 판매기록 기준 추정입니다.
           </p>
@@ -7907,7 +7907,7 @@ function listSales_(params) {
           });
         });
         Object.keys(agg).forEach(function (k) {
-          agg[k].vat = Math.round(agg[k].sales * 0.1);
+          agg[k].vat = Math.round(agg[k].sales / 11);
           agg[k].net = agg[k].sales - agg[k].payback - agg[k].vat;
         });
         return agg;
