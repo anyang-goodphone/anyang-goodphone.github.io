@@ -859,7 +859,7 @@ body.tx .mvn-hero h2,body.tx.vip .mvn-hero h2{font-size:1.35rem;font-weight:880;
 .mvn-btn.line{background:#fff;color:#475569;border-color:#E2E8F0}
 .mvn-btn.line:hover{background:#F8FAFC}
 /* 선불 */
-.mvn-callout{display:flex;gap:.5rem;align-items:flex-start;background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;border-radius:12px;padding:.7rem .85rem;font-size:.75rem;font-weight:800;line-height:1.6;margin-bottom:14px}
+.mvn-callout{display:flex;gap:.55rem;align-items:flex-start;background:#FEF2F2;border:1px solid #FECACA;border-left:4px solid #DC2626;color:#991B1B;border-radius:12px;padding:.8rem .9rem;font-size:.8125rem;font-weight:800;line-height:1.6;margin-bottom:14px}
 .mvn-callout b{font-weight:900}
 .mvn-pre-grid{display:grid;grid-template-columns:1fr;gap:.55rem}
 @media(min-width:640px){.mvn-pre-grid{grid-template-columns:repeat(2,1fr)}}
