@@ -3902,14 +3902,17 @@ const PRICE_DB = {
       const showCardCompare = !!selectedCard && monthlyBeforeWon !== null && monthlyTotalWon !== null && monthlyBeforeWon > monthlyTotalWon;
       const payMethodLabel = isLumpPay ? "일시불" : installMonths + "개월 할부";
 
+      const isZeroDevice = (displayFinalWon === 0 || displayFinalWon === null);
       const finalLabelEl = document.getElementById("pm-final-label");
-      if (finalLabelEl) finalLabelEl.innerText = isLumpPay ? "일시불 결제금액" : "최종 할부원금";
+      if (finalLabelEl) finalLabelEl.innerText = (isLumpPay && !isZeroDevice) ? "일시불 결제금액" : "최종 할부원금";
+      const payHeadEl = document.querySelector("#pm-pay .pm-pay-head");
+      if (payHeadEl) payHeadEl.style.display = isZeroDevice ? "none" : "";
       const payInstallBtn = document.getElementById("pm-pay-install");
       const payLumpBtn = document.getElementById("pm-pay-lump");
       if (payInstallBtn) { payInstallBtn.classList.toggle("is-on", !isLumpPay); payInstallBtn.setAttribute("aria-pressed", isLumpPay ? "false" : "true"); }
       if (payLumpBtn) { payLumpBtn.classList.toggle("is-on", isLumpPay); payLumpBtn.setAttribute("aria-pressed", isLumpPay ? "true" : "false"); }
       const monthsRowEl = document.getElementById("pm-months-row");
-      if (monthsRowEl) monthsRowEl.hidden = isLumpPay;
+      if (monthsRowEl) monthsRowEl.hidden = isLumpPay || isZeroDevice;
       [12, 24, 36, 48].forEach(function (m) {
         const b = document.getElementById("pm-m" + m);
         if (!b) return;
