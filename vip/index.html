@@ -3846,7 +3846,9 @@ const PRICE_DB = {
       //    대신 '카드할인 전 → 적용 후' 두 금액을 나란히 보여 주기만 한다 (중복 차감 없음).
       const isLumpPay = activePayMethod === "LUMP";
       const lockedCard36 = !!selectedCard && Number(selectedCard.months) === 36;   // 36개월 전용 카드
+      const allow48 = !!(item && (item.category === "갤럭시" || item.category === "아이폰"));
       let installMonths = ([12, 24, 36, 48].indexOf(Number(activeInstallMonths)) >= 0) ? Number(activeInstallMonths) : 24;
+      if (!allow48 && installMonths === 48) { installMonths = 24; activeInstallMonths = 24; }
       if (lockedCard36) { installMonths = 36; activeInstallMonths = 36; }
       const commMonthlyWon = planPriceWon > 0 ? Math.round(planPriceWon * (isChoice ? 0.75 : 1)) : null;
       const installAfterWon = displayFinalWon === null ? null : calcMonthlyInstallment(displayFinalWon, installMonths);
@@ -3869,6 +3871,7 @@ const PRICE_DB = {
       [12, 24, 36, 48].forEach(function (m) {
         const b = document.getElementById("pm-m" + m);
         if (!b) return;
+        if (m === 48) b.style.display = allow48 ? "" : "none";
         const on = (m === installMonths);
         b.classList.toggle("is-on", on);
         b.setAttribute("aria-pressed", on ? "true" : "false");
