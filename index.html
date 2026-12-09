@@ -1532,7 +1532,7 @@ const PRICE_DB = {
       if (Array.isArray(item.outOfStock) && item.outOfStock.includes(c)) return true;
       return !isCarrierExclusiveModel(item) && !itemSupportsCarrier(item, c);
     }
-    function dbPriceBadges(item, kind, type, carrierFilter, lgPlanOverride) {
+    function dbPriceBadges(item, kind, type, carrierFilter, lgPlanOverride, isMobileCard) {
       const list = (carrierFilter && carrierFilter !== "ALL") ? [carrierFilter] : ["SKT", "KT", "LG"];
       const exclusive = isCarrierExclusiveModel(item);
       const parts = [];
@@ -1562,7 +1562,16 @@ const PRICE_DB = {
           ? "background:#F4F6FA;color:#64748B;border:1px dashed #CBD5E1"
           : (c === "SKT" ? "background:#FFF1F3;color:#B3243B;border:1px solid #FBD8DE"
             : (c === "LG" ? "background:#FFF0F8;color:#B01E6B;border:1px solid #FAD6E9" : "background:#F1F4FA;color:#26324C;border:1px solid #E1E7F3"));
-        const chipHtml = `<span class="price-chip" style="${color}"><span class="cp-tag">${dbCarrierTag(c)}</span>${selTag}${label}</span>`;
+        const wonVal = dbPriceWon(item, c, pid, useKind, type);
+        const canSelect = isMobileCard && wonVal !== null && item.originalIndex !== undefined;
+        const selKey = item.originalIndex !== undefined ? `${item.originalIndex}` : "";
+        const curSel = canSelect ? selectedCardChips[selKey] : null;
+        const isChipActive = curSel && curSel.type === type && curSel.carrier === c;
+        const activeRing = isChipActive ? "outline:2px solid #2563EB;outline-offset:1px;box-shadow:0 2px 6px rgba(37,99,235,.22);" : "";
+        const clickAttr = canSelect
+          ? `data-card-chip="${item.originalIndex}" data-chip-type="${type}" data-chip-carrier="${c}" data-chip-won="${wonVal}" onclick="selectCardPriceChip(event, ${item.originalIndex}, '${type}', '${c}', ${wonVal})"`
+          : "";
+        const chipHtml = `<span class="price-chip ${canSelect ? "cursor-pointer" : ""}" ${clickAttr} style="${color};${activeRing}"><span class="cp-tag">${dbCarrierTag(c)}</span>${selTag}${label}</span>`;
         if (oos) {
           parts.push(`<span class="inline-flex flex-col items-center">${chipHtml}<span class="text-[8.5px] font-bold text-rose-500 leading-tight mt-0.5">재고가 소진되었습니다</span></span>`);
         } else {
@@ -1574,10 +1583,10 @@ const PRICE_DB = {
       return `<div class="flex flex-nowrap gap-1 justify-end whitespace-nowrap">${parts.join("")}</div>`;
     }
     // 010 신규가입 열 = 공시지원금 기준 010 신규
-    function formatDbNewBadges(item, carrierFilter) {
+    function formatDbNewBadges(item, carrierFilter, isMobileCard) {
       // 키즈폰 010 신규 열은 어린이 요금제(키즈22) 기준으로 계산한다
       const kidsOnly = /키즈폰|무너/.test(String((item && item.model) || ""));
-      return dbPriceBadges(item, "pub", "NEW", carrierFilter, kidsOnly ? "lg_kids22" : null);
+      return dbPriceBadges(item, "pub", "NEW", carrierFilter, kidsOnly ? "lg_kids22" : null, isMobileCard);
     }
 
     // ★ 더 이상 취급하지 않는 기종 (1TB 전 용량 · S25 울트라 · 아이폰16 시리즈 · 단종 저가형)
@@ -2417,11 +2426,41 @@ const PRICE_DB = {
       if (pct < 5) return "";
       return `<span class="disc-badge">출고가 대비 ${pct}%</span>`;
     }
-    function bestListMonthly(item) {
-      const min = bestListPrice(item);
-      if (min === null) return "상담 문의";
-      if (min <= 0) return "0원";
-      return formatWon(Math.round(min / 24 / 1000) * 1000);
+    const selectedCardChips = {};
+    function calcMonthlyInstallment24(won) {
+      if (won === null || won === undefined || isNaN(won)) return null;
+      if (won <= 0) return 0;
+      const r = 0.059 / 12;
+      const factor = (r * Math.pow(1 + r, 24)) / (Math.pow(1 + r, 24) - 1);
+      return Math.round(won * factor);
+    }
+    function formatCardMonthlyHtml(item) {
+      const idx = item.originalIndex;
+      const sel = idx !== undefined ? selectedCardChips[String(idx)] : null;
+      const won = sel ? sel.won : bestListPrice(item);
+      if (won === null) return "상담 문의";
+      const monthly = calcMonthlyInstallment24(won);
+      const typeLabel = sel ? (sel.type === "MNP" ? "번이" : (sel.type === "CHG" ? "기변" : "신규")) : "";
+      const cLabel = sel ? `${dbCarrierTag(sel.carrier)} ${typeLabel} · ` : "";
+      return `${cLabel}월 <b>${formatWon(monthly)}</b> <span class="text-[10px] font-semibold text-slate-400">(이자 5.9%)</span>`;
+    }
+    function selectCardPriceChip(ev, originalIndex, type, carrier, won) {
+      if (ev) ev.stopPropagation();
+      selectedCardChips[String(originalIndex)] = { type, carrier, won };
+      const cardEl = ev && ev.currentTarget ? ev.currentTarget.closest(".price-card") : null;
+      if (cardEl) {
+        cardEl.querySelectorAll("[data-card-chip]").forEach(el => {
+          const isMatch = el.getAttribute("data-chip-type") === type && el.getAttribute("data-chip-carrier") === carrier;
+          el.style.outline = isMatch ? "2px solid #2563EB" : "";
+          el.style.outlineOffset = isMatch ? "1px" : "";
+          el.style.boxShadow = isMatch ? "0 2px 6px rgba(37,99,235,.22)" : "";
+        });
+        const monthEl = cardEl.querySelector("[data-card-monthly]");
+        if (monthEl) {
+          const item = { ...phoneData[originalIndex], originalIndex };
+          monthEl.innerHTML = formatCardMonthlyHtml(item);
+        }
+      }
     }
     function listNote(item) {
       const note = String(item.note || "").trim();
@@ -2616,21 +2655,21 @@ const PRICE_DB = {
                 ${newMode
                   ? `<div class="pc-row">
                   <span class="pc-label text-amber-700 shrink-0">신규가입</span>
-                  <div class="text-right">${formatDbNewBadges(item, currentCarrierFilter)}</div>
+                  <div class="text-right">${formatDbNewBadges(item, currentCarrierFilter, true)}</div>
                 </div>`
                   : `<div class="pc-row">
                   <span class="pc-label text-blue-700 shrink-0">번호이동</span>
-                  <div class="text-right">${dbPriceBadges(item, "pub", "MNP", currentCarrierFilter)}</div>
+                  <div class="text-right">${dbPriceBadges(item, "pub", "MNP", currentCarrierFilter, null, true)}</div>
                 </div>
                 <div class="border-t border-dashed border-slate-200"></div>
                 <div class="pc-row">
                   <span class="pc-label text-emerald-700 shrink-0">기기변경</span>
-                  <div class="text-right">${dbPriceBadges(item, "pub", "CHG", currentCarrierFilter)}</div>
+                  <div class="text-right">${dbPriceBadges(item, "pub", "CHG", currentCarrierFilter, null, true)}</div>
                 </div>`}
-                ${newMode ? "" : `<div class="pc-row">
+                <div class="pc-row">
                   <span class="pc-label text-slate-500 shrink-0">24개월 할부 시</span>
-                  <span class="month-badge">월 약 <b>${bestListMonthly(item)}</b></span>
-                </div>`}
+                  <span class="month-badge" data-card-monthly="${item.originalIndex}">${formatCardMonthlyHtml(item)}</span>
+                </div>
               </div>
             </div>
           `).join("")}
@@ -2834,14 +2873,16 @@ const PRICE_DB = {
       if (availableCarriers.length === 0) availableCarriers.push("SKT", "KT", "LG");
 
       const inStockCarriers = availableCarriers.filter(c => !isOutOfStockCarrier(item, c));
-      // 현재 상단 필터에서 특정 통신사를 고른 상태라면 우선 선택
-      if (currentCarrierFilter !== "ALL" && (availableCarriers.includes(currentCarrierFilter) || !isCarrierExclusiveModel(item))) {
+      const cardSel = selectedCardChips[String(index)];
+      if (cardSel && cardSel.carrier) {
+        activeModalCarrier = cardSel.carrier;
+      } else if (currentCarrierFilter !== "ALL" && (availableCarriers.includes(currentCarrierFilter) || !isCarrierExclusiveModel(item))) {
         activeModalCarrier = currentCarrierFilter;
       } else {
         activeModalCarrier = inStockCarriers[0] || availableCarriers[0];
       }
 
-      activeModalType = is010PhoneModel(item) ? "NEW" : "MNP";
+      activeModalType = (cardSel && cardSel.type) ? cardSel.type : (is010PhoneModel(item) ? "NEW" : "MNP");
       activeSubsidyType = dbDefaultSubsidyType(item, activeModalCarrier, activeModalType);
       activeModalPlan = getDefaultPlanId(item, getPlanOptions(item, activeModalCarrier, activeModalType), activeModalCarrier);
       initModalAddons(activeModalCarrier);
