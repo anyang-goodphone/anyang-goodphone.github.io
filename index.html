@@ -464,6 +464,7 @@
     #price-modal .pm-final-value{line-height:1;text-align:right}
     #price-modal #pm-final-price{display:inline-block;font-size:24px;font-weight:900;letter-spacing:-.03em;line-height:1.05;color:#fcd34d;font-variant-numeric:tabular-nums;text-shadow:0 0 20px rgba(252,211,77,.38)}
     #price-modal .pm-badges,#price-modal .pm-choice,#price-modal .pm-meta,#price-modal .pm-chips,#price-modal .pm-diff-note{display:none !important}
+    #price-modal .pm-oos{margin-top:6px;padding:4px 8px;border-radius:7px;font-size:10.5px;font-weight:800;text-align:center;color:#fda4af;background:rgba(244,63,94,.18);border:1px solid rgba(244,63,94,.42);letter-spacing:-.01em}
     @media (max-width:640px){
       #price-modal .pm-hero{padding:10px}
       #price-modal .pm-hero-stage{gap:10px}
@@ -532,6 +533,7 @@
                       <span id="pm-discount" class="hidden bg-emerald-400/15 text-emerald-300 border border-emerald-400/30 text-[10px] font-extrabold px-2 py-0.5 rounded-lg whitespace-nowrap">-</span>
                     </div>
                   </div>
+                  <div id="pm-out-of-stock" class="pm-oos hidden">재고가 소진되었습니다</div>
                   <div id="pm-choice-badge" class="hidden pm-choice">
                     <!-- 선택약정 유리 안내 -->
                   </div>
@@ -1364,7 +1366,7 @@ const PRICE_DB = {
 "갤럭시 S26 512GB":{"m":1507000,"c":{"SKT":{"b":"109","p":{"109":{"sub":600000,"rbp":[50000,690000,590000],"rbs":[350000,590000,490000],"pub":[0,550000,450000],"sel":[260000,500000,400000]},"99":{"sub":590000,"rbp":[50000,540000,440000],"rbs":[350000,440000,340000],"pub":[0,400000,300000],"sel":[260000,350000,250000]},"89":{"sub":580000,"rbp":[50000,50000,100000],"rbs":[300000,50000,100000],"pub":[0,0,0],"sel":[210000,0,0]}}},"KT":{"b":"kt_care","p":{"kt_care":{"sub":600000,"rbp":[250000,740000,670000],"rbs":[250000,680000,610000],"pub":[170000,660000,590000],"sel":[200000,630000,560000]},"kt_yt":{"sub":600000,"rbp":[250000,740000,670000],"rbs":[250000,680000,610000],"pub":[170000,660000,590000],"sel":[200000,630000,560000]},"kt_basic100":{"sub":600000,"rbp":[250000,640000,590000],"rbs":[250000,580000,530000],"pub":[170000,560000,510000],"sel":[200000,530000,480000]}}},"LG":{"b":"lg_115_tving","p":{"lg_115_tving":{"sub":600000,"rbp":[200000,840000,560000],"rbs":[200000,840000,560000],"pub":[0,660000,410000],"sel":[0,635000,440000]},"lg_115_daily":{"sub":600000,"rbp":[200000,840000,560000],"rbs":[200000,840000,560000],"pub":[0,660000,410000],"sel":[0,635000,440000]},"lg_105_tving":{"sub":600000,"rbp":[170000,790000,510000],"rbs":[170000,790000,510000],"pub":[0,610000,360000],"sel":[0,585000,390000]},"lg_105_daily":{"sub":600000,"rbp":[170000,790000,510000],"rbs":[170000,790000,510000],"pub":[0,610000,360000],"sel":[0,585000,390000]},"lg_95":{"sub":600000,"rbp":[150000,760000,480000],"rbs":[150000,760000,480000],"pub":[0,580000,330000],"sel":[0,555000,360000]},"lg_85":{"sub":600000,"rbp":[120000,700000,100000],"rbs":[120000,700000,100000],"pub":[0,520000,0],"sel":[0,495000,0]}}}}},
 "갤럭시 S26 울트라 256GB":{"m":1797400,"c":{"SKT":{"b":"109","p":{"109":{"sub":600000,"rbp":[50000,690000,590000],"rbs":[350000,590000,490000],"pub":[0,550000,450000],"sel":[260000,500000,400000]},"99":{"sub":590000,"rbp":[50000,540000,440000],"rbs":[350000,440000,340000],"pub":[0,400000,300000],"sel":[260000,350000,250000]},"89":{"sub":580000,"rbp":[50000,50000,100000],"rbs":[300000,50000,100000],"pub":[0,0,0],"sel":[210000,0,0]}}},"KT":{"b":"kt_care","p":{"kt_care":{"sub":600000,"rbp":[250000,580000,450000],"rbs":[250000,580000,450000],"pub":[170000,500000,370000],"sel":[200000,530000,400000]},"kt_yt":{"sub":600000,"rbp":[250000,580000,450000],"rbs":[250000,580000,450000],"pub":[170000,500000,370000],"sel":[200000,530000,400000]},"kt_basic100":{"sub":600000,"rbp":[250000,480000,370000],"rbs":[250000,480000,370000],"pub":[170000,400000,290000],"sel":[200000,430000,320000]}}},"LG":{"b":"lg_115_tving","p":{"lg_115_tving":{"sub":600000,"rbp":[200000,870000,520000],"rbs":[200000,870000,520000],"pub":[0,690000,370000],"sel":[0,665000,400000]},"lg_115_daily":{"sub":600000,"rbp":[200000,870000,520000],"rbs":[200000,870000,520000],"pub":[0,690000,370000],"sel":[0,665000,400000]},"lg_105_tving":{"sub":600000,"rbp":[170000,820000,470000],"rbs":[170000,820000,470000],"pub":[0,640000,320000],"sel":[0,615000,350000]},"lg_105_daily":{"sub":600000,"rbp":[170000,820000,470000],"rbs":[170000,820000,470000],"pub":[0,640000,320000],"sel":[0,615000,350000]},"lg_95":{"sub":600000,"rbp":[150000,790000,440000],"rbs":[150000,790000,440000],"pub":[0,610000,290000],"sel":[0,585000,320000]},"lg_85":{"sub":600000,"rbp":[120000,730000,100000],"rbs":[120000,730000,100000],"pub":[0,550000,0],"sel":[0,525000,0]}}}}},
 "갤럭시 S26 울트라 512GB":{"m":2050400,"c":{"SKT":{"b":"109","p":{"109":{"sub":600000,"rbp":[50000,690000,590000],"rbs":[350000,590000,490000],"pub":[0,550000,450000],"sel":[260000,500000,400000]},"99":{"sub":590000,"rbp":[50000,540000,440000],"rbs":[350000,440000,340000],"pub":[0,400000,300000],"sel":[260000,350000,250000]},"89":{"sub":580000,"rbp":[50000,50000,100000],"rbs":[300000,50000,100000],"pub":[0,0,0],"sel":[210000,0,0]}}},"KT":{"b":"kt_care","p":{"kt_care":{"sub":600000,"rbp":[250000,580000,450000],"rbs":[250000,580000,450000],"pub":[170000,500000,370000],"sel":[200000,530000,400000]},"kt_yt":{"sub":600000,"rbp":[250000,580000,450000],"rbs":[250000,580000,450000],"pub":[170000,500000,370000],"sel":[200000,530000,400000]},"kt_basic100":{"sub":600000,"rbp":[250000,480000,370000],"rbs":[250000,480000,370000],"pub":[170000,400000,290000],"sel":[200000,430000,320000]}}}}},
-"갤럭시 S26+ 256GB":{"m":1452000,"c":{"KT":{"b":"kt_care","p":{"kt_care":{"sub":600000,"rbp":[250000,580000,450000],"rbs":[250000,580000,450000],"pub":[170000,500000,370000],"sel":[200000,530000,400000]},"kt_yt":{"sub":600000,"rbp":[250000,580000,450000],"rbs":[250000,580000,450000],"pub":[170000,500000,370000],"sel":[200000,530000,400000]},"kt_basic100":{"sub":600000,"rbp":[250000,480000,370000],"rbs":[250000,480000,370000],"pub":[170000,400000,290000],"sel":[200000,430000,320000]}}},"LG":{"b":"lg_115_tving","p":{"lg_115_tving":{"sub":600000,"rbp":[200000,840000,520000],"rbs":[200000,840000,520000],"pub":[0,660000,370000],"sel":[0,635000,400000]},"lg_115_daily":{"sub":600000,"rbp":[200000,840000,520000],"rbs":[200000,840000,520000],"pub":[0,660000,370000],"sel":[0,635000,400000]},"lg_105_tving":{"sub":600000,"rbp":[170000,790000,470000],"rbs":[170000,790000,470000],"pub":[0,610000,320000],"sel":[0,585000,350000]},"lg_105_daily":{"sub":600000,"rbp":[170000,790000,470000],"rbs":[170000,790000,470000],"pub":[0,610000,320000],"sel":[0,585000,350000]},"lg_95":{"sub":600000,"rbp":[150000,760000,440000],"rbs":[150000,760000,440000],"pub":[0,580000,290000],"sel":[0,555000,320000]},"lg_85":{"sub":600000,"rbp":[120000,700000,100000],"rbs":[120000,700000,100000],"pub":[0,520000,0],"sel":[0,495000,0]}}}}},
+"갤럭시 S26+ 256GB":{"m":1452000,"c":{"SKT":{"b":"109","p":{"109":{"sub":600000,"rbp":[50000,690000,590000],"rbs":[350000,590000,490000],"pub":[0,550000,450000],"sel":[260000,500000,400000]},"99":{"sub":590000,"rbp":[50000,540000,440000],"rbs":[350000,440000,340000],"pub":[0,400000,300000],"sel":[260000,350000,250000]},"89":{"sub":580000,"rbp":[50000,50000,100000],"rbs":[300000,50000,100000],"pub":[0,0,0],"sel":[210000,0,0]}}},"KT":{"b":"kt_care","p":{"kt_care":{"sub":600000,"rbp":[250000,580000,450000],"rbs":[250000,580000,450000],"pub":[170000,500000,370000],"sel":[200000,530000,400000]},"kt_yt":{"sub":600000,"rbp":[250000,580000,450000],"rbs":[250000,580000,450000],"pub":[170000,500000,370000],"sel":[200000,530000,400000]},"kt_basic100":{"sub":600000,"rbp":[250000,480000,370000],"rbs":[250000,480000,370000],"pub":[170000,400000,290000],"sel":[200000,430000,320000]}}},"LG":{"b":"lg_115_tving","p":{"lg_115_tving":{"sub":600000,"rbp":[200000,840000,520000],"rbs":[200000,840000,520000],"pub":[0,660000,370000],"sel":[0,635000,400000]},"lg_115_daily":{"sub":600000,"rbp":[200000,840000,520000],"rbs":[200000,840000,520000],"pub":[0,660000,370000],"sel":[0,635000,400000]},"lg_105_tving":{"sub":600000,"rbp":[170000,790000,470000],"rbs":[170000,790000,470000],"pub":[0,610000,320000],"sel":[0,585000,350000]},"lg_105_daily":{"sub":600000,"rbp":[170000,790000,470000],"rbs":[170000,790000,470000],"pub":[0,610000,320000],"sel":[0,585000,350000]},"lg_95":{"sub":600000,"rbp":[150000,760000,440000],"rbs":[150000,760000,440000],"pub":[0,580000,290000],"sel":[0,555000,320000]},"lg_85":{"sub":600000,"rbp":[120000,700000,100000],"rbs":[120000,700000,100000],"pub":[0,520000,0],"sel":[0,495000,0]}}}}},
 "갤럭시 S26+ 512GB":{"m":1705000,"c":{"SKT":{"b":"109","p":{"109":{"sub":600000,"rbp":[50000,690000,590000],"rbs":[350000,590000,490000],"pub":[0,550000,450000],"sel":[260000,500000,400000]},"99":{"sub":590000,"rbp":[50000,540000,440000],"rbs":[350000,440000,340000],"pub":[0,400000,300000],"sel":[260000,350000,250000]},"89":{"sub":580000,"rbp":[50000,50000,100000],"rbs":[300000,50000,100000],"pub":[0,0,0],"sel":[210000,0,0]}}},"KT":{"b":"kt_care","p":{"kt_care":{"sub":600000,"rbp":[250000,580000,450000],"rbs":[250000,580000,450000],"pub":[170000,500000,370000],"sel":[200000,530000,400000]},"kt_yt":{"sub":600000,"rbp":[250000,580000,450000],"rbs":[250000,580000,450000],"pub":[170000,500000,370000],"sel":[200000,530000,400000]},"kt_basic100":{"sub":600000,"rbp":[250000,480000,370000],"rbs":[250000,480000,370000],"pub":[170000,400000,290000],"sel":[200000,430000,320000]}}},"LG":{"b":"lg_115_tving","p":{"lg_115_tving":{"sub":600000,"rbp":[200000,820000,500000],"rbs":[200000,820000,500000],"pub":[0,640000,350000],"sel":[0,615000,380000]},"lg_115_daily":{"sub":600000,"rbp":[200000,820000,500000],"rbs":[200000,820000,500000],"pub":[0,640000,350000],"sel":[0,615000,380000]},"lg_105_tving":{"sub":600000,"rbp":[170000,770000,450000],"rbs":[170000,770000,450000],"pub":[0,590000,300000],"sel":[0,565000,330000]},"lg_105_daily":{"sub":600000,"rbp":[170000,770000,450000],"rbs":[170000,770000,450000],"pub":[0,590000,300000],"sel":[0,565000,330000]},"lg_95":{"sub":600000,"rbp":[150000,740000,420000],"rbs":[150000,740000,420000],"pub":[0,560000,270000],"sel":[0,535000,300000]},"lg_85":{"sub":600000,"rbp":[120000,680000,100000],"rbs":[120000,680000,100000],"pub":[0,500000,0],"sel":[0,475000,0]}}}}},
 "갤럭시 S26 New 256GB":{"m":1403600,"c":{"SKT":{"b":"109","p":{"109":{"sub":750000,"rbp":[50000,690000,590000],"rbs":[350000,590000,490000],"pub":[0,550000,450000],"sel":[260000,500000,400000]},"99":{"sub":740000,"rbp":[50000,540000,440000],"rbs":[350000,440000,340000],"pub":[0,400000,300000],"sel":[260000,350000,250000]},"89":{"sub":730000,"rbp":[50000,50000,100000],"rbs":[300000,50000,100000],"pub":[0,0,0],"sel":[210000,0,0]}}},"KT":{"b":"kt_care","p":{"kt_care":{"sub":750000,"rbp":[250000,680000,610000],"rbs":[250000,680000,610000],"pub":[170000,600000,530000],"sel":[200000,630000,560000]},"kt_yt":{"sub":750000,"rbp":[250000,680000,610000],"rbs":[250000,680000,610000],"pub":[170000,600000,530000],"sel":[200000,630000,560000]},"kt_basic100":{"sub":750000,"rbp":[250000,580000,530000],"rbs":[250000,580000,530000],"pub":[170000,500000,450000],"sel":[200000,530000,480000]}}}}},
 "갤럭시 S25 256GB":{"m":1155000,"c":{"SKT":{"b":"109","p":{"109":{"sub":500000,"rbp":[130000,550000,500000],"rbs":[430000,790000,740000],"pub":[0,410000,360000],"sel":[340000,700000,650000]},"99":{"sub":490000,"rbp":[130000,500000,450000],"rbs":[430000,590000,590000],"pub":[0,360000,310000],"sel":[340000,500000,500000]},"89":{"sub":480000,"rbp":[150000,400000,350000],"rbs":[400000,450000,450000],"pub":[10000,260000,210000],"sel":[310000,360000,360000]}}},"LG":{"b":"lg_115_tving","p":{"lg_115_tving":{"sub":500000,"rbp":[200000,700000,680000],"rbs":[200000,700000,680000],"pub":[0,520000,500000],"sel":[0,550000,530000]},"lg_115_daily":{"sub":500000,"rbp":[200000,700000,680000],"rbs":[200000,700000,680000],"pub":[0,520000,500000],"sel":[0,550000,530000]},"lg_105_tving":{"sub":500000,"rbp":[170000,650000,630000],"rbs":[170000,650000,630000],"pub":[0,470000,450000],"sel":[0,500000,480000]},"lg_105_daily":{"sub":500000,"rbp":[170000,650000,630000],"rbs":[170000,650000,630000],"pub":[0,470000,450000],"sel":[0,500000,480000]},"lg_95":{"sub":500000,"rbp":[150000,620000,600000],"rbs":[150000,620000,600000],"pub":[0,440000,420000],"sel":[0,470000,450000]},"lg_85":{"sub":500000,"rbp":[120000,560000,120000],"rbs":[120000,560000,120000],"pub":[0,380000,0],"sel":[0,410000,0]}}}}},
@@ -1525,14 +1527,20 @@ const PRICE_DB = {
       return /Wide9|Jump4|Jump5|버디5|퀀텀7|산리오|폼폼푸린|무너/.test(m);
     }
     // 메인 시세표 뱃지 (번호이동 · 기기변경 · 010 신규)
+    function isOutOfStockCarrier(item, c) {
+      if (!item) return false;
+      if (Array.isArray(item.outOfStock) && item.outOfStock.includes(c)) return true;
+      return !isCarrierExclusiveModel(item) && !itemSupportsCarrier(item, c);
+    }
     function dbPriceBadges(item, kind, type, carrierFilter, lgPlanOverride) {
       const list = (carrierFilter && carrierFilter !== "ALL") ? [carrierFilter] : ["SKT", "KT", "LG"];
       const exclusive = isCarrierExclusiveModel(item);
       const parts = [];
       list.forEach(c => {
+        const oos = isOutOfStockCarrier(item, c);
         if (!itemSupportsCarrier(item, c)) {
           if (!exclusive) {
-            parts.push(`<span class="price-chip" style="background:#F4F6FA;color:#98A1B4;border:1px solid #E6EAF3"><span class="cp-tag">${dbCarrierTag(c)}</span>재고없음</span>`);
+            parts.push(`<span class="inline-flex flex-col items-center"><span class="price-chip" style="background:#F4F6FA;color:#98A1B4;border:1px solid #E6EAF3"><span class="cp-tag">${dbCarrierTag(c)}</span>재고없음</span><span class="text-[8.5px] font-bold text-rose-500 leading-tight mt-0.5">재고가 소진되었습니다</span></span>`);
           }
           return;
         }
@@ -1550,9 +1558,16 @@ const PRICE_DB = {
           parts.push(`<span class="text-xs font-bold text-slate-500">상담 문의</span>`);
           return;
         }
-        const color = c === "SKT" ? "background:#FFF1F3;color:#B3243B;border:1px solid #FBD8DE"
-          : (c === "LG" ? "background:#FFF0F8;color:#B01E6B;border:1px solid #FAD6E9" : "background:#F1F4FA;color:#26324C;border:1px solid #E1E7F3");
-        parts.push(`<span class="price-chip" style="${color}"><span class="cp-tag">${dbCarrierTag(c)}</span>${selTag}${label}</span>`);
+        const color = oos
+          ? "background:#F4F6FA;color:#64748B;border:1px dashed #CBD5E1"
+          : (c === "SKT" ? "background:#FFF1F3;color:#B3243B;border:1px solid #FBD8DE"
+            : (c === "LG" ? "background:#FFF0F8;color:#B01E6B;border:1px solid #FAD6E9" : "background:#F1F4FA;color:#26324C;border:1px solid #E1E7F3"));
+        const chipHtml = `<span class="price-chip" style="${color}"><span class="cp-tag">${dbCarrierTag(c)}</span>${selTag}${label}</span>`;
+        if (oos) {
+          parts.push(`<span class="inline-flex flex-col items-center">${chipHtml}<span class="text-[8.5px] font-bold text-rose-500 leading-tight mt-0.5">재고가 소진되었습니다</span></span>`);
+        } else {
+          parts.push(chipHtml);
+        }
       });
       if (!parts.length) return '<span class="text-xs text-slate-400">-</span>';
       if (carrierFilter !== "ALL") return `<div class="flex justify-end whitespace-nowrap">${parts.join("")}</div>`;
@@ -1909,7 +1924,7 @@ const PRICE_DB = {
       { category: "갤럭시", model: "갤럭시 S26 512GB", carrier: "SKT / KT / LG", mnp: "", chg: "", note: "512GB" },
       { category: "갤럭시", model: "갤럭시 S26 울트라 256GB", carrier: "SKT / KT / LG", mnp: "", chg: "", note: "256GB" },
       { category: "갤럭시", model: "갤럭시 S26 울트라 512GB", carrier: "SKT / KT", mnp: "", chg: "", note: "512GB" },
-      { category: "갤럭시", model: "갤럭시 S26+ 256GB", carrier: "KT / LG", mnp: "", chg: "", note: "256GB" },
+      { category: "갤럭시", model: "갤럭시 S26+ 256GB", carrier: "SKT / KT / LG", outOfStock: ["SKT"], mnp: "", chg: "", note: "256GB" },
       { category: "갤럭시", model: "갤럭시 S26+ 512GB", carrier: "SKT / KT / LG", mnp: "", chg: "", note: "512GB" },
       { category: "갤럭시", model: "갤럭시 S26 New 256GB", carrier: "SKT / KT", mnp: "", chg: "", note: "SK·KT 출고가 상이" },
       { category: "갤럭시", model: "갤럭시 S26+ New 256GB", carrier: "KT", mnp: "", chg: "", note: "KT 단독" },
@@ -1925,8 +1940,8 @@ const PRICE_DB = {
       { category: "아이폰", model: "아이폰 Duo 256GB", carrier: "SKT / KT / LG", mnp: "", chg: "", note: "256GB" },
       { category: "아이폰", model: "아이폰 Duo 512GB", carrier: "SKT / KT / LG", mnp: "", chg: "", note: "512GB" },
       { category: "아이폰", model: "아이폰 Duo 1TB", carrier: "KT / LG", mnp: "", chg: "", note: "1TB" },
-      { category: "아이폰", model: "아이폰 17 프로 256GB", carrier: "KT", mnp: "", chg: "", note: "256GB" },
-      { category: "아이폰", model: "아이폰 17 프로 512GB", carrier: "KT", mnp: "", chg: "", note: "512GB" },
+      { category: "아이폰", model: "아이폰 17 프로 256GB", carrier: "SKT / KT", outOfStock: ["SKT"], mnp: "", chg: "", note: "256GB" },
+      { category: "아이폰", model: "아이폰 17 프로 512GB", carrier: "SKT / KT", outOfStock: ["SKT"], mnp: "", chg: "", note: "512GB" },
       { category: "아이폰", model: "아이폰 17 256GB", carrier: "SKT / LG", mnp: "", chg: "", note: "256GB" },
       { category: "아이폰", model: "아이폰 에어 256GB", carrier: "KT", mnp: "", chg: "", note: "256GB" },
       { category: "아이폰", model: "아이폰 에어 512GB", carrier: "SKT / KT", mnp: "", chg: "", note: "512GB" },
@@ -2818,11 +2833,12 @@ const PRICE_DB = {
       });
       if (availableCarriers.length === 0) availableCarriers.push("SKT", "KT", "LG");
 
+      const inStockCarriers = availableCarriers.filter(c => !isOutOfStockCarrier(item, c));
       // 현재 상단 필터에서 특정 통신사를 고른 상태라면 우선 선택
-      if (currentCarrierFilter !== "ALL" && availableCarriers.includes(currentCarrierFilter)) {
+      if (currentCarrierFilter !== "ALL" && (availableCarriers.includes(currentCarrierFilter) || !isCarrierExclusiveModel(item))) {
         activeModalCarrier = currentCarrierFilter;
       } else {
-        activeModalCarrier = availableCarriers[0];
+        activeModalCarrier = inStockCarriers[0] || availableCarriers[0];
       }
 
       activeModalType = is010PhoneModel(item) ? "NEW" : "MNP";
@@ -2902,22 +2918,29 @@ const PRICE_DB = {
       const selectorEl = document.getElementById("pm-carrier-selector");
       selectorEl.innerHTML = ["SKT", "KT", "LG"].map(c => {
         const isSupported = itemSupportsCarrier(item, c);
+        const exclusive = isCarrierExclusiveModel(item);
+        const oos = isOutOfStockCarrier(item, c);
         const isSelected = activeModalCarrier === c;
         const label = c === "LG" ? "LG U+" : c;
 
-        if (!isSupported) {
-          const unavailTag = isCarrierExclusiveModel(item) ? "미취급" : "재고없음";
-          return `<button type="button" disabled class="py-2.5 px-3 rounded-xl border border-slate-100 bg-slate-50 text-slate-300 text-xs sm:text-sm font-bold cursor-not-allowed">${label} (${unavailTag})</button>`;
+        if (!isSupported && exclusive) {
+          return `<button type="button" disabled class="py-2.5 px-3 rounded-xl border border-slate-100 bg-slate-50 text-slate-300 text-xs sm:text-sm font-bold cursor-not-allowed">${label} (미취급)</button>`;
         }
-        const activeStyle = c === "SKT"
-          ? "border-rose-600 bg-rose-50 text-rose-700"
-          : c === "LG"
-            ? "border-pink-600 bg-pink-50 text-pink-700"
-            : "border-slate-900 bg-slate-900 text-white";
+        const activeStyle = oos
+          ? "border-slate-600 bg-slate-100 text-slate-800"
+          : (c === "SKT"
+            ? "border-rose-600 bg-rose-50 text-rose-700"
+            : c === "LG"
+              ? "border-pink-600 bg-pink-50 text-pink-700"
+              : "border-slate-900 bg-slate-900 text-white");
+        const idleStyle = oos
+          ? "border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100"
+          : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50";
+        const btnLabel = oos ? `${label} <span class="text-[10px] font-bold text-rose-500">(재고소진)</span>` : label;
 
         return `<button type="button" onclick="selectModalCarrier('${c}')"
-                  class="py-2.5 px-3 rounded-xl border-2 ${isSelected ? activeStyle : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"} text-xs sm:text-sm font-extrabold transition">
-                  ${label}
+                  class="py-2.5 px-2 sm:px-3 rounded-xl border-2 ${isSelected ? activeStyle : idleStyle} text-xs sm:text-sm font-extrabold transition leading-tight">
+                  ${btnLabel}
                 </button>`;
       }).join("");
 
@@ -3127,6 +3150,8 @@ const PRICE_DB = {
 
       const finalEl = document.getElementById("pm-final-price");
       animateWonText(finalEl, displayFinalWon, "", displayFinalText);
+      const oosEl = document.getElementById("pm-out-of-stock");
+      if (oosEl) oosEl.classList.toggle("hidden", !isOutOfStockCarrier(item, activeModalCarrier));
 
 
       // 지원방식 비교 배지 — 공통지원금 30만원 이상은 고가 요금제 유지 전제라 비교하지 않는다.
