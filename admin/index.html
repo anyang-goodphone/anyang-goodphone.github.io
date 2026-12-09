@@ -8055,7 +8055,7 @@ function listSales_(params) {
           var base = baseModelKeyLocal(key), storage = storageKeyOf(key);
           if (!byBase[base]) {
             byBase[base] = { name: base, storages: {}, carriers: [], carrierSub: {},
-              prices: { '번호이동': {}, '기기변경': {}, '신규가입': {} }, plans: {} };
+              prices: { '번호이동': {}, '기기변경': {}, '신규가입': {} }, plans: {}, planDetail: {} };
             order.push(base);
           }
           var g = byBase[base];
@@ -8074,6 +8074,7 @@ function listSales_(params) {
             var pid = cd.b || pids[0];
             var plan = cd.p ? (cd.p[pid] || cd.p[pids[0]]) : null;
             g.plans[c] = (c === 'LG' ? 'LG U+ ' : c + ' ') + (PLAN_LABEL_KO[pid] || pid || '기준 요금제');
+            if (cd.p) g.planDetail[c] = { base: pid, plans: cd.p };
             if (!plan) return;
             var sub = (typeof plan.sub === 'number') ? plan.sub : null;
             g.carrierSub[c] = (sub === null) ? 0 : sub;
@@ -8102,6 +8103,7 @@ function listSales_(params) {
             name: base,
             badge: row ? (row.note || Object.keys(g.storages).join(' / ')) : Object.keys(g.storages).join(' / '),
             storages: g.storages,
+            planDetail: g.planDetail,
             carriers: g.carriers,
             plans: g.plans,
             carrierSub: g.carrierSub,
@@ -10027,7 +10029,7 @@ function listSales_(params) {
               extraSubsidy: extraSub,
               saleDay: document.getElementById('sale-day').value.trim(),
               joinCode: document.getElementById('sale-join-code').value,
-              subProduct: record.subProduct,
+              subProduct: state.modal.carrier === 'SKT' ? document.getElementById('sale-sub-product').value : '',
               addon1Unit: Number(document.getElementById('sale-addon1').value) || 0,
               addon2Unit: Number(document.getElementById('sale-addon2').value) || 0,
               addon3Unit: Number(document.getElementById('sale-addon3').value) || 0,
