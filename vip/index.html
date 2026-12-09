@@ -3315,7 +3315,19 @@ const PRICE_DB = {
       "iphone-duo": "../assets/phones/iphone-duo.webp",
       "iphone-air": "../assets/phones/iphone-air.webp",
       "iphone-17": "../assets/phones/iphone-17.webp",
-      "iphone-17-pro": "../assets/phones/iphone-17-pro.webp"
+      "iphone-17-pro": "../assets/phones/iphone-17-pro.webp",
+      "iphone-16-pro-max": "../assets/phones/iphone-16-pro-max.webp",
+      "iphone-16-plus": "../assets/phones/iphone-16-plus.webp",
+      "iphone-15-pro": "../assets/phones/iphone-15-pro.webp",
+      "galaxy-a37": "../assets/phones/galaxy-a37.webp",
+      "galaxy-jump4": "../assets/phones/galaxy-jump4.webp",
+      "galaxy-a18": "../assets/phones/galaxy-a18.webp",
+      "galaxy-buddy5": "../assets/phones/galaxy-buddy5.webp",
+      "galaxy-quantum7": "../assets/phones/galaxy-quantum7.webp",
+      "sanrio-kids-phone": "../assets/phones/sanrio-kids-phone.webp",
+      "pompompurin-kids-phone": "../assets/phones/pompompurin-kids-phone.webp",
+      "moono-kids-phone2": "../assets/phones/moono-kids-phone2.webp",
+      "style-folder2": "../assets/phones/style-folder2.webp"
     };
     function devicePhotoSlug(model) {
       const m = String(model || "");
@@ -3325,6 +3337,9 @@ const PRICE_DB = {
       if (/아이폰\s*17\s*프로/.test(m)) return "iphone-17-pro";
       if (/아이폰\s*17/.test(m)) return "iphone-17";
       if (/아이폰\s*에어/.test(m)) return "iphone-air";
+      if (/아이폰\s*16\s*프로\s*맥스/.test(m)) return "iphone-16-pro-max";
+      if (/아이폰\s*16\s*플러스/.test(m)) return "iphone-16-plus";
+      if (/아이폰\s*15\s*프로/.test(m)) return "iphone-15-pro";
       if (/Z\s*폴드8\s*울트라/.test(m)) return "galaxy-z-fold8-ultra";
       if (/Z\s*폴드8/.test(m)) return "galaxy-z-fold8";
       if (/Z\s*플립8/.test(m)) return "galaxy-z-flip8";
@@ -3335,6 +3350,15 @@ const PRICE_DB = {
       if (/S25\s*엣지/.test(m)) return "galaxy-s25-edge";
       if (/Wide9/i.test(m)) return "galaxy-wide9";
       if (/Jump5/i.test(m)) return "galaxy-jump5";
+      if (/Jump4/i.test(m)) return "galaxy-jump4";
+      if (/퀀텀7|Quantum\s*7/i.test(m)) return "galaxy-quantum7";
+      if (/버디5|Buddy5/i.test(m)) return "galaxy-buddy5";
+      if (/갤럭시\s*A37/.test(m)) return "galaxy-a37";
+      if (/갤럭시\s*A18/.test(m)) return "galaxy-a18";
+      if (/산리오/.test(m)) return "sanrio-kids-phone";
+      if (/폼폼푸린/.test(m)) return "pompompurin-kids-phone";
+      if (/무너/.test(m)) return "moono-kids-phone2";
+      if (/스타일폴더/.test(m)) return "style-folder2";
       return "";
     }
     // 액정 목업 형태: 아이폰(다이나믹아일랜드) / 갤럭시 바형(펀치홀) / 폴드 / 플립 / 폴더폰
