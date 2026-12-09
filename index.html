@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <!-- 디자인 시스템 (2026.12 리뉴얼) -->
-  <link rel="stylesheet" href="assets/site.css?v=20261209a" />
+  <link rel="stylesheet" href="assets/site.css?v=20261209b" />
   <style>
     html { scroll-behavior: smooth; }
     /* 커스텀 체크박스 스타일 */
@@ -479,7 +479,7 @@
 
   <!-- ★ 견적 모달: 왼쪽 기종 실사 + 오른쪽 컴팩트 견적 화면 + 전체 스크롤 (2026.12) -->
   <style>
-    #price-modal .pm-hero{position:relative;overflow:hidden;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.08);
+    #price-modal .pm-hero{position:sticky;top:0;z-index:20;overflow:hidden;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 8px 22px rgba(3,7,18,.30);
       background:radial-gradient(120% 95% at 22% 50%,rgba(56,116,255,.22),transparent 58%),radial-gradient(95% 80% at 88% 15%,rgba(37,99,235,.22),transparent 60%),linear-gradient(158deg,#0b1224 0%,#0d1730 46%,#070c1a 100%)}
     #price-modal .pm-hero-glow{position:absolute;left:-25%;right:-25%;bottom:-55%;height:75%;pointer-events:none;
       background:radial-gradient(58% 100% at 50% 100%,rgba(37,99,235,.32),transparent 72%)}
@@ -1198,7 +1198,7 @@
         {"n": "보편 안심 유심 15GB 100분", "net": "LTE", "fee": 28820, "list": 45100, "v": "100분", "s": "100건", "d": 15, "q": "망내 1회선 + 3Mbps", "c": 10, "p": 0, "visible": true},
         {"n": "보편 안심 유심 15GB 180분", "net": "LTE", "fee": 33000, "list": 46200, "v": "180분", "s": "100건", "d": 15, "q": "망내 1회선 + 3Mbps", "c": 10, "p": 0, "visible": true},
         {"n": "보편 안심 유심 15GB 300분", "net": "LTE", "fee": 34650, "list": 48400, "v": "300분", "s": "100건", "d": 15, "q": "망내 1회선 + 3Mbps", "c": 10, "p": 0, "visible": true},
-        {"n": "청소년 안심 유심 27", "net": "LTE", "fee": 16500, "list": 27500, "v": "무제한", "s": "무제한", "d": 0.75, "q": "400Kbps", "c": 0, "p": 0, "visible": true},
+        {"n": "청소년 안심 유심 27", "net": "LTE", "fee": 16500, "list": 27500, "v": "무제한", "s": "무제한", "d": 0.75, "bl": "750MB", "q": "400Kbps", "c": 0, "p": 0, "x": "750MB", "visible": true},
         {"n": "LTE 유심 복지 3.5GB 150분", "net": "LTE", "fee": 11000, "list": 16500, "v": "150분", "s": "무제한", "d": 3.5, "q": "", "c": 0, "p": 0, "visible": true},
         {"n": "5G 라이트 유심 15GB 300분", "net": "5G", "fee": 24900, "list": 55000, "v": "300분", "s": "300건", "d": 15, "q": "1Mbps", "c": 0, "p": 0, "visible": true},
         {"n": "5G유심 15GB 300분", "net": "5G", "fee": 21900, "list": 55000, "v": "300분", "s": "300건", "d": 15, "q": "", "c": 0, "p": 0, "visible": true},
@@ -5061,7 +5061,7 @@ const PRICE_DB = {
     var rows = "";
     rows += row("통화", p.v);
     rows += row("문자", p.s);
-    rows += row("데이터", baseText(p));
+    if (p.d || p.dl || !p.q) rows += row("데이터", baseText(p));
     if (p.c) rows += row("결합", "+" + gb(p.c) + " · " + c.combLabel);
     if (p.p) rows += row("프로모션", "+" + gb(p.p) + " · 24개월");
     if (p.q) rows += row("QoS", qosText(p.q));
