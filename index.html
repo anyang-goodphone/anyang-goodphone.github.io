@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <!-- 디자인 시스템 (2026.12 리뉴얼) -->
-  <link rel="stylesheet" href="assets/site.css?v=20261209j" />
+  <link rel="stylesheet" href="assets/site.css?v=20261209k" />
   <style>
     html { scroll-behavior: smooth; }
     /* 커스텀 체크박스 스타일 */
@@ -1123,6 +1123,12 @@
         <p class="mvn-foot">※ 선불 요금제는 매장 방문 개통 또는 유심 배송으로 진행됩니다. 요금제·행사 조건은 통신사 정책에 따라 변경될 수 있습니다.</p>
       </div>
     </div>
+  <div id="mvn-plan-modal" class="mvn-modal" aria-hidden="true">
+    <div class="mvn-md" role="dialog" aria-modal="true" aria-label="요금제 상세 안내">
+      <button type="button" class="mvn-md-x" data-mvn-close aria-label="닫기">&times;</button>
+      <div id="mvn-modal-body"></div>
+    </div>
+  </div>
   </section>
   <!-- 후불 유심 요금제 데이터 : 요금제를 잠시 내리려면 그 줄의 "visible": true 를 "visible": false 로 바꾸면 됩니다. -->
   <script type="application/json" id="mvn-data">{
