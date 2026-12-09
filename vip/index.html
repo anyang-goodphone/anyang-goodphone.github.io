@@ -467,6 +467,27 @@
     #price-modal #pm-final-price{display:inline-block;font-size:24px;font-weight:900;letter-spacing:-.03em;line-height:1.05;color:#fcd34d;font-variant-numeric:tabular-nums;text-shadow:0 0 20px rgba(252,211,77,.38)}
     #price-modal .pm-badges,#price-modal .pm-choice,#price-modal .pm-meta,#price-modal .pm-chips,#price-modal .pm-diff-note{display:none !important}
     #price-modal .pm-oos{margin-top:6px;padding:4px 8px;border-radius:7px;font-size:10.5px;font-weight:800;text-align:center;color:#fda4af;background:rgba(244,63,94,.18);border:1px solid rgba(244,63,94,.42);letter-spacing:-.01em}
+    /* ★ 결제 방식(할부/일시불) + 할부 개월수 + 예상 월 요금 (2026-12-09) */
+    #price-modal .pm-pay{margin-top:7px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.16)}
+    #price-modal .pm-pay-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+    #price-modal .pm-pay-label{font-size:9.5px;font-weight:900;letter-spacing:.02em;color:rgba(226,232,240,.72);white-space:nowrap}
+    #price-modal .pm-pay-switch{display:flex;gap:3px;padding:2px;border-radius:8px;background:rgba(2,6,23,.55);border:1px solid rgba(148,163,184,.38)}
+    #price-modal .pm-pay-opt{font-size:9.5px;font-weight:900;line-height:1.1;padding:4px 9px;border-radius:6px;color:rgba(226,232,240,.7);white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}
+    #price-modal .pm-pay-opt.is-on{background:#38bdf8;color:#06121f;box-shadow:0 0 12px rgba(56,189,248,.45)}
+    #price-modal .pm-months-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:4px}
+    #price-modal .pm-months-row[hidden]{display:none !important}
+    #price-modal .pm-months{display:flex;gap:3px}
+    #price-modal .pm-month-opt{font-size:9px;font-weight:900;line-height:1.1;padding:3.5px 5px;border-radius:6px;color:rgba(226,232,240,.72);background:rgba(2,6,23,.45);border:1px solid rgba(148,163,184,.35);white-space:nowrap;transition:background .15s,color .15s}
+    #price-modal .pm-month-opt.is-on{background:#38bdf8;color:#06121f;border-color:#38bdf8;box-shadow:0 0 10px rgba(56,189,248,.4)}
+    #price-modal .pm-month-opt:disabled{opacity:.28}
+    #price-modal .pm-month-opt:disabled.is-on{opacity:1}
+    #price-modal .pm-monthly{margin-top:5px}
+    #price-modal .pm-monthly-row{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+    #price-modal .pm-monthly-label{font-size:10px;font-weight:900;letter-spacing:-.01em;color:#7dd3fc;white-space:nowrap}
+    #price-modal #pm-monthly-total{font-size:17px;font-weight:900;letter-spacing:-.02em;line-height:1.1;color:#38bdf8;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 0 16px rgba(56,189,248,.32)}
+    #price-modal .pm-card-monthly{margin-top:3px;font-size:9.5px;font-weight:800;color:#6ee7b7;line-height:1.35;letter-spacing:-.01em}
+    #price-modal .pm-monthly-detail{margin-top:2px;font-size:9.5px;font-weight:700;color:rgba(226,232,240,.68);line-height:1.35;letter-spacing:-.01em}
+    #price-modal .pm-monthly-note{margin-top:4px;font-size:8.5px;font-weight:700;color:rgba(251,191,36,.9);line-height:1.35;letter-spacing:-.01em}
     @media (max-width:640px){
       #price-modal .pm-hero{padding:10px}
       #price-modal .pm-hero-stage{gap:10px}
@@ -475,6 +496,12 @@
       #price-modal .pm-line{font-size:10.5px;padding:2.5px 0}
       #price-modal .pm-final-label{font-size:9.5px}
       #price-modal #pm-final-price{font-size:21px}
+      #price-modal .pm-pay-label{font-size:9px}
+      #price-modal .pm-pay-opt{font-size:9px;padding:3.5px 7px}
+      #price-modal .pm-month-opt{font-size:8.5px;padding:3px 4px}
+      #price-modal #pm-monthly-total{font-size:15.5px}
+      #price-modal .pm-card-monthly,#price-modal .pm-monthly-detail{font-size:9px}
+      #price-modal .pm-monthly-note{font-size:8px}
     }
   </style>
 
@@ -528,11 +555,39 @@
                     <div id="pm-card-row" class="pm-line" style="display:none"><span>제휴카드 할인</span><span id="pm-card-discount">-</span></div>
                   </div>
                   <div class="pm-final">
-                    <div class="pm-final-label">최종 할부원금</div>
+                    <div id="pm-final-label" class="pm-final-label">최종 할부원금</div>
                     <div class="pm-final-value"><span id="pm-final-price">16만원</span></div>
                     <div class="pm-badges">
                       <span id="pm-card-badge" class="bg-amber-400/20 text-amber-300 text-[10px] font-bold px-1.5 py-0.5 rounded leading-none whitespace-nowrap">카드결합 없음</span>
                       <span id="pm-discount" class="hidden bg-emerald-400/15 text-emerald-300 border border-emerald-400/30 text-[10px] font-extrabold px-2 py-0.5 rounded-lg whitespace-nowrap">-</span>
+                    </div>
+                  </div>
+                  <!-- ★ 결제 방식(할부/일시불) + 할부 개월수 + 예상 월 요금 (2026-12-09) -->
+                  <div id="pm-pay" class="pm-pay">
+                    <div class="pm-pay-head">
+                      <span class="pm-pay-label">결제 방식</span>
+                      <div class="pm-pay-switch" role="group" aria-label="결제 방식 선택">
+                        <button type="button" id="pm-pay-install" class="pm-pay-opt is-on" aria-pressed="true" onclick="selectPayMethod('INSTALL')">할부</button>
+                        <button type="button" id="pm-pay-lump" class="pm-pay-opt" aria-pressed="false" onclick="selectPayMethod('LUMP')">일시불</button>
+                      </div>
+                    </div>
+                    <div id="pm-months-row" class="pm-months-row">
+                      <span class="pm-pay-label">할부 개월</span>
+                      <div class="pm-months" role="group" aria-label="할부 개월수 선택">
+                        <button type="button" id="pm-m12" class="pm-month-opt" aria-pressed="false" onclick="selectInstallMonths(12)">12개월</button>
+                        <button type="button" id="pm-m24" class="pm-month-opt is-on" aria-pressed="true" onclick="selectInstallMonths(24)">24개월</button>
+                        <button type="button" id="pm-m36" class="pm-month-opt" aria-pressed="false" onclick="selectInstallMonths(36)">36개월</button>
+                        <button type="button" id="pm-m48" class="pm-month-opt" aria-pressed="false" onclick="selectInstallMonths(48)">48개월</button>
+                      </div>
+                    </div>
+                    <div class="pm-monthly">
+                      <div class="pm-monthly-row">
+                        <span class="pm-monthly-label">예상 월 요금</span>
+                        <span id="pm-monthly-total">-</span>
+                      </div>
+                      <p id="pm-card-monthly" class="pm-card-monthly hidden"></p>
+                      <p id="pm-monthly-detail" class="pm-monthly-detail">-</p>
+                      <p class="pm-monthly-note">※ 가족결합 및 복지할인 등은 계산되지 않은 금액입니다.</p>
                     </div>
                   </div>
                   <div id="pm-out-of-stock" class="pm-oos hidden">재고가 소진되었습니다</div>
@@ -2903,13 +2958,17 @@ const PRICE_DB = {
       return `<span class="disc-badge">출고가 대비 ${pct}%</span>`;
     }
     const selectedCardChips = {};
-    function calcMonthlyInstallment24(won) {
+    // 연 5.9% 원리금균등상환 월 납입액 (개월수 지정)
+    function calcMonthlyInstallment(won, months) {
       if (won === null || won === undefined || isNaN(won)) return null;
       if (won <= 0) return 0;
+      const n = Number(months) > 0 ? Number(months) : 24;
       const r = 0.059 / 12;
-      const factor = (r * Math.pow(1 + r, 24)) / (Math.pow(1 + r, 24) - 1);
+      const p = Math.pow(1 + r, n);
+      const factor = (r * p) / (p - 1);
       return Math.round(won * factor);
     }
+    function calcMonthlyInstallment24(won) { return calcMonthlyInstallment(won, 24); }
     function formatCardMonthlyHtml(item) {
       const idx = item.originalIndex;
       const sel = idx !== undefined ? selectedCardChips[String(idx)] : null;
@@ -3363,6 +3422,8 @@ const PRICE_DB = {
       activeModalPlan = getDefaultPlanId(item, getPlanOptions(item, activeModalCarrier, activeModalType), activeModalCarrier);
       initModalAddons(activeModalCarrier);
       activePartnerCardId = null;   // 모달을 열면 제휴카드 미적용 상태로 시작
+      activePayMethod = "INSTALL";  // 모달을 열면 할부 24개월로 시작 (2026-12-09)
+      activeInstallMonths = 24;
       renderModalCapacityButtons(index);
       renderPriceModalUI();
 
@@ -3409,6 +3470,28 @@ const PRICE_DB = {
 
     function toggleAddon(id) {
       checkedAddons[id] = !checkedAddons[id];
+      renderPriceModalUI();
+    }
+
+    // ★ 결제 방식(할부 / 일시불) + 할부 개월수 — 예상 월 요금 계산 기준 (2026-12-09)
+    let activePayMethod = "INSTALL";     // INSTALL = 할부 / LUMP = 일시불
+    let activeInstallMonths = 24;        // 할부 개월수 (12 / 24 / 36 / 48)
+    function selectPayMethod(method) {
+      const next = (method === "LUMP") ? "LUMP" : "INSTALL";
+      if (next === activePayMethod) return;
+      activePayMethod = next;
+      if (next === "LUMP" && activePartnerCardId) {
+        // 제휴카드(라이트할부)는 할부 결제 전용 → 일시불을 고르면 카드 할인을 해제한다
+        activePartnerCardId = null;
+        showPriceToast("제휴카드 할인은 할부 결제에서만 적용됩니다. 카드 선택이 해제되었습니다.");
+      }
+      renderPriceModalUI();
+    }
+    function selectInstallMonths(months) {
+      const m = Number(months);
+      if ([12, 24, 36, 48].indexOf(m) < 0) return;
+      if (activePayMethod !== "INSTALL") activePayMethod = "INSTALL";
+      activeInstallMonths = m;
       renderPriceModalUI();
     }
 
@@ -3758,6 +3841,70 @@ const PRICE_DB = {
         diffNoteEl.innerText = `부가서비스 일부 미가입으로 기본 시세 대비 +${extraManwon}만원 반영되었습니다.`;
       }
 
+      // ★ 예상 월 요금 (2026-12-09) — 결제 방식(할부/일시불) + 할부 개월수 + 요금제(선택약정 25%) + 제휴카드
+      //  · 제휴카드 라이트할부는 총 할인액이 이미 최종 할부원금에서 빠져 있으므로 월 요금에서 다시 빼지 않는다.
+      //    대신 '카드할인 전 → 적용 후' 두 금액을 나란히 보여 주기만 한다 (중복 차감 없음).
+      const isLumpPay = activePayMethod === "LUMP";
+      const lockedCard36 = !!selectedCard && Number(selectedCard.months) === 36;   // 36개월 전용 카드
+      let installMonths = ([12, 24, 36, 48].indexOf(Number(activeInstallMonths)) >= 0) ? Number(activeInstallMonths) : 24;
+      if (lockedCard36) { installMonths = 36; activeInstallMonths = 36; }
+      const commMonthlyWon = planPriceWon > 0 ? Math.round(planPriceWon * (isChoice ? 0.75 : 1)) : null;
+      const installAfterWon = displayFinalWon === null ? null : calcMonthlyInstallment(displayFinalWon, installMonths);
+      const installBeforeWon = baseFinalWon === null ? null : calcMonthlyInstallment(baseFinalWon, installMonths);
+      const deviceMonthlyWon = isLumpPay ? 0 : installAfterWon;
+      const deviceBeforeWon = isLumpPay ? 0 : installBeforeWon;
+      const monthlyTotalWon = (commMonthlyWon === null || deviceMonthlyWon === null) ? null : commMonthlyWon + deviceMonthlyWon;
+      const monthlyBeforeWon = (commMonthlyWon === null || deviceBeforeWon === null) ? null : commMonthlyWon + deviceBeforeWon;
+      const showCardCompare = !!selectedCard && monthlyBeforeWon !== null && monthlyTotalWon !== null && monthlyBeforeWon > monthlyTotalWon;
+      const payMethodLabel = isLumpPay ? "일시불" : installMonths + "개월 할부";
+
+      const finalLabelEl = document.getElementById("pm-final-label");
+      if (finalLabelEl) finalLabelEl.innerText = isLumpPay ? "일시불 결제금액" : "최종 할부원금";
+      const payInstallBtn = document.getElementById("pm-pay-install");
+      const payLumpBtn = document.getElementById("pm-pay-lump");
+      if (payInstallBtn) { payInstallBtn.classList.toggle("is-on", !isLumpPay); payInstallBtn.setAttribute("aria-pressed", isLumpPay ? "false" : "true"); }
+      if (payLumpBtn) { payLumpBtn.classList.toggle("is-on", isLumpPay); payLumpBtn.setAttribute("aria-pressed", isLumpPay ? "true" : "false"); }
+      const monthsRowEl = document.getElementById("pm-months-row");
+      if (monthsRowEl) monthsRowEl.hidden = isLumpPay;
+      [12, 24, 36, 48].forEach(function (m) {
+        const b = document.getElementById("pm-m" + m);
+        if (!b) return;
+        const on = (m === installMonths);
+        b.classList.toggle("is-on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        b.disabled = lockedCard36 && m !== 36;   // 36개월 전용 카드는 36개월 고정
+      });
+
+      const monthlyTotalEl = document.getElementById("pm-monthly-total");
+      if (monthlyTotalEl) {
+        animateWonText(monthlyTotalEl, monthlyTotalWon, "", monthlyTotalWon === null ? "상담 문의" : formatWon(monthlyTotalWon));
+      }
+      const cardMonthlyEl = document.getElementById("pm-card-monthly");
+      if (cardMonthlyEl) {
+        let cardMonthlyText = "";
+        if (selectedCard && showCardCompare) {
+          cardMonthlyText = "카드할인 전 " + formatWon(monthlyBeforeWon) + " → 적용 후 " + formatWon(monthlyTotalWon);
+          if (lockedCard36) cardMonthlyText += " · 36개월 분납 상품";
+        } else if (selectedCard && isLumpPay) {
+          cardMonthlyText = "제휴카드 " + wonToManText(cardDiscountWon) + "은 일시납 금액에서 차감 (월 요금 변동 없음)";
+        }
+        cardMonthlyEl.innerText = cardMonthlyText;
+        cardMonthlyEl.classList.toggle("hidden", !cardMonthlyText);
+      }
+      const monthlyDetailEl = document.getElementById("pm-monthly-detail");
+      if (monthlyDetailEl) {
+        const commText = (commMonthlyWon === null) ? "통신 상담 문의" : "통신 " + formatWon(commMonthlyWon);
+        let deviceText;
+        if (isLumpPay) {
+          deviceText = (displayFinalWon === null) ? "단말기 상담 문의" : "단말기 0원(일시납 " + wonToManText(displayFinalWon) + ")";
+        } else {
+          deviceText = (deviceMonthlyWon === null) ? "단말기 상담 문의" : "단말기 " + formatWon(deviceMonthlyWon);
+        }
+        monthlyDetailEl.innerText = payMethodLabel + (isLumpPay ? "" : "(연 5.9%)") + " · " + commText + " · " + deviceText;
+      }
+      const monthlyQuoteText = (monthlyTotalWon === null ? "상담 문의" : formatWon(monthlyTotalWon))
+        + (showCardCompare ? " (카드할인 전 " + formatWon(monthlyBeforeWon) + ")" : "");
+
       // 5. 제휴카드 목록 (SKT 10종 · 단말기 전용 카드 구분 · 최소 할부원금 미달 시 선택 불가)
       renderPartnerCardList(item, baseFinalWon);
 
@@ -3781,7 +3928,10 @@ const PRICE_DB = {
         addons: addonSummary,
         card: selectedCard ? selectedCard.name + " (" + (Number(selectedCard.months) === 36 ? "36개월" : "24개월") + " -" + wonToManText(selectedCard.total) + ")" : "미선택",
         finalPrice: displayFinalText,
-        finalWon: displayFinalWon
+        finalWon: displayFinalWon,
+        payment: payMethodLabel,
+        monthly: monthlyQuoteText,
+        monthlyWon: monthlyTotalWon
       };
     }
 
@@ -3889,6 +4039,7 @@ const PRICE_DB = {
     function confirmAutoPayCard() {
       if (!allAutoPayChecked() || !pendingAutoPayCardId) return;
       activePartnerCardId = pendingAutoPayCardId;
+      activePayMethod = "INSTALL";   // 제휴카드는 할부 결제 전용 (선택하면 할부로 전환)
       pendingAutoPayCardId = null;
       pendingAutoPayNeedReq = false;
       pendingAutoPayNeedMaster = false;
@@ -4068,7 +4219,9 @@ const PRICE_DB = {
         "· 지원방식 / 요금제: " + q.subsidy + " / " + q.plan,
         "· 부가서비스 " + q.addons,
         "· 제휴카드: " + q.card,
-        "· 최종 할부원금: " + q.finalPrice
+        "· 최종 할부원금: " + q.finalPrice,
+        "· 결제 방식: " + (q.payment || "24개월 할부"),
+        "· 예상 월 요금: " + (q.monthly || "상담 문의") + " (가족결합·복지할인 등 미반영)"
       ].join("\n");
     }
 
@@ -4152,7 +4305,8 @@ const PRICE_DB = {
           lastQuote.carrier + " · " + lastQuote.type + " · " + lastQuote.subsidy,
           "요금제 " + lastQuote.plan,
           "부가서비스 " + lastQuote.addons + " · 제휴카드 " + lastQuote.card,
-          "최종 할부원금 " + lastQuote.finalPrice
+          "최종 할부원금 " + lastQuote.finalPrice,
+          "결제 " + (lastQuote.payment || "24개월 할부") + " · 예상 월 " + (lastQuote.monthly || "상담 문의")
         ].join("\n");
       }
       const statusEl = document.getElementById("walkin-status");
@@ -4207,7 +4361,9 @@ const PRICE_DB = {
         plan: q.plan || "",
         addons: q.addons || "",
         card: q.card || "",
-        finalPrice: q.finalPrice || ""
+        finalPrice: q.finalPrice || "",
+        payment: q.payment || "",
+        monthly: q.monthly || ""
       };
 
       walkinSending = true;
