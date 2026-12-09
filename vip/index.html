@@ -3599,7 +3599,7 @@ const PRICE_DB = {
       const q = lastQuote;
       if (!q) return "";
       return [
-        "[우리동네 착한휴대폰] 방문 상담 견적 조건",
+        "[VIP 지인몰 · 우리동네 착한휴대폰] 방문 상담 견적 조건",
         "· 접수 경로: " + q.site,
         "· 기종: " + q.model,
         "· 통신사 / 가입유형: " + q.carrier + " / " + q.type,
@@ -4364,7 +4364,8 @@ const PRICE_DB = {
       const formData = new FormData(form);
       const payload = {};
       formData.forEach((v, k) => { if (k !== "form-name") payload[k] = v; });
-      payload._subject = "[우리동네 착한휴대폰] 인터넷·TV 셀프 가입 신청";
+      payload["접수처"] = SITE_LABEL;
+      payload._subject = "[VIP 지인몰] 인터넷·TV 셀프 가입 신청 (우리동네 착한휴대폰)";
       payload._template = "table";
       fetch("https://formsubmit.co/ajax/gg00068@gmail.com", {
         method: "POST",
