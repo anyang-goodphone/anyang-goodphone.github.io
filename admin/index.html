@@ -281,6 +281,7 @@
           <div>
             <h2 class="text-sm sm:text-base font-bold text-slate-900">오프라인 판매 등록 내역</h2>
             <p class="text-xs text-slate-500 mt-0.5">전송된 판매 건과 미전송(로컬 저장) 건을 확인하고 CSV로 내보낼 수 있습니다.</p>
+            <p id="sales-sync-status" class="text-[11px] text-slate-400 mt-0.5">PC·휴대폰 어느 기기에서 등록해도 구글 시트에서 자동으로 불러와 함께 보입니다.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" class="open-wired-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-semibold transition">
@@ -288,6 +289,11 @@
             </button>
             <button type="button" class="open-mvno-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-semibold transition">
               <span>📱</span><span>알뜰폰 등록</span>
+            </button>
+            <button id="btn-import-sheet-sales" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold transition">
+              <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i>
+              <span>🔄 시트에서 내역 불러오기</span>
             </button>
             <button id="btn-retry-sync" type="button"
               class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition">
@@ -1684,7 +1690,8 @@ function listSales_(params) {
         SESSION: 'goodphone_admin_session_v2',
         SHEET_URL: 'goodphone_sheet_url_v1',
         TEST_MODE: 'goodphone_sheet_test_mode_v2',
-        SALES: 'goodphone_offline_sales_v1'
+        SALES: 'goodphone_offline_sales_v1',
+        LAST_ACTIVITY: 'goodphone_admin_last_activity_v1'
       };
 
       // ===== 내장 기본 시세 (2026-12-09 공식 홈페이지 PRICE_DB 기준) =====
@@ -7903,6 +7910,10 @@ function listSales_(params) {
         editingIndex: -1,
         lastSync: null,
         syncError: '',
+        salesImportAt: 0,          // 시트에서 오프라인 판매 내역을 마지막으로 불러온 시각(ms)
+        salesImportMonth: '',      // 마지막으로 불러온 월(YYYY-MM)
+        salesImporting: false,     // 중복 요청 방지
+        lastActivityAt: 0,         // 마지막 조작 시각(ms) — 5분 무조작 자동 로그아웃 기준
         settleRows: null,
         settleMonth: '',
         settleFilter: 'ALL',
@@ -8036,6 +8047,91 @@ function listSales_(params) {
       }
       function isOwner() { return getSessionRole() === 'owner'; }
 
+      // ===== 5분 무조작 자동 로그아웃 =====
+      // 매장 계산대·직원 폰을 켜 둔 채 자리를 비울 수 있어, 마지막 조작 시각을 localStorage에도
+      // 남겨 두고 5분이 지나면 자동으로 로그아웃한다. 휴대폰에서 브라우저를 백그라운드로
+      // 보냈다 돌아온 경우(visibilitychange)와 새로고침(checkSession)에서도 같은 기준으로 확인한다.
+      var IDLE_LIMIT_MS = 5 * 60 * 1000;
+      var IDLE_CHECK_MS = 20 * 1000;
+      var idleWatching = false;
+      var idleTimer = null;
+      var idleLastPersist = 0;
+
+      function readLastActivity() {
+        var v = Number(lsGet(STORAGE_KEYS.LAST_ACTIVITY, 0));
+        return isFinite(v) && v > 0 ? v : 0;
+      }
+
+      function idleLastAt() {
+        return Math.max(Number(state.lastActivityAt) || 0, readLastActivity());
+      }
+
+      function touchActivity() {
+        if (!idleWatching) return;
+        var now = Date.now();
+        state.lastActivityAt = now;
+        if (now - idleLastPersist > 15000) {   // 저장은 15초에 한 번만 (스크롤·이동 이벤트 폭주 방지)
+          idleLastPersist = now;
+          lsSet(STORAGE_KEYS.LAST_ACTIVITY, now);
+        }
+      }
+
+      function isIdleExpired() {
+        var last = idleLastAt();
+        if (!last) return false;   // 기록이 없으면(첫 사용·이전 버전) 만료로 보지 않는다
+        return (Date.now() - last) >= IDLE_LIMIT_MS;
+      }
+
+      function closeOpenModals() {
+        ['quote-modal', 'wired-modal', 'mvno-modal', 'settings-modal', 'action-confirm-modal'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        });
+        state.editingIndex = -1;
+        state.editingWiredIndex = -1;
+        state.editingMvnoIndex = -1;
+      }
+
+      function autoLogoutForIdle() {
+        if (!getSessionRole()) return;
+        idleWatching = false;
+        state.lastActivityAt = 0;
+        idleLastPersist = 0;
+        lsSet(STORAGE_KEYS.LAST_ACTIVITY, 0);
+        closeOpenModals();
+        lsSet(STORAGE_KEYS.SESSION, false);
+        var pw = document.getElementById('login-pw');
+        if (pw) pw.value = '';
+        checkSession();
+        showToast('보안을 위해 5분 이상 동작이 없어 자동 로그아웃되었습니다.', 'warn');
+      }
+
+      function setupIdleWatch() {
+        if (idleTimer) return;
+        var events = ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'wheel', 'scroll'];
+        events.forEach(function (name) {
+          try {
+            document.addEventListener(name, touchActivity, name === 'scroll' ? { passive: true, capture: true } : { passive: true });
+          } catch (e) {
+            document.addEventListener(name, touchActivity);
+          }
+        });
+        document.addEventListener('visibilitychange', function () {
+          if (!getSessionRole()) return;
+          if (document.hidden) {
+            var last = idleLastAt();   // 화면을 가린 시점까지의 조작 시각을 남긴다
+            if (last) lsSet(STORAGE_KEYS.LAST_ACTIVITY, last);
+            return;
+          }
+          if (isIdleExpired()) autoLogoutForIdle();
+          else touchActivity();
+        });
+        idleTimer = setInterval(function () {
+          if (!getSessionRole()) return;
+          if (isIdleExpired()) autoLogoutForIdle();
+        }, IDLE_CHECK_MS);
+      }
+
       function applyRoleUI(role) {
         var badge = document.getElementById('role-badge');
         if (badge) {
@@ -8077,6 +8173,11 @@ function listSales_(params) {
 
       function checkSession() {
         var role = getSessionRole();
+        if (role && isIdleExpired()) {   // 새로고침·백그라운드 복귀 시 5분 경과 확인
+          autoLogoutForIdle();
+          return;
+        }
+        idleWatching = !!role;
         if (role) {
           document.getElementById('login-screen').classList.add('hidden');
           document.getElementById('app-shell').classList.remove('hidden');
@@ -8100,6 +8201,7 @@ function listSales_(params) {
           lsSet(STORAGE_KEYS.SESSION, { role: account.role, at: new Date().toISOString() });
           document.getElementById('login-pw').value = '';
           checkSession();
+          touchActivity();   // 로그인 시점부터 무조작 시간을 잰다
           showToast(account.role === 'staff' ? '직원용으로 로그인했습니다.' : '사장님으로 로그인했습니다.', 'success');
         } else {
           errEl.textContent = '아이디 또는 비밀번호가 일치하지 않습니다.';
@@ -8109,7 +8211,12 @@ function listSales_(params) {
 
       document.getElementById('btn-logout').addEventListener('click', function () {
         lsSet(STORAGE_KEYS.SESSION, false);
+        lsSet(STORAGE_KEYS.LAST_ACTIVITY, 0);
+        state.lastActivityAt = 0;
+        idleLastPersist = 0;
+        idleWatching = false;
         state.editingIndex = -1;
+        closeOpenModals();
         checkSession();
         document.getElementById('login-pw').value = '';
         showToast('로그아웃 되었습니다.');
@@ -8129,6 +8236,7 @@ function listSales_(params) {
         renderSalesTable();
         updateKPIs();
         renderNoticeView();
+        autoImportSalesFromSheet();   // 로그인 직후 이번 달 시트 내역과 병합 (직원용 포함)
         if (window.lucide) window.lucide.createIcons();
       }
 
@@ -8171,6 +8279,7 @@ function listSales_(params) {
         });
         if (name === 'notice') renderNoticeView();
         if (name === 'settle') loadSettlement();
+        if (name === 'sales') autoImportSalesFromSheet();   // 다른 기기(PC)에서 등록한 내역을 시트에서 가져온다
       }
 
       var RVC_CARRIERS = ['SKT', 'KT', 'LG U+', '모빙', '유피 마루나'];
@@ -8988,6 +9097,7 @@ function listSales_(params) {
             record.sheetFile = prev.sheetFile || '';
             record.sheetRow = prev.sheetRow || -1;
             record.targetFileName = prev.sheetFile || prev.targetFileName || record.targetFileName;
+            record.dirty = true;   // 로컬에서 고침 — 시트 반영에 성공하면 해제한다
 
             state.sales[editingIdx] = record;
             lsSet(STORAGE_KEYS.SALES, state.sales);
@@ -9014,6 +9124,7 @@ function listSales_(params) {
                   record.sheetFile = sRes2.file || record.targetFileName;
                   record.sheetName = sRes2.sheet || record.sheetName;
                   record.sheetRow = sRes2.row || -1;
+                  record.dirty = false;
                 }
                 state.sales[editingIdx] = record;
                 lsSet(STORAGE_KEYS.SALES, state.sales);
@@ -9757,6 +9868,360 @@ function listSales_(params) {
         });
       }
 
+      // ===== 시트 → 오프라인 판매 내역(불러오기·병합) =====
+      // 판매 내역은 기기 브라우저의 localStorage에만 저장되기 때문에, PC에서 등록한 건이
+      // 휴대폰(직원용 포함)에서는 보이지 않았다. 로그인 직후·[판매 내역] 탭 진입 시
+      // 구글 시트(action=list)의 이번 달 내역을 읽어 로컬 내역과 병합한다.
+      var SHEET_JOIN_TO_LABEL = { '번': '번호이동', '기': '기기변경', '신': '신규가입' };
+
+      function pad2(v) { return String(Number(v) || 0).padStart(2, '0'); }
+      function normName(v) { return String(v == null ? '' : v).replace(/\s+/g, ''); }
+      function normPhone(v) { return String(v == null ? '' : v).replace(/[^0-9]/g, ''); }
+      function saleDayKey(v) {
+        var parts = String(v == null ? '' : v).match(/\d+/g);
+        return parts ? parts.join('-') : '';
+      }
+
+      // '5일' / '12월 5일' / '12/5' / '2026-12-05' → 'YYYY-MM-DD' (연·월은 시트 파일 기준)
+      function sheetSaleDayToYmd(monthStr, saleDay) {
+        var m = String(monthStr || '');
+        var baseYear = Number(m.slice(0, 4)) || new Date().getFullYear();
+        var baseMonth = Number(m.slice(5, 7)) || (new Date().getMonth() + 1);
+        var s = String(saleDay == null ? '' : saleDay).trim();
+        var iso = s.match(/(\d{4})\s*[-.\/]\s*(\d{1,2})\s*[-.\/]\s*(\d{1,2})/);
+        if (iso) return iso[1] + '-' + pad2(iso[2]) + '-' + pad2(iso[3]);
+        var md = s.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+        if (md) return (Number(md[1]) < baseMonth ? baseYear + 1 : baseYear) + '-' + pad2(md[1]) + '-' + pad2(md[2]);
+        var sl = s.match(/^(\d{1,2})\s*\/\s*(\d{1,2})$/);
+        if (sl) return (Number(sl[1]) < baseMonth ? baseYear + 1 : baseYear) + '-' + pad2(sl[1]) + '-' + pad2(sl[2]);
+        var dOnly = s.match(/(\d{1,2})\s*일/);
+        if (dOnly) return baseYear + '-' + pad2(baseMonth) + '-' + pad2(dOnly[1]);
+        return '';
+      }
+
+      // '갤럭시 S25 256GB' → { modelName: '갤럭시 S25', storage: '256GB' }
+      function splitSheetModel(v) {
+        var s = String(v == null ? '' : v).trim();
+        var m = s.match(/^(.*\S)\s+(\d+\s?(?:GB|TB))$/i);
+        if (m) return { modelName: m[1].trim(), storage: m[2].replace(/\s+/g, '').toUpperCase() };
+        return { modelName: s, storage: '' };
+      }
+
+      // 시트 특이사항 안내: '12월 5일 부가서비스 해지안내 하기' / '1월 5일 베스트89 요금제 변경 안내하기'
+      function parseGuideFromMemo(memo, monthStr) {
+        var out = { addonCancelDate: '', planChangeDate: '', targetPlan: '' };
+        var text = String(memo == null ? '' : memo);
+        var m = String(monthStr || '');
+        var baseYear = Number(m.slice(0, 4)) || new Date().getFullYear();
+        var baseMonth = Number(m.slice(5, 7)) || (new Date().getMonth() + 1);
+        function toYmd(mo, d) {
+          mo = Number(mo); d = Number(d);
+          if (!(mo >= 1 && mo <= 12) || !(d >= 1 && d <= 31)) return '';
+          return (mo < baseMonth ? baseYear + 1 : baseYear) + '-' + pad2(mo) + '-' + pad2(d);
+        }
+        var a = text.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일[^\/\n]*?부가서비스\s*해지\s*안내/);
+        if (a) out.addonCancelDate = toYmd(a[1], a[2]);
+        var p = text.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일\s*([^\/\n]*?)\s*요금제\s*변경\s*안내/);
+        if (p) {
+          out.planChangeDate = toYmd(p[1], p[2]);
+          out.targetPlan = String(p[3] || '').trim();
+        }
+        return out;
+      }
+
+      // 같은 판매 건인지 판별하는 키 (이름 + 연락처 + 판매일 + 기종/요금제)
+      function saleMatchKey(rec) {
+        if (!rec) return '';
+        var type = recordProductType(rec);
+        var model = type === 'mobile'
+          ? String(rec.modelName || (rec.form && rec.form.modelName) || '')
+          : String(rec.plan || '');
+        return normName(rec.customerName) + '|' + normPhone(rec.customerPhone) + '|' + saleDayKey(rec.saleDay) + '|' + normName(model);
+      }
+
+      function sheetRowMatchKey(r) {
+        var type = (r.productType === 'wired' || r.productType === 'mvno') ? r.productType : 'mobile';
+        var model = type === 'mobile' ? splitSheetModel(r.model).modelName : String(r.plan || '');
+        return normName(r.customerName) + '|' + normPhone(r.phone) + '|' + saleDayKey(r.saleDay) + '|' + normName(model);
+      }
+
+      // 이미 있는 로컬 내역에 시트 값을 반영한다 (로컬 전용 form·약속일·안내완료 여부는 유지)
+      function applySheetRowToSale(rec, r, meta) {
+        var type = (r.productType === 'wired' || r.productType === 'mvno') ? r.productType : 'mobile';
+        rec.productType = type;
+        rec.sheetFile = meta.file || rec.sheetFile || '';
+        rec.targetFileName = rec.sheetFile || rec.targetFileName || '';
+        rec.sheetName = r.sheet || rec.sheetName || '';
+        rec.sheetRow = Number(r.row) || -1;
+        rec.synced = true;
+        if (r.customerName) rec.customerName = r.customerName;
+        if (r.phone) rec.customerPhone = r.phone;
+        if (r.saleDay) rec.saleDay = r.saleDay;
+        if (!rec.soldAt) rec.soldAt = sheetSaleDayToYmd(meta.month, r.saleDay);
+        if (r.memo) rec.memo = r.memo;
+        if (!rec.carrier) rec.carrier = SHEET_TO_CARRIER[r.sheet] || '';
+        if (type === 'wired') {
+          rec.policy = Number(r.policy) || 0;
+          rec.pb = Number(r.pb) || 0;
+          rec.joinCode = '인';
+          if (!rec.joinType) rec.joinType = '유선';
+          if (!rec.plan) rec.plan = r.plan || r.model || '';
+        } else if (type === 'mvno') {
+          rec.policy = Number(r.policy) || 0;
+          rec.pb = 0;
+          if (r.subCarrier) rec.subCarrier = r.subCarrier;
+          if (r.joinType) { rec.mvnoJoinType = r.joinType; }
+          if (!rec.plan) rec.plan = r.plan || '';
+        } else {
+          var mm = splitSheetModel(r.model);
+          if (mm.modelName) rec.modelName = mm.modelName;
+          if (mm.storage) rec.storage = mm.storage;
+          if (r.plan) rec.plan = r.plan;
+          if (r.subProduct) rec.subProduct = r.subProduct;
+          if (r.joinType) {
+            rec.joinCode = r.joinType;
+            rec.joinType = SHEET_JOIN_TO_LABEL[r.joinType] || rec.joinType || r.joinType;
+          }
+          rec.policy = Number(r.policy) || 0;
+          rec.addon1Rebate = Number(r.addon1) || 0;
+          rec.addon2Rebate = Number(r.addon2) || 0;
+          rec.addon3Rebate = Number(r.addon3) || 0;
+          rec.hidden = Number(r.hidden) || 0;
+          rec.spot = Number(r.spot) || 0;
+          rec.usim = Number(r.usim) || 0;
+          rec.extraSubsidy = Number(r.extraSubsidy) || 0;
+          rec.extraPlus = Number(r.extraPlus) || 0;
+          rec.pb = Number(r.pb) || 0;
+          rec.cashPay = Number(r.cash) || 0;
+          rec.sheetTotal = Number(r.total) || 0;
+        }
+        var guide = parseGuideFromMemo(r.memo, meta.month);
+        if (!rec.addonCancelDate && guide.addonCancelDate) rec.addonCancelDate = guide.addonCancelDate;
+        if (!rec.planChangeDate && guide.planChangeDate) rec.planChangeDate = guide.planChangeDate;
+        if (!rec.targetPlan && guide.targetPlan) rec.targetPlan = guide.targetPlan;
+        return rec;
+      }
+
+      // 시트 행 1건 → 이 기기의 판매 내역 레코드
+      function saleFromSheetRow(r, meta) {
+        var type = (r.productType === 'wired' || r.productType === 'mvno') ? r.productType : 'mobile';
+        var rec = {
+          productType: type,
+          imported: true,
+          synced: true,
+          targetFileName: meta.file || '',
+          sheetFile: meta.file || '',
+          sheetName: r.sheet || '',
+          sheetRow: Number(r.row) || -1,
+          soldAt: sheetSaleDayToYmd(meta.month, r.saleDay),
+          saleDay: r.saleDay || '',
+          customerName: r.customerName || '',
+          customerPhone: r.phone || '',
+          memo: r.memo || '',
+          policy: Number(r.policy) || 0,
+          pb: Number(r.pb) || 0,
+          carrier: SHEET_TO_CARRIER[r.sheet] || '',
+          updatedBy: 'sheet'
+        };
+        if (type === 'wired') {
+          rec.joinCode = '인';
+          rec.joinType = '유선';
+          rec.plan = r.plan || r.model || '';
+          rec.modelName = '';
+          rec.storage = '';
+        } else if (type === 'mvno') {
+          rec.carrier = r.sheet || '';
+          rec.mvnoJoinType = r.joinType || '';
+          rec.joinType = r.joinType || '';
+          rec.subCarrier = r.subCarrier || '';
+          rec.plan = r.plan || '';
+          rec.modelName = '';
+          rec.storage = '';
+        } else {
+          var mm = splitSheetModel(r.model);
+          rec.joinCode = r.joinType || '';
+          rec.joinType = SHEET_JOIN_TO_LABEL[r.joinType] || '';
+          rec.modelName = mm.modelName;
+          rec.storage = mm.storage;
+          rec.plan = r.plan || '';
+          rec.subProduct = r.subProduct || '';
+          rec.retailPrice = null;          // 시트에 없는 값은 추정하지 않고 비워 둔다
+          rec.carrierSubsidy = 0;
+          rec.defaultExtraSubsidy = 0;
+          rec.extraSubsidy = Number(r.extraSubsidy) || 0;
+          rec.addon1Rebate = Number(r.addon1) || 0;
+          rec.addon2Rebate = Number(r.addon2) || 0;
+          rec.addon3Rebate = Number(r.addon3) || 0;
+          rec.cardDiscount = 0;
+          rec.finalPrice = null;
+          rec.hidden = Number(r.hidden) || 0;
+          rec.spot = Number(r.spot) || 0;
+          rec.usim = Number(r.usim) || 0;
+          rec.extraPlus = Number(r.extraPlus) || 0;
+          rec.cashPay = Number(r.cash) || 0;
+          rec.sheetTotal = Number(r.total) || 0;
+        }
+        var guide = parseGuideFromMemo(r.memo, meta.month);
+        if (guide.addonCancelDate) rec.addonCancelDate = guide.addonCancelDate;
+        if (guide.planChangeDate) rec.planChangeDate = guide.planChangeDate;
+        if (guide.targetPlan) rec.targetPlan = guide.targetPlan;
+        rec.addonNotified = false;
+        rec.planNotified = false;
+        return rec;
+      }
+
+      // 시트 행들을 state.sales와 병합한다.
+      //  · 같은 (시트+행) 또는 같은 (이름+연락처+판매일+기종/요금제) → 시트 값으로 갱신
+      //  · 시트에 없는 로컬 전용 건(미전송·로컬 수정본)은 지우지 않는다
+      function mergeSheetRowsIntoSales(rows, meta) {
+        var byRow = {};
+        var byPerson = {};
+        var addedKeys = {};
+        var targetMonth = meta.month || '';
+        state.sales.forEach(function (s, i) {
+          if (s.sheetName && Number(s.sheetRow) > 0 && (!s.sheetFile || !meta.file || s.sheetFile === meta.file)) {
+            byRow[String(s.sheetName) + '|' + Number(s.sheetRow)] = i;
+          }
+          var k = saleMatchKey(s);
+          // 같은 달 내역끼리만 이름·연락처로 매칭한다 (지난달 같은 고객·같은 기종 오매칭 방지)
+          var sameMonth = !targetMonth || !s.soldAt || String(s.soldAt).slice(0, 7) === targetMonth;
+          if (k && sameMonth && byPerson[k] === undefined) byPerson[k] = i;
+        });
+
+        var added = 0, updated = 0, keptLocal = 0;
+        var newRecords = [];
+
+        (rows || []).forEach(function (r) {
+          var rowKey = String(r.sheet || '') + '|' + (Number(r.row) || 0);
+          var personKey = sheetRowMatchKey(r);
+          var idx = -1;
+
+          if (byRow[rowKey] !== undefined) {
+            var cand = state.sales[byRow[rowKey]];
+            var sameName = normName(cand && cand.customerName) === normName(r.customerName);
+            var samePhone = normPhone(cand && cand.customerPhone) !== '' && normPhone(cand.customerPhone) === normPhone(r.phone);
+            if (sameName || samePhone) idx = byRow[rowKey];   // 행 번호가 밀렸으면 다른 고객이므로 쓰지 않는다
+          }
+          if (idx < 0 && personKey && byPerson[personKey] !== undefined) idx = byPerson[personKey];
+
+          if (idx >= 0) {
+            var rec = state.sales[idx];
+            if (rec.dirty) { keptLocal++; return; }   // 로컬에서 고친 뒤 시트에 반영하지 않은 건은 보존
+            applySheetRowToSale(rec, r, meta);
+            updated++;
+            return;
+          }
+          if (personKey && addedKeys[personKey]) return;   // 같은 응답 안의 중복 행
+          var fresh = saleFromSheetRow(r, meta);
+          if (personKey) addedKeys[personKey] = true;
+          newRecords.push(fresh);
+          added++;
+        });
+
+        if (newRecords.length) state.sales = newRecords.concat(state.sales);
+        if (added || updated) {
+          state.sales.sort(function (a, b) {
+            return String(b.soldAt || '').localeCompare(String(a.soldAt || ''));
+          });
+        }
+        return { added: added, updated: updated, keptLocal: keptLocal, total: (rows || []).length };
+      }
+
+      function setSalesSyncStatus(text, tone) {
+        var el = document.getElementById('sales-sync-status');
+        if (!el) return;
+        el.textContent = text || '';
+        el.className = 'text-[11px] mt-0.5 ' + (tone === 'error' ? 'text-rose-600' : tone === 'warn' ? 'text-amber-700' : 'text-slate-400');
+      }
+
+      function salesSyncUrlHint() {
+        return isOwner()
+          ? '이 기기에는 시트 URL이 없어 다른 기기에서 등록한 내역이 보이지 않습니다. [시트 연동·설정]에서 1회 입력하면 자동으로 불러옵니다.'
+          : '이 기기에는 시트 URL이 없어 다른 기기에서 등록한 내역이 보이지 않습니다. 사장님 기기에서 시트 연동(URL)을 설정하면 자동으로 불러옵니다.';
+      }
+
+      async function importSalesFromSheet(opts) {
+        opts = opts || {};
+        var silent = !!opts.silent;
+        var force = !!opts.force;
+        if (state.salesImporting) return { ok: false, skipped: true, msg: '이미 불러오는 중입니다.' };
+        if (!sheetUrlReady()) {
+          setSalesSyncStatus(salesSyncUrlHint(), 'warn');
+          if (!silent) showToast('이 기기에는 시트 URL이 아직 설정되지 않았습니다. [시트 연동·설정]에서 1회 입력해 주세요.', 'warn');
+          return { ok: false, msg: '시트 URL 미설정' };
+        }
+        var month = todayStr().slice(0, 7);
+        if (!force && state.salesImportAt && state.salesImportMonth === month && (Date.now() - state.salesImportAt) < 60000) {
+          return { ok: true, skipped: true };
+        }
+
+        state.salesImporting = true;
+        var btn = document.getElementById('btn-import-sheet-sales');
+        if (btn) { btn.disabled = true; btn.classList.add('opacity-60'); }
+        if (!silent) setSalesSyncStatus(month + ' 시트 내역을 불러오는 중...');
+        var ctrl = null;
+        var timer = null;
+        try {
+          if (typeof AbortController !== 'undefined') {
+            ctrl = new AbortController();
+            timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 20000);
+          }
+          var res = await fetch(settlementSheetUrl(month), { method: 'GET', redirect: 'follow', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+          var text = await res.text();
+          var json = null;
+          try { json = JSON.parse(text); } catch (e) {}
+          if (!json) throw new Error('시트 응답이 JSON이 아닙니다. Code.gs를 새 버전으로 배포했는지 확인해 주세요.');
+          if (json.result !== 'ok') throw new Error(json.msg || '시트 조회 오류');
+
+          var rows = (json.rows || []).map(function (r) {
+            var o = {};
+            Object.keys(r).forEach(function (k) { o[k] = r[k]; });
+            ['policy', 'addon1', 'addon2', 'addon3', 'card', 'hidden', 'spot', 'usim', 'extraSubsidy', 'extraPlus', 'pb', 'cash', 'total']
+              .forEach(function (k) { o[k] = unitToWon(o[k]); });
+            return o;
+          });
+          var meta = { file: json.file || '', month: json.month || month };
+          var result = mergeSheetRowsIntoSales(rows, meta);
+          state.salesImportAt = Date.now();
+          state.salesImportMonth = month;
+          lsSet(STORAGE_KEYS.SALES, state.sales);
+          renderSalesTable();
+          updateKPIs();
+          renderNoticeView();
+          if (window.lucide) window.lucide.createIcons();
+
+          var now = new Date();
+          var summary = month + ' 시트 ' + rows.length + '건 확인 · 새로 ' + result.added + '건 / 갱신 ' + result.updated + '건'
+            + (result.keptLocal ? ' / 로컬 수정 ' + result.keptLocal + '건 유지' : '')
+            + ' (' + pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ') · ' + (meta.file || '');
+          setSalesSyncStatus(summary, rows.length ? '' : 'warn');
+          if (!silent) {
+            showToast(rows.length
+              ? '시트에서 ' + result.added + '건을 새로 불러오고 ' + result.updated + '건을 갱신했습니다.'
+              : month + ' 시트에 등록된 판매 내역이 없습니다.', rows.length ? 'success' : 'warn');
+          } else if (result.added || result.updated) {
+            showToast('구글 시트에서 판매 내역 ' + result.added + '건을 불러왔습니다.', 'success');
+          }
+          return { ok: true, added: result.added, updated: result.updated, keptLocal: result.keptLocal, total: rows.length, file: meta.file };
+        } catch (err) {
+          var emsg = (err && err.message) || String(err);
+          if (err && err.name === 'AbortError') emsg = '응답 시간 초과(20초) — 통신 상태를 확인한 뒤 다시 시도해 주세요.';
+          setSalesSyncStatus('시트 내역 불러오기 실패: ' + emsg + ' (로컬에 저장된 내역은 그대로입니다)', 'error');
+          if (!silent) showToast('시트 내역 불러오기 실패: ' + emsg, 'error');
+          return { ok: false, msg: emsg };
+        } finally {
+          if (timer) clearTimeout(timer);
+          state.salesImporting = false;
+          if (btn) { btn.disabled = false; btn.classList.remove('opacity-60'); }
+        }
+      }
+
+      // 로그인 직후 · 판매 내역 탭 진입 시 자동 실행 (실패해도 조용히 상태줄에만 표시)
+      function autoImportSalesFromSheet() {
+        if (!sheetUrlReady()) { setSalesSyncStatus(salesSyncUrlHint(), 'warn'); return; }
+        importSalesFromSheet({ silent: true });
+      }
+
       function settleWonCell(v) {
         var n = Number(v) || 0;
         if (!n) return '<span class="text-slate-300">—</span>';
@@ -10403,7 +10868,9 @@ function listSales_(params) {
 
         tbody.innerHTML = state.sales.map(function (s, idx) {
           var badge = s.synced
-            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">시트 전송됨</span>'
+            ? (s.imported
+              ? '<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[11px] font-semibold">시트에서 불러옴</span>'
+              : '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">시트 전송됨</span>')
             : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold">로컬 저장</span>';
           var type = recordProductType(s);
           var prodBadge = type === 'wired'
@@ -10428,7 +10895,9 @@ function listSales_(params) {
               + '<div class="text-[11px] text-slate-500">' + escapeHtml(s.storage || '') + (s.color ? ' · ' + escapeHtml(s.color) : '') + '</div>';
             carrierCell = '<span class="font-semibold">' + escapeHtml(s.carrier || '') + '</span> · ' + escapeHtml(s.joinType || '');
             subCell = '<span class="font-semibold text-emerald-700 tabular-nums">' + formatWon(s.extraSubsidy) + '</span>';
-            finalCell = '<span class="font-bold text-slate-900">' + formatWon(s.finalPrice) + '</span>';
+            finalCell = (s.finalPrice === null || s.finalPrice === undefined)
+              ? '<span class="text-slate-300" title="시트에 없는 값은 추정하지 않고 비워 둡니다">—</span>'
+              : '<span class="font-bold text-slate-900">' + formatWon(s.finalPrice) + '</span>';
           }
 
           return '<tr class="hover:bg-slate-50">' +
@@ -10819,6 +11288,7 @@ function listSales_(params) {
               record.sheetName = prev.sheetName || '';
               record.sheetRow = prev.sheetRow || -1;
               record.targetFileName = prev.sheetFile || prev.targetFileName || record.targetFileName;
+              record.dirty = true;   // 로컬에서 고침 — 시트 반영에 성공하면 해제한다
 
               state.sales[editingIdx] = record;
               lsSet(STORAGE_KEYS.SALES, state.sales);
@@ -10847,6 +11317,7 @@ function listSales_(params) {
                     record.sheetFile = sRes.file || record.targetFileName;
                     record.sheetName = sRes.sheet || '';
                     record.sheetRow = sRes.row || -1;
+                    record.dirty = false;
                   }
                   state.sales[editingIdx] = record;
                   lsSet(STORAGE_KEYS.SALES, state.sales);
@@ -10996,6 +11467,7 @@ function listSales_(params) {
               rec.sheetFile = rRes.file || rec.targetFileName;
               rec.sheetName = rRes.sheet || '';
               rec.sheetRow = rRes.row || -1;
+              rec.dirty = false;
             }
             lsSet(STORAGE_KEYS.SALES, state.sales);
             renderSalesTable();
@@ -11062,6 +11534,7 @@ function listSales_(params) {
                 state.sales[i].sheetFile = r.file || state.sales[i].targetFileName;
                 state.sales[i].sheetName = r.sheet || '';
                 state.sales[i].sheetRow = r.row || -1;
+                state.sales[i].dirty = false;
                 okCount++;
               }
             }
@@ -11071,6 +11544,14 @@ function listSales_(params) {
           updateKPIs();
           showToast(okCount + '건의 판매 내역을 구글 시트로 전송했습니다.');
         });
+
+        // Import sales from Google Sheet (PC 등 다른 기기에서 등록한 내역 불러오기)
+        var importBtn = document.getElementById('btn-import-sheet-sales');
+        if (importBtn) {
+          importBtn.addEventListener('click', function () {
+            importSalesFromSheet({ force: true });
+          });
+        }
 
         // Export CSV
         document.getElementById('btn-export-csv').addEventListener('click', function () {
@@ -11204,6 +11685,7 @@ function listSales_(params) {
       }
 
       // Initialize
+      setupIdleWatch();
       checkSession();
       if (window.lucide) window.lucide.createIcons();
     })();
