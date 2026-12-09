@@ -191,6 +191,31 @@
           </div>
         </div>
 
+        <!-- 상품군별 판매 등록 (휴대폰 / 유선 / 알뜰폰) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div class="bg-white rounded-2xl border border-emerald-200 p-3 flex items-center gap-2.5">
+            <span class="text-lg">📱</span>
+            <div>
+              <div class="text-xs font-bold text-slate-800">휴대폰 (3사)</div>
+              <p class="text-[11px] text-slate-500 mt-0.5">아래 시세표에서 기종을 눌러 등록</p>
+            </div>
+          </div>
+          <button type="button" class="open-wired-btn bg-white hover:bg-sky-50 rounded-2xl border border-sky-200 p-3 flex items-center gap-2.5 text-left transition">
+            <span class="text-lg">🌐</span>
+            <div>
+              <div class="text-xs font-bold text-sky-800">유선(인터넷·TV) 등록</div>
+              <p class="text-[11px] text-slate-500 mt-0.5">SKT · KT · LG U+ 시트에 ‘인’으로 기록</p>
+            </div>
+          </button>
+          <button type="button" class="open-mvno-btn bg-white hover:bg-violet-50 rounded-2xl border border-violet-200 p-3 flex items-center gap-2.5 text-left transition">
+            <span class="text-lg">📱</span>
+            <div>
+              <div class="text-xs font-bold text-violet-800">알뜰폰 등록</div>
+              <p class="text-[11px] text-slate-500 mt-0.5">모빙 · 유피 마루나 시트에 기록</p>
+            </div>
+          </button>
+        </div>
+
         <!-- Filters -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -258,6 +283,12 @@
             <p class="text-xs text-slate-500 mt-0.5">전송된 판매 건과 미전송(로컬 저장) 건을 확인하고 CSV로 내보낼 수 있습니다.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="open-wired-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-semibold transition">
+              <span>🌐</span><span>유선 등록</span>
+            </button>
+            <button type="button" class="open-mvno-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-semibold transition">
+              <span>📱</span><span>알뜰폰 등록</span>
+            </button>
             <button id="btn-retry-sync" type="button"
               class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
@@ -280,8 +311,8 @@
                   <th class="py-3 px-4">고객명 / 연락처</th>
                   <th class="py-3 px-4">기종 · 용량</th>
                   <th class="py-3 px-4">통신사 · 유형</th>
-                  <th class="py-3 px-4">매장 추가지원금</th>
-                  <th class="py-3 px-4">최종 할부원금</th>
+                  <th class="py-3 px-4">지원금 / 정책</th>
+                  <th class="py-3 px-4">할부원금 / 예상마진</th>
                   <th class="py-3 px-4">비고 (매장메모)</th>
                   <th class="py-3 px-4">시트 상태</th>
                   <th class="py-3 px-4 text-right">관리</th>
@@ -334,6 +365,8 @@
             계산 기준 (다옴 시트 '전체 정산' 수식 동일) · <strong>총 매출</strong> = 시트 총 열 합계 + P/B /
             <strong>부가세</strong> = 총 매출 ÷ 11 (부가세 포함 정산금 역산) /
             <strong>실 매출</strong> = 총 매출 − 부가세 − P/B.
+            유선(인터넷·TV)은 3사 시트의 <strong>총 + P/B</strong>에 그대로 포함되고,
+            알뜰폰(모빙·유피 마루나)은 <strong>정책 합계가 곧 총 매출</strong>입니다(P/B 없음).
             시트를 불러오면 시트 값 기준, 아니면 오프라인 판매기록 기준 추정입니다.
           </p>
         </section>
@@ -350,6 +383,15 @@
           <div class="flex flex-wrap items-center gap-2">
             <input id="settle-month" type="month"
               class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <select id="settle-sheet-filter"
+              class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="ALL">전체 시트</option>
+              <option value="PS&amp;M">PS&amp;M (SKT)</option>
+              <option value="뉴스타">뉴스타 (KT)</option>
+              <option value="여담">여담 (LG U+)</option>
+              <option value="모빙">모빙</option>
+              <option value="유피 마루나">유피 마루나</option>
+            </select>
             <button id="btn-load-settle" type="button"
               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
@@ -803,6 +845,212 @@
     </div>
   </div>
 
+  <!-- MODAL 1-B: 유선(인터넷·TV) 판매 등록 -->
+  <div id="wired-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[94vh] flex flex-col">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-sky-500/20 text-sky-300">🌐 유선</span>
+            <h3 class="text-base font-bold">유선(인터넷·TV) 판매 등록</h3>
+          </div>
+          <p class="text-xs text-slate-300 mt-0.5">3사 시트에 가입유형 <strong>‘인’</strong>으로 한 줄 기록됩니다.</p>
+        </div>
+        <button id="btn-close-wired" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="wired-form" class="p-5 overflow-y-auto space-y-3">
+        <div id="wired-edit-banner" class="hidden bg-amber-50 border border-amber-300 rounded-xl px-3.5 py-2.5 text-[11px] text-amber-900 leading-relaxed"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label for="wired-carrier" class="block text-[11px] font-semibold text-slate-600 mb-1">통신사 (기록될 시트)</label>
+            <select id="wired-carrier" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="SKT">SKT · SK브로드밴드 → PS&amp;M 시트</option>
+              <option value="KT">KT → 뉴스타 시트</option>
+              <option value="LG U+">LG U+ → 여담 시트</option>
+            </select>
+          </div>
+          <div>
+            <label for="wired-plan" class="block text-[11px] font-semibold text-slate-600 mb-1">상품명 *</label>
+            <input id="wired-plan" type="text" list="wired-product-list" required placeholder="기가라이트+All"
+              class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <datalist id="wired-product-list">
+              <option value="인터넷 100M"></option>
+              <option value="인터넷 500M"></option>
+              <option value="인터넷 1G"></option>
+              <option value="기가라이트+All"></option>
+              <option value="인터넷+TV"></option>
+              <option value="인터넷+TV+인터넷전화"></option>
+              <option value="인터넷 단독 100M"></option>
+              <option value="인터넷 단독 500M"></option>
+              <option value="인터넷 단독 1G"></option>
+              <option value="인터넷+TV (베이직)"></option>
+              <option value="인터넷+TV (스탠다드)"></option>
+              <option value="인터넷+TV (프리미엄)"></option>
+              <option value="인터넷+TV+인터넷전화 (결합)"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div>
+            <label for="wired-day" class="block text-[11px] font-semibold text-slate-600 mb-1">가입일</label>
+            <input id="wired-day" type="text" placeholder="9일"
+              class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="wired-name" class="block text-[11px] font-semibold text-slate-600 mb-1">가입자 *</label>
+            <input id="wired-name" type="text" required placeholder="홍길동"
+              class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="wired-phone" class="block text-[11px] font-semibold text-slate-600 mb-1">연락처 *</label>
+            <input id="wired-phone" type="tel" required placeholder="12345678"
+              class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-3 border border-slate-200 space-y-2">
+          <div class="text-[11px] font-bold text-slate-700">정책 · 사은품 (원 단위 입력 · 시트에는 100원 단위로 기록)</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="wired-policy" class="block text-[10px] font-semibold text-slate-500 mb-0.5">정책 (도매 수수료)</label>
+              <input id="wired-policy" type="number" step="100" min="0" value="0"
+                class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold tabular-nums text-right focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="wired-pb" class="block text-[10px] font-semibold text-amber-700 mb-0.5">P/B (고객 사은품)</label>
+              <input id="wired-pb" type="number" step="100" min="0" value="0"
+                class="w-full px-2.5 py-2 rounded-lg border border-amber-300 bg-amber-50/40 text-xs font-semibold tabular-nums text-right focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+          </div>
+          <div class="flex items-center justify-between rounded-lg bg-slate-900 text-white px-3 py-2">
+            <span class="text-[11px] text-slate-300">예상 마진 (정책 − P/B)</span>
+            <span id="wired-margin" class="text-sm font-extrabold text-emerald-400 tabular-nums">0원</span>
+          </div>
+        </div>
+
+        <div>
+          <label for="wired-memo" class="block text-[11px] font-semibold text-slate-600 mb-1">특이사항 (입금 계좌 · 변경 안내 등)</label>
+          <input id="wired-memo" type="text" placeholder="예: 국민 123-45-6789 입금 / 12월 설치"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-close-wired-2" type="button"
+            class="w-1/3 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">취소</button>
+          <button id="btn-submit-wired" type="submit"
+            class="w-2/3 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span id="btn-submit-wired-label">유선 판매 시트로 전송 &amp; 저장</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 1-C: 알뜰폰(모빙·유피 마루나) 판매 등록 -->
+  <div id="mvno-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[94vh] flex flex-col">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-violet-500/20 text-violet-300">📱 알뜰폰</span>
+            <h3 class="text-base font-bold">알뜰폰 판매 등록</h3>
+          </div>
+          <p class="text-xs text-slate-300 mt-0.5">모빙 · 유피 마루나 시트 A~H열에 한 줄 기록됩니다.</p>
+        </div>
+        <button id="btn-close-mvno" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="mvno-form" class="p-5 overflow-y-auto space-y-3">
+        <div id="mvno-edit-banner" class="hidden bg-amber-50 border border-amber-300 rounded-xl px-3.5 py-2.5 text-[11px] text-amber-900 leading-relaxed"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div>
+            <label for="mvno-sheet" class="block text-[11px] font-semibold text-slate-600 mb-1">기록할 시트 *</label>
+            <select id="mvno-sheet" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="유피 마루나">유피 마루나</option>
+              <option value="모빙">모빙</option>
+            </select>
+          </div>
+          <div>
+            <label for="mvno-join" class="block text-[11px] font-semibold text-slate-600 mb-1">가입유형 *</label>
+            <select id="mvno-join" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="신규">신규</option>
+              <option value="MNP">MNP (번호이동)</option>
+            </select>
+          </div>
+          <div>
+            <label for="mvno-subcarrier" class="block text-[11px] font-semibold text-slate-600 mb-1">가입통신사 *</label>
+            <input id="mvno-subcarrier" type="text" list="mvno-subcarrier-list" required placeholder="U+ Umobile"
+              class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <datalist id="mvno-subcarrier-list">
+              <option value="U+ Umobile"></option>
+              <option value="KT엠모바일"></option>
+              <option value="LG헬로모바일"></option>
+              <option value="SK세븐모바일"></option>
+              <option value="모빙 선불"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div>
+            <label for="mvno-plan" class="block text-[11px] font-semibold text-slate-600 mb-1">요금제명 *</label>
+            <input id="mvno-plan" type="text" required placeholder="LTE(7GB+/통화기본)"
+              class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="mvno-day" class="block text-[11px] font-semibold text-slate-600 mb-1">가입일</label>
+            <input id="mvno-day" type="text" placeholder="9일"
+              class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="mvno-name" class="block text-[11px] font-semibold text-slate-600 mb-1">가입자 *</label>
+            <input id="mvno-name" type="text" required placeholder="홍길동"
+              class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label for="mvno-phone" class="block text-[11px] font-semibold text-slate-600 mb-1">연락처 *</label>
+            <input id="mvno-phone" type="tel" required placeholder="12345678"
+              class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="mvno-policy" class="block text-[11px] font-semibold text-slate-600 mb-1">정책 (마진 금액 · 원)</label>
+            <input id="mvno-policy" type="number" step="100" min="0" value="0"
+              class="w-full px-2.5 py-2 rounded-xl border border-violet-300 bg-violet-50/40 text-xs font-bold tabular-nums text-right focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            <p id="mvno-policy-hint" class="mt-1 text-[10px] text-slate-500"></p>
+          </div>
+        </div>
+
+        <div>
+          <label for="mvno-memo" class="block text-[11px] font-semibold text-slate-600 mb-1">특이사항</label>
+          <input id="mvno-memo" type="text" placeholder="예: 유심 대납"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-close-mvno-2" type="button"
+            class="w-1/3 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">취소</button>
+          <button id="btn-submit-mvno" type="submit"
+            class="w-2/3 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 active:bg-violet-800 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span id="btn-submit-mvno-label">알뜰폰 판매 시트로 전송 &amp; 저장</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL 2: SETTINGS & GOOGLE SHEETS APPS SCRIPT GUIDE -->
   <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
     <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[92vh] flex flex-col">
@@ -869,7 +1117,9 @@
 var AUTO_MONTHLY_FILE = true;      // 월이 바뀌면 새 매출 파일 자동 생성
 var FILE_NAME_PREFIX = '다옴 모바일';
 var SHEET_NAMES = ['PS&amp;M', '뉴스타', '여담'];
-var SHEET_MAP = { 'SKT': 'PS&amp;M', 'KT': '뉴스타', 'LG U+': '여담' };
+var MVNO_SHEETS = ['모빙', '유피 마루나'];        // 알뜰폰 시트 (A~H 8열: 가입일/가입자/연락처/가입유형/가입통신사/요금제/정책/특이사항)
+var ALL_SHEET_NAMES = SHEET_NAMES.concat(MVNO_SHEETS);
+var SHEET_MAP = { 'SKT': 'PS&amp;M', 'KT': '뉴스타', 'LG U+': '여담', '모빙': '모빙', '유피 마루나': '유피 마루나' };
 var DATA_ROW_START = 2;            // 헤더(1행)는 건드리지 않음
 var DATA_ROW_END = 101;            // 기존 코드가 쓰던 데이터 행 범위
 
@@ -957,8 +1207,8 @@ function resolveTargetSpreadsheet_(data, now, allowCreate) {
   var newSs = SpreadsheetApp.openById(copy.getId());
 
   // 복사본에서 판매 데이터 행만 비운다 (헤더·총액 수식 열은 그대로)
-  for (var s = 0; s &lt; SHEET_NAMES.length; s++) {
-    var sh = newSs.getSheetByName(SHEET_NAMES[s]);
+  for (var s = 0; s &lt; ALL_SHEET_NAMES.length; s++) {
+    var sh = newSs.getSheetByName(ALL_SHEET_NAMES[s]);
     if (sh) clearDataRows_(sh, SHEET_NAMES[s]);
   }
   return { ss: newSs, name: targetName, created: true };
@@ -968,10 +1218,13 @@ function resolveTargetSpreadsheet_(data, now, allowCreate) {
 function clearDataRows_(sheet, sheetName) {
   var lastRow = sheet.getLastRow();
   var end = Math.min(Math.max(lastRow, DATA_ROW_START), DATA_ROW_END);
+  var isMvno = MVNO_SHEETS.indexOf(sheetName) &gt;= 0;
   for (var row = DATA_ROW_START; row &lt;= end; row++) {
     var nameVal = String(sheet.getRange(row, 2).getValue() || '').trim();
     if (!nameVal) continue;                       // 비어 있는 행은 건드리지 않음
-    if (sheetName === 'PS&amp;M') {
+    if (isMvno) {
+      sheet.getRange(row, 1, 1, 8).clearContent();   // 알뜰폰 A~H
+    } else if (sheetName === 'PS&amp;M') {
       sheet.getRange(row, 1, 1, 18).clearContent();  // A~R (S열 총액 수식 유지)
       sheet.getRange(row, 20).clearContent();        // T열 특이사항
     } else {
@@ -984,7 +1237,9 @@ function clearDataRows_(sheet, sheetName) {
 function doPost(e) {
   var data = JSON.parse(e.postData.contents);
   var now = new Date();
-  var sheetName = SHEET_MAP[data.carrier] || 'PS&amp;M';
+  var dataSheet = String(data.sheetName || '').trim();
+  var sheetName = (MVNO_SHEETS.indexOf(dataSheet) &gt;= 0) ? dataSheet : (SHEET_MAP[data.carrier] || 'PS&amp;M');
+  var isMvno = MVNO_SHEETS.indexOf(sheetName) &gt;= 0;
   var isDelete = (data.action === 'delete');
 
   var resolved;
@@ -1030,7 +1285,9 @@ function doPost(e) {
     if (delRow === -1) {
       return jsonOut_({ result: 'error', msg: '삭제할 행을 시트에서 찾지 못했습니다.' });
     }
-    if (sheetName === 'PS&amp;M') {
+    if (isMvno) {
+      sheet.getRange(delRow, 1, 1, 8).clearContent();    // 알뜰폰 A~H
+    } else if (sheetName === 'PS&amp;M') {
       sheet.getRange(delRow, 1, 1, 18).clearContent();
       sheet.getRange(delRow, 20).clearContent();
     } else {
@@ -1051,6 +1308,21 @@ function doPost(e) {
   }
 
   var toUnit = function (v) { var n = Math.round((Number(v) || 0) / 100); return n === 0 ? '' : n; };
+
+  // 알뜰폰(모빙·유피 마루나): A 가입일 / B 가입자 / C 연락처 / D 가입유형(신규·MNP) / E 가입통신사 / F 요금제 / G 정책(100원 단위) / H 특이사항
+  if (isMvno) {
+    sheet.getRange(targetRow, 1, 1, 8).setValues([[
+      data.saleDay || (now.getDate() + '일'),
+      data.customerName,
+      phoneClean,
+      data.mvnoJoinType || data.joinType || '신규',
+      data.subCarrier || '',
+      data.plan || '',
+      toUnit(data.policy),
+      data.memo || ''
+    ]]);
+    return jsonOut_({ result: 'ok', file: fileName, sheet: sheetName, row: targetRow, created: !!resolved.created });
+  }
 
   // A~G 공통: 가입일, 가입자, 연락처, 가입유형, 모델, 요금제, 우주/구독 상품
   sheet.getRange(targetRow, 1, 1, 7).setValues([[
@@ -1137,13 +1409,15 @@ function listSales_(params) {
     sheets: [],
     rows: []
   };
-  for (var si = 0; si &lt; SHEET_NAMES.length; si++) {
-    var sn = SHEET_NAMES[si];
+  for (var si = 0; si &lt; ALL_SHEET_NAMES.length; si++) {
+    var sn = ALL_SHEET_NAMES[si];
+    var isMvno = MVNO_SHEETS.indexOf(sn) &gt;= 0;
     var sh = ss.getSheetByName(sn);
     if (!sh) { out.sheets.push({ name: sn, count: 0, missing: true }); continue; }
     var last = Math.min(Math.max(sh.getLastRow(), DATA_ROW_START), DATA_ROW_END);
     if (last &lt; DATA_ROW_START) { out.sheets.push({ name: sn, count: 0 }); continue; }
-    var values = sh.getRange(DATA_ROW_START, 1, last - DATA_ROW_START + 1, 21).getValues();
+    var width = isMvno ? 8 : 21;
+    var values = sh.getRange(DATA_ROW_START, 1, last - DATA_ROW_START + 1, width).getValues();
     var count = 0;
     for (var i = 0; i &lt; values.length; i++) {
       var r = values[i];
@@ -1151,13 +1425,39 @@ function listSales_(params) {
       if (!nameVal) continue;
       count++;
       var isPsm = (sn === 'PS&amp;M');
+      if (isMvno) {
+        // 알뜰폰: G열 정책(100원 단위)이 곧 마진이자 총액 (P/B 없음)
+        var mvnoPolicy = num_(r[6]);
+        out.rows.push({
+          sheet: sn,
+          productType: 'mvno',
+          row: i + DATA_ROW_START,
+          saleDay: String(r[0] || ''),
+          customerName: nameVal,
+          phone: String(r[2] || ''),
+          joinType: String(r[3] || ''),
+          subCarrier: String(r[4] || ''),
+          model: '',
+          plan: String(r[5] || ''),
+          subProduct: '',
+          policy: mvnoPolicy,
+          addon1: 0, addon2: 0, addon3: 0, card: 0, hidden: 0, spot: 0, usim: 0,
+          extraSubsidy: 0, extraPlus: 0, pb: 0, cash: 0,
+          total: mvnoPolicy,
+          memo: String(r[7] || '')
+        });
+        continue;
+      }
+      var joinTypeVal = String(r[3] || '');
       out.rows.push({
         sheet: sn,
+        productType: (joinTypeVal.trim() === '인') ? 'wired' : 'mobile',
         row: i + DATA_ROW_START,
         saleDay: String(r[0] || ''),
         customerName: nameVal,
         phone: String(r[2] || ''),
-        joinType: String(r[3] || ''),
+        joinType: joinTypeVal,
+        subCarrier: '',
         model: String(r[4] || ''),
         plan: String(r[5] || ''),
         subProduct: String(r[6] || ''),
@@ -7605,6 +7905,9 @@ function listSales_(params) {
         syncError: '',
         settleRows: null,
         settleMonth: '',
+        settleFilter: 'ALL',
+        settleAllRows: null,
+        settleNote: '',
         noticeFilter: 'all',
         preview: null,
         modal: {
@@ -7858,13 +8161,22 @@ function listSales_(params) {
         if (name === 'settle') loadSettlement();
       }
 
-      var RVC_CARRIERS = ['SKT', 'KT', 'LG U+'];
-      var SHEET_TO_CARRIER = { 'PS&M': 'SKT', '뉴스타': 'KT', '여담': 'LG U+' };
+      var RVC_CARRIERS = ['SKT', 'KT', 'LG U+', '모빙', '유피 마루나'];
+      var SHEET_TO_CARRIER = { 'PS&M': 'SKT', '뉴스타': 'KT', '여담': 'LG U+', '모빙': '모빙', '유피 마루나': '유피 마루나' };
+      var CARRIER_TO_SHEET = { 'SKT': 'PS&M', 'KT': '뉴스타', 'LG U+': '여담', '모빙': '모빙', '유피 마루나': '유피 마루나' };
+      var MVNO_SHEET_NAMES = ['모빙', '유피 마루나'];
+      var REVENUE_ORDER = ['SKT', 'KT', 'LG U+', '모빙', '유피 마루나', '전체'];
+
+      function recordProductType(rec) {
+        if (!rec) return 'mobile';
+        if (rec.productType) return rec.productType;
+        return (rec.joinCode === '인' || rec.joinType === '인') ? 'wired' : 'mobile';
+      }
 
       function updateKPIs() {
         var total = state.sales.length;
         var synced = state.sales.filter(function (s) { return s.synced; }).length;
-        var counts = { SKT: 0, KT: 0, 'LG U+': 0 };
+        var counts = { SKT: 0, KT: 0, 'LG U+': 0, '모빙': 0, '유피 마루나': 0 };
         state.sales.forEach(function (s) {
           var c = (s.carrier === 'LG') ? 'LG U+' : (s.carrier || '');
           if (counts[c] === undefined) counts[c] = 0;
@@ -7872,8 +8184,12 @@ function listSales_(params) {
         });
         var countsEl = document.getElementById('kpi-carrier-counts');
         if (countsEl) {
+          var colorMap = {
+            'SKT': 'bg-rose-50 text-rose-700', 'KT': 'bg-sky-50 text-sky-700', 'LG U+': 'bg-fuchsia-50 text-fuchsia-700',
+            '모빙': 'bg-violet-50 text-violet-700', '유피 마루나': 'bg-indigo-50 text-indigo-700'
+          };
           countsEl.innerHTML = RVC_CARRIERS.map(function (c) {
-            var color = c === 'SKT' ? 'bg-rose-50 text-rose-700' : (c === 'KT' ? 'bg-sky-50 text-sky-700' : 'bg-fuchsia-50 text-fuchsia-700');
+            var color = colorMap[c] || 'bg-slate-100 text-slate-600';
             return '<span class="px-2 py-0.5 rounded-md ' + color + ' tabular-nums">' + c + ' ' + (counts[c] || 0) + '건</span>';
           }).join('');
         }
@@ -7886,10 +8202,17 @@ function listSales_(params) {
         renderRevenue();
       }
 
-      function blankRevenue() { return { count: 0, sales: 0, payback: 0, vat: 0, net: 0 }; }
+      function blankRevenue() { return { count: 0, sales: 0, payback: 0, vat: 0, net: 0, wired: 0, mobile: 0, mvno: 0 }; }
+
+      function rowProductType(r) {
+        if (r.productType) return r.productType;
+        if (MVNO_SHEET_NAMES.indexOf(r.sheet) >= 0) return 'mvno';
+        return (String(r.joinType || '').trim() === '인') ? 'wired' : 'mobile';
+      }
 
       function computeRevenue(rows) {
-        var agg = { SKT: blankRevenue(), KT: blankRevenue(), 'LG U+': blankRevenue(), '전체': blankRevenue() };
+        var agg = { '전체': blankRevenue() };
+        RVC_CARRIERS.forEach(function (c) { agg[c] = blankRevenue(); });
         rows.forEach(function (r) {
           var c = r.carrier || SHEET_TO_CARRIER[r.sheet] || '';
           if (!agg[c]) agg[c] = blankRevenue();
@@ -7900,10 +8223,14 @@ function listSales_(params) {
               + (Number(r.addon3) || 0) + (Number(r.card) || 0)
               + (Number(r.hidden) || 0) + (Number(r.spot) || 0) + (Number(r.usim) || 0)
               - Math.abs(Number(r.extraSubsidy) || 0) + (Number(r.extraPlus) || 0) - (Number(r.cash) || 0));
+          var type = rowProductType(r);
           [agg[c], agg['전체']].forEach(function (a) {
             a.count++;
             a.sales += sales;
             a.payback += payback;
+            if (type === 'wired') a.wired++;
+            else if (type === 'mvno') a.mvno++;
+            else a.mobile++;
           });
         });
         Object.keys(agg).forEach(function (k) {
@@ -7943,15 +8270,25 @@ function listSales_(params) {
         }
         var tbody = document.getElementById('revenue-table-body');
         if (!tbody) return;
-        var order = ['SKT', 'KT', 'LG U+', '전체'];
+        var order = REVENUE_ORDER;
         tbody.innerHTML = order.map(function (c) {
-          var a = agg[c];
+          var a = agg[c] || blankRevenue();
           var isTotal = c === '전체';
           var cls = isTotal ? 'bg-slate-50 font-bold' : '';
           var nameCls = isTotal ? 'text-slate-900' : 'text-slate-700';
+          var countHtml = a.count + '건';
+          if (a.wired > 0 || a.mvno > 0) {
+            var parts = [];
+            if (a.mobile > 0) parts.push('무선 ' + a.mobile);
+            if (a.wired > 0) parts.push('유선 ' + a.wired);
+            if (a.mvno > 0) parts.push('알뜰 ' + a.mvno);
+            countHtml += '<div class="text-[10px] font-normal text-slate-400">' + parts.join(' · ') + '</div>';
+          }
+          var nameCell = c;
+          if (c === '모빙' || c === '유피 마루나') nameCell = '<span class="text-violet-800">📱 ' + c + '</span>';
           return '<tr class="' + cls + '">'
-            + '<td class="py-2.5 px-4 ' + nameCls + ' font-semibold">' + c + '</td>'
-            + '<td class="py-2.5 px-4 tabular-nums text-slate-600">' + a.count + '건</td>'
+            + '<td class="py-2.5 px-4 ' + nameCls + ' font-semibold">' + nameCell + '</td>'
+            + '<td class="py-2.5 px-4 tabular-nums text-slate-600">' + countHtml + '</td>'
             + '<td class="py-2.5 px-4 tabular-nums text-slate-800">' + formatWon(a.sales) + '</td>'
             + '<td class="py-2.5 px-4 tabular-nums text-amber-700">' + formatWon(a.payback) + '</td>'
             + '<td class="py-2.5 px-4 tabular-nums text-rose-600">' + formatWon(a.vat) + '</td>'
@@ -8526,16 +8863,275 @@ function listSales_(params) {
         if (window.lucide) window.lucide.createIcons();
       }
 
-      // 판매 내역 행의 [수정] → 같은 모달을 이전 입력값으로 다시 연다
+      // 판매 내역 행의 [수정] → 상품군별 모달을 이전 입력값으로 다시 연다
       function openSaleEdit(idx) {
         var rec = state.sales[idx];
         if (!rec) return;
+        var type = recordProductType(rec);
+        if (type === 'wired') { openWiredModal(idx); return; }
+        if (type === 'mvno') { openMvnoModal(idx); return; }
         var m = findModelForRecord(rec);
         if (!m) {
           showToast('이 기종을 최신 시세표에서 찾지 못했습니다. [홈페이지 시세 동기화] 후 다시 시도해 주세요.', 'warn');
           return;
         }
         openQuoteModal(m.id, idx);
+      }
+
+      // ===== 유선(인터넷·TV) · 알뜰폰 판매 등록 =====
+      function saleDisplayName(rec) {
+        if (!rec) return '';
+        var t = recordProductType(rec);
+        if (t === 'wired') return '유선 · ' + (rec.plan || '');
+        if (t === 'mvno') return (rec.carrier || rec.sheetName || '알뜰폰') + ' · ' + (rec.plan || '');
+        return (rec.modelName || '') + (rec.storage ? ' ' + rec.storage : '');
+      }
+
+      function nowSoldAt() {
+        var now = new Date();
+        return now.getFullYear() + '-' +
+          String(now.getMonth() + 1).padStart(2, '0') + '-' +
+          String(now.getDate()).padStart(2, '0') + ' ' +
+          String(now.getHours()).padStart(2, '0') + ':' +
+          String(now.getMinutes()).padStart(2, '0');
+      }
+
+      function updateWiredMargin() {
+        var p = Number(document.getElementById('wired-policy').value) || 0;
+        var pb = Number(document.getElementById('wired-pb').value) || 0;
+        document.getElementById('wired-margin').textContent = formatWon(p - pb);
+      }
+
+      function updateMvnoPolicyHint() {
+        var p = Number(document.getElementById('mvno-policy').value) || 0;
+        document.getElementById('mvno-policy-hint').textContent = '시트 G열에 기록되는 값: ' + Math.round(p / 100) + ' (100원 단위) · 총 매출 = 정책';
+      }
+
+      function openWiredModal(idx) {
+        var rec = (typeof idx === 'number' && idx >= 0) ? state.sales[idx] : null;
+        state.editingWiredIndex = rec ? idx : -1;
+        var d = rec ? (rec.carrier === 'LG' ? 'LG U+' : (rec.carrier || 'SKT')) : 'SKT';
+        var sel = document.getElementById('wired-carrier');
+        if (['SKT', 'KT', 'LG U+'].indexOf(d) < 0) d = 'SKT';
+        sel.value = d;
+        document.getElementById('wired-plan').value = rec ? (rec.plan || '') : '';
+        document.getElementById('wired-day').value = rec ? (rec.saleDay || '') : (new Date().getDate() + '일');
+        document.getElementById('wired-name').value = rec ? (rec.customerName || '') : '';
+        document.getElementById('wired-phone').value = rec ? (rec.customerPhone || '') : '';
+        document.getElementById('wired-policy').value = rec ? String(Number(rec.policy) || 0) : '0';
+        document.getElementById('wired-pb').value = rec ? String(Number(rec.pb) || 0) : '0';
+        document.getElementById('wired-memo').value = rec ? (rec.memo || '') : '';
+        var banner = document.getElementById('wired-edit-banner');
+        if (rec) {
+          banner.classList.remove('hidden');
+          banner.innerHTML = '✏️ <strong>수정 모드</strong> · ' + escapeHtml(rec.soldAt || '') + ' 유선 판매내역을 불러왔습니다. 고친 뒤 <strong>저장</strong>을 누르면 이 내역이 업데이트됩니다.';
+        } else {
+          banner.classList.add('hidden');
+        }
+        document.getElementById('btn-submit-wired-label').textContent = rec ? '유선 수정 내용 저장' : '유선 판매 시트로 전송 & 저장';
+        updateWiredMargin();
+        document.getElementById('wired-modal').classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function openMvnoModal(idx) {
+        var rec = (typeof idx === 'number' && idx >= 0) ? state.sales[idx] : null;
+        state.editingMvnoIndex = rec ? idx : -1;
+        var sheetSel = rec ? (rec.sheetName || rec.carrier || '유피 마루나') : '유피 마루나';
+        if (MVNO_SHEET_NAMES.indexOf(sheetSel) < 0) sheetSel = '유피 마루나';
+        document.getElementById('mvno-sheet').value = sheetSel;
+        document.getElementById('mvno-join').value = rec ? (rec.mvnoJoinType || rec.joinType || '신규') : '신규';
+        document.getElementById('mvno-subcarrier').value = rec ? (rec.subCarrier || '') : '';
+        document.getElementById('mvno-plan').value = rec ? (rec.plan || '') : '';
+        document.getElementById('mvno-day').value = rec ? (rec.saleDay || '') : (new Date().getDate() + '일');
+        document.getElementById('mvno-name').value = rec ? (rec.customerName || '') : '';
+        document.getElementById('mvno-phone').value = rec ? (rec.customerPhone || '') : '';
+        document.getElementById('mvno-policy').value = rec ? String(Number(rec.policy) || 0) : '0';
+        document.getElementById('mvno-memo').value = rec ? (rec.memo || '') : '';
+        var banner = document.getElementById('mvno-edit-banner');
+        if (rec) {
+          banner.classList.remove('hidden');
+          banner.innerHTML = '✏️ <strong>수정 모드</strong> · ' + escapeHtml(rec.soldAt || '') + ' 알뜰폰 판매내역을 불러왔습니다. 고친 뒤 <strong>저장</strong>을 누르면 이 내역이 업데이트됩니다.';
+        } else {
+          banner.classList.add('hidden');
+        }
+        document.getElementById('btn-submit-mvno-label').textContent = rec ? '알뜰폰 수정 내용 저장' : '알뜰폰 판매 시트로 전송 & 저장';
+        updateMvnoPolicyHint();
+        document.getElementById('mvno-modal').classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      async function submitNonPhoneSale(record, editingIdx, prev, modalId) {
+        var isWired = record.productType === 'wired';
+        var btn = document.getElementById(isWired ? 'btn-submit-wired' : 'btn-submit-mvno');
+        var label = document.getElementById(isWired ? 'btn-submit-wired-label' : 'btn-submit-mvno-label');
+        var idleLabel = isWired ? '유선 판매 시트로 전송 & 저장' : '알뜰폰 판매 시트로 전송 & 저장';
+        btn.disabled = true;
+        if (label) label.textContent = editingIdx >= 0 ? '수정 저장 중...' : '전송 중...';
+        try {
+          if (editingIdx >= 0 && prev) {
+            record.soldAt = prev.soldAt || record.soldAt;
+            record.updatedAt = record.soldAt;
+            record.synced = !!prev.synced;
+            record.sheetFile = prev.sheetFile || '';
+            record.sheetRow = prev.sheetRow || -1;
+            record.targetFileName = prev.sheetFile || prev.targetFileName || record.targetFileName;
+
+            state.sales[editingIdx] = record;
+            lsSet(STORAGE_KEYS.SALES, state.sales);
+            if (isWired) state.editingWiredIndex = -1; else state.editingMvnoIndex = -1;
+            document.getElementById(modalId).classList.add('hidden');
+            renderSalesTable();
+            updateKPIs();
+            updateNoticeBadge();
+            showToast('판매 내역이 수정되었습니다.', 'success');
+
+            if (record.synced && state.sheetUrl && state.sheetUrl.indexOf('https://') === 0) {
+              var okSync = await openActionConfirm({
+                title: '시트에도 반영할까요?',
+                desc: '이미 구글 시트로 전송된 내역입니다. 기존 행을 지우고 수정한 값으로 다시 기록하려면 [시트 반영]을 눌러 주세요.',
+                okText: '시트 반영',
+                danger: false,
+                requirePassword: false
+              });
+              if (okSync) {
+                await deleteFromGoogleSheet(prev);
+                var sRes2 = await sendToGoogleSheet(record);
+                record.synced = !!sRes2.ok;
+                if (sRes2.ok) {
+                  record.sheetFile = sRes2.file || record.targetFileName;
+                  record.sheetName = sRes2.sheet || record.sheetName;
+                  record.sheetRow = sRes2.row || -1;
+                }
+                state.sales[editingIdx] = record;
+                lsSet(STORAGE_KEYS.SALES, state.sales);
+                renderSalesTable();
+                updateKPIs();
+                if (sRes2.ok) showToast('시트 ' + (sRes2.sheet || '') + ' ' + (sRes2.row || '') + '행에 수정 내용을 반영했습니다.', 'success');
+                else showToast('시트 반영 실패: ' + (sRes2.msg || '설정 확인'), 'warn');
+              }
+            }
+            return;
+          }
+
+          var res = await sendToGoogleSheet(record);
+          record.synced = !!res.ok;
+          if (res.ok) {
+            record.sheetFile = res.file || record.targetFileName;
+            record.sheetName = res.sheet || record.sheetName;
+            record.sheetRow = res.row || -1;
+          }
+          state.sales.unshift(record);
+          lsSet(STORAGE_KEYS.SALES, state.sales);
+          document.getElementById(modalId).classList.add('hidden');
+          renderSalesTable();
+          updateKPIs();
+          updateNoticeBadge();
+          if (window.lucide) window.lucide.createIcons();
+          if (res.ok) {
+            var createdMsg = res.created ? '새 달 파일(' + (res.file || '') + ')을 만들어 ' : '';
+            showToast(createdMsg + (res.sheet || '시트') + ' ' + (res.row || '') + '행에 저장 완료!', 'success');
+          } else {
+            showToast('로컬 저장됨 · 시트 전송 실패: ' + (res.msg || '설정 확인'), 'warn');
+          }
+        } catch (err) {
+          document.getElementById(modalId).classList.add('hidden');
+          showToast('저장 중 오류가 발생했습니다: ' + (err && err.message ? err.message : '다시 시도해 주세요'), 'error');
+        } finally {
+          btn.disabled = false;
+          if (label) label.textContent = idleLabel;
+        }
+      }
+
+      function bindWiredMvnoEvents() {
+        document.querySelectorAll('.open-wired-btn').forEach(function (b) {
+          b.addEventListener('click', function () { openWiredModal(-1); });
+        });
+        document.querySelectorAll('.open-mvno-btn').forEach(function (b) {
+          b.addEventListener('click', function () { openMvnoModal(-1); });
+        });
+        ['btn-close-wired', 'btn-close-wired-2'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.addEventListener('click', function () { state.editingWiredIndex = -1; document.getElementById('wired-modal').classList.add('hidden'); });
+        });
+        ['btn-close-mvno', 'btn-close-mvno-2'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.addEventListener('click', function () { state.editingMvnoIndex = -1; document.getElementById('mvno-modal').classList.add('hidden'); });
+        });
+        ['wired-policy', 'wired-pb'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.addEventListener('input', updateWiredMargin);
+        });
+        var mp = document.getElementById('mvno-policy');
+        if (mp) mp.addEventListener('input', updateMvnoPolicyHint);
+
+        document.getElementById('wired-form').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var now = new Date();
+          var yy = String(now.getFullYear()).slice(-2);
+          var mm = now.getMonth() + 1;
+          var carrier = document.getElementById('wired-carrier').value;
+          var planVal = document.getElementById('wired-plan').value.trim();
+          if (!planVal) { showToast('상품명을 입력해 주세요.', 'warn'); return; }
+          var policyWon = Math.max(0, Math.round((Number(document.getElementById('wired-policy').value) || 0) / 100) * 100);
+          var pbWon = Math.max(0, Math.round((Number(document.getElementById('wired-pb').value) || 0) / 100) * 100);
+          var editingIdx = (typeof state.editingWiredIndex === 'number') ? state.editingWiredIndex : -1;
+          var prev = editingIdx >= 0 ? state.sales[editingIdx] : null;
+          var record = {
+            productType: 'wired',
+            targetFileName: '다옴 모바일 ' + yy + '년 ' + mm + '월' + (state.testMode ? ' 자동입력' : ''),
+            soldAt: nowSoldAt(),
+            saleDay: document.getElementById('wired-day').value.trim() || (now.getDate() + '일'),
+            joinCode: '인',
+            joinType: '유선',
+            carrier: carrier,
+            sheetName: CARRIER_TO_SHEET[carrier] || 'PS&M',
+            modelName: '',
+            storage: '',
+            plan: planVal,
+            policy: policyWon,
+            pb: pbWon,
+            memo: document.getElementById('wired-memo').value.trim(),
+            customerName: document.getElementById('wired-name').value.trim(),
+            customerPhone: document.getElementById('wired-phone').value.trim(),
+            synced: false,
+            updatedBy: isOwner() ? 'owner' : 'staff'
+          };
+          await submitNonPhoneSale(record, editingIdx, prev, 'wired-modal');
+        });
+
+        document.getElementById('mvno-form').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var now = new Date();
+          var yy = String(now.getFullYear()).slice(-2);
+          var mm = now.getMonth() + 1;
+          var sheetSel = document.getElementById('mvno-sheet').value;
+          var joinSel = document.getElementById('mvno-join').value;
+          var subCarrier = document.getElementById('mvno-subcarrier').value.trim();
+          var planVal = document.getElementById('mvno-plan').value.trim();
+          var editingIdx = (typeof state.editingMvnoIndex === 'number') ? state.editingMvnoIndex : -1;
+          var prev = editingIdx >= 0 ? state.sales[editingIdx] : null;
+          var record = {
+            productType: 'mvno',
+            targetFileName: '다옴 모바일 ' + yy + '년 ' + mm + '월' + (state.testMode ? ' 자동입력' : ''),
+            soldAt: nowSoldAt(),
+            saleDay: document.getElementById('mvno-day').value.trim() || (now.getDate() + '일'),
+            carrier: sheetSel,
+            sheetName: sheetSel,
+            mvnoJoinType: joinSel,
+            joinType: joinSel,
+            subCarrier: subCarrier,
+            plan: planVal,
+            policy: Math.max(0, Math.round((Number(document.getElementById('mvno-policy').value) || 0) / 100) * 100),
+            pb: 0,
+            memo: document.getElementById('mvno-memo').value.trim(),
+            customerName: document.getElementById('mvno-name').value.trim(),
+            customerPhone: document.getElementById('mvno-phone').value.trim(),
+            synced: false,
+            updatedBy: isOwner() ? 'owner' : 'staff'
+          };
+          await submitNonPhoneSale(record, editingIdx, prev, 'mvno-modal');
+        });
       }
 
       var DB_PLANS = {"SKT": [{"name": "T플랜 세이브", "fee": 33000}, {"name": "Zem플랜 스마트", "fee": 19800}, {"name": "Zem플랜 베스트", "fee": 26000}, {"name": "Zem플랜 퍼펙트", "fee": 36000}, {"name": "라이트39", "fee": 39000}, {"name": "라이트45", "fee": 45000}, {"name": "라이트49", "fee": 49000}, {"name": "라이트55", "fee": 55000}, {"name": "라이트59", "fee": 59000}, {"name": "라이트59 13GB업", "fee": 62000}, {"name": "라이트59 30GB업", "fee": 64000}, {"name": "라이트59 50GB업", "fee": 66000}, {"name": "라이트59 75GB업", "fee": 68000}, {"name": "라이트69", "fee": 69000}, {"name": "라이트79", "fee": 79000}, {"name": "베스트89 (T우주)", "fee": 89000}, {"name": "베스트89 (넷플릭스)", "fee": 89000}, {"name": "베스트89 (디즈니+)", "fee": 89000}, {"name": "베스트89 (티빙&웨이브)", "fee": 89000}, {"name": "베스트99 (T우주)", "fee": 99000}, {"name": "베스트99 (넷플릭스)", "fee": 99000}, {"name": "베스트99 (디즈니+)", "fee": 99000}, {"name": "베스트99 (티빙&웨이브)", "fee": 99000}, {"name": "베스트109 (T우주)", "fee": 109000}, {"name": "베스트109 (스마트기기)", "fee": 109000}, {"name": "베스트109 (넷플릭스)", "fee": 109000}, {"name": "베스트109 (디즈니+)", "fee": 109000}, {"name": "베스트109 (티빙&웨이브)", "fee": 109000}, {"name": "베스트109 (유튜브 프리미엄)", "fee": 109000}, {"name": "베스트Pro (T우주)", "fee": 119000}, {"name": "베스트Pro (스마트기기)", "fee": 119000}, {"name": "베스트Pro (넷플릭스)", "fee": 119000}, {"name": "베스트Pro (디즈니+)", "fee": 119000}, {"name": "베스트Pro (티빙&웨이브)", "fee": 119000}, {"name": "베스트Pro (유튜브 프리미엄)", "fee": 119000}, {"name": "베스트Pro (Google AI)", "fee": 119000}, {"name": "베스트Max (T우주)", "fee": 129000}, {"name": "베스트Max (스마트기기)", "fee": 129000}, {"name": "베스트Max (넷플릭스)", "fee": 129000}, {"name": "베스트Max (디즈니+)", "fee": 129000}, {"name": "베스트Max (티빙&웨이브)", "fee": 129000}, {"name": "베스트Max (유튜브 프리미엄)", "fee": 129000}, {"name": "베스트Max (Google AI)", "fee": 129000}], "KT": [{"name": "베이직1.4GB", "fee": 33000}, {"name": "베이직 4GB", "fee": 37000}, {"name": "베이직 7GB", "fee": 45000}, {"name": "베이직 10GB", "fee": 50000}, {"name": "베이직 14GB", "fee": 55000}, {"name": "베이직 21GB", "fee": 58000}, {"name": "베이직 30GB", "fee": 61000}, {"name": "베이직 50GB", "fee": 63000}, {"name": "베이직 70GB", "fee": 65000}, {"name": "베이직 90GB", "fee": 67000}, {"name": "베이직 110GB", "fee": 69000}, {"name": "베이직80", "fee": 80000}, {"name": "베이직100", "fee": 100000}, {"name": "초이스90 구글 AI Plus", "fee": 90000}, {"name": "초이스90 넷플릭스", "fee": 90000}, {"name": "초이스90 유튜브 프리미엄", "fee": 90000}, {"name": "초이스90 디즈니 플러스", "fee": 90000}, {"name": "초이스90 티빙/지니/밀리", "fee": 90000}, {"name": "초이스90 폰케어", "fee": 90000}, {"name": "초이스90 디바이스", "fee": 90000}, {"name": "초이스90 삼성", "fee": 90000}, {"name": "초이스90 가전구독", "fee": 90000}, {"name": "초이스90 위버스", "fee": 90000}, {"name": "초이스110 구글 AI Plus", "fee": 110000}, {"name": "초이스110 넷플릭스", "fee": 110000}, {"name": "초이스110 유튜브 프리미엄", "fee": 110000}, {"name": "초이스110 디즈니 플러스", "fee": 110000}, {"name": "초이스110 티빙/지니/밀리", "fee": 110000}, {"name": "초이스110 폰케어", "fee": 110000}, {"name": "초이스110 디바이스", "fee": 110000}, {"name": "초이스110 삼성", "fee": 110000}, {"name": "초이스110 가전구독", "fee": 110000}, {"name": "초이스110 위버스", "fee": 110000}, {"name": "초이스 더블 유튜브 프리미엄+넷플릭스", "fee": 120000}, {"name": "초이스 더블 유튜브 프리미엄+디바이스", "fee": 120000}, {"name": "초이스 더블 유튜브 프리미엄+구글 AI Plus", "fee": 120000}, {"name": "초이스 더블 디즈니플러스+폰케어", "fee": 120000}, {"name": "초이스 130 유튜브 프리미엄", "fee": 130000}, {"name": "키즈20", "fee": 20000}, {"name": "키즈24", "fee": 24000}, {"name": "키즈28", "fee": 28000}, {"name": "키즈38", "fee": 38000}], "LG": [{"name": "데이터플랜300MB", "fee": 28000}, {"name": "데이터플랜750MB", "fee": 29000}, {"name": "데이터플랜1.5GB", "fee": 33000}, {"name": "데이터플랜5GB", "fee": 37000}, {"name": "데이터플랜9GB", "fee": 47000}, {"name": "데이터플랜14GB", "fee": 55000}, {"name": "데이터플랜24GB", "fee": 59000}, {"name": "데이터플랜31GB", "fee": 61000}, {"name": "데이터플랜50GB", "fee": 63000}, {"name": "데이터플랜80GB", "fee": 66000}, {"name": "데이터플랜95GB", "fee": 68000}, {"name": "데이터플랜125GB", "fee": 70000}, {"name": "데이터플랜150GB", "fee": 75000}, {"name": "데이터플랜MAX", "fee": 85000}, {"name": "플러스플랜95", "fee": 95000}, {"name": "플러스플랜105", "fee": 105000}, {"name": "플러스플랜105 유튜브 프리미엄", "fee": 105000}, {"name": "플러스플랜105 디즈니 플러스", "fee": 105000}, {"name": "플러스플랜105 티빙", "fee": 105000}, {"name": "플러스플랜105 넷플릭스", "fee": 105000}, {"name": "플러스플랜105 데일리", "fee": 105000}, {"name": "플러스플랜105 삼성디바이스", "fee": 105000}, {"name": "플러스플랜105 애플디바이스", "fee": 105000}, {"name": "플러스플랜105 마니아디바이스", "fee": 105000}, {"name": "플러스플랜105 구글원+보상패스", "fee": 105000}, {"name": "플러스플랜115", "fee": 115000}, {"name": "플러스플랜115 유튜브 프리미엄", "fee": 115000}, {"name": "플러스플랜115 디즈니 플러스", "fee": 115000}, {"name": "플러스플랜115 티빙", "fee": 115000}, {"name": "플러스플랜115 넷플릭스", "fee": 115000}, {"name": "플러스플랜115 데일리", "fee": 115000}, {"name": "플러스플랜115 삼성디바이스", "fee": 115000}, {"name": "플러스플랜115 애플디바이스", "fee": 115000}, {"name": "플러스플랜115 마니아디바이스", "fee": 115000}, {"name": "플러스플랜115 구글원+보상패스", "fee": 115000}, {"name": "플러스플랜130", "fee": 130000}, {"name": "플러스플랜130 유튜브 프리미엄", "fee": 130000}, {"name": "플러스플랜130 디즈니 플러스", "fee": 130000}, {"name": "플러스플랜130 티빙", "fee": 130000}, {"name": "플러스플랜130 넷플릭스", "fee": 130000}, {"name": "플러스플랜130 데일리", "fee": 130000}, {"name": "플러스플랜130 삼성디바이스", "fee": 130000}, {"name": "플러스플랜130 애플디바이스", "fee": 130000}, {"name": "플러스플랜130 마니아디바이스", "fee": 130000}, {"name": "플러스플랜130 구글원+보상패스", "fee": 130000}, {"name": "데이터플랜300MB (키즈)", "fee": 28000}, {"name": "데이터플랜750MB (키즈)", "fee": 29000}, {"name": "데이터플랜1.5GB (키즈)", "fee": 33000}, {"name": "데이터플랜5GB (키즈)", "fee": 37000}, {"name": "데이터플랜9GB (키즈)", "fee": 47000}, {"name": "데이터플랜300MB (청소년)", "fee": 28000}, {"name": "데이터플랜750MB (청소년)", "fee": 29000}, {"name": "데이터플랜1.5GB (청소년)", "fee": 33000}, {"name": "데이터플랜5GB (청소년)", "fee": 37000}, {"name": "데이터플랜9GB (청소년)", "fee": 47000}, {"name": "LTE 키즈22", "fee": 22000}, {"name": "시니어 16.5", "fee": 16500}]};
@@ -8756,6 +9352,8 @@ function listSales_(params) {
       }
 
       function getAddonCancelDateText(carrier) {
+        var el = document.getElementById('sale-addon-cancel-date');
+        if (el && /^\d{4}-\d{2}-\d{2}$/.test(String(el.value || ''))) return ymdToKoShort(el.value);
         var target = getAddonCancelDateObj(carrier);
         return (target.getMonth() + 1) + '월' + target.getDate() + '일';
       }
@@ -8769,8 +9367,17 @@ function listSales_(params) {
       }
 
       function getPlanChangeDateText() {
+        var el = document.getElementById('sale-plan-change-date');
+        if (el && /^\d{4}-\d{2}-\d{2}$/.test(String(el.value || ''))) return ymdToKoShort(el.value);
         var target = getPlanChangeDateObj();
         return (target.getMonth() + 1) + '월' + target.getDate() + '일';
+      }
+
+      // 'YYYY-MM-DD' → 'M월D일' (사용자가 직접 바꾼 약속일을 특이사항·미리보기에 그대로 넣기 위함)
+      function ymdToKoShort(ymd) {
+        var p = String(ymd || '').slice(0, 10).split('-');
+        if (p.length !== 3) return String(ymd || '');
+        return Number(p[1]) + '월' + Number(p[2]) + '일';
       }
 
       function ymdLocal(d) {
@@ -9088,12 +9695,36 @@ function listSales_(params) {
 
       function localSettlementRows(month) {
         return state.sales.filter(function (s) { return String(s.soldAt || '').slice(0, 7) === month; }).map(function (s) {
+          var type = recordProductType(s);
+          var carrierKey = (s.carrier === 'LG') ? 'LG U+' : (s.carrier || '');
+          var sheetName = s.sheetName || CARRIER_TO_SHEET[carrierKey] || 'PS&M';
+          if (type === 'wired') {
+            var wPolicy = Number(s.policy) || 0;
+            var wPb = Number(s.pb) || 0;
+            return {
+              sheet: sheetName, productType: 'wired', saleDay: s.saleDay || '', customerName: s.customerName || '', phone: s.customerPhone || '',
+              joinType: '인', subCarrier: '', model: s.plan || '', plan: s.plan || '',
+              policy: wPolicy, addon1: 0, addon2: 0, addon3: 0, card: 0, hidden: 0, spot: 0, usim: 0,
+              extraSubsidy: 0, extraPlus: 0, pb: wPb, cash: 0,
+              total: wPolicy - wPb, memo: s.memo || '', est: true
+            };
+          }
+          if (type === 'mvno') {
+            var mPolicy = Number(s.policy) || 0;
+            return {
+              sheet: sheetName, productType: 'mvno', saleDay: s.saleDay || '', customerName: s.customerName || '', phone: s.customerPhone || '',
+              joinType: s.mvnoJoinType || '', subCarrier: s.subCarrier || '', model: '', plan: s.plan || '',
+              policy: mPolicy, addon1: 0, addon2: 0, addon3: 0, card: 0, hidden: 0, spot: 0, usim: 0,
+              extraSubsidy: 0, extraPlus: 0, pb: 0, cash: 0,
+              total: mPolicy, memo: s.memo || '', est: true
+            };
+          }
           var total = (Number(s.policy) || 0) + (Number(s.addon1Rebate) || 0) + (Number(s.addon2Rebate) || 0) + (Number(s.addon3Rebate) || 0)
             - (Number(s.hidden) || 0) - (Number(s.spot) || 0) - (Number(s.usim) || 0) - (Number(s.extraSubsidy) || 0)
             - (Number(s.extraPlus) || 0) - (Number(s.pb) || 0) - (Number(s.cashPay) || 0);
           return {
-            sheet: '오프라인', saleDay: s.saleDay || '', customerName: s.customerName || '', phone: s.customerPhone || '',
-            joinType: s.joinType || '', model: (s.modelName || '') + (s.storage ? ' ' + s.storage : ''), plan: s.plan || '',
+            sheet: sheetName, productType: 'mobile', saleDay: s.saleDay || '', customerName: s.customerName || '', phone: s.customerPhone || '',
+            joinType: s.joinType || '', subCarrier: '', model: (s.modelName || '') + (s.storage ? ' ' + s.storage : ''), plan: s.plan || '',
             policy: Number(s.policy) || 0, addon1: Number(s.addon1Rebate) || 0, addon2: Number(s.addon2Rebate) || 0, addon3: Number(s.addon3Rebate) || 0,
             card: 0, hidden: Number(s.hidden) || 0, spot: Number(s.spot) || 0, usim: Number(s.usim) || 0,
             extraSubsidy: Number(s.extraSubsidy) || 0, extraPlus: Number(s.extraPlus) || 0, pb: Number(s.pb) || 0, cash: Number(s.cashPay) || 0,
@@ -9109,10 +9740,31 @@ function listSales_(params) {
         return '<span class="tabular-nums ' + cls + '">' + formatWon(n) + '</span>';
       }
 
+      function settleModelHtml(r) {
+        var type = rowProductType(r);
+        if (type === 'mvno') return '<span class="text-violet-700 font-semibold">📱 ' + escapeHtml(r.plan || '') + '</span>';
+        if (type === 'wired') return '<span class="text-sky-700 font-semibold">🌐 ' + escapeHtml(r.plan || r.model || '') + '</span>';
+        return escapeHtml(r.model || '');
+      }
+
+      function settleTypeText(r) {
+        var type = rowProductType(r);
+        if (type === 'mvno') return String(r.joinType || '') + (r.subCarrier ? ' · ' + r.subCarrier : '');
+        if (type === 'wired') return '유선 (인)';
+        return String(r.joinType || '');
+      }
+
       function renderSettlement(rows, meta) {
         var tbody = document.getElementById('settle-table-body');
         var empty = document.getElementById('empty-settle-msg');
         if (!tbody) return;
+        state.settleAllRows = rows;
+        state.settleNote = (meta && meta.note) || '';
+        var filterEl = document.getElementById('settle-sheet-filter');
+        var filter = state.settleFilter || (filterEl ? filterEl.value : 'ALL') || 'ALL';
+        if (filter !== 'ALL') {
+          rows = rows.filter(function (r) { return String(r.sheet || '') === filter; });
+        }
         var total = 0;
         rows.forEach(function (r) {
           total += Number(r.total) || 0;
@@ -9148,8 +9800,8 @@ function listSales_(params) {
             + '<td class="py-2 px-3 whitespace-nowrap">' + escapeHtml(r.saleDay || '') + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap font-semibold text-slate-900">' + escapeHtml(r.customerName || '') + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap tabular-nums">' + escapeHtml(r.phone || '') + '</td>'
-            + '<td class="py-2 px-3 whitespace-nowrap">' + escapeHtml(r.model || '') + '</td>'
-            + '<td class="py-2 px-3 whitespace-nowrap">' + escapeHtml(r.joinType || '') + '</td>'
+            + '<td class="py-2 px-3 whitespace-nowrap">' + settleModelHtml(r) + '</td>'
+            + '<td class="py-2 px-3 whitespace-nowrap">' + escapeHtml(settleTypeText(r)) + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap">' + settleWonCell(r.policy) + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap" title="' + escapeHtml(extraTip || '세부 내역 없음') + '">' + settleWonCell(extraSettleSum) + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap">' + settleWonCell(r.pb) + '</td>'
@@ -9229,6 +9881,15 @@ function listSales_(params) {
         });
         var mEl = document.getElementById('settle-month');
         if (mEl && !mEl.value) mEl.value = settlementMonthValue();
+        var fEl = document.getElementById('settle-sheet-filter');
+        if (fEl) fEl.addEventListener('change', function () {
+          state.settleFilter = fEl.value || 'ALL';
+          if (state.settleAllRows && state.settleAllRows.length) {
+            renderSettlement(state.settleAllRows, { note: state.settleNote || '' });
+          } else {
+            renderSettlement(localSettlementRows(settlementMonthValue()), { note: '시트 미연결 · 오프라인 기록 기준 추정' });
+          }
+        });
       }
 
       function bindNoticeEvents() {
@@ -9682,14 +10343,39 @@ function listSales_(params) {
           var badge = s.synced
             ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">시트 전송됨</span>'
             : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold">로컬 저장</span>';
+          var type = recordProductType(s);
+          var prodBadge = type === 'wired'
+            ? '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold mr-1">🌐 유선</span>'
+            : (type === 'mvno' ? '<span class="px-1.5 py-0.5 rounded bg-violet-100 text-violet-800 text-[10px] font-bold mr-1">📱 ' + escapeHtml(s.carrier || s.sheetName || '알뜰폰') + '</span>' : '');
+          var modelCell, carrierCell, subCell, finalCell;
+
+          if (type === 'wired') {
+            modelCell = '<div class="font-semibold text-slate-800">' + prodBadge + escapeHtml(s.plan || '') + '</div>'
+              + '<div class="text-[11px] text-slate-500">유선(인터넷·TV)' + (Number(s.pb) ? ' · P/B ' + formatWon(s.pb) : '') + '</div>';
+            carrierCell = '<span class="font-semibold">' + escapeHtml(s.carrier || '') + '</span> · 유선';
+            subCell = '<span class="text-slate-600">' + formatWon(s.policy) + '</span>';
+            finalCell = '<span class="text-emerald-700">' + formatWon((Number(s.policy) || 0) - (Number(s.pb) || 0)) + '</span>';
+          } else if (type === 'mvno') {
+            modelCell = '<div class="font-semibold text-slate-800">' + prodBadge + escapeHtml(s.plan || '') + '</div>'
+              + '<div class="text-[11px] text-slate-500">' + escapeHtml(s.subCarrier || '') + '</div>';
+            carrierCell = '<span class="font-semibold">' + escapeHtml(s.carrier || s.sheetName || '') + '</span> · ' + escapeHtml(s.mvnoJoinType || '') ;
+            subCell = '<span class="text-slate-300">—</span>';
+            finalCell = '<span class="text-emerald-700">' + formatWon(s.policy) + '</span>';
+          } else {
+            modelCell = '<div class="font-semibold text-slate-800">' + escapeHtml(s.modelName || '') + '</div>'
+              + '<div class="text-[11px] text-slate-500">' + escapeHtml(s.storage || '') + (s.color ? ' · ' + escapeHtml(s.color) : '') + '</div>';
+            carrierCell = '<span class="font-semibold">' + escapeHtml(s.carrier || '') + '</span> · ' + escapeHtml(s.joinType || '');
+            subCell = '<span class="font-semibold text-emerald-700 tabular-nums">' + formatWon(s.extraSubsidy) + '</span>';
+            finalCell = '<span class="font-bold text-slate-900">' + formatWon(s.finalPrice) + '</span>';
+          }
 
           return '<tr class="hover:bg-slate-50">' +
-            '<td class="py-3 px-4 text-slate-500 whitespace-nowrap">' + s.soldAt + '</td>' +
-            '<td class="py-3 px-4"><div class="font-bold text-slate-900">' + s.customerName + '</div><div class="text-[11px] text-slate-500">' + s.customerPhone + '</div></td>' +
-            '<td class="py-3 px-4"><div class="font-semibold text-slate-800">' + s.modelName + '</div><div class="text-[11px] text-slate-500">' + s.storage + (s.color ? ' · ' + s.color : '') + '</div></td>' +
-            '<td class="py-3 px-4 whitespace-nowrap"><span class="font-semibold">' + s.carrier + '</span> · ' + s.joinType + '</td>' +
-            '<td class="py-3 px-4 font-semibold text-emerald-700 tabular-nums whitespace-nowrap">' + formatWon(s.extraSubsidy) + '</td>' +
-            '<td class="py-3 px-4 font-bold text-slate-900 tabular-nums whitespace-nowrap">' + formatWon(s.finalPrice) + '</td>' +
+            '<td class="py-3 px-4 text-slate-500 whitespace-nowrap">' + escapeHtml(s.soldAt || '') + '</td>' +
+            '<td class="py-3 px-4"><div class="font-bold text-slate-900">' + escapeHtml(s.customerName || '') + '</div><div class="text-[11px] text-slate-500">' + escapeHtml(s.customerPhone || '') + '</div></td>' +
+            '<td class="py-3 px-4">' + modelCell + '</td>' +
+            '<td class="py-3 px-4 whitespace-nowrap">' + carrierCell + '</td>' +
+            '<td class="py-3 px-4 tabular-nums whitespace-nowrap">' + subCell + '</td>' +
+            '<td class="py-3 px-4 tabular-nums whitespace-nowrap">' + finalCell + '</td>' +
             '<td class="py-3 px-4"><div class="max-w-[220px] text-[11px] text-slate-600 leading-snug whitespace-pre-wrap break-words">' + (s.memo ? escapeHtml(s.memo) : '<span class="text-slate-300">—</span>') + '</div></td>' +
             '<td class="py-3 px-4 whitespace-nowrap">' + badge + '</td>' +
             '<td class="py-3 px-4 text-right whitespace-nowrap space-x-2">' +
@@ -9824,9 +10510,19 @@ function listSales_(params) {
         // 고객 안내 약속일 (자동 계산 + 직접 수정)
         document.getElementById('sale-addon-cancel-date').addEventListener('input', function (e) {
           e.target.dataset.manual = '1';
+          syncGuidePreviews();
+        });
+        document.getElementById('sale-addon-cancel-date').addEventListener('change', function (e) {
+          e.target.dataset.manual = '1';
+          syncGuidePreviews();
         });
         document.getElementById('sale-plan-change-date').addEventListener('input', function (e) {
           e.target.dataset.manual = '1';
+          syncGuidePreviews();
+        });
+        document.getElementById('sale-plan-change-date').addEventListener('change', function (e) {
+          e.target.dataset.manual = '1';
+          syncGuidePreviews();
         });
         document.getElementById('btn-reset-notice-dates').addEventListener('click', function () {
           refreshNoticeDates(true);
@@ -9883,6 +10579,7 @@ function listSales_(params) {
         bindNoticeEvents();
         bindSettleEvents();
         bindRevenueEvents();
+        bindWiredMvnoEvents();
 
         // Editable extra subsidy input & quick buttons (원 단위)
         document.getElementById('input-extra-subsidy').addEventListener('input', function (e) {
@@ -10217,7 +10914,7 @@ function listSales_(params) {
             if (rec.synced) {
               var okResend = await openActionConfirm({
                 title: '중복 재전송 확인',
-                desc: '[' + rec.customerName + ' · ' + rec.modelName + '] 건은 이미 구글 시트에 전송된 상태입니다. 한 번 더 전송(중복 입력)하시겠습니까?',
+                desc: '[' + rec.customerName + ' · ' + saleDisplayName(rec) + '] 건은 이미 구글 시트에 전송된 상태입니다. 한 번 더 전송(중복 입력)하시겠습니까?',
                 okText: '다시 전송',
                 danger: false,
                 requirePassword: false
@@ -10255,7 +10952,7 @@ function listSales_(params) {
           if (!delRec) return;
           var okDel = await openActionConfirm({
             title: '판매 내역 삭제 확인',
-            desc: '[' + delRec.customerName + ' · ' + delRec.modelName + '] 내역을 삭제합니다. 계속하려면 로그인 비밀번호를 입력하세요.',
+            desc: '[' + delRec.customerName + ' · ' + saleDisplayName(delRec) + '] 내역을 삭제합니다. 계속하려면 로그인 비밀번호를 입력하세요.',
             okText: '삭제 확인',
             danger: true,
             requirePassword: true
