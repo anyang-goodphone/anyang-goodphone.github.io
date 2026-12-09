@@ -9799,9 +9799,28 @@ function listSales_(params) {
         return lines.join('\n');
       }
 
+      function normalizeKoreanPhone(raw) {
+        var s = String(raw == null ? '' : raw).trim();
+        if (!s) return '';
+        if (s.indexOf('+') === 0) return s.replace(/[^0-9+]/g, '');
+        var d = s.replace(/[^0-9]/g, '');
+        if (!d) return '';
+        if (d.length === 8) d = '010' + d;
+        else if (d.length === 10 && d.indexOf('10') === 0) d = '0' + d;
+        else if (d.indexOf('0') !== 0) d = '0' + d;
+        return d;
+      }
+
+      function formatKoreanPhone(raw) {
+        var d = normalizeKoreanPhone(raw);
+        if (!d) return String(raw == null ? '' : raw).trim();
+        if (/^01\d{9}$/.test(d)) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+        if (/^01\d{8}$/.test(d)) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+        return d;
+      }
+
       function buildSmsUri(phone, body) {
-        var p = String(phone || '').replace(/[^0-9+]/g, '');
-        if (p.indexOf('+') !== 0 && p.indexOf('0') !== 0) p = '0' + p;
+        var p = normalizeKoreanPhone(phone);
         var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
         return 'sms:' + p + (isIOS ? '&body=' : '?body=') + encodeURIComponent(body);
       }
@@ -9950,7 +9969,7 @@ function listSales_(params) {
 
       function pad2(v) { return String(Number(v) || 0).padStart(2, '0'); }
       function normName(v) { return String(v == null ? '' : v).replace(/\s+/g, ''); }
-      function normPhone(v) { return String(v == null ? '' : v).replace(/[^0-9]/g, ''); }
+      function normPhone(v) { return normalizeKoreanPhone(v); }
       function saleDayKey(v) {
         var parts = String(v == null ? '' : v).match(/\d+/g);
         return parts ? parts.join('-') : '';
@@ -10122,7 +10141,7 @@ function listSales_(params) {
               row: Number(r.row) || 0,
               productType: type,
               customerName: r.customerName || '',
-              customerPhone: r.phone || '',
+              customerPhone: formatKoreanPhone(r.phone),
               carrier: SHEET_TO_CARRIER[r.sheet] || r.sheet || '',
               modelName: type === 'wired' ? '인터넷' : mm.modelName,
               storage: mm.storage || '',
@@ -10312,7 +10331,7 @@ function listSales_(params) {
         rec.sheetRow = Number(r.row) || -1;
         rec.synced = true;
         if (r.customerName) rec.customerName = r.customerName;
-        if (r.phone) rec.customerPhone = r.phone;
+        if (r.phone) rec.customerPhone = formatKoreanPhone(r.phone);
         if (r.saleDay) rec.saleDay = r.saleDay;
         if (!rec.soldAt) rec.soldAt = sheetSaleDayToYmd(meta.month, r.saleDay);
         if (r.memo) rec.memo = r.memo;
@@ -10373,7 +10392,7 @@ function listSales_(params) {
           soldAt: sheetSaleDayToYmd(meta.month, r.saleDay),
           saleDay: r.saleDay || '',
           customerName: r.customerName || '',
-          customerPhone: r.phone || '',
+          customerPhone: formatKoreanPhone(r.phone),
           memo: r.memo || '',
           policy: Number(r.policy) || 0,
           pb: Number(r.pb) || 0,
@@ -10645,7 +10664,7 @@ function listSales_(params) {
             + '<td class="py-2 px-3 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">' + escapeHtml(r.sheet || '') + (r.row ? ' ' + r.row : '') + '</span></td>'
             + '<td class="py-2 px-3 whitespace-nowrap">' + escapeHtml(r.saleDay || '') + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap font-semibold text-slate-900">' + escapeHtml(r.customerName || '') + '</td>'
-            + '<td class="py-2 px-3 whitespace-nowrap tabular-nums">' + escapeHtml(r.phone || '') + '</td>'
+            + '<td class="py-2 px-3 whitespace-nowrap tabular-nums">' + escapeHtml(formatKoreanPhone(r.phone)) + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap">' + settleModelHtml(r) + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap">' + escapeHtml(settleTypeText(r)) + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap">' + settleWonCell(r.policy) + '</td>'
