@@ -8517,9 +8517,13 @@ function listSales_(params) {
         syncDefaultExtraSubsidy();
         syncAddonRebates();
         renderBasePlanOptions(state.modal.carrier, m.plans[state.modal.carrier]);
+        syncDefaultPolicy();
         renderTargetPlanOptions(state.modal.carrier);
         refreshNoticeDates(true);
-        if (rec) applySalePlanAndExtra(rec);
+        if (rec) {
+          applySalePlanAndExtra(rec);
+          document.getElementById('sale-policy').value = String((rec.form && typeof rec.form.policyUnit === 'number') ? rec.form.policyUnit : Math.round((Number(rec.policy) || 0) / 100));
+        }
 
         syncGuidePreviews();
         renderModalOptions();
@@ -9474,6 +9478,41 @@ function listSales_(params) {
         state.modal.defaultExtraSubsidy = defaultExtra;
         state.modal.extraSubsidy = defaultExtra;
         document.getElementById('input-extra-subsidy').value = String(defaultExtra);
+        syncDefaultPolicy();
+      }
+
+      function syncDefaultPolicy() {
+        var policyEl = document.getElementById('sale-policy');
+        if (!policyEl) return;
+        var m = state.modal.model;
+        if (!m || !m.planDetail) return;
+        var c = state.modal.carrier;
+        var pd = m.planDetail[c];
+        if (!pd || !pd.plans) return;
+        var plans = pd.plans;
+        var planKeys = Object.keys(plans);
+        if (!planKeys.length) return;
+
+        var selEl = document.getElementById('sel-base-plan');
+        var selText = (selEl && selEl.value) ? String(selEl.value) : (state.modal.basePlan || '');
+        var matchedKey = pd.base && plans[pd.base] ? pd.base : planKeys[0];
+        if (selText) {
+          var digits = selText.replace(/[^0-9]/g, '');
+          for (var i = 0; i < planKeys.length; i++) {
+            var k = planKeys[i];
+            if (selText.indexOf(k) >= 0 || (digits && k.replace(/[^0-9]/g, '') === digits)) {
+              matchedKey = k;
+              break;
+            }
+          }
+        }
+        var pObj = plans[matchedKey] || plans[pd.base] || plans[planKeys[0]];
+        if (!pObj) return;
+        var j = state.modal.joinType;
+        var typeIdx = (j === '신규가입') ? 0 : (j === '기기변경' ? 2 : 1);
+        var arr = (state.modal.supportType === '공시지원금') ? pObj.rbp : pObj.rbs;
+        var rawWon = Number(arr && arr[typeIdx]) || 0;
+        policyEl.value = String(Math.round(rawWon / 100));
       }
 
       function renderModalOptions() {
@@ -9840,6 +9879,7 @@ function listSales_(params) {
         // Base plan select & guide checkboxes
         document.getElementById('sel-base-plan').addEventListener('change', function (e) {
           state.modal.basePlan = e.target.value;
+          syncDefaultPolicy();
         });
         document.getElementById('sale-day').addEventListener('input', function () {
           syncGuidePreviews();
