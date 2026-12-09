@@ -1081,6 +1081,10 @@
             아래 순서대로 사장님의 구글 스프레드시트에 Apps Script를 한 번만 등록하면, 판매 전송 시 자동으로 시트에 한 줄씩 추가됩니다.
             <br /><strong class="text-amber-700">월이 바뀌면 같은 폴더에 그 달 매출 파일(다옴 모바일 YY년 M월)을 자동으로 복사·생성</strong>해 새 파일에 기록합니다. (서식·수식 그대로, 데이터 행만 비움)
           </p>
+          <p class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 leading-relaxed">
+            ✔ 매장 기본 시트 URL이 프로그램에 포함되어 있어, <strong>새 휴대폰·PC·직원용(admin)에서도 따로 입력할 필요 없이</strong> 로그인하면 판매 내역·정산을 자동으로 불러옵니다.
+            다른 시트를 쓰려면 아래 값을 바꿔 저장하세요. (비우고 저장하면 기본 URL로 돌아갑니다)
+          </p>
           <div class="flex flex-col sm:flex-row gap-2">
             <input id="input-sheet-url" type="url" placeholder="https://script.google.com/macros/s/.../exec"
               class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
@@ -1683,6 +1687,11 @@ function listSales_(params) {
         function hex(n) { return ('00000000' + (n >>> 0).toString(16)).slice(-8); }
         return H.map(hex).join('');
       }
+
+      // ===== 기본 내장 시트 URL =====
+      // 기기에 저장된 URL이 없으면(새 휴대폰·직원용·PC 첫 로그인) 이 주소로 바로 연결한다.
+      // [시트 연동·설정]에서 다른 URL을 저장하면 그 값이 우선한다.
+      var DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxfvRk3JjVd9q1pG7rJ2Sk2QNq7KVwOcriLchu6PwhjzVib9u-G9BNSNZ_piCyjiTUf/exec';
 
       var STORAGE_KEYS = {
         AUTH: 'goodphone_admin_auth_v2',
@@ -7905,7 +7914,7 @@ function listSales_(params) {
         search: '',
         activeNav: 'prices',
         sales: lsGet(STORAGE_KEYS.SALES, []),
-        sheetUrl: normalizeSheetUrl(lsGet(STORAGE_KEYS.SHEET_URL, '')),
+        sheetUrl: normalizeSheetUrl(lsGet(STORAGE_KEYS.SHEET_URL, '')) || DEFAULT_SHEET_URL,
         testMode: lsGet(STORAGE_KEYS.TEST_MODE, false),
         editingIndex: -1,
         lastSync: null,
@@ -11599,11 +11608,19 @@ function listSales_(params) {
         });
         document.getElementById('btn-save-sheet-url').addEventListener('click', function () {
           var val = normalizeSheetUrl(document.getElementById('input-sheet-url').value);
+          if (!val) {   // 빈 값 = 매장 기본 URL로 되돌림
+            document.getElementById('input-sheet-url').value = DEFAULT_SHEET_URL;
+            state.sheetUrl = DEFAULT_SHEET_URL;
+            lsSet(STORAGE_KEYS.SHEET_URL, '');
+            updateSheetStatusBadge();
+            showToast('기본 시트 URL로 되돌렸습니다.', 'success');
+            return;
+          }
           document.getElementById('input-sheet-url').value = val;
           state.sheetUrl = val;
           lsSet(STORAGE_KEYS.SHEET_URL, val);
           updateSheetStatusBadge();
-          showToast(val ? '구글 시트 웹 앱 URL이 저장되었습니다.' : '시트 URL이 초기화되었습니다.');
+          showToast('구글 시트 웹 앱 URL이 저장되었습니다.');
         });
 
         document.getElementById('btn-test-sheet-url').addEventListener('click', async function () {
