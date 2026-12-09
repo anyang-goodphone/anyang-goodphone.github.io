@@ -696,14 +696,17 @@
             </div>
 
             <div id="sale-sub-product-wrap">
-              <label for="sale-sub-product" class="block text-[11px] font-semibold text-slate-600 mb-1">우주 상품 (SKT PS&amp;M G열)</label>
+              <label id="sale-sub-product-label" for="sale-sub-product" class="block text-[11px] font-semibold text-slate-600 mb-1">우주 / 구독 상품 (OTT · 시트 G열)</label>
               <select id="sale-sub-product" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 <option value="">선택 안 함</option>
                 <option value="T우주">T우주</option>
                 <option value="넷플릭스">넷플릭스</option>
                 <option value="유튜브 프리미엄">유튜브 프리미엄</option>
+                <option value="티빙">티빙</option>
+                <option value="디즈니+">디즈니+</option>
+                <option value="웨이브">웨이브</option>
                 <option value="티빙&amp;웨이브">티빙&amp;웨이브</option>
-                <option value="디즈니플러스">디즈니플러스</option>
+                <option value="밀리의 서재">밀리의 서재</option>
               </select>
             </div>
 
@@ -9645,8 +9648,11 @@ function listSales_(params) {
           actions = '<button type="button" ' + (task.past ? 'data-past-undo="' + escapeHtml(task.id) + '"' : 'data-notice-undo="' + task.idx + '"')
             + ' data-notice-type="' + task.type + '" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-semibold">되돌리기</button>';
         } else {
-          actions = '<button type="button" ' + (task.past ? 'data-past-send="' + escapeHtml(task.id) + '"' : 'data-notice-send="' + task.idx + '"')
-            + ' data-notice-type="' + task.type + '" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">문자 보내기</button>'
+          var isMvno = s.productType === 'mvno';
+          actions = (isMvno
+              ? '<span class="px-2 py-1 rounded-lg bg-amber-50 text-amber-700 text-[10px] font-bold border border-amber-200">직접 해지</span>'
+              : ('<button type="button" ' + (task.past ? 'data-past-send="' + escapeHtml(task.id) + '"' : 'data-notice-send="' + task.idx + '"')
+                + ' data-notice-type="' + task.type + '" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">문자 보내기</button>'))
             + '<button type="button" ' + (task.past ? 'data-past-done="' + escapeHtml(task.id) + '"' : 'data-notice-done="' + task.idx + '"')
             + ' data-notice-type="' + task.type + '" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold">안내완료</button>';
         }
@@ -9784,6 +9790,7 @@ function listSales_(params) {
         var addons = String(sale.addons || '').split(',').map(function (v) { return v.trim(); })
           .filter(function (v) { return v && v !== '미가입'; });
         var targetPlan = String(sale.targetPlan || (sale.form && sale.form.targetPlan) || '').trim();
+        var ott = String(sale.subProduct || sale.ott || (sale.form && (sale.form.subProduct || sale.form.ott)) || '').trim();
         var lines = [];
         if (type === 'addon') {
           lines.push('[우리동네 착한휴대폰] 안녕하세요, ' + name + '님!');
@@ -9828,14 +9835,20 @@ function listSales_(params) {
             lines.push('   · 원하시는 요금제를 알고 계시면 함께 말씀해 주세요.');
           }
           lines.push('   · 가입되어 있는 부가서비스는 그대로 유지되는지도 함께 확인해 주세요.');
-          lines.push('   · 개통 시 요금제와 함께 가입된 OTT(유튜브·티빙·디즈니+·밀리의 서재 등)나 제휴 구독이 있다면 "함께 가입된 OTT도 같이 해지해 주세요"라고 꼭 말씀해 주세요.');
+          if (ott) {
+            lines.push('   · 개통 시 요금제와 함께 가입하신 ' + ott + '(OTT)도 "요금제 변경과 함께 해지해 주세요"라고 꼭 말씀해 주세요.');
+          }
           lines.push('2) ' + appName + ' 앱에서 직접 변경');
           lines.push('   · ' + appName + ' 앱 로그인 → 요금제 변경 메뉴에서 ' + (targetPlan ? '"' + targetPlan + '"' : '원하는 요금제') + '를 선택할 수 있습니다.');
-          lines.push('   · 요금제와 함께 이용하시던 OTT·제휴 구독 상품이 있다면 부가서비스/구독 메뉴에서 같이 해지하셔야 추가 요금이 나오지 않습니다.');
+          if (ott) {
+            lines.push('   · 함께 이용하시던 ' + ott + ' 상품도 앱 내 부가서비스/구독 메뉴에서 같이 해지하셔야 추가 요금이 나오지 않습니다.');
+          }
           lines.push('');
           lines.push('■ 변경 후 확인');
           lines.push('· 변경 완료 문자를 받으시면 요금제명과 적용일을 꼭 확인해 주세요.');
-          lines.push('· 함께 가입되었던 OTT·구독 서비스가 정상 해지되어 추가 비용이 발생하지 않는지도 확인해 주세요.');
+          if (ott) {
+            lines.push('· 함께 가입되었던 ' + ott + '가 정상 해지되어 추가 비용이 발생하지 않는지도 확인해 주세요.');
+          }
           lines.push('· 변경한 요금제는 다음 달부터 적용되는 경우가 많으니 청구서도 확인하시면 좋습니다.');
         }
         lines.push('');
@@ -10115,9 +10128,14 @@ function listSales_(params) {
         return out;
       }
 
+      function parseOttFromMemo(memo) {
+        var m = String(memo || '').match(/\[OTT\s*:\s*([^\]]+)\]/i);
+        return m ? m[1].trim() : '';
+      }
+
       // 기존 호출부 호환: 행 1건에서 첫 해지/변경 약속만 뽑아 쓴다.
       function parseGuideFromMemo(memo, monthStr) {
-        var out = { addonCancelDate: '', planChangeDate: '', targetPlan: '' };
+        var out = { addonCancelDate: '', planChangeDate: '', targetPlan: '', ott: parseOttFromMemo(memo) };
         parseGuideNoticesFromMemo(memo, monthStr).forEach(function (n) {
           if (n.type === 'addon' && !out.addonCancelDate) out.addonCancelDate = n.date;
           if (n.type === 'plan' && !out.planChangeDate) {
@@ -10197,7 +10215,9 @@ function listSales_(params) {
               due: n.date,
               type: n.type,
               addons: n.type === 'addon' ? (n.label || '') : '',
-              targetPlan: n.type === 'plan' ? (n.targetPlan || '') : ''
+              targetPlan: n.type === 'plan' ? (n.targetPlan || '') : '',
+              subProduct: String(r.subProduct || '').trim(),
+              ott: parseOttFromMemo(r.memo)
             });
           });
         });
@@ -10486,6 +10506,7 @@ function listSales_(params) {
         if (guide.addonCancelDate) rec.addonCancelDate = guide.addonCancelDate;
         if (guide.planChangeDate) rec.planChangeDate = guide.planChangeDate;
         if (guide.targetPlan) rec.targetPlan = guide.targetPlan;
+        if (guide.ott) rec.ott = guide.ott;
         rec.addonNotified = false;
         rec.planNotified = false;
         return rec;
@@ -11172,9 +11193,16 @@ function listSales_(params) {
         var badgeEl = document.getElementById('sale-target-sheet-badge');
         if (badgeEl) badgeEl.textContent = sheetMap[state.modal.carrier] || 'PS&M 시트';
         var subWrap = document.getElementById('sale-sub-product-wrap');
+        var subLabel = document.getElementById('sale-sub-product-label');
         if (subWrap) {
-          if (state.modal.carrier === 'SKT') subWrap.classList.remove('hidden');
-          else subWrap.classList.add('hidden');
+          subWrap.classList.remove('hidden');
+          if (subLabel) {
+            subLabel.textContent = state.modal.carrier === 'SKT'
+              ? '우주 상품 (SKT PS&M G열 · 요금제 변경 문자 연동)'
+              : (state.modal.carrier === 'KT'
+                ? '구독 상품 / OTT (KT 뉴스타 G열 · 요금제 변경 문자 연동)'
+                : '구독 상품 / OTT (LG 여담 G열 · 요금제 변경 문자 연동)');
+          }
         }
         var joinMap = { '번호이동': '번', '기기변경': '기', '신규가입': '신' };
         var jcEl = document.getElementById('sale-join-code');
@@ -11639,7 +11667,7 @@ function listSales_(params) {
             joinType: state.modal.joinType,
             supportType: state.modal.supportType,
             plan: document.getElementById('sel-base-plan').value || cleanHomepagePlanName(m.plans[state.modal.carrier]),
-            subProduct: state.modal.carrier === 'SKT' ? document.getElementById('sale-sub-product').value : '',
+            subProduct: document.getElementById('sale-sub-product').value || '',
             retailPrice: retail,
             carrierSubsidy: carrierSub,
             defaultExtraSubsidy: state.modal.defaultExtraSubsidy,
@@ -11685,7 +11713,7 @@ function listSales_(params) {
               extraSubsidy: extraSub,
               saleDay: document.getElementById('sale-day').value.trim(),
               joinCode: document.getElementById('sale-join-code').value,
-              subProduct: state.modal.carrier === 'SKT' ? document.getElementById('sale-sub-product').value : '',
+              subProduct: document.getElementById('sale-sub-product').value || '',
               addon1Unit: Number(document.getElementById('sale-addon1').value) || 0,
               addon2Unit: Number(document.getElementById('sale-addon2').value) || 0,
               addon3Unit: Number(document.getElementById('sale-addon3').value) || 0,
