@@ -10056,89 +10056,92 @@ function listSales_(params) {
           btn.disabled = true;
           if (btnLabel) btnLabel.textContent = editingIdx >= 0 ? '수정 저장 중...' : '전송 중...';
 
-          // ===== 수정 모드: 새로 추가하지 않고 기존 레코드를 업데이트 =====
-          if (editingIdx >= 0 && prev) {
-            record.soldAt = prev.soldAt || soldAt;
-            record.updatedAt = soldAt;
-            record.synced = !!prev.synced;
-            record.sheetFile = prev.sheetFile || '';
-            record.sheetName = prev.sheetName || '';
-            record.sheetRow = prev.sheetRow || -1;
-            record.targetFileName = prev.sheetFile || prev.targetFileName || record.targetFileName;
+          try {
+            // ===== 수정 모드: 새로 추가하지 않고 기존 레코드를 업데이트 =====
+            if (editingIdx >= 0 && prev) {
+              record.soldAt = prev.soldAt || soldAt;
+              record.updatedAt = soldAt;
+              record.synced = !!prev.synced;
+              record.sheetFile = prev.sheetFile || '';
+              record.sheetName = prev.sheetName || '';
+              record.sheetRow = prev.sheetRow || -1;
+              record.targetFileName = prev.sheetFile || prev.targetFileName || record.targetFileName;
 
-            state.sales[editingIdx] = record;
+              state.sales[editingIdx] = record;
+              lsSet(STORAGE_KEYS.SALES, state.sales);
+              state.editingIndex = -1;
+
+              document.getElementById('quote-modal').classList.add('hidden');
+              renderSalesTable();
+              updateKPIs();
+              updateNoticeBadge();
+              if (window.lucide) window.lucide.createIcons();
+              showToast('판매 내역이 수정되었습니다.', 'success');
+
+              if (record.synced && state.sheetUrl && state.sheetUrl.indexOf('https://') === 0) {
+                var okSync = await openActionConfirm({
+                  title: '시트에도 반영할까요?',
+                  desc: '이미 구글 시트로 전송된 내역입니다. 기존 행을 지우고 수정한 값으로 다시 기록하려면 [시트 반영]을 눌러 주세요.',
+                  okText: '시트 반영',
+                  danger: false,
+                  requirePassword: false
+                });
+                if (okSync) {
+                  var dRes = await deleteFromGoogleSheet(prev);
+                  var sRes = await sendToGoogleSheet(record);
+                  record.synced = !!sRes.ok;
+                  if (sRes.ok) {
+                    record.sheetFile = sRes.file || record.targetFileName;
+                    record.sheetName = sRes.sheet || '';
+                    record.sheetRow = sRes.row || -1;
+                  }
+                  state.sales[editingIdx] = record;
+                  lsSet(STORAGE_KEYS.SALES, state.sales);
+                  renderSalesTable();
+                  updateKPIs();
+                  if (sRes.ok) {
+                    showToast('시트 ' + (sRes.sheet || '') + ' ' + (sRes.row || '') + '행에 수정 내용을 반영했습니다.', 'success');
+                  } else {
+                    showToast('시트 반영 실패: ' + (sRes.msg || '설정 확인') + (dRes && dRes.ok ? ' (기존 행은 삭제됨)' : ''), 'warn');
+                  }
+                }
+              } else if (!record.synced) {
+                showToast('로컬에만 저장되었습니다. 필요하면 목록에서 [재전송]을 눌러 주세요.', 'warn');
+              }
+              return;
+            }
+
+            // ===== 신규 등록 =====
+            var res = await sendToGoogleSheet(record);
+            record.synced = !!res.ok;
+            if (res.ok) {
+              record.sheetFile = res.file || record.targetFileName;
+              record.sheetName = res.sheet || '';
+              record.sheetRow = res.row || -1;
+            }
+
+            state.sales.unshift(record);
             lsSet(STORAGE_KEYS.SALES, state.sales);
-            state.editingIndex = -1;
 
             document.getElementById('quote-modal').classList.add('hidden');
+            state.editingIndex = -1;
             renderSalesTable();
             updateKPIs();
             updateNoticeBadge();
             if (window.lucide) window.lucide.createIcons();
-            btn.disabled = false;
-            if (btnLabel) btnLabel.textContent = '수정 내용 저장';
-            showToast('판매 내역이 수정되었습니다.', 'success');
 
-            if (record.synced && state.sheetUrl && state.sheetUrl.indexOf('https://') === 0) {
-              var okSync = await openActionConfirm({
-                title: '시트에도 반영할까요?',
-                desc: '이미 구글 시트로 전송된 내역입니다. 기존 행을 지우고 수정한 값으로 다시 기록하려면 [시트 반영]을 눌러 주세요.',
-                okText: '시트 반영',
-                danger: false,
-                requirePassword: false
-              });
-              if (okSync) {
-                var dRes = await deleteFromGoogleSheet(prev);
-                var sRes = await sendToGoogleSheet(record);
-                record.synced = !!sRes.ok;
-                if (sRes.ok) {
-                  record.sheetFile = sRes.file || record.targetFileName;
-                  record.sheetName = sRes.sheet || '';
-                  record.sheetRow = sRes.row || -1;
-                }
-                state.sales[editingIdx] = record;
-                lsSet(STORAGE_KEYS.SALES, state.sales);
-                renderSalesTable();
-                updateKPIs();
-                if (sRes.ok) {
-                  showToast('시트 ' + (sRes.sheet || '') + ' ' + (sRes.row || '') + '행에 수정 내용을 반영했습니다.', 'success');
-                } else {
-                  showToast('시트 반영 실패: ' + (sRes.msg || '설정 확인') + (dRes && dRes.ok ? ' (기존 행은 삭제됨)' : ''), 'warn');
-                }
-              }
-            } else if (!record.synced) {
-              showToast('로컬에만 저장되었습니다. 필요하면 목록에서 [재전송]을 눌러 주세요.', 'warn');
+            if (res.ok) {
+              var createdMsg = res.created ? '새 달 파일(' + (res.file || '') + ')을 만들어 ' : '';
+              showToast(createdMsg + (res.sheet || '시트') + ' ' + (res.row || '') + '행에 저장 완료!', 'success');
+            } else {
+              showToast('로컬 저장됨 · 시트 전송 실패: ' + (res.msg || '설정 확인'), 'warn');
             }
-            return;
-          }
-
-          // ===== 신규 등록 =====
-          var res = await sendToGoogleSheet(record);
-          record.synced = !!res.ok;
-          if (res.ok) {
-            record.sheetFile = res.file || record.targetFileName;
-            record.sheetName = res.sheet || '';
-            record.sheetRow = res.row || -1;
-          }
-
-          state.sales.unshift(record);
-          lsSet(STORAGE_KEYS.SALES, state.sales);
-
-          btn.disabled = false;
-          if (btnLabel) btnLabel.textContent = '다옴 모바일 월별 시트로 전송 & 저장';
-
-          document.getElementById('quote-modal').classList.add('hidden');
-          state.editingIndex = -1;
-          renderSalesTable();
-          updateKPIs();
-          updateNoticeBadge();
-          if (window.lucide) window.lucide.createIcons();
-
-          if (res.ok) {
-            var createdMsg = res.created ? '새 달 파일(' + (res.file || '') + ')을 만들어 ' : '';
-            showToast(createdMsg + (res.sheet || '시트') + ' ' + (res.row || '') + '행에 저장 완료!', 'success');
-          } else {
-            showToast('로컬 저장됨 · 시트 전송 실패: ' + (res.msg || '설정 확인'), 'warn');
+          } catch (submitErr) {
+            document.getElementById('quote-modal').classList.add('hidden');
+            showToast('저장 중 오류가 발생했습니다: ' + (submitErr && submitErr.message ? submitErr.message : '다시 시도해 주세요'), 'error');
+          } finally {
+            btn.disabled = false;
+            if (btnLabel) btnLabel.textContent = (state.editingIndex >= 0) ? '수정 내용 저장' : '다옴 모바일 월별 시트로 전송 & 저장';
           }
         });
 
