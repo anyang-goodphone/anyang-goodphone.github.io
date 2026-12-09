@@ -1683,7 +1683,7 @@ function listSales_(params) {
         STAFF_AUTH: 'goodphone_staff_auth_v1',
         SESSION: 'goodphone_admin_session_v2',
         SHEET_URL: 'goodphone_sheet_url_v1',
-        TEST_MODE: 'goodphone_sheet_test_mode_v1',
+        TEST_MODE: 'goodphone_sheet_test_mode_v2',
         SALES: 'goodphone_offline_sales_v1'
       };
 
@@ -7899,7 +7899,7 @@ function listSales_(params) {
         activeNav: 'prices',
         sales: lsGet(STORAGE_KEYS.SALES, []),
         sheetUrl: normalizeSheetUrl(lsGet(STORAGE_KEYS.SHEET_URL, '')),
-        testMode: lsGet(STORAGE_KEYS.TEST_MODE, true),
+        testMode: lsGet(STORAGE_KEYS.TEST_MODE, false),
         editingIndex: -1,
         lastSync: null,
         syncError: '',
@@ -11100,7 +11100,7 @@ function listSales_(params) {
         function openSettings() {
           if (!isOwner()) { showToast('시트 연동·설정은 사장님 계정에서만 사용할 수 있습니다.', 'warn'); return; }
           document.getElementById('input-sheet-url').value = state.sheetUrl || '';
-          document.getElementById('chk-test-mode').checked = state.testMode !== false;
+          document.getElementById('chk-test-mode').checked = !!state.testMode;
           document.getElementById('set-new-id').value = getAuth().id;
           document.getElementById('set-new-pw').value = '';
           document.getElementById('settings-modal').classList.remove('hidden');
