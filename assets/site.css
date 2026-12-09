@@ -767,7 +767,7 @@ body.tx section{ scroll-margin-top:calc(var(--head-h) + 46px); }
 /* ===== 알뜰폰(MVNO) 섹션 — 2026.12 신규 ===== */
 .mvn-hero{position:relative;overflow:hidden;border-radius:20px;padding:24px 20px;margin-bottom:18px;color:#fff;
   background:radial-gradient(620px 260px at 88% 0%,rgba(56,189,248,.28),transparent 66%),linear-gradient(140deg,#0B1633,#16244A 60%,#0E2A4D)}
-body.tx .mvn-hero h2,body.tx.vip .mvn-hero h2{font-size:1.35rem;font-weight:880;margin:.25rem 0 .4rem;color:#fff}
+body.tx .mvn-hero h2,body.tx.vip .mvn-hero h2,#mvno .mvn-hero h2{font-size:1.35rem;font-weight:880;margin:.25rem 0 .4rem;color:#ffffff !important}
 .mvn-hero p{color:#C7D3EC;font-size:.8125rem;line-height:1.65;margin:0;max-width:38rem}
 .mvn-hero-tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.85rem}
 .mvn-hero-tags span{font-size:.6875rem;font-weight:800;color:#DCE7FB;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);padding:.28rem .6rem;border-radius:999px}
