@@ -1209,7 +1209,7 @@ function resolveTargetSpreadsheet_(data, now, allowCreate) {
   // 복사본에서 판매 데이터 행만 비운다 (헤더·총액 수식 열은 그대로)
   for (var s = 0; s &lt; ALL_SHEET_NAMES.length; s++) {
     var sh = newSs.getSheetByName(ALL_SHEET_NAMES[s]);
-    if (sh) clearDataRows_(sh, SHEET_NAMES[s]);
+    if (sh) clearDataRows_(sh, ALL_SHEET_NAMES[s]);
   }
   return { ss: newSs, name: targetName, created: true };
 }
