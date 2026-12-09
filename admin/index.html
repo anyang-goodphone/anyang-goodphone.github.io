@@ -365,7 +365,7 @@
 
         <div id="settle-status" class="text-[11px] text-slate-500 px-1"></div>
 
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="bg-slate-900 text-white rounded-2xl p-4 border border-slate-900 shadow-sm">
             <div class="text-[11px] font-medium text-slate-300">총 마진 (시트 총 열 합계)</div>
             <div id="settle-total-margin" class="mt-1 text-2xl font-extrabold text-emerald-400 tabular-nums">0원</div>
@@ -374,14 +374,6 @@
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
             <div class="text-[11px] font-medium text-slate-500">판매 건수</div>
             <div id="settle-count" class="mt-1 text-2xl font-bold text-slate-900 tabular-nums">0</div>
-          </div>
-          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-            <div class="text-[11px] font-medium text-slate-500">정책 합계</div>
-            <div id="settle-policy" class="mt-1 text-xl font-bold text-blue-600 tabular-nums">0원</div>
-          </div>
-          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-            <div class="text-[11px] font-medium text-slate-500">지출 합계 (지원금·히든·스팟·유심·P/B)</div>
-            <div id="settle-cost" class="mt-1 text-xl font-bold text-rose-600 tabular-nums">0원</div>
           </div>
         </div>
 
@@ -9117,19 +9109,14 @@ function listSales_(params) {
         var tbody = document.getElementById('settle-table-body');
         var empty = document.getElementById('empty-settle-msg');
         if (!tbody) return;
-        var total = 0, policy = 0, cost = 0;
+        var total = 0;
         rows.forEach(function (r) {
           total += Number(r.total) || 0;
-          policy += Number(r.policy) || 0;
-          cost += (Number(r.hidden) || 0) + (Number(r.spot) || 0) + (Number(r.usim) || 0)
-            + (Number(r.extraSubsidy) || 0) + (Number(r.extraPlus) || 0) + (Number(r.pb) || 0) + (Number(r.cash) || 0);
         });
         document.getElementById('settle-total-margin').textContent = formatWon(total);
         document.getElementById('settle-total-margin').className = 'mt-1 text-2xl font-extrabold tabular-nums ' + (total < 0 ? 'text-rose-400' : 'text-emerald-400');
         document.getElementById('settle-total-note').textContent = meta && meta.note ? meta.note : '';
         document.getElementById('settle-count').textContent = String(rows.length);
-        document.getElementById('settle-policy').textContent = formatWon(policy);
-        document.getElementById('settle-cost').textContent = formatWon(cost);
 
         if (!rows.length) {
           tbody.innerHTML = '';
