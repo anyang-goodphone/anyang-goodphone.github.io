@@ -7750,10 +7750,12 @@ function listSales_(params) {
         if (settleTab) {
           if (role === 'staff') {
             settleTab.classList.add('hidden');
+            settleTab.style.display = 'none';
             if (state.activeNav === 'settle') switchView('prices');
           } else {
             settleTab.classList.remove('hidden');
             settleTab.classList.add('inline-flex');
+            settleTab.style.display = '';
           }
         }
         var revenueHost = document.getElementById('owner-revenue');
@@ -7764,10 +7766,11 @@ function listSales_(params) {
         var settingsBtn = document.getElementById('btn-open-settings');
         var statusBtn = document.getElementById('btn-sheet-status');
         if (role === 'staff') {
-          if (settingsBtn) settingsBtn.classList.add('hidden');
-          if (statusBtn) statusBtn.classList.add('hidden');
+          if (settingsBtn) { settingsBtn.classList.add('hidden'); settingsBtn.style.display = 'none'; }
+          if (statusBtn) statusBtn.style.display = 'none';
         } else {
-          if (settingsBtn) settingsBtn.classList.remove('hidden');
+          if (settingsBtn) { settingsBtn.classList.remove('hidden'); settingsBtn.style.display = ''; }
+          if (statusBtn) statusBtn.style.display = '';
         }
       }
 
