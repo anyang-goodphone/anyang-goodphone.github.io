@@ -173,11 +173,50 @@
           </div>
         </div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <div class="text-xs font-medium text-slate-500">누적 판매 할부원금</div>
-          <div class="mt-1 flex items-baseline gap-1">
-            <span id="kpi-total-amount" class="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">0원</span>
-          </div>
+          <div class="text-xs font-medium text-slate-500">통신사별 개통 실적</div>
+          <div id="kpi-carrier-counts" class="mt-1.5 flex flex-wrap gap-1 text-[11px] font-bold"></div>
+          <div class="text-[10px] text-slate-400 mt-1">전체 <span id="kpi-carrier-total" class="tabular-nums font-semibold text-slate-600">0</span>건 (저장된 판매 기준)</div>
         </div>
+      </section>
+
+      <!-- OWNER ONLY: CARRIER REVENUE SETTLEMENT -->
+      <section id="owner-revenue" class="hidden bg-white rounded-2xl border border-amber-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-amber-100 bg-amber-50/60 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+              <i data-lucide="trending-up" class="w-4 h-4 text-amber-600"></i>
+              <span>통신사별 매출 정산</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">사장님 전용</span>
+            </h2>
+            <p id="revenue-source" class="text-[11px] text-slate-500 mt-0.5"></p>
+          </div>
+          <button id="btn-refresh-revenue" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-amber-200 hover:bg-amber-50 text-amber-800 text-[11px] font-semibold">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>새로고침</span>
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-[11px]">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
+                <th class="py-2.5 px-4">통신사</th>
+                <th class="py-2.5 px-4">건수</th>
+                <th class="py-2.5 px-4">총 매출</th>
+                <th class="py-2.5 px-4">누적 페이백</th>
+                <th class="py-2.5 px-4">부가세</th>
+                <th class="py-2.5 px-4">실 매출</th>
+              </tr>
+            </thead>
+            <tbody id="revenue-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <p class="px-4 py-2.5 text-[10px] text-slate-500 bg-slate-50/70 leading-relaxed">
+          계산 기준 · <strong>총 매출</strong> = 정책 + 부가 리베이트 + 카드(제휴카드 수수료) /
+          <strong>부가세</strong> = 총 매출 ÷ 11 (매출에 포함된 10% 부가세를 빼둘 금액) /
+          <strong>실 매출</strong> = 총 매출 − 부가세 − 페이백(P/B).
+          시트를 불러오면 시트 값 기준, 아니면 오프라인 판매기록 기준 추정입니다.
+        </p>
       </section>
 
       <!-- VIEW 1: PRICE TABLE & CALCULATOR -->
@@ -7578,6 +7617,8 @@ function listSales_(params) {
         editingIndex: -1,
         lastSync: null,
         syncError: '',
+        settleRows: null,
+        settleMonth: '',
         noticeFilter: 'all',
         preview: null,
         modal: {
@@ -7715,6 +7756,11 @@ function listSales_(params) {
             settleTab.classList.add('inline-flex');
           }
         }
+        var revenueHost = document.getElementById('owner-revenue');
+        if (revenueHost) {
+          if (role === 'staff') revenueHost.classList.add('hidden');
+          else { revenueHost.classList.remove('hidden'); renderRevenue(); }
+        }
         var settingsBtn = document.getElementById('btn-open-settings');
         var statusBtn = document.getElementById('btn-sheet-status');
         if (role === 'staff') {
@@ -7823,16 +7869,102 @@ function listSales_(params) {
         if (name === 'settle') loadSettlement();
       }
 
+      var RVC_CARRIERS = ['SKT', 'KT', 'LG U+'];
+      var SHEET_TO_CARRIER = { 'PS&M': 'SKT', '뉴스타': 'KT', '여담': 'LG U+' };
+
       function updateKPIs() {
         var total = state.sales.length;
         var synced = state.sales.filter(function (s) { return s.synced; }).length;
-        var totalAmount = state.sales.reduce(function (acc, s) { return acc + (Number(s.finalPrice) || 0); }, 0);
-
-        updateNoticeBadge();
+        var counts = { SKT: 0, KT: 0, 'LG U+': 0 };
+        state.sales.forEach(function (s) {
+          var c = (s.carrier === 'LG') ? 'LG U+' : (s.carrier || '');
+          if (counts[c] === undefined) counts[c] = 0;
+          counts[c]++;
+        });
+        var countsEl = document.getElementById('kpi-carrier-counts');
+        if (countsEl) {
+          countsEl.innerHTML = RVC_CARRIERS.map(function (c) {
+            var color = c === 'SKT' ? 'bg-rose-50 text-rose-700' : (c === 'KT' ? 'bg-sky-50 text-sky-700' : 'bg-fuchsia-50 text-fuchsia-700');
+            return '<span class="px-2 py-0.5 rounded-md ' + color + ' tabular-nums">' + c + ' ' + (counts[c] || 0) + '건</span>';
+          }).join('');
+        }
+        var totalEl = document.getElementById('kpi-carrier-total');
+        if (totalEl) totalEl.textContent = String(total);
         document.getElementById('sales-count-badge').textContent = String(total);
         document.getElementById('kpi-total-sales').textContent = String(total);
         document.getElementById('kpi-synced-sales').textContent = String(synced);
-        document.getElementById('kpi-total-amount').textContent = formatWon(totalAmount);
+        updateNoticeBadge();
+        renderRevenue();
+      }
+
+      function blankRevenue() { return { count: 0, sales: 0, payback: 0, vat: 0, net: 0 }; }
+
+      function computeRevenue(rows) {
+        var agg = { SKT: blankRevenue(), KT: blankRevenue(), 'LG U+': blankRevenue(), '전체': blankRevenue() };
+        rows.forEach(function (r) {
+          var c = r.carrier || SHEET_TO_CARRIER[r.sheet] || '';
+          if (!agg[c]) agg[c] = blankRevenue();
+          var sales = (Number(r.policy) || 0) + (Number(r.addon1) || 0) + (Number(r.addon2) || 0)
+            + (Number(r.addon3) || 0) + (Number(r.card) || 0);
+          var payback = Number(r.pb) || 0;
+          [agg[c], agg['전체']].forEach(function (a) {
+            a.count++;
+            a.sales += sales;
+            a.payback += payback;
+          });
+        });
+        Object.keys(agg).forEach(function (k) {
+          agg[k].vat = Math.round(agg[k].sales / 11);
+          agg[k].net = agg[k].sales - agg[k].vat - agg[k].payback;
+        });
+        return agg;
+      }
+
+      function revenueSourceRows() {
+        if (state.settleRows && state.settleRows.length) {
+          return { rows: state.settleRows, source: 'sheet', month: state.settleMonth || '' };
+        }
+        var month = todayStr().slice(0, 7);
+        var rows = localSettlementRows(month).map(function (r, i) {
+          var s = state.sales.filter(function (x) { return String(x.soldAt || '').slice(0, 7) === month; })[i];
+          r.carrier = s ? (s.carrier === 'LG' ? 'LG U+' : s.carrier) : '';
+          r.card = 0;
+          return r;
+        });
+        return { rows: rows, source: 'local', month: month };
+      }
+
+      function renderRevenue() {
+        var host = document.getElementById('owner-revenue');
+        if (!host) return;
+        if (!isOwner()) { host.classList.add('hidden'); return; }
+        host.classList.remove('hidden');
+
+        var src = revenueSourceRows();
+        var agg = computeRevenue(src.rows);
+        var srcEl = document.getElementById('revenue-source');
+        if (srcEl) {
+          srcEl.textContent = src.month + ' 기준 · ' + (src.source === 'sheet'
+            ? '구글 시트에서 불러온 값'
+            : '오프라인 판매기록 기준 추정 (시트 연동 후 [시트에서 불러오기]를 누르면 정확한 값)');
+        }
+        var tbody = document.getElementById('revenue-table-body');
+        if (!tbody) return;
+        var order = ['SKT', 'KT', 'LG U+', '전체'];
+        tbody.innerHTML = order.map(function (c) {
+          var a = agg[c];
+          var isTotal = c === '전체';
+          var cls = isTotal ? 'bg-slate-50 font-bold' : '';
+          var nameCls = isTotal ? 'text-slate-900' : 'text-slate-700';
+          return '<tr class="' + cls + '">'
+            + '<td class="py-2.5 px-4 ' + nameCls + ' font-semibold">' + c + '</td>'
+            + '<td class="py-2.5 px-4 tabular-nums text-slate-600">' + a.count + '건</td>'
+            + '<td class="py-2.5 px-4 tabular-nums text-slate-800">' + formatWon(a.sales) + '</td>'
+            + '<td class="py-2.5 px-4 tabular-nums text-amber-700">' + formatWon(a.payback) + '</td>'
+            + '<td class="py-2.5 px-4 tabular-nums text-rose-600">' + formatWon(a.vat) + '</td>'
+            + '<td class="py-2.5 px-4 tabular-nums ' + (a.net < 0 ? 'text-rose-600' : 'text-emerald-700') + ' font-bold">' + formatWon(a.net) + '</td>'
+            + '</tr>';
+        }).join('');
       }
 
       // ===== 공식 홈페이지 시세표 실시간 자동 연동 =====
@@ -9060,7 +9192,10 @@ function listSales_(params) {
               .forEach(function (k) { o[k] = unitToWon(o[k]); });
             return o;
           });
+          state.settleRows = rows;
+          state.settleMonth = json.month || month;
           renderSettlement(rows, { note: json.file || '' });
+          renderRevenue();
           statusEl.textContent = json.month + ' · ' + (json.file || '') + ' · ' + rows.length + '건 (시트 총 열의 계산값 기준)';
           if (jsonBtn) jsonBtn.classList.remove('hidden');
         } catch (err) {
@@ -9070,6 +9205,18 @@ function listSales_(params) {
         } finally {
           btn.disabled = false;
         }
+      }
+
+      function bindRevenueEvents() {
+        var btn = document.getElementById('btn-refresh-revenue');
+        if (btn) btn.addEventListener('click', function () {
+          if (state.sheetUrl && state.sheetUrl.indexOf('https://') === 0) {
+            loadSettlement().then(renderRevenue);
+          } else {
+            renderRevenue();
+            showToast('오프라인 판매기록 기준으로 다시 계산했습니다. (시트 연동 시 시트 값 사용)', 'warn');
+          }
+        });
       }
 
       function bindSettleEvents() {
@@ -9698,6 +9845,7 @@ function listSales_(params) {
         document.getElementById('chk-plan-change-guide').addEventListener('change', syncGuidePreviews);
         bindNoticeEvents();
         bindSettleEvents();
+        bindRevenueEvents();
 
         // Editable extra subsidy input & quick buttons (원 단위)
         document.getElementById('input-extra-subsidy').addEventListener('input', function (e) {
