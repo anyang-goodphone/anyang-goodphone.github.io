@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <!-- 디자인 시스템 (2026.12 리뉴얼) -->
-  <link rel="stylesheet" href="assets/site.css?v=20261209f" />
+  <link rel="stylesheet" href="assets/site.css?v=20261209g" />
   <style>
     html { scroll-behavior: smooth; }
     /* 커스텀 체크박스 스타일 */
@@ -5032,6 +5032,11 @@ const PRICE_DB = {
     return '<div class="mvn-row"><i>' + label + '</i><b>' + esc(value) + '</b></div>';
   }
 
+  var CTA_HTML =
+    '<a href="https://open.kakao.com/o/sYeCrVYi" target="_blank" rel="noopener noreferrer" class="mvn-btn kakao"><svg class="icon"><use href="#i-chat"></use></svg> 카톡 상담</a>' +
+    '<a href="https://talk.naver.com/W43KXF3" target="_blank" rel="noopener noreferrer" class="mvn-btn talk">네이버톡</a>' +
+    '<a href="https://pcmap.place.naver.com/place/2092559756/booking?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202611171051&locale=ko&svcName=map_pcv5&entry=bmp" target="_blank" rel="noopener noreferrer" class="mvn-btn visit"><svg class="icon"><use href="#i-calendar"></use></svg> 방문 상담 신청</a>';
+
   /* ---------- 후불 유심 요금제 ---------- */
   function renderCarrierChips() {
     var html = "";
@@ -5057,7 +5062,7 @@ const PRICE_DB = {
     q("#mvn-net-chips").innerHTML = html;
   }
 
-  function planCard(p, c) {
+  function planCard(p, c, idx) {
     var rows = "";
     rows += row("통화", p.v);
     rows += row("문자", p.s);
@@ -5070,12 +5075,14 @@ const PRICE_DB = {
     if (p.list && Number(p.list) > Number(p.fee)) {
       promo = '<s title="기존 기본료">' + won(p.list) + '원</s>';
     }
-    return '<article class="mvn-card">' +
+    return '<article class="mvn-card" role="button" tabindex="0" data-mvn-plan data-c="' + c.id + '" data-i="' + idx + '"' +
+      ' aria-label="' + esc(p.n) + ' 상세 안내 보기">' +
       '<div class="mvn-card-top"><div class="mvn-name">' + esc(p.n) + '</div>' +
       '<span class="mvn-badge ' + (p.net === "5G" ? "g5" : "lte") + '">' + p.net + '</span></div>' +
       '<div class="mvn-fee"><b>' + won(p.fee) + '원</b><span>/월</span>' + promo + '</div>' +
       '<div class="mvn-rows">' + rows + '</div>' +
       '<div class="mvn-total"><span>총 제공 데이터</span><b>' + esc(totalOf(p)) + '</b></div>' +
+      '<div class="mvn-more">상세 조건 보기 ›</div>' +
       '</article>';
   }
 
@@ -5084,10 +5091,15 @@ const PRICE_DB = {
     renderCarrierChips();
     renderNetChips();
 
-    var list = visiblePlans(c).filter(function (p) { return state.net === "all" || p.net === state.net; });
+    var list = [];
+    c.plans.forEach(function (p, i) {
+      if (p.visible === false) return;
+      if (state.net !== "all" && p.net !== state.net) return;
+      list.push({ p: p, i: i });
+    });
     list.sort(function (a, b) {
-      if (Number(a.fee) !== Number(b.fee)) return Number(a.fee) - Number(b.fee);
-      return String(a.n).localeCompare(String(b.n), "ko");
+      if (Number(a.p.fee) !== Number(b.p.fee)) return Number(a.p.fee) - Number(b.p.fee);
+      return String(a.p.n).localeCompare(String(b.p.n), "ko");
     });
 
     var grid = q("#mvn-plan-grid");
@@ -5096,23 +5108,63 @@ const PRICE_DB = {
       q("#mvn-summary").innerHTML = '<div><b>' + esc(c.name) + '</b> · 0개 요금제</div>';
     } else {
       var html = "";
-      for (var i = 0; i < list.length; i++) html += planCard(list[i], c);
+      for (var i = 0; i < list.length; i++) html += planCard(list[i].p, c, list[i].i);
       grid.innerHTML = html;
-      var min = Number(list[0].fee);
-      var max = Number(list[list.length - 1].fee);
+      var min = Number(list[0].p.fee);
+      var max = Number(list[list.length - 1].p.fee);
       q("#mvn-summary").innerHTML = '<div><b>' + esc(c.name) + '</b> · ' + list.length +
         '개 요금제 · <b>' + won(min) + '원 ~ ' + won(max) + '원</b></div>' +
         '<span class="sort">월 청구금액 낮은 순</span>';
     }
 
-    var notice = '<b>' + esc(c.name) + '</b> <i>|</i>' + c.notices.map(esc).join(' <i>·</i> ');
-    q("#mvn-notice").innerHTML = notice;
+    q("#mvn-notice").innerHTML = '<b>' + esc(c.name) + '</b> <i>|</i>' + c.notices.map(esc).join(' <i>·</i> ');
 
     var foot = "※ 월 요금은 부가세 포함 금액이며, 유심비·가입비는 별도입니다. 표시된 총 제공 데이터는 기본 제공량 + 결합 추가 + 24개월 프로모션을 합산한 값이고, QoS 속도는 기본 데이터 소진 후 제공되는 속도입니다.";
     if (c.id === "hello") {
       foot = "※ 월 요금은 프로모션 할인을 적용한 월 청구금액이며, 취소선 금액은 기존 기본료입니다. " + foot.replace("※ ", "");
     }
     q("#mvn-plan-foot").textContent = foot;
+  }
+
+  /* ---------- 요금제 상세 모달 ---------- */
+  function openPlanModal(cid, idx) {
+    var c = byId(cid);
+    var p = c.plans[idx];
+    if (!p) return;
+    var rows = "";
+    rows += row("통신사", c.name);
+    rows += row("네트워크", p.net);
+    rows += row("월 요금", won(p.fee) + "원" + (p.list && Number(p.list) > Number(p.fee) ? " (기본료 " + won(p.list) + "원 · 프로모션 할인)" : ""));
+    rows += row("통화", p.v);
+    rows += row("문자", p.s);
+    rows += row("기본 데이터", baseText(p));
+    if (p.c) rows += row("결합 추가", "+" + gb(p.c) + " (" + c.combLabel + ")");
+    if (p.p) rows += row("프로모션 추가", "+" + gb(p.p) + " (24개월)");
+    if (p.q) rows += row("QoS", qosText(p.q));
+
+    var html = '<div class="mvn-md-head">' +
+      '<div class="mvn-md-badges"><span class="mvn-badge car">' + esc(c.name) + '</span>' +
+      '<span class="mvn-badge ' + (p.net === "5G" ? "g5" : "lte") + '">' + p.net + '</span></div>' +
+      '<h3>' + esc(p.n) + '</h3>' +
+      '<div class="mvn-md-fee"><b>' + won(p.fee) + '원</b><span>/월</span></div>' +
+      '</div>' +
+      '<div class="mvn-md-rows">' + rows + '</div>' +
+      '<div class="mvn-md-total"><span>총 제공 데이터</span><b>' + esc(totalOf(p)) + '</b></div>' +
+      '<div class="mvn-md-notice"><b>' + esc(c.name) + ' 가입 안내</b><br>' + c.notices.map(esc).join(" · ") + '</div>' +
+      '<div class="mvn-md-cta">' + CTA_HTML + '</div>';
+    q("#mvn-modal-body").innerHTML = html;
+    var modal = q("#mvn-plan-modal");
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closePlanModal() {
+    var modal = q("#mvn-plan-modal");
+    if (!modal) return;
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
   }
 
   /* ---------- 알뜰폰 단말기 ---------- */
@@ -5152,11 +5204,7 @@ const PRICE_DB = {
         '<thead><tr><th>요금제</th><th>월 요금</th><th>제공량</th><th style="text-align:right">할부원금</th></tr></thead>' +
         '<tbody>' + rows + '</tbody>' +
       '</table></div>' +
-      '<div class="mvn-dev-cta">' +
-        '<a href="https://open.kakao.com/o/sYeCrVYi" target="_blank" rel="noopener noreferrer" class="mvn-btn kakao"><svg class="icon"><use href="#i-chat"></use></svg> 카톡 상담</a>' +
-        '<a href="https://talk.naver.com/W43KXF3" target="_blank" rel="noopener noreferrer" class="mvn-btn talk">네이버톡</a>' +
-        '<a href="https://pcmap.place.naver.com/place/2092559756/booking?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202611171051&locale=ko&svcName=map_pcv5&entry=bmp" target="_blank" rel="noopener noreferrer" class="mvn-btn visit"><svg class="icon"><use href="#i-calendar"></use></svg> 상담 신청</a>' +
-      '</div>' +
+      '<div class="mvn-dev-cta">' + CTA_HTML + '</div>' +
     '</div>';
   }
 
@@ -5183,8 +5231,13 @@ const PRICE_DB = {
 
   root.addEventListener("click", function (e) {
     var t = e.target;
-    var node = t && t.closest ? t.closest("[data-mvn-tab],[data-mvn-carrier],[data-mvn-net],[data-mvn-mode]") : null;
+    if (t && t.closest && t.closest("[data-mvn-close]")) { closePlanModal(); return; }
+    var node = t && t.closest ? t.closest("[data-mvn-tab],[data-mvn-carrier],[data-mvn-net],[data-mvn-mode],[data-mvn-plan]") : null;
     if (!node) return;
+    if (node.hasAttribute("data-mvn-plan")) {
+      openPlanModal(node.getAttribute("data-c"), Number(node.getAttribute("data-i")));
+      return;
+    }
     if (node.hasAttribute("data-mvn-tab")) {
       setTab(node.getAttribute("data-mvn-tab"));
       return;
@@ -5205,6 +5258,25 @@ const PRICE_DB = {
       renderDevices();
     }
   });
+
+  root.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    var node = e.target && e.target.closest ? e.target.closest("[data-mvn-plan]") : null;
+    if (!node) return;
+    e.preventDefault();
+    openPlanModal(node.getAttribute("data-c"), Number(node.getAttribute("data-i")));
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closePlanModal();
+  });
+
+  var modalEl = root.querySelector("#mvn-plan-modal");
+  if (modalEl) {
+    modalEl.addEventListener("click", function (e) {
+      if (e.target === modalEl) closePlanModal();
+    });
+  }
 
   renderPlans();
   renderDevices();
