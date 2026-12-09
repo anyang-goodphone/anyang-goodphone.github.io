@@ -1562,7 +1562,7 @@ const PRICE_DB = {
           ? "background:#F4F6FA;color:#64748B;border:1px dashed #CBD5E1"
           : (c === "SKT" ? "background:#FFF1F3;color:#B3243B;border:1px solid #FBD8DE"
             : (c === "LG" ? "background:#FFF0F8;color:#B01E6B;border:1px solid #FAD6E9" : "background:#F1F4FA;color:#26324C;border:1px solid #E1E7F3"));
-        const wonVal = dbPriceWon(item, c, pid, useKind, type);
+        const wonVal = dbPrice(item, c, pid, useKind, type);
         const canSelect = isMobileCard && wonVal !== null && item.originalIndex !== undefined;
         const selKey = item.originalIndex !== undefined ? `${item.originalIndex}` : "";
         const curSel = canSelect ? selectedCardChips[selKey] : null;
