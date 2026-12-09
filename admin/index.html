@@ -9145,7 +9145,7 @@ function listSales_(params) {
             ['히든', Number(r.hidden) || 0],
             ['스팟', Number(r.spot) || 0],
             ['유심', Number(r.usim) || 0],
-            ['추가지원', Number(r.extraSubsidy) || 0],
+            ['추가지원', -Math.abs(Number(r.extraSubsidy) || 0)],
             ['추가+', Number(r.extraPlus) || 0]
           ];
           var extraSettleSum = extraParts.reduce(function (acc, p) { return acc + p[1]; }, 0);
