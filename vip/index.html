@@ -5021,15 +5021,12 @@ const PRICE_DB = {
       }
     }
     function acceptVipGate() {
-      try { localStorage.setItem("vip_gate_ack_v1", "1"); } catch (e) {}
       var modal = document.getElementById("vip-gate-modal");
       if (modal) { modal.classList.add("hidden"); modal.classList.remove("flex"); }
       document.body.style.overflow = "";
     }
     (function initVipGate() {
-      var ack = false;
-      try { ack = localStorage.getItem("vip_gate_ack_v1") === "1"; } catch (e) {}
-      if (ack) return;
+      // 매 접속(페이지 로드)마다 유출 금지 안내를 다시 표시합니다. (localStorage 기억 사용 안 함)
       var modal = document.getElementById("vip-gate-modal");
       if (modal) {
         modal.classList.remove("hidden");
