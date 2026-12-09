@@ -397,13 +397,7 @@
                   <th class="py-2.5 px-3">기종</th>
                   <th class="py-2.5 px-3">유형</th>
                   <th class="py-2.5 px-3">정책</th>
-                  <th class="py-2.5 px-3">부가</th>
-                  <th class="py-2.5 px-3">카드</th>
-                  <th class="py-2.5 px-3">히든</th>
-                  <th class="py-2.5 px-3">스팟</th>
-                  <th class="py-2.5 px-3">유심</th>
-                  <th class="py-2.5 px-3">추가지원</th>
-                  <th class="py-2.5 px-3">추가+</th>
+                  <th class="py-2.5 px-3">추가 정산</th>
                   <th class="py-2.5 px-3">P/B</th>
                   <th class="py-2.5 px-3">현금</th>
                   <th class="py-2.5 px-3">총 마진</th>
@@ -9145,6 +9139,18 @@ function listSales_(params) {
         empty.classList.add('hidden');
         tbody.innerHTML = rows.map(function (r) {
           var addonSum = (Number(r.addon1) || 0) + (Number(r.addon2) || 0) + (Number(r.addon3) || 0);
+          var extraParts = [
+            ['부가', addonSum],
+            ['카드', Number(r.card) || 0],
+            ['히든', Number(r.hidden) || 0],
+            ['스팟', Number(r.spot) || 0],
+            ['유심', Number(r.usim) || 0],
+            ['추가지원', Number(r.extraSubsidy) || 0],
+            ['추가+', Number(r.extraPlus) || 0]
+          ];
+          var extraSettleSum = extraParts.reduce(function (acc, p) { return acc + p[1]; }, 0);
+          var extraTip = extraParts.filter(function (p) { return p[1] !== 0; })
+            .map(function (p) { return p[0] + ' ' + formatWon(p[1]); }).join(' · ');
           var totalCls = (Number(r.total) || 0) < 0 ? 'text-rose-600' : 'text-emerald-700';
           return '<tr class="hover:bg-slate-50">'
             + '<td class="py-2 px-3 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">' + escapeHtml(r.sheet || '') + (r.row ? ' ' + r.row : '') + '</span></td>'
@@ -9154,13 +9160,7 @@ function listSales_(params) {
             + '<td class="py-2 px-3 whitespace-nowrap">' + escapeHtml(r.model || '') + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap">' + escapeHtml(r.joinType || '') + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap">' + settleWonCell(r.policy) + '</td>'
-            + '<td class="py-2 px-3 whitespace-nowrap">' + settleWonCell(addonSum) + '</td>'
-            + '<td class="py-2 px-3 whitespace-nowrap">' + settleWonCell(r.card) + '</td>'
-            + '<td class="py-2 px-3 whitespace-nowrap">' + settleWonCell(r.hidden) + '</td>'
-            + '<td class="py-2 px-3 whitespace-nowrap">' + settleWonCell(r.spot) + '</td>'
-            + '<td class="py-2 px-3 whitespace-nowrap">' + settleWonCell(r.usim) + '</td>'
-            + '<td class="py-2 px-3 whitespace-nowrap">' + settleWonCell(r.extraSubsidy) + '</td>'
-            + '<td class="py-2 px-3 whitespace-nowrap">' + settleWonCell(r.extraPlus) + '</td>'
+            + '<td class="py-2 px-3 whitespace-nowrap" title="' + escapeHtml(extraTip || '세부 내역 없음') + '">' + settleWonCell(extraSettleSum) + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap">' + settleWonCell(r.pb) + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap">' + settleWonCell(r.cash) + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap font-bold tabular-nums ' + totalCls + '">' + formatWon(r.total) + '</td>'
