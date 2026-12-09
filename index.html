@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <!-- 디자인 시스템 (2026.12 리뉴얼) -->
-  <link rel="stylesheet" href="assets/site.css?v=20261208j" />
+  <link rel="stylesheet" href="assets/site.css?v=20261209a" />
   <style>
     html { scroll-behavior: smooth; }
     /* 커스텀 체크박스 스타일 */
@@ -126,6 +126,7 @@
       <nav class="main-nav" aria-label="주요 메뉴">
         <a href="#price" data-tab="price" onclick="switchTab(event, 'price')" class="tab-nav-btn border-b-2 border-blue-600 text-blue-600 font-extrabold transition">스마트폰</a>
         <a href="#internet" data-tab="internet" onclick="switchTab(event, 'internet')" class="tab-nav-btn border-b-2 border-transparent transition">인터넷·TV</a>
+        <a href="#mvno" data-tab="mvno" onclick="switchTab(event, 'mvno')" class="tab-nav-btn border-b-2 border-transparent transition">알뜰폰</a>
         <a href="#tips" data-tab="tips" onclick="switchTab(event, 'tips')" class="tab-nav-btn border-b-2 border-transparent transition">휴대폰 꿀팁</a>
         <a href="#guide" data-tab="guide" onclick="switchTab(event, 'guide')" class="tab-nav-btn border-b-2 border-transparent transition">개통·오시는 길</a>
       </nav>
@@ -142,6 +143,7 @@
     <div class="mobile-nav">
       <a href="#price" data-tab="price" onclick="switchTab(event, 'price')" class="tab-nav-btn border-b-2 border-blue-600 text-blue-600 font-extrabold">스마트폰</a>
       <a href="#internet" data-tab="internet" onclick="switchTab(event, 'internet')" class="tab-nav-btn border-b-2 border-transparent">인터넷·TV</a>
+      <a href="#mvno" data-tab="mvno" onclick="switchTab(event, 'mvno')" class="tab-nav-btn border-b-2 border-transparent">알뜰폰</a>
       <a href="#tips" data-tab="tips" onclick="switchTab(event, 'tips')" class="tab-nav-btn border-b-2 border-transparent">휴대폰 꿀팁</a>
       <a href="#guide" data-tab="guide" onclick="switchTab(event, 'guide')" class="tab-nav-btn border-b-2 border-transparent">개통·오시는 길</a>
     </div>
@@ -930,6 +932,410 @@
     </div><!-- /wrap -->
   </section>
 
+  <!-- ===================== 알뜰폰 (MVNO) ===================== -->
+  <section id="mvno" data-tab-panel="mvno" class="hidden sec sec--paper">
+    <div class="wrap">
+      <div class="mvn-hero">
+        <span class="kicker" style="color:#FFD863">MVNO · 알뜰폰</span>
+        <h2>알뜰폰 요금제 · 단말기</h2>
+        <p>KT 엠모바일 · LG 헬로모바일 · U+ 유모바일 · SK 세븐모바일 후불 유심 요금제와 알뜰폰 단말기를 매장에서 바로 개통해 드립니다. 쓰시던 기기에 유심만 바꿔 끼우는 방법도 안내해 드립니다.</p>
+        <div class="mvn-hero-tags">
+          <span>후불 유심 4사</span><span>알뜰폰 단말 3종</span><span>선불 요금제</span><span>eSIM 개통</span><span>번호이동·신규·기변</span>
+        </div>
+        <div class="mvn-hero-cta">
+          <a href="https://open.kakao.com/o/sYeCrVYi" target="_blank" rel="noopener noreferrer" class="mvn-btn kakao">
+            <svg class="icon"><use href="#i-chat"></use></svg> 카톡 상담
+          </a>
+          <a href="https://talk.naver.com/W43KXF3" target="_blank" rel="noopener noreferrer" class="mvn-btn talk">네이버톡</a>
+          <a href="tel:0507-1355-8088" class="mvn-btn line">
+            <svg class="icon"><use href="#i-call"></use></svg> 0507-1355-8088
+          </a>
+        </div>
+      </div>
+
+      <div class="mvn-tabs" role="tablist" aria-label="알뜰폰 메뉴">
+        <button type="button" class="mvn-tab is-active" data-mvn-tab="postpaid" role="tab" aria-selected="true">후불 유심 요금제</button>
+        <button type="button" class="mvn-tab" data-mvn-tab="device" role="tab" aria-selected="false">알뜰폰 단말기</button>
+        <button type="button" class="mvn-tab" data-mvn-tab="prepaid" role="tab" aria-selected="false">선불 요금제</button>
+      </div>
+
+      <!-- 1) 후불 유심 요금제 -->
+      <div class="mvn-panel" data-mvn-panel="postpaid">
+        <div class="mvn-box mvn-filter">
+          <div>
+            <div class="mvn-label">통신사</div>
+            <div class="mvn-chips" id="mvn-carrier-chips"></div>
+          </div>
+          <div>
+            <div class="mvn-label">네트워크</div>
+            <div class="mvn-chips" id="mvn-net-chips"></div>
+          </div>
+        </div>
+        <div class="mvn-notice" id="mvn-notice"></div>
+        <div class="mvn-summary" id="mvn-summary"></div>
+        <div class="mvn-grid" id="mvn-plan-grid"></div>
+        <p class="mvn-foot" id="mvn-plan-foot"></p>
+        <div class="mvn-dev-cta" style="margin-top:14px">
+          <a href="https://open.kakao.com/o/sYeCrVYi" target="_blank" rel="noopener noreferrer" class="mvn-btn kakao">
+            <svg class="icon"><use href="#i-chat"></use></svg> 이 요금제 카톡 상담
+          </a>
+          <a href="https://talk.naver.com/W43KXF3" target="_blank" rel="noopener noreferrer" class="mvn-btn talk">네이버톡</a>
+          <a href="https://pcmap.place.naver.com/place/2092559756/booking?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202611171051&locale=ko&svcName=map_pcv5&entry=bmp" target="_blank" rel="noopener noreferrer" class="mvn-btn visit">
+            <svg class="icon"><use href="#i-calendar"></use></svg> 방문 상담 예약
+          </a>
+        </div>
+      </div>
+
+      <!-- 2) 알뜰폰 단말기 -->
+      <div class="mvn-panel hidden" data-mvn-panel="device">
+        <div class="mvn-notice">
+          <b>KT 엠모바일 단말 3종</b> · 표시 금액은 <b>단말 할부원금</b> 기준입니다. 요금제에 따라 번호이동·신규·기변 할부원금이 달라지며, <b>0원</b>은 할부원금이 없는 조건입니다.
+        </div>
+        <div id="mvn-device-list"></div>
+        <p class="mvn-foot">※ 단말 할부는 24개월 기준이며, 유심비(6,600원 / NFC 8,800원)와 가입비는 별도입니다. 재고·정책에 따라 금액이 달라질 수 있으니 방문 전 상담을 권해드립니다.</p>
+      </div>
+
+      <!-- 3) 선불 요금제 -->
+      <div class="mvn-panel hidden" data-mvn-panel="prepaid">
+        <div class="mvn-callout" role="note">
+          <svg class="icon" style="width:16px;height:16px;flex:0 0 auto;margin-top:1px"><use href="#i-shield"></use></svg>
+          <span>※ 모든 할인 금액은 <b>최초 개통 시에만</b> 적용되며, 이후 <b>재충전 시에는 기존 정액요금</b>으로 결제됩니다.</span>
+        </div>
+        <div class="mvn-pre-grid">
+          <div class="mvn-pre wide">
+            <div class="mvn-pre-top">
+              <span class="mvn-badge car">SK · KT · LG</span>
+              <span class="mvn-pre-name">종량 요금제 첫 가입 행사</span>
+            </div>
+            <h3>2만 원 충전 결제 → 3만 원 충전 제공</h3>
+            <div class="mvn-deal">첫 가입 시 <b>2만 원 결제</b>로 <b>3만 원 충전</b>을 드립니다 · SK 라이트 / KT 베이직 / LG 표준</div>
+            <p class="mvn-pre-desc">통화·문자·데이터를 사용한 만큼만 차감되는 종량 요금제입니다. 남은 잔액은 다음 달로 이어집니다.</p>
+            <ul>
+              <li>문자 기본제공 2,200원 (건당 SMS 22원 / LMS 33원 / MMS 110원)</li>
+              <li>음성 초당 1.98원</li>
+              <li>데이터 MB당 22.53원</li>
+              <li>모든 금액 부가세 포함</li>
+            </ul>
+            <div class="mvn-pre-cta">
+              <a href="https://open.kakao.com/o/sYeCrVYi" target="_blank" rel="noopener noreferrer" class="mvn-btn kakao"><svg class="icon"><use href="#i-chat"></use></svg> 카톡 상담</a>
+              <a href="https://talk.naver.com/W43KXF3" target="_blank" rel="noopener noreferrer" class="mvn-btn talk">네이버톡</a>
+              <a href="https://pcmap.place.naver.com/place/2092559756/booking?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202611171051&locale=ko&svcName=map_pcv5&entry=bmp" target="_blank" rel="noopener noreferrer" class="mvn-btn visit"><svg class="icon"><use href="#i-calendar"></use></svg> 방문 상담</a>
+            </div>
+          </div>
+
+          <div class="mvn-pre">
+            <div class="mvn-pre-top"><span class="mvn-badge car">SK</span><span class="mvn-pre-name">band 안심 300</span></div>
+            <div class="mvn-fee"><b>36,000원</b><span>/월 정가</span></div>
+            <div class="mvn-deal"><b>5만 원 결제 시 2개월 충전</b></div>
+            <div class="mvn-rows">
+              <div class="mvn-row"><i>통화</i><b>기본제공</b></div>
+              <div class="mvn-row"><i>문자</i><b>기본제공</b></div>
+              <div class="mvn-row"><i>데이터</i><b>300MB + 3Mbps 무제한</b></div>
+              <div class="mvn-row"><i>부가통화</i><b>50분</b></div>
+            </div>
+            <div class="mvn-pre-cta">
+              <a href="https://open.kakao.com/o/sYeCrVYi" target="_blank" rel="noopener noreferrer" class="mvn-btn kakao">카톡 상담</a>
+              <a href="https://talk.naver.com/W43KXF3" target="_blank" rel="noopener noreferrer" class="mvn-btn talk">네이버톡</a>
+              <a href="https://pcmap.place.naver.com/place/2092559756/booking?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202611171051&locale=ko&svcName=map_pcv5&entry=bmp" target="_blank" rel="noopener noreferrer" class="mvn-btn visit">방문 상담</a>
+            </div>
+          </div>
+
+          <div class="mvn-pre">
+            <div class="mvn-pre-top"><span class="mvn-badge car">KT</span><span class="mvn-pre-name">안심데이터 36</span></div>
+            <div class="mvn-fee"><b>36,000원</b><span>/월 정가</span></div>
+            <div class="mvn-deal"><b>5만 원 결제 시 2개월 충전</b></div>
+            <div class="mvn-rows">
+              <div class="mvn-row"><i>통화</i><b>기본제공</b></div>
+              <div class="mvn-row"><i>문자</i><b>기본제공</b></div>
+              <div class="mvn-row"><i>데이터</i><b>300MB + 3Mbps 무제한</b></div>
+              <div class="mvn-row"><i>부가통화</i><b>30분</b></div>
+            </div>
+            <div class="mvn-pre-cta">
+              <a href="https://open.kakao.com/o/sYeCrVYi" target="_blank" rel="noopener noreferrer" class="mvn-btn kakao">카톡 상담</a>
+              <a href="https://talk.naver.com/W43KXF3" target="_blank" rel="noopener noreferrer" class="mvn-btn talk">네이버톡</a>
+              <a href="https://pcmap.place.naver.com/place/2092559756/booking?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202611171051&locale=ko&svcName=map_pcv5&entry=bmp" target="_blank" rel="noopener noreferrer" class="mvn-btn visit">방문 상담</a>
+            </div>
+          </div>
+
+          <div class="mvn-pre">
+            <div class="mvn-pre-top"><span class="mvn-badge car">LG</span><span class="mvn-pre-name">LTE SLIM</span></div>
+            <div class="mvn-fee"><b>36,300원</b><span>/월 정가</span></div>
+            <div class="mvn-deal"><b>5만 원 결제 시 2개월 충전</b> · <b>7만 원 결제 시 3개월 충전</b></div>
+            <div class="mvn-rows">
+              <div class="mvn-row"><i>통화</i><b>기본제공</b></div>
+              <div class="mvn-row"><i>문자</i><b>기본제공</b></div>
+              <div class="mvn-row"><i>데이터</i><b>300MB + 3Mbps 무제한</b></div>
+              <div class="mvn-row"><i>부가통화</i><b>50분</b></div>
+            </div>
+            <div class="mvn-pre-cta">
+              <a href="https://open.kakao.com/o/sYeCrVYi" target="_blank" rel="noopener noreferrer" class="mvn-btn kakao">카톡 상담</a>
+              <a href="https://talk.naver.com/W43KXF3" target="_blank" rel="noopener noreferrer" class="mvn-btn talk">네이버톡</a>
+              <a href="https://pcmap.place.naver.com/place/2092559756/booking?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202611171051&locale=ko&svcName=map_pcv5&entry=bmp" target="_blank" rel="noopener noreferrer" class="mvn-btn visit">방문 상담</a>
+            </div>
+          </div>
+
+          <div class="mvn-pre">
+            <div class="mvn-pre-top"><span class="mvn-badge car">LG</span><span class="mvn-pre-name">선불데이터 10.3GB</span></div>
+            <div class="mvn-fee"><b>38,300원</b><span>/월 정가</span></div>
+            <div class="mvn-deal"><b>5만 원 결제 시 2개월 충전</b></div>
+            <div class="mvn-rows">
+              <div class="mvn-row"><i>통화</i><b>기본제공</b></div>
+              <div class="mvn-row"><i>문자</i><b>기본제공</b></div>
+              <div class="mvn-row"><i>데이터</i><b>10GB + 3Mbps 무제한</b></div>
+              <div class="mvn-row"><i>부가통화</i><b>50분</b></div>
+            </div>
+            <div class="mvn-pre-cta">
+              <a href="https://open.kakao.com/o/sYeCrVYi" target="_blank" rel="noopener noreferrer" class="mvn-btn kakao">카톡 상담</a>
+              <a href="https://talk.naver.com/W43KXF3" target="_blank" rel="noopener noreferrer" class="mvn-btn talk">네이버톡</a>
+              <a href="https://pcmap.place.naver.com/place/2092559756/booking?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202611171051&locale=ko&svcName=map_pcv5&entry=bmp" target="_blank" rel="noopener noreferrer" class="mvn-btn visit">방문 상담</a>
+            </div>
+          </div>
+
+          <div class="mvn-pre">
+            <div class="mvn-pre-top"><span class="mvn-badge car">LG</span><span class="mvn-pre-name">[L] 5G 선불 20GB+</span></div>
+            <div class="mvn-fee"><b>46,200원</b><span>/월 정가</span></div>
+            <div class="mvn-deal"><b>6만 원 결제 시 2개월 충전</b></div>
+            <div class="mvn-rows">
+              <div class="mvn-row"><i>통화</i><b>기본제공</b></div>
+              <div class="mvn-row"><i>문자</i><b>기본제공</b></div>
+              <div class="mvn-row"><i>데이터</i><b>20GB + 3Mbps 무제한</b></div>
+              <div class="mvn-row"><i>부가통화</i><b>50분</b></div>
+            </div>
+            <div class="mvn-pre-cta">
+              <a href="https://open.kakao.com/o/sYeCrVYi" target="_blank" rel="noopener noreferrer" class="mvn-btn kakao">카톡 상담</a>
+              <a href="https://talk.naver.com/W43KXF3" target="_blank" rel="noopener noreferrer" class="mvn-btn talk">네이버톡</a>
+              <a href="https://pcmap.place.naver.com/place/2092559756/booking?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202611171051&locale=ko&svcName=map_pcv5&entry=bmp" target="_blank" rel="noopener noreferrer" class="mvn-btn visit">방문 상담</a>
+            </div>
+          </div>
+        </div>
+        <p class="mvn-foot">※ 선불 요금제는 매장 방문 개통 또는 유심 배송으로 진행됩니다. 요금제·행사 조건은 통신사 정책에 따라 변경될 수 있습니다.</p>
+      </div>
+    </div>
+  </section>
+  <!-- 후불 유심 요금제 데이터 : 요금제를 잠시 내리려면 그 줄의 "visible": true 를 "visible": false 로 바꾸면 됩니다. -->
+  <script type="application/json" id="mvn-data">{
+  "carriers": [
+    {
+      "id": "kt",
+      "name": "KT 엠모바일",
+      "combLabel": "아무나결합",
+      "notices": ["가입비 면제 (프로모션 적용)", "유심비 : 후납 6,600원 / NFC 유심 8,800원", "유심 단독 개통·택배 개통 모두 가능"],
+      "plans": [
+        {"n": "M 알뜰 1.5GB 100분", "net": "LTE", "fee": 5500, "v": "100분", "s": "100건", "d": 1.5, "q": "", "c": 0, "p": 0, "visible": true},
+        {"n": "M 알뜰 안심", "net": "LTE", "fee": 7500, "v": "무제한", "s": "무제한", "d": 0, "q": "400Kbps", "c": 0, "p": 0, "x": "데이터 400Kbps 무제한", "visible": true},
+        {"n": "통화 맘껏 4.5GB", "net": "LTE", "fee": 6400, "v": "무제한", "s": "무제한", "d": 4.5, "q": "", "c": 0, "p": 0, "visible": true},
+        {"n": "M 알뜰 2.5GB", "net": "LTE", "fee": 6500, "v": "무제한", "s": "무제한", "d": 2.5, "q": "", "c": 0, "p": 0, "visible": true},
+        {"n": "M 알뜰 안심 2.5GB", "net": "LTE", "fee": 9500, "v": "무제한 (영상 30분)", "s": "무제한", "d": 2.5, "q": "400Kbps", "c": 0, "p": 0, "visible": true},
+        {"n": "M 라이트 4.5GB 플러스", "net": "LTE", "fee": 12000, "v": "무제한 (영상 30분)", "s": "무제한", "d": 4.5, "q": "400Kbps", "c": 0, "p": 0, "visible": true},
+        {"n": "M 라이트 6GB 플러스", "net": "LTE", "fee": 13000, "v": "무제한 (영상 30분)", "s": "무제한", "d": 6, "q": "400Kbps", "c": 0, "p": 0, "visible": true},
+        {"n": "M 라이트 7GB 플러스", "net": "LTE", "fee": 14000, "v": "무제한 (영상 30분)", "s": "무제한", "d": 7, "q": "400Kbps", "c": 0, "p": 0, "visible": true},
+        {"n": "M 라이트 10GB 플러스", "net": "LTE", "fee": 16000, "v": "무제한 (영상 30분)", "s": "무제한", "d": 10, "q": "400Kbps", "c": 0, "p": 0, "visible": true},
+        {"n": "M 스페셜 2.2GB 100분", "net": "LTE", "fee": 13900, "v": "100분", "s": "100건", "d": 2.2, "q": "1Mbps", "c": 0, "p": 0, "visible": true},
+        {"n": "M 스페셜 7GB(모아진) NEW", "net": "LTE", "fee": 18400, "v": "무제한 (영상 300분)", "s": "무제한", "d": 7, "q": "1Mbps", "c": 5, "p": 10, "visible": true},
+        {"n": "M 스페셜 10GB(모아진) NEW", "net": "LTE", "fee": 20900, "v": "무제한 (영상 300분)", "s": "무제한", "d": 10, "q": "1Mbps", "c": 10, "p": 10, "visible": true},
+        {"n": "M 스페셜 15GB(모아진) NEW", "net": "LTE", "fee": 22900, "v": "무제한 (영상 300분)", "s": "무제한", "d": 15, "q": "1Mbps", "c": 10, "p": 10, "visible": true},
+        {"n": "M 스페셜 7GB 플러스", "net": "LTE", "fee": 17900, "v": "무제한 (영상 300분)", "s": "무제한", "d": 7, "q": "1Mbps", "c": 5, "p": 10, "visible": true},
+        {"n": "M 스페셜 7GB(밀리의서재)", "net": "LTE", "fee": 18400, "v": "무제한 (영상 300분)", "s": "무제한", "d": 7, "q": "1Mbps", "c": 5, "p": 10, "visible": true},
+        {"n": "M 스페셜 10GB 플러스", "net": "LTE", "fee": 20400, "v": "무제한 (영상 300분)", "s": "무제한", "d": 10, "q": "1Mbps", "c": 10, "p": 10, "visible": true},
+        {"n": "M 스페셜 10GB(밀리의서재)", "net": "LTE", "fee": 20900, "v": "무제한 (영상 300분)", "s": "무제한", "d": 10, "q": "1Mbps", "c": 10, "p": 10, "visible": true},
+        {"n": "M 스페셜 10GB(CU 20%)", "net": "LTE", "fee": 21400, "v": "무제한 (영상 300분)", "s": "무제한", "d": 10, "q": "1Mbps", "c": 10, "p": 10, "visible": true},
+        {"n": "M 스페셜 15GB 플러스", "net": "LTE", "fee": 22400, "v": "무제한 (영상 300분)", "s": "무제한", "d": 15, "q": "1Mbps", "c": 10, "p": 10, "visible": true},
+        {"n": "M 스페셜 15GB(밀리의서재)", "net": "LTE", "fee": 22900, "v": "무제한 (영상 300분)", "s": "무제한", "d": 15, "q": "1Mbps", "c": 10, "p": 10, "visible": true},
+        {"n": "M 스페셜 15GB(CU 20%)", "net": "LTE", "fee": 22900, "v": "무제한 (영상 300분)", "s": "무제한", "d": 15, "q": "1Mbps", "c": 10, "p": 10, "visible": true},
+        {"n": "M 스페셜 프리미엄 15GB 100분", "net": "LTE", "fee": 25900, "v": "100분", "s": "100건", "d": 15, "q": "3Mbps", "c": 0, "p": 0, "visible": true},
+        {"n": "M 스페셜 프리미엄 15GB 100분(밀리의서재)", "net": "LTE", "fee": 26400, "v": "100분", "s": "100건", "d": 15, "q": "3Mbps", "c": 0, "p": 0, "visible": true},
+        {"n": "M 스페셜 프리미엄 15GB 100분(CU 20%)", "net": "LTE", "fee": 26400, "v": "100분", "s": "100건", "d": 15, "q": "3Mbps", "c": 0, "p": 0, "visible": true},
+        {"n": "M 스페셜 프리미엄 15GB 300분(CU 20%)", "net": "LTE", "fee": 29000, "v": "300분", "s": "100건", "d": 15, "q": "3Mbps", "c": 0, "p": 0, "visible": true},
+        {"n": "5G M 알뜰 3GB", "net": "5G", "fee": 9900, "v": "무제한 (영상 30분)", "s": "무제한", "d": 3, "q": "400Kbps", "c": 0, "p": 0, "visible": true},
+        {"n": "5G M 알뜰 20GB", "net": "5G", "fee": 18900, "v": "무제한 (영상 30분)", "s": "무제한", "d": 20, "q": "1Mbps", "c": 0, "p": 0, "visible": true},
+        {"n": "M 스페셜 프리미엄 11GB", "net": "LTE", "fee": 33500, "v": "무제한", "s": "무제한", "d": 11, "dl": 2, "q": "3Mbps", "c": 20, "p": 0, "visible": true},
+        {"n": "M 스페셜 프리미엄 11GB(밀리의서재)", "net": "LTE", "fee": 34000, "v": "무제한", "s": "무제한", "d": 11, "dl": 2, "q": "3Mbps", "c": 20, "p": 0, "visible": true},
+        {"n": "M 스페셜 프리미엄 11GB(CU 20%)", "net": "LTE", "fee": 34000, "v": "무제한", "s": "무제한", "d": 11, "dl": 2, "q": "3Mbps", "c": 20, "p": 0, "visible": true},
+        {"n": "M 스페셜 프리미엄 100GB", "net": "LTE", "fee": 39400, "v": "무제한", "s": "무제한", "d": 100, "q": "5Mbps", "c": 20, "p": 0, "visible": true},
+        {"n": "M 스페셜 프리미엄 일5GB", "net": "LTE", "fee": 39400, "v": "무제한", "s": "무제한", "d": 0, "dl": 5, "q": "5Mbps", "c": 20, "p": 0, "visible": true},
+        {"n": "M 스페셜 프리미엄 100GB(밀리의서재)", "net": "LTE", "fee": 39900, "v": "무제한", "s": "무제한", "d": 100, "q": "5Mbps", "c": 20, "p": 0, "visible": true},
+        {"n": "M 스페셜 프리미엄 100GB(CU 20%)", "net": "LTE", "fee": 39900, "v": "무제한", "s": "무제한", "d": 100, "q": "5Mbps", "c": 20, "p": 0, "visible": true},
+        {"n": "5G 스페셜 14GB", "net": "5G", "fee": 37000, "v": "무제한 (영상 30분)", "s": "무제한", "d": 14, "q": "4Mbps", "c": 20, "p": 0, "visible": true},
+        {"n": "5G 스페셜 30GB", "net": "5G", "fee": 41700, "v": "무제한 (영상 30분)", "s": "무제한", "d": 30, "q": "4Mbps", "c": 20, "p": 0, "visible": true},
+        {"n": "5G 프리미엄 110GB", "net": "5G", "fee": 46900, "v": "무제한", "s": "무제한", "d": 110, "dl": 2, "q": "5Mbps", "c": 0, "p": 0, "visible": true},
+        {"n": "5G 프리미엄 200GB", "net": "5G", "fee": 53900, "v": "무제한", "s": "무제한", "d": 200, "q": "5Mbps", "c": 0, "p": 0, "visible": true}
+      ]
+    },
+    {
+      "id": "hello",
+      "name": "LG 헬로모바일",
+      "combLabel": "랜덤결합 24개월",
+      "notices": ["랜덤결합 24개월 요금제는 가입 시 본사에서 자동 결합됩니다", "1인 최대 2회선까지 개통 가능 (LG헬로비전)", "신규 개통 시 신분증 사본 등 서류 제출이 필요합니다"],
+      "plans": [
+        {"n": "DATA 걱정없는 유심 1GB", "net": "LTE", "fee": 12900, "list": 24000, "v": "무제한", "s": "무제한", "d": 1, "q": "1Mbps", "c": 0, "p": 0, "visible": true},
+        {"n": "DATA 걱정없는 유심 2.5GB", "net": "LTE", "fee": 25100, "list": 33000, "v": "무제한", "s": "무제한", "d": 2.5, "q": "400Kbps", "c": 0, "p": 0, "visible": true},
+        {"n": "DATA 걱정없는 유심 4.5GB", "net": "LTE", "fee": 14500, "list": 39900, "v": "무제한", "s": "무제한", "d": 4.5, "q": "1Mbps", "c": 0, "p": 0, "visible": true},
+        {"n": "DATA 걱정없는 유심 5GB", "net": "LTE", "fee": 17500, "list": 41500, "v": "무제한", "s": "무제한", "d": 5, "q": "1Mbps", "c": 0, "p": 0, "visible": true},
+        {"n": "DATA 걱정없는 유심 7GB", "net": "LTE", "fee": 18500, "list": 45100, "v": "무제한", "s": "무제한", "d": 7, "q": "1Mbps", "c": 5, "p": 0, "visible": true},
+        {"n": "DATA 걱정없는 유심 10GB", "net": "LTE", "fee": 25000, "list": 48400, "v": "무제한", "s": "무제한", "d": 10, "q": "1Mbps", "c": 10, "p": 0, "visible": true},
+        {"n": "DATA 걱정없는 유심 15GB", "net": "LTE", "fee": 29700, "list": 49500, "v": "무제한", "s": "무제한", "d": 15, "q": "1Mbps", "c": 10, "p": 0, "visible": true},
+        {"n": "DATA 걱정없는 유심 100GB", "net": "LTE", "fee": 41500, "list": 52800, "v": "무제한", "s": "무제한", "d": 100, "q": "5Mbps", "c": 20, "p": 0, "visible": true},
+        {"n": "DATA 걱정없는 유심 일5GB", "net": "LTE", "fee": 41500, "list": 51700, "v": "무제한", "s": "무제한", "d": 0, "dl": 5, "q": "5Mbps", "c": 20, "p": 0, "visible": true},
+        {"n": "The 착한 데이터 유심 0GB", "net": "LTE", "fee": 7500, "list": 13000, "v": "무제한", "s": "무제한", "d": 0, "q": "", "c": 0, "p": 0, "x": "데이터 없음 (통화·문자 무제한)", "visible": true},
+        {"n": "The 착한 데이터 유심 2.5GB", "net": "LTE", "fee": 8500, "list": 22660, "v": "무제한", "s": "무제한", "d": 2.5, "q": "400Kbps", "c": 0, "p": 0, "visible": true},
+        {"n": "The 착한 데이터 유심 9GB 3000분", "net": "LTE", "fee": 17000, "list": 37400, "v": "3,000분", "s": "1,000건", "d": 9, "q": "", "c": 0, "p": 0, "visible": true},
+        {"n": "The 착한 데이터 유심 11GB", "net": "LTE", "fee": 33990, "list": 49390, "v": "무제한", "s": "무제한", "d": 11, "dl": 2, "q": "3Mbps", "c": 20, "p": 0, "visible": true},
+        {"n": "건강케어 유심 5GB", "net": "LTE", "fee": 19300, "list": 41500, "v": "무제한", "s": "무제한", "d": 5, "q": "1Mbps", "c": 0, "p": 0, "visible": true},
+        {"n": "건강케어 유심 7GB", "net": "LTE", "fee": 20500, "list": 45100, "v": "무제한", "s": "무제한", "d": 7, "q": "1Mbps", "c": 5, "p": 0, "visible": true},
+        {"n": "건강케어 유심 11GB", "net": "LTE", "fee": 35600, "list": 49390, "v": "무제한", "s": "무제한", "d": 11, "dl": 2, "q": "3Mbps", "c": 20, "p": 0, "visible": true},
+        {"n": "건강케어 유심 15GB 100분", "net": "LTE", "fee": 30820, "list": 45100, "v": "100분", "s": "무제한", "d": 15, "q": "3Mbps", "c": 10, "p": 0, "visible": true},
+        {"n": "슬림 안심 유심 1G 100분", "net": "LTE", "fee": 8800, "list": 19800, "v": "100분", "s": "50건", "d": 1, "q": "400Kbps", "c": 0, "p": 0, "visible": true},
+        {"n": "슬림 유심 500MB 50분", "net": "LTE", "fee": 3300, "list": 6490, "v": "50분", "s": "50건", "d": 0.5, "q": "", "c": 0, "p": 0, "visible": true},
+        {"n": "슬림 유심 1GB 100분", "net": "LTE", "fee": 5170, "list": 11000, "v": "100분", "s": "50건", "d": 1, "q": "", "c": 0, "p": 0, "visible": true},
+        {"n": "슬림 유심 2GB 200분", "net": "LTE", "fee": 6600, "list": 20130, "v": "200분", "s": "150건", "d": 2, "q": "", "c": 0, "p": 0, "visible": true},
+        {"n": "보편 유심 3.5GB 150분", "net": "LTE", "fee": 11000, "list": 20900, "v": "150분", "s": "100건", "d": 3.5, "q": "", "c": 0, "p": 0, "visible": true},
+        {"n": "보편 유심 5GB 200분", "net": "LTE", "fee": 9900, "list": 24950, "v": "200분", "s": "100건", "d": 5, "q": "", "c": 0, "p": 0, "visible": true},
+        {"n": "보편 안심 유심 1GB 100분", "net": "LTE", "fee": 22000, "list": 22000, "v": "100분", "s": "100건", "d": 1, "q": "1Mbps", "c": 0, "p": 0, "visible": true},
+        {"n": "보편 안심 유심 3GB 200분", "net": "LTE", "fee": 13900, "list": 32990, "v": "200분", "s": "100건", "d": 3, "q": "400Kbps", "c": 0, "p": 0, "visible": true},
+        {"n": "보편 안심 유심 5GB 200분", "net": "LTE", "fee": 14400, "list": 31500, "v": "200분", "s": "150건", "d": 5, "q": "1Mbps", "c": 0, "p": 0, "visible": true},
+        {"n": "보편 안심 유심 6GB 200분", "net": "LTE", "fee": 35000, "list": 35000, "v": "200분", "s": "150건", "d": 6, "q": "1Mbps", "c": 0, "p": 0, "visible": true},
+        {"n": "보편 안심 유심 10GB 100분", "net": "LTE", "fee": 22000, "list": 39500, "v": "100분", "s": "100건", "d": 10, "q": "1Mbps", "c": 0, "p": 0, "visible": true},
+        {"n": "보편 안심 유심 15GB 100분", "net": "LTE", "fee": 28820, "list": 45100, "v": "100분", "s": "100건", "d": 15, "q": "망내 1회선 + 3Mbps", "c": 10, "p": 0, "visible": true},
+        {"n": "보편 안심 유심 15GB 180분", "net": "LTE", "fee": 33000, "list": 46200, "v": "180분", "s": "100건", "d": 15, "q": "망내 1회선 + 3Mbps", "c": 10, "p": 0, "visible": true},
+        {"n": "보편 안심 유심 15GB 300분", "net": "LTE", "fee": 34650, "list": 48400, "v": "300분", "s": "100건", "d": 15, "q": "망내 1회선 + 3Mbps", "c": 10, "p": 0, "visible": true},
+        {"n": "청소년 안심 유심 27", "net": "LTE", "fee": 16500, "list": 27500, "v": "무제한", "s": "무제한", "d": 0.75, "q": "400Kbps", "c": 0, "p": 0, "visible": true},
+        {"n": "LTE 유심 복지 3.5GB 150분", "net": "LTE", "fee": 11000, "list": 16500, "v": "150분", "s": "무제한", "d": 3.5, "q": "", "c": 0, "p": 0, "visible": true},
+        {"n": "5G 라이트 유심 15GB 300분", "net": "5G", "fee": 24900, "list": 55000, "v": "300분", "s": "300건", "d": 15, "q": "1Mbps", "c": 0, "p": 0, "visible": true},
+        {"n": "5G유심 15GB 300분", "net": "5G", "fee": 21900, "list": 55000, "v": "300분", "s": "300건", "d": 15, "q": "", "c": 0, "p": 0, "visible": true},
+        {"n": "쿠폰팩 유심 일5GB", "net": "LTE", "fee": 43900, "list": 51700, "v": "무제한", "s": "무제한", "d": 0, "dl": 5, "q": "5Mbps", "c": 20, "p": 0, "visible": true},
+        {"n": "쿠폰팩 유심 7GB", "net": "LTE", "fee": 20900, "list": 45100, "v": "무제한", "s": "무제한", "d": 7, "q": "1Mbps", "c": 5, "p": 0, "visible": true},
+        {"n": "쿠폰팩 유심 10GB", "net": "LTE", "fee": 27400, "list": 48400, "v": "무제한", "s": "무제한", "d": 10, "q": "1Mbps", "c": 10, "p": 0, "visible": true},
+        {"n": "쿠폰팩 유심 15GB", "net": "LTE", "fee": 32100, "list": 49500, "v": "무제한", "s": "무제한", "d": 15, "q": "1Mbps", "c": 10, "p": 0, "visible": true},
+        {"n": "쿠폰팩 유심 11GB", "net": "LTE", "fee": 36390, "list": 49390, "v": "무제한", "s": "무제한", "d": 11, "dl": 2, "q": "3Mbps", "c": 20, "p": 0, "visible": true},
+        {"n": "쿠폰팩 유심 15GB 100분", "net": "LTE", "fee": 31220, "list": 45100, "v": "100분", "s": "무제한", "d": 15, "q": "3Mbps", "c": 10, "p": 0, "visible": true},
+        {"n": "쿠폰팩 유심 1GB", "net": "LTE", "fee": 15300, "list": 24000, "v": "무제한", "s": "무제한", "d": 1, "q": "1Mbps", "c": 0, "p": 0, "visible": true},
+        {"n": "쿠폰팩 데이터 더주는 유심 일5GB", "net": "LTE", "fee": 46000, "list": 51700, "v": "무제한", "s": "무제한", "d": 0, "dl": 5, "q": "5Mbps", "c": 20, "p": 0, "visible": true},
+        {"n": "쿠폰팩 데이터 더주는 유심 7GB", "net": "LTE", "fee": 23000, "list": 45100, "v": "무제한", "s": "무제한", "d": 7, "q": "1Mbps", "c": 5, "p": 0, "visible": true},
+        {"n": "쿠폰팩 데이터 더주는 유심 10GB", "net": "LTE", "fee": 29500, "list": 48400, "v": "무제한", "s": "무제한", "d": 10, "q": "1Mbps", "c": 10, "p": 0, "visible": true},
+        {"n": "쿠폰팩 데이터 더주는 유심 15GB", "net": "LTE", "fee": 34200, "list": 49500, "v": "무제한", "s": "무제한", "d": 15, "q": "1Mbps", "c": 10, "p": 0, "visible": true},
+        {"n": "쿠폰팩 데이터 더주는 유심 11GB", "net": "LTE", "fee": 38490, "list": 49390, "v": "무제한", "s": "무제한", "d": 11, "dl": 2, "q": "3Mbps", "c": 20, "p": 0, "visible": true},
+        {"n": "쿠폰팩 데이터 더주는 유심 15GB 100분", "net": "LTE", "fee": 33320, "list": 45100, "v": "100분", "s": "무제한", "d": 15, "q": "3Mbps", "c": 10, "p": 0, "visible": true}
+      ]
+    },
+    {
+      "id": "uplus",
+      "name": "U+ 유모바일",
+      "combLabel": "랜덤결합 24개월",
+      "notices": ["eSIM 개통 가능", "가입비 없음", "유심비 : 일반 유심 6,600원 / NFC 유심 8,800원 (선납 또는 후납)"],
+      "plans": [
+        {"n": "LTE 스페셜 플러스 [약정형1]", "net": "LTE", "fee": 40900, "v": "무제한 (영상 300분)", "s": "무제한", "d": 100, "q": "5Mbps", "c": 20, "p": 0, "visible": true},
+        {"n": "LTE 스페셜 [약정형1]", "net": "LTE", "fee": 33900, "v": "무제한 (영상 300분)", "s": "무제한", "d": 11, "dl": 2, "q": "3Mbps", "c": 20, "p": 0, "visible": true},
+        {"n": "데이터플러스 (15GB+/100분) [약정형1]", "net": "LTE", "fee": 28500, "v": "100분", "s": "100건", "d": 25, "bl": "15GB + 10GB", "q": "3Mbps", "c": 10, "p": 0, "visible": true},
+        {"n": "데이터플러스 (10GB+/통화기본) [약정형1]", "net": "LTE", "fee": 24400, "v": "무제한", "s": "300건", "d": 20, "bl": "10GB + 10GB", "q": "1Mbps", "c": 10, "p": 0, "visible": true},
+        {"n": "LTE (15GB+/100분) [약정형1]", "net": "LTE", "fee": 26200, "v": "100분", "s": "100건", "d": 15, "q": "3Mbps", "c": 10, "p": 0, "visible": true},
+        {"n": "LTE (10GB+/통화기본) [약정형1]", "net": "LTE", "fee": 21900, "v": "무제한", "s": "300건", "d": 10, "q": "1Mbps", "c": 10, "p": 0, "visible": true},
+        {"n": "LTE 스페셜 플러스 N", "net": "LTE", "fee": 41900, "v": "무제한 (영상 300분)", "s": "무제한", "d": 100, "q": "5Mbps", "c": 20, "p": 0, "visible": true},
+        {"n": "LTE 스페셜 프로", "net": "LTE", "fee": 41900, "v": "무제한 (영상 300분)", "s": "무제한", "d": 0, "dl": 5, "q": "5Mbps", "c": 20, "p": 0, "visible": true},
+        {"n": "LTE 스페셜", "net": "LTE", "fee": 34900, "v": "무제한 (영상 300분)", "s": "무제한", "d": 11, "dl": 2, "q": "3Mbps", "c": 20, "p": 0, "visible": true},
+        {"n": "LTE (15GB+/100분)", "net": "LTE", "fee": 27200, "v": "100분", "s": "100건", "d": 15, "q": "3Mbps", "c": 10, "p": 0, "visible": true},
+        {"n": "LTE (10GB+/통화기본)", "net": "LTE", "fee": 22900, "v": "무제한", "s": "300건", "d": 10, "q": "1Mbps", "c": 10, "p": 0, "visible": true},
+        {"n": "데이터플러스 (17GB+/통화기본)", "net": "LTE", "fee": 22900, "v": "무제한", "s": "300건", "d": 17, "bl": "7GB + 10GB", "q": "1Mbps", "c": 5, "p": 0, "visible": true},
+        {"n": "데이터플러스 (15GB+/100분)", "net": "LTE", "fee": 29500, "v": "100분", "s": "100건", "d": 25, "bl": "15GB + 10GB", "q": "3Mbps", "c": 10, "p": 0, "visible": true},
+        {"n": "데이터플러스 (10GB+/통화기본)", "net": "LTE", "fee": 25400, "v": "무제한", "s": "300건", "d": 20, "bl": "10GB + 10GB", "q": "1Mbps", "c": 10, "p": 0, "visible": true},
+        {"n": "5G (31GB+/통화기본)", "net": "5G", "fee": 36650, "v": "무제한", "s": "300건", "d": 31, "q": "1Mbps", "c": 10, "p": 0, "visible": true},
+        {"n": "다성비 (71GB+/통화기본)", "net": "LTE", "fee": 35600, "v": "무제한", "s": "300건", "d": 11, "dl": 2, "q": "3Mbps", "c": 20, "p": 0, "visible": true},
+        {"n": "LTE (7GB+/통화기본) [약정형1]", "net": "LTE", "fee": 17600, "v": "무제한", "s": "300건", "d": 7, "q": "1Mbps", "c": 5, "p": 0, "visible": true},
+        {"n": "LTE (9GB/3000분)", "net": "LTE", "fee": 15900, "v": "3,000분", "s": "1,000건", "d": 9, "q": "", "c": 0, "p": 0, "visible": true},
+        {"n": "LTE (7GB+/통화기본)", "net": "LTE", "fee": 18600, "v": "무제한", "s": "300건", "d": 7, "q": "1Mbps", "c": 5, "p": 0, "visible": true},
+        {"n": "LTE (6GB+/통화기본)", "net": "LTE", "fee": 17600, "v": "무제한", "s": "300건", "d": 6, "q": "1Mbps", "c": 0, "p": 0, "visible": true},
+        {"n": "LTE (4.5GB+/통화기본)", "net": "LTE", "fee": 15900, "v": "무제한", "s": "300건", "d": 4.5, "q": "1Mbps", "c": 0, "p": 0, "visible": true},
+        {"n": "다성비 (7GB+/통화기본)", "net": "LTE", "fee": 19300, "v": "무제한", "s": "300건", "d": 7, "q": "1Mbps", "c": 5, "p": 0, "visible": true},
+        {"n": "LTE (1GB+/통화기본) [약정형1]", "net": "LTE", "fee": 12400, "v": "무제한", "s": "110건", "d": 1, "q": "1Mbps", "c": 0, "p": 0, "visible": true},
+        {"n": "LTE (5GB+/200분)", "net": "LTE", "fee": 14900, "v": "200분", "s": "100건", "d": 5, "q": "1Mbps", "c": 0, "p": 0, "visible": true},
+        {"n": "LTE (1GB+/통화기본)", "net": "LTE", "fee": 13400, "v": "무제한", "s": "110건", "d": 1, "q": "1Mbps", "c": 0, "p": 0, "visible": true},
+        {"n": "LTE (2.5GB+/200분)", "net": "LTE", "fee": 12900, "v": "200분", "s": "100건", "d": 2.5, "q": "1Mbps", "c": 0, "p": 0, "visible": true},
+        {"n": "LTE (6GB/통화기본)", "net": "LTE", "fee": 11500, "v": "50분", "s": "무제한", "d": 6, "q": "", "c": 0, "p": 0, "visible": true},
+        {"n": "LTE (4GB/통화기본)", "net": "LTE", "fee": 10900, "v": "50분", "s": "무제한", "d": 4, "q": "", "c": 0, "p": 0, "visible": true},
+        {"n": "5G (5GB/통화기본)", "net": "5G", "fee": 10900, "v": "50분", "s": "무제한", "d": 5, "q": "", "c": 0, "p": 0, "visible": true},
+        {"n": "LTE (1GB+/100분)", "net": "LTE", "fee": 9900, "v": "100분", "s": "100건", "d": 1, "q": "1Mbps", "c": 0, "p": 0, "visible": true},
+        {"n": "LTE (2.5GB/통화기본)", "net": "LTE", "fee": 9500, "v": "50분", "s": "무제한", "d": 2.5, "q": "", "c": 0, "p": 0, "visible": true},
+        {"n": "LTE (1.5GB/통화기본)", "net": "LTE", "fee": 7900, "v": "50분", "s": "무제한", "d": 1.5, "q": "", "c": 0, "p": 0, "visible": true},
+        {"n": "LTE (2.5GB/200분)", "net": "LTE", "fee": 6900, "v": "200분", "s": "100건", "d": 2.5, "q": "", "c": 0, "p": 0, "visible": true},
+        {"n": "LTE (1.5GB/150분)", "net": "LTE", "fee": 6500, "v": "150분", "s": "100건", "d": 1.5, "q": "", "c": 0, "p": 0, "visible": true},
+        {"n": "5G (5GB/200분)", "net": "5G", "fee": 8900, "v": "200분", "s": "100건", "d": 5, "q": "", "c": 0, "p": 0, "visible": true}
+      ]
+    },
+    {
+      "id": "seven",
+      "name": "SK 세븐모바일",
+      "combLabel": "모두의결합",
+      "notices": ["가입비 9,900원 (3개월 분납 또는 신용카드 즉납만 가능)", "유심비 : 선납·후납 선택 가능 / eSIM 개통 가능"],
+      "plans": [
+        {"n": "LTE 알뜰 (100GB+/통화맘껏)", "net": "LTE", "fee": 42790, "v": "무제한", "s": "무제한", "d": 100, "q": "5Mbps", "c": 20, "p": 0, "visible": true},
+        {"n": "LTE 알뜰 (11GB+/통화맘껏)", "net": "LTE", "fee": 36140, "v": "무제한", "s": "무제한", "d": 11, "dl": 2, "q": "3Mbps", "c": 20, "p": 0, "visible": true},
+        {"n": "LTE 알뜰 (15GB+/100분)", "net": "LTE", "fee": 25740, "v": "100분", "s": "100건", "d": 15, "q": "3Mbps", "c": 10, "p": 0, "visible": true},
+        {"n": "LTE 알뜰 (10GB+/통화맘껏)", "net": "LTE", "fee": 19640, "v": "무제한", "s": "무제한", "d": 10, "q": "1Mbps", "c": 10, "p": 0, "visible": true},
+        {"n": "LTE 알뜰 (7GB+/통화맘껏)", "net": "LTE", "fee": 19140, "v": "무제한", "s": "무제한", "d": 7, "q": "1Mbps", "c": 5, "p": 0, "visible": true},
+        {"n": "LTE 알뜰 (3GB+/200분)", "net": "LTE", "fee": 14340, "v": "200분", "s": "100건", "d": 3, "q": "1Mbps", "c": 0, "p": 0, "visible": true},
+        {"n": "LTE 알뜰 (1GB+/통화맘껏)", "net": "LTE", "fee": 13340, "v": "무제한", "s": "무제한", "d": 1, "q": "1Mbps", "c": 0, "p": 0, "visible": true},
+        {"n": "LTE 알뜰 (15GB/200분)", "net": "LTE", "fee": 15750, "v": "200분", "s": "100건", "d": 15, "q": "", "c": 0, "p": 0, "visible": true},
+        {"n": "LTE 알뜰 (8GB/2000분)", "net": "LTE", "fee": 12210, "v": "2,000분", "s": "2,000건", "d": 8, "q": "", "c": 0, "p": 0, "visible": true},
+        {"n": "LTE 알뜰 (6GB/2000분)", "net": "LTE", "fee": 10780, "v": "2,000분", "s": "2,000건", "d": 6, "q": "", "c": 0, "p": 0, "visible": true},
+        {"n": "LTE 알뜰 (4GB/2000분)", "net": "LTE", "fee": 10340, "v": "2,000분", "s": "2,000건", "d": 4, "q": "", "c": 0, "p": 0, "visible": true},
+        {"n": "LTE 알뜰 (2GB/2000분)", "net": "LTE", "fee": 6820, "v": "2,000분", "s": "2,000건", "d": 2, "q": "", "c": 0, "p": 0, "visible": true}
+      ]
+    }
+  ],
+  "devices": [
+    {
+      "id": "a17",
+      "name": "갤럭시 A17",
+      "model": "SM-A175NK",
+      "price": 319000,
+      "img": "assets/phones/mvno-galaxy-a17.webp",
+      "tags": ["LTE", "6.7형 Super AMOLED", "5,000mAh", "128GB"],
+      "note": "",
+      "plans": [
+        {"n": "LTE 스마트 안심 2.5GB", "fee": 18900, "d": "2.5GB · 400Kbps", "new": 214000, "mnp": 0, "chg": 214000},
+        {"n": "LTE 스마트 안심 4.5GB", "fee": 26900, "d": "4.5GB · 400Kbps", "new": 149000, "mnp": 0, "chg": 149000},
+        {"n": "LTE 스마트 안심 7GB", "fee": 29900, "d": "7GB · 400Kbps", "new": 119000, "mnp": 0, "chg": 119000},
+        {"n": "LTE 스마트 안심 10GB", "fee": 34900, "d": "10GB · 400Kbps", "new": 80000, "mnp": 0, "chg": 80000}
+      ]
+    },
+    {
+      "id": "gongshin4",
+      "name": "공신폰4",
+      "model": "SM-A175_OMD",
+      "price": 319000,
+      "img": "assets/phones/mvno-gongshin4.webp",
+      "tags": ["엑스키퍼용", "실시간 위치추적", "카카오톡 사용", "부모 앱제어"],
+      "note": "2년 사용 가능 · 갤럭시 A17 기반 자녀 안심 단말",
+      "plans": [
+        {"n": "M 알뜰 단말 30분 30MB", "fee": 9000, "d": "30MB · 30분 · 30건", "new": 319000, "mnp": 319000, "chg": 319000},
+        {"n": "M 알뜰 단말 100분 30MB", "fee": 11900, "d": "30MB · 100분 · 100건", "new": 289000, "mnp": 289000, "chg": 289000},
+        {"n": "M 알뜰 단말 200분 30MB", "fee": 14000, "d": "30MB · 200분 · 100건", "new": 239000, "mnp": 239000, "chg": 239000},
+        {"n": "M 알뜰 단말 300분 30MB", "fee": 16000, "d": "30MB · 300분 · 100건", "new": 239000, "mnp": 239000, "chg": 239000},
+        {"n": "M 알뜰 단말 통화맘껏 30MB", "fee": 22000, "d": "30MB · 통화 무제한", "new": 229000, "mnp": 229000, "chg": 229000},
+        {"n": "M 알뜰 단말 통화맘껏 2GB", "fee": 25000, "d": "2GB · 통화 무제한", "new": 139000, "mnp": 139000, "chg": 139000},
+        {"n": "M 알뜰 안심 단말 통화맘껏 2GB", "fee": 28000, "d": "2GB+400Kbps · 통화 무제한", "new": 0, "mnp": 0, "chg": 109000}
+      ]
+    },
+    {
+      "id": "foldera1",
+      "name": "에이루트 폴더A1 PRO",
+      "model": "AM-F2000N_OMD",
+      "price": 237600,
+      "img": "assets/phones/mvno-folder-a1-pro.webp",
+      "tags": ["폴더폰", "4.03형 터치 + 1.1형 AMOLED", "안드로이드 14", "2,100mAh"],
+      "note": "효도폰·학생 공부폰으로도 많이 찾는 폴더형 스마트폰",
+      "plans": [
+        {"n": "M 알뜰 단말 30분 30MB", "fee": 9000, "d": "30MB · 30분 · 30건", "new": 212600, "mnp": 212600, "chg": 212600},
+        {"n": "M 알뜰 단말 100분 30MB", "fee": 11900, "d": "30MB · 100분 · 100건", "new": 152600, "mnp": 152600, "chg": 152600},
+        {"n": "M 알뜰 단말 200분 30MB", "fee": 14000, "d": "30MB · 200분 · 100건", "new": 0, "mnp": 0, "chg": 117600},
+        {"n": "M 알뜰 단말 300분 30MB", "fee": 16000, "d": "30MB · 300분 · 100건", "new": 0, "mnp": 0, "chg": 107600},
+        {"n": "M 알뜰 단말 통화맘껏 30MB", "fee": 22000, "d": "30MB · 통화 무제한", "new": 0, "mnp": 0, "chg": 0},
+        {"n": "M 알뜰 단말 통화맘껏 2GB", "fee": 25000, "d": "2GB · 통화 무제한", "new": 0, "mnp": 0, "chg": 0},
+        {"n": "M 알뜰 안심 단말 통화맘껏 2GB", "fee": 28000, "d": "2GB+400Kbps · 통화 무제한", "new": 0, "mnp": 0, "chg": 0}
+      ]
+    }
+  ]
+}</script>
+
   <section id="tips" data-tab-panel="tips" class="hidden sec sec--paper">
     <div class="wrap">
       <div class="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-4">
@@ -1104,6 +1510,7 @@
         <ul>
           <li><a href="#price" onclick="switchTab(event, 'price')">실시간 시세표</a></li>
           <li><a href="#internet" onclick="switchTab(event, 'internet')">인터넷·TV 가입 혜택</a></li>
+          <li><a href="#mvno" onclick="switchTab(event, 'mvno')">알뜰폰 요금제·단말기</a></li>
           <li><a href="#tips" onclick="switchTab(event, 'tips')">휴대폰 사용 꿀팁</a></li>
           <li><a href="#guide" onclick="switchTab(event, 'guide')">개통 절차·오시는 길</a></li>
         </ul>
@@ -2116,7 +2523,7 @@ const PRICE_DB = {
 
     function switchTab(e, tabName, updateHash = true) {
       if (e) e.preventDefault();
-      const validTabs = ["price", "internet", "tips", "guide"];
+      const validTabs = ["price", "internet", "mvno", "tips", "guide"];
       const target = validTabs.includes(tabName) ? tabName : "price";
 
       document.querySelectorAll("[data-tab-panel]").forEach((el) => {
@@ -2145,7 +2552,7 @@ const PRICE_DB = {
       const h = (window.location.hash || "").replace("#", "");
       if (h === "process" || h === "location" || h === "guide") {
         switchTab(null, "guide", false);
-      } else if (h === "internet" || h === "tips" || h === "price") {
+      } else if (h === "internet" || h === "mvno" || h === "tips" || h === "price") {
         switchTab(null, h, false);
       } else {
         switchTab(null, "price", false);
@@ -4569,5 +4976,241 @@ const PRICE_DB = {
       });
     })();
   </script>
+<script>
+/* ===== 알뜰폰(MVNO) 섹션 스크립트 — 후불 유심 4사 / 단말 3종 ===== */
+(function () {
+  var root = document.getElementById("mvno");
+  if (!root) return;
+  var dataEl = document.getElementById("mvn-data");
+  if (!dataEl) return;
+  var DATA = null;
+  try { DATA = JSON.parse(dataEl.textContent || dataEl.innerHTML || "null"); } catch (e) { DATA = null; }
+  if (!DATA || !DATA.carriers) return;
+
+  var CARRIERS = DATA.carriers;
+  var DEVICES = DATA.devices || [];
+  var ASSET = root.getAttribute("data-asset") || "";
+  var state = { tab: "postpaid", carrier: "kt", net: "all", mode: "new" };
+  var MODE_LABEL = { new: "신규 가입", mnp: "번호이동", chg: "기기변경" };
+  var MODE_HINT = { new: "신규", mnp: "번호이동", chg: "기기변경" };
+
+  function won(n) { return Number(n).toLocaleString("ko-KR"); }
+  function gb(n) { var v = Number(n); return (v % 1 === 0 ? v : v.toFixed(1)) + "GB"; }
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function visiblePlans(c) {
+    return c.plans.filter(function (p) { return p.visible !== false; });
+  }
+  function byId(id) {
+    for (var i = 0; i < CARRIERS.length; i++) if (CARRIERS[i].id === id) return CARRIERS[i];
+    return CARRIERS[0];
+  }
+  function q(s) { return root.querySelector(s); }
+
+  function totalOf(p) {
+    if (p.x) return p.x;
+    var sum = (Number(p.d) || 0) + (Number(p.c) || 0) + (Number(p.p) || 0);
+    var t = sum > 0 ? gb(sum) : "";
+    if (p.dl) t = t ? t + " + 매일 " + gb(p.dl) : "매일 " + gb(p.dl);
+    return t || "0GB";
+  }
+  function baseText(p) {
+    if (p.bl) return p.bl + (p.dl ? " + 매일 " + gb(p.dl) : "");
+    if (!p.d && p.dl) return "매일 " + gb(p.dl);
+    return gb(p.d || 0);
+  }
+  function qosText(v) {
+    var s = String(v || "");
+    if (!s) return "";
+    if (s.indexOf("무제한") >= 0) return s;
+    return s + " 무제한";
+  }
+  function row(label, value) {
+    if (!value) return "";
+    return '<div class="mvn-row"><i>' + label + '</i><b>' + esc(value) + '</b></div>';
+  }
+
+  /* ---------- 후불 유심 요금제 ---------- */
+  function renderCarrierChips() {
+    var html = "";
+    CARRIERS.forEach(function (c) {
+      html += '<button type="button" class="mvn-chip' + (state.carrier === c.id ? " is-active" : "") +
+        '" data-mvn-carrier="' + c.id + '">' + esc(c.name) +
+        ' <span class="cnt">' + visiblePlans(c).length + '</span></button>';
+    });
+    q("#mvn-carrier-chips").innerHTML = html;
+  }
+
+  function renderNetChips() {
+    var c = byId(state.carrier);
+    var visits = visiblePlans(c);
+    var counts = { all: visits.length, LTE: 0, "5G": 0 };
+    visits.forEach(function (p) { if (counts[p.net] != null) counts[p.net]++; });
+    var defs = [["all", "전체"], ["LTE", "LTE"], ["5G", "5G"]];
+    var html = "";
+    defs.forEach(function (d) {
+      html += '<button type="button" class="mvn-chip' + (state.net === d[0] ? " is-active" : "") +
+        '" data-mvn-net="' + d[0] + '">' + d[1] + ' <span class="cnt">' + counts[d[0]] + '</span></button>';
+    });
+    q("#mvn-net-chips").innerHTML = html;
+  }
+
+  function planCard(p, c) {
+    var rows = "";
+    rows += row("통화", p.v);
+    rows += row("문자", p.s);
+    rows += row("데이터", baseText(p));
+    if (p.c) rows += row("결합", "+" + gb(p.c) + " · " + c.combLabel);
+    if (p.p) rows += row("프로모션", "+" + gb(p.p) + " · 24개월");
+    if (p.q) rows += row("QoS", qosText(p.q));
+
+    var promo = "";
+    if (p.list && Number(p.list) > Number(p.fee)) {
+      promo = '<s title="기존 기본료">' + won(p.list) + '원</s>';
+    }
+    return '<article class="mvn-card">' +
+      '<div class="mvn-card-top"><div class="mvn-name">' + esc(p.n) + '</div>' +
+      '<span class="mvn-badge ' + (p.net === "5G" ? "g5" : "lte") + '">' + p.net + '</span></div>' +
+      '<div class="mvn-fee"><b>' + won(p.fee) + '원</b><span>/월</span>' + promo + '</div>' +
+      '<div class="mvn-rows">' + rows + '</div>' +
+      '<div class="mvn-total"><span>총 제공 데이터</span><b>' + esc(totalOf(p)) + '</b></div>' +
+      '</article>';
+  }
+
+  function renderPlans() {
+    var c = byId(state.carrier);
+    renderCarrierChips();
+    renderNetChips();
+
+    var list = visiblePlans(c).filter(function (p) { return state.net === "all" || p.net === state.net; });
+    list.sort(function (a, b) {
+      if (Number(a.fee) !== Number(b.fee)) return Number(a.fee) - Number(b.fee);
+      return String(a.n).localeCompare(String(b.n), "ko");
+    });
+
+    var grid = q("#mvn-plan-grid");
+    if (!list.length) {
+      grid.innerHTML = '<div class="mvn-empty">해당 네트워크 요금제가 없습니다. 다른 조건을 선택해 주세요.</div>';
+      q("#mvn-summary").innerHTML = '<div><b>' + esc(c.name) + '</b> · 0개 요금제</div>';
+    } else {
+      var html = "";
+      for (var i = 0; i < list.length; i++) html += planCard(list[i], c);
+      grid.innerHTML = html;
+      var min = Number(list[0].fee);
+      var max = Number(list[list.length - 1].fee);
+      q("#mvn-summary").innerHTML = '<div><b>' + esc(c.name) + '</b> · ' + list.length +
+        '개 요금제 · <b>' + won(min) + '원 ~ ' + won(max) + '원</b></div>' +
+        '<span class="sort">월 청구금액 낮은 순</span>';
+    }
+
+    var notice = '<b>' + esc(c.name) + '</b> <i>|</i>' + c.notices.map(esc).join(' <i>·</i> ');
+    q("#mvn-notice").innerHTML = notice;
+
+    var foot = "※ 월 요금은 부가세 포함 금액이며, 유심비·가입비는 별도입니다. 표시된 총 제공 데이터는 기본 제공량 + 결합 추가 + 24개월 프로모션을 합산한 값이고, QoS 속도는 기본 데이터 소진 후 제공되는 속도입니다.";
+    if (c.id === "hello") {
+      foot = "※ 월 요금은 프로모션 할인을 적용한 월 청구금액이며, 취소선 금액은 기존 기본료입니다. " + foot.replace("※ ", "");
+    }
+    q("#mvn-plan-foot").textContent = foot;
+  }
+
+  /* ---------- 알뜰폰 단말기 ---------- */
+  function deviceCard(d) {
+    var rows = "";
+    d.plans.forEach(function (p) {
+      var price = Number(p[state.mode] || 0);
+      var priceHtml = price === 0 ? '<td class="t-price zero">0원</td>' : '<td class="t-price">' + won(price) + '원</td>';
+      rows += '<tr>' +
+        '<td class="t-name">' + esc(p.n) + '</td>' +
+        '<td class="t-fee">' + won(p.fee) + '원</td>' +
+        '<td class="t-data">' + esc(p.d) + '</td>' +
+        priceHtml +
+        '</tr>';
+    });
+    var tags = (d.tags || []).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join("");
+    var modes = "";
+    ["new", "mnp", "chg"].forEach(function (m) {
+      modes += '<button type="button" class="' + (state.mode === m ? "is-active" : "") + '" data-mvn-mode="' + m + '">' + MODE_LABEL[m] + '</button>';
+    });
+    return '<div class="mvn-dev">' +
+      '<div class="mvn-dev-head">' +
+        '<img class="mvn-dev-img" src="' + ASSET + esc(d.img) + '" alt="' + esc(d.name) + ' 제품 이미지" loading="lazy" width="128" height="128">' +
+        '<div class="mvn-dev-info">' +
+          '<div class="mvn-dev-name">' + esc(d.name) + '</div>' +
+          '<div class="mvn-dev-model">' + esc(d.model) + '</div>' +
+          '<div class="mvn-dev-price">출고가 <b>' + won(d.price) + '원</b></div>' +
+          '<div class="mvn-dev-tags">' + tags + '</div>' +
+          (d.note ? '<div class="mvn-dev-note">' + esc(d.note) + '</div>' : "") +
+        '</div>' +
+      '</div>' +
+      '<div class="mvn-dev-bar">' +
+        '<div class="mvn-mode">' + modes + '</div>' +
+        '<div class="mvn-dev-hint">할부원금 · ' + MODE_HINT[state.mode] + '</div>' +
+      '</div>' +
+      '<div class="mvn-tbl-wrap"><table class="mvn-tbl">' +
+        '<thead><tr><th>요금제</th><th>월 요금</th><th>제공량</th><th style="text-align:right">할부원금</th></tr></thead>' +
+        '<tbody>' + rows + '</tbody>' +
+      '</table></div>' +
+      '<div class="mvn-dev-cta">' +
+        '<a href="https://open.kakao.com/o/sYeCrVYi" target="_blank" rel="noopener noreferrer" class="mvn-btn kakao"><svg class="icon"><use href="#i-chat"></use></svg> 카톡 상담</a>' +
+        '<a href="https://talk.naver.com/W43KXF3" target="_blank" rel="noopener noreferrer" class="mvn-btn talk">네이버톡</a>' +
+        '<a href="https://pcmap.place.naver.com/place/2092559756/booking?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202611171051&locale=ko&svcName=map_pcv5&entry=bmp" target="_blank" rel="noopener noreferrer" class="mvn-btn visit"><svg class="icon"><use href="#i-calendar"></use></svg> 상담 신청</a>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderDevices() {
+    var html = "";
+    for (var i = 0; i < DEVICES.length; i++) html += deviceCard(DEVICES[i]);
+    q("#mvn-device-list").innerHTML = html;
+  }
+
+  /* ---------- 탭 전환 ---------- */
+  function setTab(tab) {
+    state.tab = tab;
+    var tabs = root.querySelectorAll("[data-mvn-tab]");
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute("data-mvn-tab") === tab;
+      tabs[i].classList.toggle("is-active", on);
+      tabs[i].setAttribute("aria-selected", on ? "true" : "false");
+    }
+    var panels = root.querySelectorAll("[data-mvn-panel]");
+    for (var j = 0; j < panels.length; j++) {
+      panels[j].classList.toggle("hidden", panels[j].getAttribute("data-mvn-panel") !== tab);
+    }
+  }
+
+  root.addEventListener("click", function (e) {
+    var t = e.target;
+    var node = t && t.closest ? t.closest("[data-mvn-tab],[data-mvn-carrier],[data-mvn-net],[data-mvn-mode]") : null;
+    if (!node) return;
+    if (node.hasAttribute("data-mvn-tab")) {
+      setTab(node.getAttribute("data-mvn-tab"));
+      return;
+    }
+    if (node.hasAttribute("data-mvn-carrier")) {
+      state.carrier = node.getAttribute("data-mvn-carrier");
+      state.net = "all";
+      renderPlans();
+      return;
+    }
+    if (node.hasAttribute("data-mvn-net")) {
+      state.net = node.getAttribute("data-mvn-net");
+      renderPlans();
+      return;
+    }
+    if (node.hasAttribute("data-mvn-mode")) {
+      state.mode = node.getAttribute("data-mvn-mode");
+      renderDevices();
+    }
+  });
+
+  renderPlans();
+  renderDevices();
+  setTab("postpaid");
+})();
+
+</script>
 </body>
 </html>
