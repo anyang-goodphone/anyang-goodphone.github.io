@@ -331,9 +331,9 @@
             </table>
           </div>
           <p class="px-4 py-2.5 text-[10px] text-slate-500 bg-slate-50/70 leading-relaxed">
-            계산 기준 · <strong>총 매출</strong> = 정책 + 부가 리베이트 + 카드(제휴카드 수수료) /
-            <strong>부가세</strong> = 총 매출 ÷ 11 (매출에 포함된 10% 부가세를 빼둘 금액) /
-            <strong>실 매출</strong> = 총 매출 − 부가세 − 페이백(P/B).
+            계산 기준 (다옴 시트 '전체 정산' 수식 동일) · <strong>총 매출</strong> = 시트 총 열 합계 + P/B /
+            <strong>부가세</strong> = 총 매출 × 10% /
+            <strong>실 매출</strong> = 총 매출 − 부가세 − P/B.
             시트를 불러오면 시트 값 기준, 아니면 오프라인 판매기록 기준 추정입니다.
           </p>
         </section>
@@ -7893,9 +7893,13 @@ function listSales_(params) {
         rows.forEach(function (r) {
           var c = r.carrier || SHEET_TO_CARRIER[r.sheet] || '';
           if (!agg[c]) agg[c] = blankRevenue();
-          var sales = (Number(r.policy) || 0) + (Number(r.addon1) || 0) + (Number(r.addon2) || 0)
-            + (Number(r.addon3) || 0) + (Number(r.card) || 0);
           var payback = Number(r.pb) || 0;
+          var sales = (r.total !== undefined && r.total !== null)
+            ? ((Number(r.total) || 0) + payback)
+            : ((Number(r.policy) || 0) + (Number(r.addon1) || 0) + (Number(r.addon2) || 0)
+              + (Number(r.addon3) || 0) + (Number(r.card) || 0)
+              + (Number(r.hidden) || 0) + (Number(r.spot) || 0) + (Number(r.usim) || 0)
+              - Math.abs(Number(r.extraSubsidy) || 0) + (Number(r.extraPlus) || 0) - (Number(r.cash) || 0));
           [agg[c], agg['전체']].forEach(function (a) {
             a.count++;
             a.sales += sales;
@@ -7903,8 +7907,8 @@ function listSales_(params) {
           });
         });
         Object.keys(agg).forEach(function (k) {
-          agg[k].vat = Math.round(agg[k].sales / 11);
-          agg[k].net = agg[k].sales - agg[k].vat - agg[k].payback;
+          agg[k].vat = Math.round(agg[k].sales * 0.1);
+          agg[k].net = agg[k].sales - agg[k].payback - agg[k].vat;
         });
         return agg;
       }
