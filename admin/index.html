@@ -466,8 +466,9 @@
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-[11px]">
-            <span class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold">오늘·지연 <span id="notice-due-count" class="tabular-nums">0</span>건</span>
-            <span class="px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-700 font-bold">7일 내 <span id="notice-soon-count" class="tabular-nums">0</span>건</span>
+            <button type="button" data-notice-filter="due" class="notice-filter-btn px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold shadow-sm transition">오늘·지연 <span id="notice-due-count" class="tabular-nums">0</span>건</button>
+            <button type="button" data-notice-filter="soon" class="notice-filter-btn px-3 py-1.5 rounded-lg bg-sky-50 text-sky-700 font-bold border border-sky-200 transition">7일 내 <span id="notice-soon-count" class="tabular-nums">0</span>건</button>
+            <button type="button" data-notice-filter="all" class="notice-filter-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-bold border border-slate-200 transition">전체 예정 <span id="notice-all-count" class="tabular-nums">0</span>건</button>
             <button id="btn-refresh-past-notice" type="button"
               class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-semibold transition">
               <span>🔄 지난 3개월 약속 불러오기</span>
@@ -9710,23 +9711,64 @@ function listSales_(params) {
           var at = doneMap[n.id] || '';
           var task = { idx: -1, past: true, id: n.id, type: n.type, due: n.due, sale: n, month: n.month, at: at };
           if (at) doneTasks.push(task);
+          else if (n.due === today) todayTasks.push(task);
+          else if (n.due > today && n.due <= soonLimit) soon.push(task);
           else pastOpen.push(task);
         });
         pastOpen.sort(function (a, b) { return a.due < b.due ? -1 : (a.due > b.due ? 1 : 0); });
+        soon.sort(function (a, b) { return a.due < b.due ? -1 : (a.due > b.due ? 1 : 0); });
         doneTasks.sort(function (a, b) { return a.at < b.at ? 1 : (a.at > b.at ? -1 : 0); });
 
+        var dueCount = overdue.length + todayTasks.length;
+        var allCount = dueCount + soon.length + later.length + pastOpen.length;
+        var dueCountEl = document.getElementById('notice-due-count');
+        var soonCountEl = document.getElementById('notice-soon-count');
+        var allCountEl = document.getElementById('notice-all-count');
+        if (dueCountEl) dueCountEl.textContent = String(dueCount);
+        if (soonCountEl) soonCountEl.textContent = String(soon.length);
+        if (allCountEl) allCountEl.textContent = String(allCount);
+
+        var filter = state.noticeFilter || 'due';
+        document.querySelectorAll('.notice-filter-btn').forEach(function (btn) {
+          var key = btn.getAttribute('data-notice-filter');
+          var active = key === filter;
+          if (key === 'due') {
+            btn.className = 'notice-filter-btn px-3 py-1.5 rounded-lg font-bold transition '
+              + (active ? 'bg-rose-600 text-white shadow-sm' : 'bg-rose-50 text-rose-700 border border-rose-200');
+          } else if (key === 'soon') {
+            btn.className = 'notice-filter-btn px-3 py-1.5 rounded-lg font-bold transition '
+              + (active ? 'bg-sky-600 text-white shadow-sm' : 'bg-sky-50 text-sky-700 border border-sky-200');
+          } else {
+            btn.className = 'notice-filter-btn px-3 py-1.5 rounded-lg font-bold transition '
+              + (active ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-100 text-slate-700 border border-slate-200');
+          }
+        });
+
         var html = '';
-        html += noticeGroupHtml('지연된 안내', overdue, today, 'amber', false);
-        html += noticeGroupHtml('오늘 안내할 고객', todayTasks, today, 'rose', false);
-        html += noticeGroupHtml('7일 이내 예정', soon, today, 'sky', false);
-        html += noticeGroupHtml('이후 예정', later, today, 'slate', false);
-        html += noticeGroupHtml('지난 3개월 약속 (' + pastNoticeMonthLabel(state.pastNoticesMonths) + ') · 미처리', pastOpen, today, 'violet', false);
-        html += noticeGroupHtml('안내 완료 (최근 20건)', doneTasks.slice(0, 20), today, 'slate', true);
+        if (filter === 'due') {
+          html += noticeGroupHtml('지연된 안내', overdue, today, 'amber', false);
+          html += noticeGroupHtml('오늘 안내할 고객', todayTasks, today, 'rose', false);
+        } else if (filter === 'soon') {
+          html += noticeGroupHtml('7일 이내 예정', soon, today, 'sky', false);
+        } else {
+          html += noticeGroupHtml('지연된 안내', overdue, today, 'amber', false);
+          html += noticeGroupHtml('오늘 안내할 고객', todayTasks, today, 'rose', false);
+          html += noticeGroupHtml('7일 이내 예정', soon, today, 'sky', false);
+          html += noticeGroupHtml('이후 예정', later, today, 'slate', false);
+          html += noticeGroupHtml('지난 3개월 약속 (' + pastNoticeMonthLabel(state.pastNoticesMonths) + ') · 미처리', pastOpen, today, 'violet', false);
+          html += noticeGroupHtml('안내 완료 (최근 20건)', doneTasks.slice(0, 20), today, 'slate', true);
+        }
 
         listEl.innerHTML = html;
         if (emptyEl) {
-          if (html) emptyEl.classList.add('hidden');
-          else emptyEl.classList.remove('hidden');
+          if (html) {
+            emptyEl.classList.add('hidden');
+          } else {
+            emptyEl.textContent = filter === 'due'
+              ? '오늘 약속이 없습니다'
+              : (filter === 'soon' ? '7일 이내 예정된 약속이 없습니다' : '지금 안내할 고객이 없습니다. 판매 등록 시 입력한 약속일이 되면 이곳에 표시됩니다.');
+            emptyEl.classList.remove('hidden');
+          }
         }
         renderPastNoticeSummary();
         updateNoticeBadge();
@@ -10815,6 +10857,12 @@ function listSales_(params) {
         }
         var refreshBtn = document.getElementById('btn-refresh-notice');
         if (refreshBtn) refreshBtn.addEventListener('click', function () { renderNoticeView(); showToast('안내 예정 목록을 새로 불러왔습니다.'); });
+        document.querySelectorAll('.notice-filter-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.noticeFilter = btn.getAttribute('data-notice-filter') || 'due';
+            renderNoticeView();
+          });
+        });
         var pastBtn = document.getElementById('btn-refresh-past-notice');
         if (pastBtn) pastBtn.addEventListener('click', function () { fetchPastNotices(true); });
         var closeBtn = document.getElementById('btn-close-notice-preview');
