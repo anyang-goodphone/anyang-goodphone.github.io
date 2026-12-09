@@ -9905,6 +9905,12 @@ function listSales_(params) {
         if (sl) return (Number(sl[1]) < baseMonth ? baseYear + 1 : baseYear) + '-' + pad2(sl[1]) + '-' + pad2(sl[2]);
         var dOnly = s.match(/(\d{1,2})\s*일/);
         if (dOnly) return baseYear + '-' + pad2(baseMonth) + '-' + pad2(dOnly[1]);
+        var bare = s.match(/^(\d{1,2})$/);            // 시트에 숫자만 있는 경우 ('4' = 4일)
+        if (bare) return baseYear + '-' + pad2(baseMonth) + '-' + pad2(bare[1]);
+        if (/\d{4}/.test(s) && /[A-Za-z]{3}/.test(s)) {   // 구글 시트 날짜 서식 문자열
+          var dObj = new Date(s);
+          if (!isNaN(dObj.getTime())) return dObj.getFullYear() + '-' + pad2(dObj.getMonth() + 1) + '-' + pad2(dObj.getDate());
+        }
         return '';
       }
 
@@ -9928,12 +9934,16 @@ function listSales_(params) {
           if (!(mo >= 1 && mo <= 12) || !(d >= 1 && d <= 31)) return '';
           return (mo < baseMonth ? baseYear + 1 : baseYear) + '-' + pad2(mo) + '-' + pad2(d);
         }
-        var a = text.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일[^\/\n]*?부가서비스\s*해지\s*안내/);
+        var a = text.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일[^\/\n]{0,30}?해지\s*안내/);
         if (a) out.addonCancelDate = toYmd(a[1], a[2]);
-        var p = text.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일\s*([^\/\n]*?)\s*요금제\s*변경\s*안내/);
+        var p = text.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일\s*([^\/\n]{0,40}?)변경/);
         if (p) {
           out.planChangeDate = toYmd(p[1], p[2]);
-          out.targetPlan = String(p[3] || '').trim();
+          out.targetPlan = String(p[3] || '')
+            .replace(/^요금제\s*/, '')
+            .replace(/\s*요금제\s*$/, '')
+            .replace(/(으로|로|하고|하기)\s*$/, '')
+            .trim();
         }
         return out;
       }
