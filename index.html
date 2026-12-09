@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <!-- 디자인 시스템 (2026.12 리뉴얼) -->
-  <link rel="stylesheet" href="assets/site.css?v=20261209m" />
+  <link rel="stylesheet" href="assets/site.css?v=20261209n" />
   <style>
     html { scroll-behavior: smooth; }
     /* 커스텀 체크박스 스타일 */
@@ -921,11 +921,8 @@
         <span>번호이동 · 신규가입</span>
       </div>
       <div class="flex flex-wrap gap-2 mt-4">
-        <a href="https://open.kakao.com/o/sYeCrVYi" target="_blank" rel="noopener noreferrer" class="btn-gold px-4 py-2.5 rounded-xl text-sm">
-          <svg class="icon" style="width:15px;height:15px"><use href="#i-chat"></use></svg> 알뜰폰 조건 문의
-        </a>
-        <a href="tel:0507-1355-8088" class="btn-ghost px-4 py-2.5 rounded-xl text-sm">
-          <svg class="icon" style="width:15px;height:15px"><use href="#i-call"></use></svg> 0507-1355-8088
+        <a href="#mvno" onclick="switchTab(event, 'mvno')" class="btn-gold px-4 py-2.5 rounded-xl text-sm">
+          알뜰폰 요금제·단말 보러가기 →
         </a>
       </div>
     </div>
@@ -1536,6 +1533,21 @@
       </div>
     </div>
   </section>
+
+  <!-- 스마트폰 → 인터넷·TV 이동 배너 -->
+  <section data-tab-panel="price" class="sec sec--tight" style="padding-top:0">
+    <div class="wrap">
+      <div class="mvn-linkband">
+        <div>
+          <span class="mvn-linkband-k">INTERNET &amp; TV</span>
+          <h3>인터넷·TV 가입·결합 상담도 매장에서 한 번에 받아보세요</h3>
+          <p>휴대폰과 함께 결합하면 요금이 더 내려갑니다. SKB·KT·LG U+ 요금과 사은품을 한눈에 비교해 드립니다.</p>
+        </div>
+        <a href="#internet" onclick="switchTab(event, 'internet')" class="mvn-linkband-btn">인터넷·TV 혜택 보러가기 →</a>
+      </div>
+    </div>
+  </section>
+
 
   <!-- 푸터 -->
   <footer class="site-foot">
@@ -5311,8 +5323,7 @@ const PRICE_DB = {
     var d = state.detail;
     var summary = q("#mvn-consult-summary");
     if (summary) {
-      summary.textContent = d ? [d.kind, d.carrier, d.model, d.plan, d.price ? "금액 " + d.price : ""].filter(Boolean).join("
-") : "";
+      summary.textContent = d ? [d.kind, d.carrier, d.model, d.plan, d.price ? "금액 " + d.price : ""].filter(Boolean).join("\n") : "";
     }
     var status = q("#mvn-consult-status");
     if (status) { status.classList.add("hidden"); status.textContent = ""; }

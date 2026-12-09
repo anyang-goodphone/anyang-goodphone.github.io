@@ -933,3 +933,12 @@ body.tx .mvn-hero h2,body.tx.vip .mvn-hero h2,#mvno .mvn-hero h2{font-size:1.35r
 .mvn-pre:hover{border-color:#BFDBFE;box-shadow:0 8px 22px rgba(15,23,42,.06)}
 .mvn-tr{cursor:pointer}
 .mvn-tr:hover td{background:#F4F7FD}
+
+/* --- VIP 게이트 제목 / 섹션 간 이동 배너 --- */
+#vip-gate-modal h2,#vip-gate-modal h3{color:#ffffff !important}
+.mvn-linkband{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;background:radial-gradient(560px 220px at 88% 0%,rgba(56,189,248,.24),transparent 66%),linear-gradient(135deg,#0B1633,#16244A);border-radius:18px;padding:20px 22px;color:#fff;box-shadow:0 10px 26px rgba(11,22,51,.14)}
+.mvn-linkband-k{font-size:.625rem;font-weight:900;letter-spacing:.14em;color:#FFD863}
+.mvn-linkband h3{color:#ffffff !important;font-size:1.0625rem;font-weight:880;margin:.25rem 0 .35rem;letter-spacing:-.02em}
+.mvn-linkband p{color:#C7D3EC;font-size:.8125rem;line-height:1.6;margin:0;max-width:34rem}
+.mvn-linkband-btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:.35rem;background:#FFD863;color:#0B1633;font-weight:900;font-size:.8125rem;padding:.7rem 1.1rem;border-radius:12px;transition:.15s}
+.mvn-linkband-btn:hover{filter:brightness(1.05);transform:translateY(-1px)}
