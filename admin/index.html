@@ -8819,8 +8819,15 @@ function listSales_(params) {
       function applySaleFields(rec) {
         var m = state.modal.model;
         if (!m) return;
-        var carrier = carrierKeyOf(formVal(rec, 'carrier', rec.carrier));
-        if (m.carriers.indexOf(carrier) < 0) carrier = m.carriers[0];
+        var rawCarrier = String(formVal(rec, 'carrier', rec.carrier) || SHEET_TO_CARRIER[rec.sheetName] || '').trim();
+        var carrier = (rawCarrier === 'LG' || rawCarrier === 'LG U+' || rawCarrier === '여담') ? 'LG U+'
+          : (rawCarrier === 'KT' || rawCarrier === '뉴스타') ? 'KT'
+          : (rawCarrier === 'SKT' || rawCarrier === 'PS&M') ? 'SKT'
+          : m.carriers[0];
+        if (m.carriers.indexOf(carrier) < 0) {
+          m.carriers = m.carriers.concat([carrier]);
+          if (m.plans && !m.plans[carrier]) m.plans[carrier] = rec.plan || '';
+        }
         var storage = formVal(rec, 'storage', rec.storage);
         if (!storage || m.storages[storage] === undefined) storage = Object.keys(m.storages)[0];
 
