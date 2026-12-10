@@ -9994,14 +9994,35 @@ function listSales_(params) {
         if (window.lucide) window.lucide.createIcons();
       }
 
+      function normalizeNoticeAddonName(raw, cfg) {
+        var s = String(raw || '').trim();
+        if (!s || s === '미가입') return '';
+        if (s === '보험' || s === 'All케어' || s.indexOf('All케어') >= 0 || s.indexOf('휴대폰 보험') >= 0 || s.indexOf('보험') >= 0) {
+          return '휴대폰 보험';
+        }
+        if (cfg) {
+          if (s === cfg.sheet1 && cfg.name1) return cfg.name1.indexOf('보험') >= 0 ? '휴대폰 보험' : cfg.name1;
+          if (s === cfg.sheet2 && cfg.name2) return cfg.name2.indexOf('보험') >= 0 ? '휴대폰 보험' : cfg.name2;
+          if (cfg.hasThird && s === cfg.sheet3 && cfg.name3) return cfg.name3.indexOf('보험') >= 0 ? '휴대폰 보험' : cfg.name3;
+        }
+        return s;
+      }
+
       function buildNoticeMessage(sale, type) {
         var name = sale.customerName || '고객';
         var model = '스마트폰';
         var openDate = formatKoDate((sale.soldAt || '').slice(0, 10));
         var carrierKey = carrierKeyOf(sale.carrier);
         var appName = CARRIER_APP_NAME[carrierKey] || '통신사';
-        var addons = String(sale.addons || '').split(',').map(function (v) { return v.trim(); })
-          .filter(function (v) { return v && v !== '미가입'; });
+        var addonCfg = getAddonConfig(sale.carrier);
+        var addons = String(sale.addons || '').split(',').map(function (v) { return normalizeNoticeAddonName(v, addonCfg); })
+          .filter(function (v, i, arr) { return v && arr.indexOf(v) === i; });
+        if (!addons.length && addonCfg) {
+          if (Number(sale.addon1Rebate) > 0) addons.push(normalizeNoticeAddonName(addonCfg.name1 || addonCfg.sheet1, addonCfg));
+          if (Number(sale.addon2Rebate) > 0) addons.push(normalizeNoticeAddonName(addonCfg.name2 || addonCfg.sheet2, addonCfg));
+          if (addonCfg.hasThird && Number(sale.addon3Rebate) > 0) addons.push(normalizeNoticeAddonName(addonCfg.name3 || addonCfg.sheet3, addonCfg));
+          addons = addons.filter(function (v, i, arr) { return v && arr.indexOf(v) === i; });
+        }
         var targetPlan = String(sale.targetPlan || (sale.form && sale.form.targetPlan) || '').trim();
         var ott = String(sale.subProduct || sale.ott || (sale.form && (sale.form.subProduct || sale.form.ott)) || '').trim();
         var lines = [];
@@ -10013,19 +10034,25 @@ function listSales_(params) {
           if (addons.length) {
             addons.forEach(function (a) { lines.push('· ' + a); });
           } else {
-            lines.push('· 개통 시 가입하신 부가서비스 전체');
+            lines.push('· 개통 시 가입하신 부가서비스');
           }
           lines.push('');
           lines.push('■ 해지 방법 (둘 중 편한 방법 하나만 하셔도 됩니다)');
           lines.push('1) 휴대폰에서 114 전화 (무료)');
           lines.push('   · 114를 누르고 연결되면 "상담사 연결"을 선택해 주세요.');
-          lines.push('   · 상담사에게 "지금 가입되어 있는 부가서비스 전부 해지해 주세요"라고 말씀하시면 됩니다.');
-          lines.push('   · 부가서비스가 여러 개라면 "하나도 빠짐없이 전부 해지"해 달라고 꼭 말씀해 주세요.');
+          if (addons.length) {
+            lines.push('   · 상담사에게 "' + addons.join(', ') + ' 해지해 주세요"라고 말씀하시면 됩니다.');
+            if (addons.length > 1) {
+              lines.push('   · 안내드린 ' + addons.length + '개 상품 모두 빠짐없이 해지해 달라고 꼭 말씀해 주세요.');
+            }
+          } else {
+            lines.push('   · 상담사에게 개통 시 가입하신 부가서비스 해지를 요청하시면 됩니다.');
+          }
           lines.push('2) ' + appName + ' 앱에서 직접 해지');
           lines.push('   · ' + appName + ' 앱 로그인 → 마이페이지 → 가입정보(부가서비스) 조회에서 직접 해지할 수 있습니다.');
           lines.push('');
           lines.push('■ 해지 후 확인');
-          lines.push('· 해지 완료 문자를 받으시면 부가서비스가 모두 해지되었는지 꼭 확인해 주세요.');
+          lines.push('· 해지 완료 문자를 받으시면 안내드린 부가서비스가 정상 해지되었는지 꼭 확인해 주세요.');
           lines.push('· 다음 달 요금 청구서에 부가서비스 요금이 빠져 있는지도 확인하시면 좋습니다.');
         } else {
           lines.push('[우리동네 착한휴대폰] 안녕하세요, ' + name + '님!');
