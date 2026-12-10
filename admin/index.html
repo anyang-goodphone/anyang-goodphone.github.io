@@ -479,6 +479,7 @@
               <span>새로고침</span>
             </button>
           </div>
+          <div id="notice-month-filter-bar" class="w-full flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-slate-100 text-[11px]"></div>
         </div>
 
         <div id="notice-list" class="space-y-4"></div>
@@ -1713,6 +1714,7 @@ function listSales_(params) {
         TEST_MODE: 'goodphone_sheet_test_mode_v2',
         SALES: 'goodphone_offline_sales_v1',
         LAST_ACTIVITY: 'goodphone_admin_last_activity_v1',
+        NOTICE_DONE: 'goodphone_notice_done_v1',             // 전체 안내완료 영구 기록 (시트 재불러오기 시 리셋 방지)
         PAST_NOTICE_DONE: 'goodphone_past_notices_done_v1',   // 지난 3개월 약속 '안내 완료' 체크 (localStorage)
         PAST_NOTICE_CACHE: 'goodphone_past_notices_cache_v1'  // 지난 3개월 약속 조회 결과 임시 캐시 (sessionStorage)
       };
@@ -9711,10 +9713,12 @@ function listSales_(params) {
 
         // 지난 3개월 시트에서 온 약속 (state.sales와 섭이지 않는 별도 목록)
         var doneMap = pastNoticeDoneMap();
+        var persistDone = noticeDoneMap();
         var pastOpen = [];
         (state.pastNotices || []).forEach(function (n) {
           if (!n || !n.id) return;
-          var at = doneMap[n.id] || '';
+          var pKey = noticePersonKey(n.customerName, n.customerPhone, n.type, n.due);
+          var at = doneMap[n.id] || (pKey ? persistDone[pKey] : '') || '';
           var task = { idx: -1, past: true, id: n.id, type: n.type, due: n.due, sale: n, month: n.month, at: at };
           if (at) doneTasks.push(task);
           else if (n.due === today) todayTasks.push(task);
@@ -9734,6 +9738,54 @@ function listSales_(params) {
         if (soonCountEl) soonCountEl.textContent = String(soon.length);
         if (allCountEl) allCountEl.textContent = String(allCount);
 
+        // 월별 필터 바 (약속 예정일 YYYY-MM 기준)
+        var allOpenTasks = overdue.concat(todayTasks, soon, later, pastOpen);
+        var monthCounts = {};
+        allOpenTasks.forEach(function (t) {
+          var ym = (t.due || '').slice(0, 7);
+          if (/^\d{4}-\d{2}$/.test(ym)) monthCounts[ym] = (monthCounts[ym] || 0) + 1;
+        });
+        var monthKeys = Object.keys(monthCounts).sort(function (a, b) { return a < b ? 1 : (a > b ? -1 : 0); });
+        var monthFilter = state.noticeMonthFilter || 'all';
+        if (monthFilter !== 'all' && !monthCounts[monthFilter]) {
+          monthFilter = 'all';
+          state.noticeMonthFilter = 'all';
+        }
+        var monthBar = document.getElementById('notice-month-filter-bar');
+        if (monthBar) {
+          var mHtml = '<span class="text-slate-400 font-semibold mr-1">월별 보기:</span>';
+          mHtml += '<button type="button" data-notice-month="all" class="notice-month-btn px-2.5 py-1 rounded-lg font-bold transition '
+            + (monthFilter === 'all' ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200')
+            + '">전체 월 <span class="tabular-nums">' + allOpenTasks.length + '</span>건</button>';
+          monthKeys.forEach(function (ym) {
+            var parts = ym.split('-');
+            var label = parts[0].slice(2) + '년 ' + Number(parts[1]) + '월';
+            var active = monthFilter === ym;
+            mHtml += '<button type="button" data-notice-month="' + ym + '" class="notice-month-btn px-2.5 py-1 rounded-lg font-bold transition '
+              + (active ? 'bg-violet-600 text-white shadow-sm' : 'bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100')
+              + '">' + label + ' <span class="tabular-nums">' + monthCounts[ym] + '</span>건</button>';
+          });
+          monthBar.innerHTML = mHtml;
+          monthBar.querySelectorAll('.notice-month-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var ym = btn.getAttribute('data-notice-month') || 'all';
+              state.noticeMonthFilter = ym;
+              if (ym !== 'all') state.noticeFilter = 'all';
+              renderNoticeView();
+            });
+          });
+        }
+
+        function matchMonth(t) {
+          return monthFilter === 'all' || (t.due || '').slice(0, 7) === monthFilter;
+        }
+        var fOverdue = overdue.filter(matchMonth);
+        var fToday = todayTasks.filter(matchMonth);
+        var fSoon = soon.filter(matchMonth);
+        var fLater = later.filter(matchMonth);
+        var fPastOpen = pastOpen.filter(matchMonth);
+        var fDone = doneTasks.filter(matchMonth);
+
         var filter = state.noticeFilter || 'due';
         document.querySelectorAll('.notice-filter-btn').forEach(function (btn) {
           var key = btn.getAttribute('data-notice-filter');
@@ -9752,17 +9804,26 @@ function listSales_(params) {
 
         var html = '';
         if (filter === 'due') {
-          html += noticeGroupHtml('지연된 안내', overdue, today, 'amber', false);
-          html += noticeGroupHtml('오늘 안내할 고객', todayTasks, today, 'rose', false);
+          html += noticeGroupHtml('지연된 안내', fOverdue, today, 'amber', false);
+          html += noticeGroupHtml('오늘 안내할 고객', fToday, today, 'rose', false);
         } else if (filter === 'soon') {
-          html += noticeGroupHtml('7일 이내 예정', soon, today, 'sky', false);
+          html += noticeGroupHtml('7일 이내 예정', fSoon, today, 'sky', false);
         } else {
-          html += noticeGroupHtml('지연된 안내', overdue, today, 'amber', false);
-          html += noticeGroupHtml('오늘 안내할 고객', todayTasks, today, 'rose', false);
-          html += noticeGroupHtml('7일 이내 예정', soon, today, 'sky', false);
-          html += noticeGroupHtml('이후 예정', later, today, 'slate', false);
-          html += noticeGroupHtml('지난 3개월 약속 (' + pastNoticeMonthLabel(state.pastNoticesMonths) + ') · 미처리', pastOpen, today, 'violet', false);
-          html += noticeGroupHtml('안내 완료 (최근 20건)', doneTasks.slice(0, 20), today, 'slate', true);
+          html += noticeGroupHtml('지연된 안내', fOverdue, today, 'amber', false);
+          html += noticeGroupHtml('오늘 안내할 고객', fToday, today, 'rose', false);
+          html += noticeGroupHtml('7일 이내 예정', fSoon, today, 'sky', false);
+          var restByMonth = {};
+          fLater.concat(fPastOpen).forEach(function (t) {
+            var ym = /^\d{4}-\d{2}/.test(t.due || '') ? t.due.slice(0, 7) : '기타';
+            if (!restByMonth[ym]) restByMonth[ym] = [];
+            restByMonth[ym].push(t);
+          });
+          Object.keys(restByMonth).sort(function (a, b) { return a < b ? -1 : (a > b ? 1 : 0); }).forEach(function (ym) {
+            var list = restByMonth[ym].sort(function (a, b) { return a.due < b.due ? -1 : (a.due > b.due ? 1 : 0); });
+            var mLabel = /^\d{4}-\d{2}$/.test(ym) ? (ym.slice(0, 4) + '년 ' + Number(ym.slice(5, 7)) + '월 예정') : '기타 예정';
+            html += noticeGroupHtml('📅 ' + mLabel, list, today, 'violet', false);
+          });
+          html += noticeGroupHtml('안내 완료 (최근 20건)', fDone.slice(0, 20), today, 'slate', true);
         }
 
         listEl.innerHTML = html;
@@ -9945,6 +10006,28 @@ function listSales_(params) {
         showToast('문자 앱으로 이동합니다. 발송 후 [안내완료]를 눌러 주세요.');
       }
 
+      function noticePersonKey(name, phone, type, due) {
+        var nm = normName(name);
+        var ph = normPhone(phone);
+        if (!nm && !ph) return '';
+        return [nm, ph, String(type || ''), String(due || '')].join('|');
+      }
+
+      function noticeDoneMap() {
+        if (!state.noticeDoneMap) state.noticeDoneMap = lsGet(STORAGE_KEYS.NOTICE_DONE, {}) || {};
+        return (state.noticeDoneMap && typeof state.noticeDoneMap === 'object') ? state.noticeDoneMap : {};
+      }
+
+      function setNoticeDoneEntry(name, phone, type, due, doneAt) {
+        var k = noticePersonKey(name, phone, type, due);
+        if (!k) return;
+        var map = noticeDoneMap();
+        if (doneAt) map[k] = doneAt;
+        else delete map[k];
+        state.noticeDoneMap = map;
+        lsSet(STORAGE_KEYS.NOTICE_DONE, map);
+      }
+
       function markNoticeDone(idx, type, done) {
         var sale = state.sales[idx];
         if (!sale) return;
@@ -9953,13 +10036,15 @@ function listSales_(params) {
         if (type === 'addon') {
           sale.addonNotified = !!done;
           sale.addonNotifiedAt = done ? nowText : '';
+          setNoticeDoneEntry(sale.customerName, sale.customerPhone, 'addon', sale.addonCancelDate, done ? nowText : '');
         } else {
           sale.planNotified = !!done;
           sale.planNotifiedAt = done ? nowText : '';
+          setNoticeDoneEntry(sale.customerName, sale.customerPhone, 'plan', sale.planChangeDate, done ? nowText : '');
         }
         lsSet(STORAGE_KEYS.SALES, state.sales);
         renderNoticeView();
-        showToast(done ? '안내완료로 표시했습니다. 같은 건은 다시 표시되지 않습니다.' : '안내완료를 취소했습니다.');
+        showToast(done ? '안내완료로 표시했습니다. 다시 불러와도 되돌리기를 누르기 전엔 유지됩니다.' : '안내완료를 취소했습니다.');
       }
 
       // ===== 시트 정산·마진 (사장님 전용) =====
@@ -10358,16 +10443,23 @@ function listSales_(params) {
 
       function markPastNoticeDone(id, done) {
         var map = pastNoticeDoneMap();
+        var nowText = '';
         if (done) {
           var stamp = new Date();
-          map[id] = ymdLocal(stamp) + ' ' + pad2(stamp.getHours()) + ':' + pad2(stamp.getMinutes());
+          nowText = ymdLocal(stamp) + ' ' + pad2(stamp.getHours()) + ':' + pad2(stamp.getMinutes());
+          map[id] = nowText;
         } else {
           delete map[id];
         }
         state.pastNoticeDone = map;
         lsSet(STORAGE_KEYS.PAST_NOTICE_DONE, map);
+        (state.pastNotices || []).forEach(function (n) {
+          if (n && n.id === id) {
+            setNoticeDoneEntry(n.customerName, n.customerPhone, n.type, n.due, done ? nowText : '');
+          }
+        });
         renderNoticeView();
-        showToast(done ? '안내완료로 표시했습니다. 다시 불러와도 이 건은 완료로 남습니다.' : '안내완료를 취소했습니다.');
+        showToast(done ? '안내완료로 표시했습니다. 다시 불러와도 되돌리기를 누르기 전엔 유지됩니다.' : '안내완료를 취소했습니다.');
       }
 
       // 같은 판매 건인지 판별하는 키 (이름 + 연락처 + 판매일 + 기종/요금제)
@@ -10440,6 +10532,15 @@ function listSales_(params) {
         if (!rec.addonCancelDate && guide.addonCancelDate) rec.addonCancelDate = guide.addonCancelDate;
         if (!rec.planChangeDate && guide.planChangeDate) rec.planChangeDate = guide.planChangeDate;
         if (!rec.targetPlan && guide.targetPlan) rec.targetPlan = guide.targetPlan;
+        var persistDone = noticeDoneMap();
+        if (!rec.addonNotified && rec.addonCancelDate) {
+          var kA = noticePersonKey(rec.customerName, rec.customerPhone, 'addon', rec.addonCancelDate);
+          if (kA && persistDone[kA]) { rec.addonNotified = true; rec.addonNotifiedAt = persistDone[kA]; }
+        }
+        if (!rec.planNotified && rec.planChangeDate) {
+          var kP = noticePersonKey(rec.customerName, rec.customerPhone, 'plan', rec.planChangeDate);
+          if (kP && persistDone[kP]) { rec.planNotified = true; rec.planNotifiedAt = persistDone[kP]; }
+        }
         return rec;
       }
 
@@ -10507,8 +10608,13 @@ function listSales_(params) {
         if (guide.planChangeDate) rec.planChangeDate = guide.planChangeDate;
         if (guide.targetPlan) rec.targetPlan = guide.targetPlan;
         if (guide.ott) rec.ott = guide.ott;
-        rec.addonNotified = false;
-        rec.planNotified = false;
+        var persistDone = noticeDoneMap();
+        var kA = rec.addonCancelDate ? noticePersonKey(rec.customerName, rec.customerPhone, 'addon', rec.addonCancelDate) : '';
+        var kP = rec.planChangeDate ? noticePersonKey(rec.customerName, rec.customerPhone, 'plan', rec.planChangeDate) : '';
+        rec.addonNotified = !!(kA && persistDone[kA]);
+        rec.addonNotifiedAt = rec.addonNotified ? persistDone[kA] : '';
+        rec.planNotified = !!(kP && persistDone[kP]);
+        rec.planNotifiedAt = rec.planNotified ? persistDone[kP] : '';
         return rec;
       }
 
@@ -10884,6 +10990,7 @@ function listSales_(params) {
         document.querySelectorAll('.notice-filter-btn').forEach(function (btn) {
           btn.addEventListener('click', function () {
             state.noticeFilter = btn.getAttribute('data-notice-filter') || 'due';
+            if (state.noticeFilter !== 'all') state.noticeMonthFilter = 'all';
             renderNoticeView();
           });
         });
