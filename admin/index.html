@@ -9783,7 +9783,7 @@ function listSales_(params) {
 
       function buildNoticeMessage(sale, type) {
         var name = sale.customerName || '고객';
-        var model = (sale.modelName || sale.productLabel || '휴대폰') + (sale.storage && sale.storage !== '기본' ? ' ' + sale.storage : '');
+        var model = '스마트폰';
         var openDate = formatKoDate((sale.soldAt || '').slice(0, 10));
         var carrierKey = carrierKeyOf(sale.carrier);
         var appName = CARRIER_APP_NAME[carrierKey] || '통신사';
