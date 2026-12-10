@@ -11975,7 +11975,7 @@ function listSales_(params) {
             var label = parts[0].slice(-2) + '년 ' + Number(parts[1]) + '월';
             var meta = { month: ym, file: json.file || ('다옴 모바일 ' + label) };
             json.rows.forEach(function (r) {
-              var rec = sheetRowToSaleRecord(r, meta);
+              var rec = saleFromSheetRow(r, meta);
               if (rec) {
                 rec._pastMonthLabel = label;
                 collected.push(rec);
