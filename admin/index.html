@@ -11937,10 +11937,14 @@ function listSales_(params) {
             subCell = '<span class="text-slate-300">—</span>';
             finalCell = '<span class="text-slate-300">—</span>';
           } else {
+            var supExtra = Math.abs(Number(s.extraSubsidy) || 0);
+            var supCash = Math.abs(Number(s.cashPay) || 0);
+            var supTotal = supExtra + supCash;
+            var supTip = '추가지원금 ' + formatWon(supExtra) + ' + 현금수납 ' + formatWon(supCash);
             modelCell = '<div class="font-semibold text-slate-800">' + escapeHtml(s.modelName || '') + '</div>'
               + '<div class="text-[11px] text-slate-500">' + escapeHtml(s.storage || '') + (s.color ? ' · ' + escapeHtml(s.color) : '') + '</div>';
             carrierCell = '<span class="font-semibold">' + escapeHtml(s.carrier || '') + '</span> · ' + escapeHtml(s.joinType || '');
-            subCell = '<span class="font-semibold text-emerald-700 tabular-nums">' + formatWon(s.extraSubsidy) + '</span>';
+            subCell = '<span class="font-semibold text-emerald-700 tabular-nums" title="' + escapeHtml(supTip) + '">' + formatWon(supTotal) + '</span>';
             finalCell = (s.finalPrice === null || s.finalPrice === undefined)
               ? '<span class="text-slate-300" title="시트에 없는 값은 추정하지 않고 비워 둡니다">—</span>'
               : '<span class="font-bold text-slate-900">' + formatWon(s.finalPrice) + '</span>';
