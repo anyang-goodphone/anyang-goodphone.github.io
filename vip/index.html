@@ -2019,7 +2019,7 @@ const PRICE_DB = {
       const won = dbPrice(item, carrier, planId, kind, type);
       if (won === null) return "상담 문의";
       const store = dbStore(item, carrier, planId, kind, type);
-      if (!store) return formatWon(won);          // 매장 추가지원금 0원이면 원 단위 유지
+      if (!store && won % 10000 !== 0) return formatWon(won); // 매장 추가지원금 0원이고 만원 단위로 안 떨어질 때만 원 단위 유지
       return fmtPriceWon(won);
     }
     // ★ 기준 요금제에서 선택약정 할부원금이 공시보다 낮으면 선택약정을 기본 노출 (전 기종 공통, 2026-12-08)
@@ -2081,14 +2081,15 @@ const PRICE_DB = {
             : (c === "LG" ? "background:#FFF0F8;color:#B01E6B;border:1px solid #FAD6E9" : "background:#F1F4FA;color:#26324C;border:1px solid #E1E7F3"));
         const wonVal = dbPrice(item, c, pid, useKind, type);
         const canSelect = isMobileCard && wonVal !== null && item.originalIndex !== undefined;
+        const canPcOpen = !isMobileCard && wonVal !== null && item.originalIndex !== undefined;
         const selKey = item.originalIndex !== undefined ? `${item.originalIndex}` : "";
         const curSel = canSelect ? selectedCardChips[selKey] : null;
         const isChipActive = curSel && curSel.type === type && curSel.carrier === c;
         const activeRing = isChipActive ? "outline:2px solid #2563EB;outline-offset:1px;box-shadow:0 2px 6px rgba(37,99,235,.22);" : "";
         const clickAttr = canSelect
           ? `data-card-chip="${item.originalIndex}" data-chip-type="${type}" data-chip-carrier="${c}" data-chip-won="${wonVal}" onclick="selectCardPriceChip(event, ${item.originalIndex}, '${type}', '${c}', ${wonVal})"`
-          : "";
-        const chipHtml = `<span class="price-chip ${canSelect ? "cursor-pointer" : ""}" ${clickAttr} style="${color};${activeRing}"><span class="cp-tag">${dbCarrierTag(c)}</span>${selTag}${label}</span>`;
+          : (canPcOpen ? `onclick="openPriceModalWithChip(event, ${item.originalIndex}, '${type}', '${c}')"` : "");
+        const chipHtml = `<span class="price-chip ${(canSelect || canPcOpen) ? "cursor-pointer hover:opacity-80" : ""}" ${clickAttr} style="${color};${activeRing}"><span class="cp-tag">${dbCarrierTag(c)}</span>${selTag}${label}</span>`;
         if (oos) {
           parts.push(`<span class="inline-flex flex-col items-center">${chipHtml}<span class="text-[8.5px] font-bold text-rose-500 leading-tight mt-0.5">재고가 소진되었습니다</span></span>`);
         } else {
@@ -3406,7 +3407,12 @@ const PRICE_DB = {
       setPartnerCardAccordion(body.classList.contains("hidden"));
     }
 
-    function openPriceModal(index) {
+    function openPriceModalWithChip(ev, index, type, carrier) {
+      if (ev) ev.stopPropagation();
+      openPriceModal(index, { type, carrier });
+    }
+
+    function openPriceModal(index, opts) {
       const item = phoneData[index];
       if (!item) return;
       activeModalIndex = index;
@@ -3433,7 +3439,9 @@ const PRICE_DB = {
 
       const inStockCarriers = availableCarriers.filter(c => !isOutOfStockCarrier(item, c));
       const cardSel = selectedCardChips[String(index)];
-      if (cardSel && cardSel.carrier) {
+      if (opts && opts.carrier) {
+        activeModalCarrier = opts.carrier;
+      } else if (cardSel && cardSel.carrier) {
         activeModalCarrier = cardSel.carrier;
       } else if (currentCarrierFilter !== "ALL" && (availableCarriers.includes(currentCarrierFilter) || !isCarrierExclusiveModel(item))) {
         activeModalCarrier = currentCarrierFilter;
@@ -3441,7 +3449,9 @@ const PRICE_DB = {
         activeModalCarrier = inStockCarriers[0] || availableCarriers[0];
       }
 
-      activeModalType = (cardSel && cardSel.type) ? cardSel.type : (is010PhoneModel(item) ? "NEW" : "MNP");
+      activeModalType = (opts && opts.type)
+        ? opts.type
+        : ((cardSel && cardSel.type) ? cardSel.type : (is010PhoneModel(item) ? "NEW" : "MNP"));
       activeSubsidyType = dbDefaultSubsidyType(item, activeModalCarrier, activeModalType);
       activeModalPlan = getDefaultPlanId(item, getPlanOptions(item, activeModalCarrier, activeModalType), activeModalCarrier);
       initModalAddons(activeModalCarrier);
