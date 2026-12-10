@@ -1971,7 +1971,7 @@ const PRICE_DB = {
       const raw = Math.max(0, capWon - appliedStore + extra);
       if (!appliedStore && !extra) return { won: raw, text: formatWon(raw) };
       let up = Math.ceil(raw / 10000) * 10000;
-      if (up > capWon + extra) up = capWon + extra;
+      if (up > capWon) up = capWon;
       const text = up === 0 ? "0원" : (up % 10000 === 0 ? (up / 10000) + "만원" : formatWon(up));
       return { won: up, text: text };
     }
