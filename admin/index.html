@@ -8939,7 +8939,9 @@ function listSales_(params) {
       }
 
       function openQuoteModal(modelId, editIndex) {
-        var m = MODELS.filter(function (item) { return item.id === modelId; })[0];
+        var m = (modelId && typeof modelId === 'object')
+          ? modelId
+          : MODELS.filter(function (item) { return item.id === modelId; })[0];
         if (!m) return;
 
         var storageKeys = Object.keys(m.storages);
@@ -9015,6 +9017,25 @@ function listSales_(params) {
         if (window.lucide) window.lucide.createIcons();
       }
 
+      function buildFallbackModelFromRecord(rec) {
+        var name = String((rec && rec.modelName) || '휴대폰').trim() || '휴대폰';
+        var storage = String((rec && rec.storage) || '기본').trim() || '기본';
+        var cat = name.indexOf('아이폰') >= 0 ? '아이폰' : (name.indexOf('갤럭시') >= 0 ? '갤럭시' : '시트 기종');
+        var storages = {};
+        storages[storage] = Number(rec && rec.retailPrice) || 0;
+        var plan = String((rec && rec.plan) || '').trim();
+        return {
+          id: 'sheet_fallback',
+          cat: cat,
+          name: name,
+          carriers: ['SKT', 'KT', 'LG U+'],
+          plans: { 'SKT': plan, 'KT': plan, 'LG U+': plan },
+          storages: storages,
+          prices: { '번호이동': {}, '기기변경': {}, '신규가입': {} },
+          carrierSub: { 'SKT': 0, 'KT': 0, 'LG U+': 0 }
+        };
+      }
+
       // 판매 내역 행의 [수정] → 상품군별 모달을 이전 입력값으로 다시 연다
       function openSaleEdit(idx) {
         var rec = state.sales[idx];
@@ -9022,12 +9043,8 @@ function listSales_(params) {
         var type = recordProductType(rec);
         if (type === 'wired') { openWiredModal(idx); return; }
         if (type === 'mvno') { openMvnoModal(idx); return; }
-        var m = findModelForRecord(rec);
-        if (!m) {
-          showToast('이 기종을 최신 시세표에서 찾지 못했습니다. [홈페이지 시세 동기화] 후 다시 시도해 주세요.', 'warn');
-          return;
-        }
-        openQuoteModal(m.id, idx);
+        var m = findModelForRecord(rec) || buildFallbackModelFromRecord(rec);
+        openQuoteModal(m, idx);
       }
 
       // ===== 유선(인터넷·TV) · 알뜰폰 판매 등록 =====
