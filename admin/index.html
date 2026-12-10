@@ -8825,6 +8825,30 @@ function listSales_(params) {
       // Quote Modal Logic
       function carrierKeyOf(v) { return (v === 'LG' || v === 'LG U+') ? 'LG' : (v === 'KT' ? 'KT' : 'SKT'); }
 
+      var MODEL_CODE_ALIASES = {
+        'f971': '갤럭시 Z 폴드8', 'smf971': '갤럭시 Z 폴드8', 'smf971n': '갤럭시 Z 폴드8',
+        'f976': '갤럭시 Z 폴드8 울트라', 'smf976': '갤럭시 Z 폴드8 울트라', 'f978': '갤럭시 Z 폴드8 울트라', 'smf978': '갤럭시 Z 폴드8 울트라',
+        'f771': '갤럭시 Z 플립8', 'smf771': '갤럭시 Z 플립8', 'smf771n': '갤럭시 Z 플립8',
+        's942': '갤럭시 S26', 'sms942': '갤럭시 S26', 'sms942n': '갤럭시 S26',
+        's946': '갤럭시 S26+', 'sms946': '갤럭시 S26+', 'sms946n': '갤럭시 S26+',
+        's948': '갤럭시 S26 울트라', 'sms948': '갤럭시 S26 울트라', 'sms948n': '갤럭시 S26 울트라',
+        's931': '갤럭시 S25', 'sms931': '갤럭시 S25', 's941': '갤럭시 S25',
+        's937': '갤럭시 S25 엣지', 'sms937': '갤럭시 S25 엣지',
+        's731': '갤럭시 S26 FE', 's940': '갤럭시 S26 FE',
+        'a376': '갤럭시 A37', 'sma376': '갤럭시 A37', 'a37': '갤럭시 A37',
+        'a176': '갤럭시 A18', 'sma176': '갤럭시 A18',
+        'm140': '갤럭시 Wide9', 'smm140': '갤럭시 Wide9', 'wide9': '갤럭시 Wide9',
+        'm176': '갤럭시 퀀텀7', 'smm176': '갤럭시 퀀텀7', 'quantum7': '갤럭시 퀀텀7',
+        'a366': '갤럭시 Jump4', 'm366': '갤럭시 Jump5',
+        'ip18pro': '아이폰 18 프로', 'iphone18pro': '아이폰 18 프로',
+        'ip18promax': '아이폰 18 프로 맥스', 'ip18pm': '아이폰 18 프로 맥스', 'iphone18promax': '아이폰 18 프로 맥스',
+        'ip18air': '아이폰 에어', 'ipair': '아이폰 에어', 'iphoneair': '아이폰 에어',
+        'ip17pro': '아이폰 17 프로', 'iphone17pro': '아이폰 17 프로',
+        'ip17': '아이폰 17', 'iphone17': '아이폰 17',
+        'ip15pro': '아이폰 15 프로', 'iphone15pro': '아이폰 15 프로',
+        'ipduo': '아이폰 Duo', 'iphonedou': '아이폰 Duo', 'iphoneduo': '아이폰 Duo'
+      };
+
       function normModelKey(s) {
         return String(s || '').replace(/\s+/g, '').toLowerCase();
       }
@@ -8846,6 +8870,13 @@ function listSales_(params) {
         var base = baseModelKeyLocal(name);
         var byBase = MODELS.filter(function (m) { return baseModelKeyLocal(m.name) === base; })[0];
         if (byBase) return byBase;
+
+        var codeKey = normModelKey(base).replace(/[-_]/g, '');
+        if (MODEL_CODE_ALIASES[codeKey]) {
+          var aliasName = MODEL_CODE_ALIASES[codeKey];
+          var byAlias = MODELS.filter(function (m) { return m.name === aliasName || baseModelKeyLocal(m.name) === aliasName; })[0];
+          if (byAlias) return byAlias;
+        }
 
         var nTarget = normModelKey(base);
         var sTarget = stripBrandModelKey(base);
