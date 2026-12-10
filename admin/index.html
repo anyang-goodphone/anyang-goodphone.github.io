@@ -82,7 +82,7 @@
     <!-- Top Bar -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
+        <a href="./" onclick="window.location.href = window.location.pathname; return false;" class="flex items-center gap-3 min-w-0 cursor-pointer hover:opacity-80 transition" title="새로고침 · 메인화면으로 이동">
           <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 font-bold text-sm shadow-sm">
             착한
           </div>
@@ -95,7 +95,7 @@
             </div>
             <p class="text-[11px] text-slate-500 truncate">추가지원금 실시간 수정 · 구글 시트 자동 전송</p>
           </div>
-        </div>
+        </a>
 
         <div class="flex items-center gap-2 shrink-0">
           <button id="btn-sheet-status" type="button"
