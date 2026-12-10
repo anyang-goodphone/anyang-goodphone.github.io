@@ -10230,8 +10230,10 @@ function listSales_(params) {
       function collectNoticeTasks() {
         var tasks = [];
         state.sales.forEach(function (s, idx) {
-          if (s.addonCancelDate && !s.addonNotified) tasks.push({ idx: idx, type: 'addon', due: s.addonCancelDate, sale: s });
-          if (s.planChangeDate && !s.planNotified) tasks.push({ idx: idx, type: 'plan', due: s.planChangeDate, sale: s });
+          var addonBlocked = !!(s.form && s.form.cancelGuide === false);
+          var planBlocked = !!(s.form && s.form.planGuide === false);
+          if (s.addonCancelDate && !s.addonNotified && !addonBlocked) tasks.push({ idx: idx, type: 'addon', due: s.addonCancelDate, sale: s });
+          if (s.planChangeDate && !s.planNotified && !planBlocked) tasks.push({ idx: idx, type: 'plan', due: s.planChangeDate, sale: s });
         });
         tasks.sort(function (a, b) { return a.due < b.due ? -1 : (a.due > b.due ? 1 : 0); });
         return tasks;
@@ -12597,8 +12599,10 @@ function listSales_(params) {
 
           var fpInputEl = document.getElementById('input-final-price');
           if (fpInputEl) finalPrice = Math.max(0, Number(fpInputEl.value) || 0);
-          var noticeAddonDate = document.getElementById('sale-addon-cancel-date').value || '';
-          var noticePlanDate = document.getElementById('sale-plan-change-date').value || '';
+          var hasAddonGuide = document.getElementById('chk-cancel-addon-guide').checked;
+          var hasPlanGuide = document.getElementById('chk-plan-change-guide').checked;
+          var noticeAddonDate = hasAddonGuide ? (document.getElementById('sale-addon-cancel-date').value || '') : '';
+          var noticePlanDate = hasPlanGuide ? (document.getElementById('sale-plan-change-date').value || '') : '';
 
           var record = {
             targetFileName: '다옴 모바일 ' + yy + '년 ' + mm + '월' + (state.testMode ? ' 자동입력' : ''),
