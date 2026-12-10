@@ -308,6 +308,18 @@
           </div>
         </div>
 
+        <div class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200 shadow-sm flex flex-wrap items-center gap-2">
+          <div class="relative flex-1 min-w-[220px]">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="sales-search-input" type="text" placeholder="고객명 또는 전화번호(뒷자리 포함) 검색 · 지난 달 시트까지 함께 조회"
+              class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <button id="sales-search-clear" type="button" class="hidden px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+            초기화
+          </button>
+          <span id="sales-search-status" class="text-[11px] text-slate-500"></span>
+        </div>
+
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -7996,6 +8008,9 @@ function listSales_(params) {
         salesImportAt: 0,          // 시트에서 오프라인 판매 내역을 마지막으로 불러온 시각(ms)
         salesImportMonth: '',      // 마지막으로 불러온 월(YYYY-MM)
         salesImporting: false,     // 중복 요청 방지
+        salesSearch: '',           // 판매내역 고객명·전화번호 검색어
+        pastSalesCache: null,      // 지난 달 시트 검색용 캐시 (state.sales와 분리)
+        pastSalesLoading: false,   // 지난 달 시트 불러오는 중 여부
         pastNotices: [],           // 지난 3개월(9~11월) 시트에서 모은 약속일 안내 건 (state.sales와 완전히 분리)
         pastNoticeDone: null,      // '안내 완료' 체크 맵 (지연 로딩)
         pastNoticesAt: 0,          // 마지막으로 지난 3개월 시트를 불러온 시각(ms) — 5분 스로틀
@@ -11931,24 +11946,111 @@ function listSales_(params) {
         }
       }
 
+      async function loadPastSalesForSearch() {
+        if (state.pastSalesLoading || state.pastSalesCache !== null) return;
+        if (!sheetUrlReady()) return;
+        state.pastSalesLoading = true;
+        var statusEl = document.getElementById('sales-search-status');
+        if (statusEl) statusEl.textContent = '지난 달 시트(최근 6개월) 불러오는 중...';
+        try {
+          var now = new Date();
+          var months = [];
+          for (var i = 1; i <= 6; i++) {
+            var d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+            months.push(d.getFullYear() + '-' + pad2(d.getMonth() + 1));
+          }
+          var results = await Promise.allSettled(months.map(function (ym) {
+            var sep = state.sheetUrl.indexOf('?') >= 0 ? '&' : '?';
+            return fetch(state.sheetUrl + sep + 'action=list&month=' + encodeURIComponent(ym), { method: 'GET', redirect: 'follow' })
+              .then(function (r) { return r.json(); })
+              .then(function (j) { return { ym: ym, json: j }; });
+          }));
+          var collected = [];
+          results.forEach(function (res) {
+            if (res.status !== 'fulfilled' || !res.value || !res.value.json) return;
+            var ym = res.value.ym;
+            var json = res.value.json;
+            if (json.result !== 'ok' || !Array.isArray(json.rows)) return;
+            var parts = ym.split('-');
+            var label = parts[0].slice(-2) + '년 ' + Number(parts[1]) + '월';
+            var meta = { month: ym, file: json.file || ('다옴 모바일 ' + label) };
+            json.rows.forEach(function (r) {
+              var rec = sheetRowToSaleRecord(r, meta);
+              if (rec) {
+                rec._pastMonthLabel = label;
+                collected.push(rec);
+              }
+            });
+          });
+          state.pastSalesCache = collected;
+        } catch (err) {
+          state.pastSalesCache = [];
+        } finally {
+          state.pastSalesLoading = false;
+          renderSalesTable();
+        }
+      }
+
       // Render Sales History Table
       function renderSalesTable() {
         var tbody = document.getElementById('sales-table-body');
         var emptyMsg = document.getElementById('empty-sales-msg');
+        var query = String(state.salesSearch || '').trim();
+        var clearBtn = document.getElementById('sales-search-clear');
+        var statusEl = document.getElementById('sales-search-status');
+        if (clearBtn) {
+          if (query) clearBtn.classList.remove('hidden');
+          else clearBtn.classList.add('hidden');
+        }
 
-        if (state.sales.length === 0) {
+        var rowsToShow = [];
+        if (!query) {
+          rowsToShow = state.sales.map(function (s, idx) { return { s: s, idx: idx, isPast: false }; });
+          if (statusEl) statusEl.textContent = '';
+        } else {
+          var qLower = query.replace(/\s+/g, '').toLowerCase();
+          var qDigits = query.replace(/\D/g, '');
+          function matchesQuery(s) {
+            var name = String(s.customerName || '').replace(/\s+/g, '').toLowerCase();
+            var phone = String(s.customerPhone || '').replace(/\D/g, '');
+            if (qLower && name.indexOf(qLower) >= 0) return true;
+            if (qDigits && phone.indexOf(qDigits) >= 0) return true;
+            return false;
+          }
+          state.sales.forEach(function (s, idx) {
+            if (matchesQuery(s)) rowsToShow.push({ s: s, idx: idx, isPast: false });
+          });
+          (state.pastSalesCache || []).forEach(function (s) {
+            if (matchesQuery(s)) rowsToShow.push({ s: s, idx: -1, isPast: true });
+          });
+          if (statusEl) {
+            statusEl.textContent = state.pastSalesLoading
+              ? ('이번 달 ' + rowsToShow.length + '건 · 지난 달 시트 조회 중...')
+              : ('검색 결과 ' + rowsToShow.length + '건 (이번 달 + 최근 6개월 시트)');
+          }
+        }
+
+        if (rowsToShow.length === 0) {
           tbody.innerHTML = '';
+          emptyMsg.textContent = query
+            ? (state.pastSalesLoading ? '지난 달 시트까지 검색하는 중입니다...' : '"' + query + '"에 해당하는 판매 내역이 없습니다.')
+            : '아직 등록된 스프레드시트 판매내역이 없습니다. 시세표에서 기종을 선택해 첫 판매를 등록해 보세요.';
           emptyMsg.classList.remove('hidden');
           return;
         }
         emptyMsg.classList.add('hidden');
 
-        tbody.innerHTML = state.sales.map(function (s, idx) {
-          var badge = s.synced
-            ? (s.imported
-              ? '<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[11px] font-semibold">시트에서 불러옴</span>'
-              : '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">시트 전송됨</span>')
-            : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold">로컬 저장</span>';
+        tbody.innerHTML = rowsToShow.map(function (item) {
+          var s = item.s;
+          var idx = item.idx;
+          var isPast = item.isPast;
+          var badge = isPast
+            ? '<span class="px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 text-[11px] font-semibold">' + escapeHtml(s._pastMonthLabel || '지난 달') + ' 시트</span>'
+            : (s.synced
+              ? (s.imported
+                ? '<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[11px] font-semibold">시트에서 불러옴</span>'
+                : '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">시트 전송됨</span>')
+              : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold">로컬 저장</span>');
           var type = recordProductType(s);
           var prodBadge = type === 'wired'
             ? '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold mr-1">🌐 유선</span>'
@@ -11991,9 +12093,11 @@ function listSales_(params) {
             '<td class="py-3 px-4"><div class="max-w-[220px] text-[11px] text-slate-600 leading-snug whitespace-pre-wrap break-words">' + (s.memo ? escapeHtml(s.memo) : '<span class="text-slate-300">—</span>') + '</div></td>' +
             '<td class="py-3 px-4 whitespace-nowrap">' + badge + '</td>' +
             '<td class="py-3 px-4 text-right whitespace-nowrap space-x-2">' +
-              '<button type="button" data-idx="' + idx + '" class="edit-sale-btn text-emerald-600 hover:text-emerald-800 text-xs font-semibold">수정</button>' +
-              '<button type="button" data-idx="' + idx + '" class="resend-sale-btn text-blue-600 hover:text-blue-800 text-xs font-semibold">재전송</button>' +
-              (isOwner() ? '<button type="button" data-idx="' + idx + '" class="del-sale-btn text-rose-600 hover:text-rose-800 text-xs font-semibold">삭제</button>' : '') +
+              (isPast
+                ? '<span class="text-[11px] text-slate-400">지난 시트 조회</span>'
+                : '<button type="button" data-idx="' + idx + '" class="edit-sale-btn text-emerald-600 hover:text-emerald-800 text-xs font-semibold">수정</button>' +
+                  '<button type="button" data-idx="' + idx + '" class="resend-sale-btn text-blue-600 hover:text-blue-800 text-xs font-semibold">재전송</button>' +
+                  (isOwner() ? '<button type="button" data-idx="' + idx + '" class="del-sale-btn text-rose-600 hover:text-rose-800 text-xs font-semibold">삭제</button>' : '')) +
             '</td>' +
           '</tr>';
         }).join('');
@@ -12513,6 +12617,25 @@ function listSales_(params) {
             cancelBtn.addEventListener('click', onCancel);
             closeBtn.addEventListener('click', onCancel);
             pwInput.addEventListener('keydown', onKey);
+          });
+        }
+
+        var salesSearchInput = document.getElementById('sales-search-input');
+        var salesSearchClear = document.getElementById('sales-search-clear');
+        if (salesSearchInput) {
+          salesSearchInput.addEventListener('input', function () {
+            state.salesSearch = salesSearchInput.value;
+            renderSalesTable();
+            if (state.salesSearch.trim() && state.pastSalesCache === null && !state.pastSalesLoading) {
+              loadPastSalesForSearch();
+            }
+          });
+        }
+        if (salesSearchClear) {
+          salesSearchClear.addEventListener('click', function () {
+            state.salesSearch = '';
+            if (salesSearchInput) salesSearchInput.value = '';
+            renderSalesTable();
           });
         }
 
