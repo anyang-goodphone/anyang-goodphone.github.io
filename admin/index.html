@@ -10521,16 +10521,26 @@ function listSales_(params) {
         return s;
       }
 
+      var WIRED_CS_INFO = {
+        SKT: { name: 'SK브로드밴드 고객센터', tel: '106', app: 'B world(비월드)' },
+        KT: { name: 'KT 인터넷·TV 고객센터', tel: '100', app: '마이케이티(My KT)' },
+        LG: { name: 'LG유플러스 홈 고객센터', tel: '101', app: 'U+one(유플러스원)' }
+      };
+
       function buildNoticeMessage(sale, type) {
         var name = sale.customerName || '고객';
+        var isWired = sale.productType === 'wired'
+          || String(sale.joinCode || sale.joinType || '').trim() === '인'
+          || /인터넷|유선|TV/i.test(String(sale.modelName || ''));
         var model = '스마트폰';
         var openDate = formatKoDate((sale.soldAt || '').slice(0, 10));
         var carrierKey = carrierKeyOf(sale.carrier);
         var appName = CARRIER_APP_NAME[carrierKey] || '통신사';
+        var csInfo = WIRED_CS_INFO[carrierKey] || { name: '통신사 유선 고객센터', tel: '100 / 101 / 106', app: appName };
         var addonCfg = getAddonConfig(sale.carrier);
         var addons = String(sale.addons || '').split(',').map(function (v) { return normalizeNoticeAddonName(v, addonCfg); })
           .filter(function (v, i, arr) { return v && arr.indexOf(v) === i; });
-        if (!addons.length && addonCfg) {
+        if (!addons.length && addonCfg && !isWired) {
           if (Number(sale.addon1Rebate) > 0) addons.push(normalizeNoticeAddonName(addonCfg.name1 || addonCfg.sheet1, addonCfg));
           if (Number(sale.addon2Rebate) > 0) addons.push(normalizeNoticeAddonName(addonCfg.name2 || addonCfg.sheet2, addonCfg));
           if (addonCfg.hasThird && Number(sale.addon3Rebate) > 0) addons.push(normalizeNoticeAddonName(addonCfg.name3 || addonCfg.sheet3, addonCfg));
@@ -10539,70 +10549,129 @@ function listSales_(params) {
         var targetPlan = String(sale.targetPlan || (sale.form && sale.form.targetPlan) || '').trim();
         var ott = String(sale.subProduct || sale.ott || (sale.form && (sale.form.subProduct || sale.form.ott)) || '').trim();
         var lines = [];
-        if (type === 'addon') {
+
+        if (isWired) {
+          // ===== 유선상품 (인터넷 · TV) 안내 =====
           lines.push('[우리동네 착한휴대폰] 안녕하세요, ' + name + '님!');
-          lines.push(openDate + '에 개통하신 ' + model + '의 부가서비스 해지 가능일이 되어 안내드립니다.');
-          lines.push('');
-          lines.push('■ 해지 대상 부가서비스');
-          if (addons.length) {
-            addons.forEach(function (a) { lines.push('· ' + a); });
-          } else {
-            lines.push('· 개통 시 가입하신 부가서비스');
-          }
-          lines.push('');
-          lines.push('■ 해지 방법 (둘 중 편한 방법 하나만 하셔도 됩니다)');
-          lines.push('1) 휴대폰에서 114 전화 (무료)');
-          lines.push('   · 114를 누르고 연결되면 "상담사 연결"을 선택해 주세요.');
-          if (addons.length) {
-            lines.push('   · 상담사에게 "' + addons.join(', ') + ' 해지해 주세요"라고 말씀하시면 됩니다.');
-            if (addons.length > 1) {
-              lines.push('   · 안내드린 ' + addons.length + '개 상품 모두 빠짐없이 해지해 달라고 꼭 말씀해 주세요.');
+          if (type === 'addon') {
+            lines.push(openDate + '에 가입하신 유선상품의 부가서비스 해지 가능일이 되어 안내드립니다.');
+            lines.push('');
+            lines.push('■ 해지 대상');
+            if (addons.length) {
+              addons.forEach(function (a) { lines.push('· ' + a); });
+            } else {
+              lines.push('· 가입하신 유선상품의 부가서비스');
             }
+            lines.push('');
+            lines.push('■ 해지 방법 (둘 중 편한 방법 하나만 하셔도 됩니다)');
+            lines.push('1) ' + csInfo.name + ' (' + csInfo.tel + ') 전화');
+            lines.push('   · ' + csInfo.tel + '번으로 전화하셔서 "상담사 연결"을 선택해 주세요.');
+            if (addons.length) {
+              lines.push('   · 상담사에게 "유선상품에 가입된 ' + addons.join(', ') + ' 해지해 주세요"라고 말씀하시면 됩니다.');
+            } else {
+              lines.push('   · 상담사에게 "유선상품에 가입된 부가서비스 해지해 주세요"라고 말씀하시면 됩니다.');
+            }
+            lines.push('2) ' + csInfo.app + ' 앱에서 직접 해지');
+            lines.push('   · ' + csInfo.app + ' 앱 로그인 → 인터넷/TV 가입정보 → 부가서비스 조회에서 직접 해지할 수 있습니다.');
+            lines.push('');
+            lines.push('■ 해지 후 확인');
+            lines.push('· 해지 완료 문자를 받으시면 정상 해지되었는지 꼭 확인해 주세요.');
+            lines.push('· 다음 달 인터넷/TV 청구서에 해당 요금이 빠져 있는지도 확인하시면 좋습니다.');
           } else {
-            lines.push('   · 상담사에게 개통 시 가입하신 부가서비스 해지를 요청하시면 됩니다.');
+            lines.push(openDate + '에 가입하신 유선상품 중 TV요금제를 변경하실 수 있는 시기가 되어 안내드립니다.');
+            lines.push('');
+            lines.push('■ 변경하실 TV요금제');
+            if (targetPlan) {
+              lines.push('· ' + targetPlan);
+            } else {
+              lines.push('· 가입 시 안내받으신 TV요금제 (아래 고객센터 상담사에게 문의하셔도 됩니다)');
+            }
+            lines.push('');
+            lines.push('■ 변경 방법 (둘 중 편한 방법 하나만 하셔도 됩니다)');
+            lines.push('1) ' + csInfo.name + ' (' + csInfo.tel + ') 전화');
+            lines.push('   · ' + csInfo.tel + '번으로 전화하셔서 "상담사 연결"을 선택해 주세요.');
+            if (targetPlan) {
+              lines.push('   · 상담사 연결 후 "가입하신 유선상품 중 TV요금제를 ' + targetPlan + '(으)로 변경해 주세요"라고 말씀하시면 됩니다.');
+            } else {
+              lines.push('   · 상담사에게 "가입하신 유선상품 중 TV요금제를 약정 조건에 맞는 기본 요금제로 변경해 주세요"라고 말씀하시면 됩니다.');
+            }
+            if (ott) {
+              lines.push('   · 함께 신청하신 ' + ott + '(OTT)가 있다면 "TV요금제 변경과 함께 해지해 주세요"라고 꼭 말씀해 주세요.');
+            }
+            lines.push('2) ' + csInfo.app + ' 앱에서 직접 변경');
+            lines.push('   · ' + csInfo.app + ' 앱 로그인 → 인터넷/TV 요금제 변경 메뉴에서 ' + (targetPlan ? '"' + targetPlan + '"' : '원하는 TV요금제') + '를 선택할 수 있습니다.');
+            lines.push('');
+            lines.push('■ 변경 후 확인');
+            lines.push('· 변경 완료 문자를 받으시면 변경된 TV요금제명과 적용일을 꼭 확인해 주세요.');
+            lines.push('· 다음 달 인터넷/TV 청구서에서도 변경된 요금이 잘 반영되었는지 확인하시면 좋습니다.');
           }
-          lines.push('2) ' + appName + ' 앱에서 직접 해지');
-          lines.push('   · ' + appName + ' 앱 로그인 → 마이페이지 → 가입정보(부가서비스) 조회에서 직접 해지할 수 있습니다.');
-          lines.push('');
-          lines.push('■ 해지 후 확인');
-          lines.push('· 해지 완료 문자를 받으시면 안내드린 부가서비스가 정상 해지되었는지 꼭 확인해 주세요.');
-          lines.push('· 다음 달 요금 청구서에 부가서비스 요금이 빠져 있는지도 확인하시면 좋습니다.');
         } else {
-          lines.push('[우리동네 착한휴대폰] 안녕하세요, ' + name + '님!');
-          lines.push(openDate + '에 개통하신 ' + model + '의 요금제 변경 가능일이 되어 안내드립니다.');
-          lines.push('');
-          lines.push('■ 변경하실 요금제');
-          if (targetPlan) {
-            lines.push('· ' + targetPlan);
+          // ===== 무선상품 (스마트폰) 안내 =====
+          if (type === 'addon') {
+            lines.push('[우리동네 착한휴대폰] 안녕하세요, ' + name + '님!');
+            lines.push(openDate + '에 개통하신 ' + model + '의 부가서비스 해지 가능일이 되어 안내드립니다.');
+            lines.push('');
+            lines.push('■ 해지 대상 부가서비스');
+            if (addons.length) {
+              addons.forEach(function (a) { lines.push('· ' + a); });
+            } else {
+              lines.push('· 개통 시 가입하신 부가서비스');
+            }
+            lines.push('');
+            lines.push('■ 해지 방법 (둘 중 편한 방법 하나만 하셔도 됩니다)');
+            lines.push('1) 휴대폰에서 114 전화 (무료)');
+            lines.push('   · 114를 누르고 연결되면 "상담사 연결"을 선택해 주세요.');
+            if (addons.length) {
+              lines.push('   · 상담사에게 "' + addons.join(', ') + ' 해지해 주세요"라고 말씀하시면 됩니다.');
+              if (addons.length > 1) {
+                lines.push('   · 안내드린 ' + addons.length + '개 상품 모두 빠짐없이 해지해 달라고 꼭 말씀해 주세요.');
+              }
+            } else {
+              lines.push('   · 상담사에게 개통 시 가입하신 부가서비스 해지를 요청하시면 됩니다.');
+            }
+            lines.push('2) ' + appName + ' 앱에서 직접 해지');
+            lines.push('   · ' + appName + ' 앱 로그인 → 마이페이지 → 가입정보(부가서비스) 조회에서 직접 해지할 수 있습니다.');
+            lines.push('');
+            lines.push('■ 해지 후 확인');
+            lines.push('· 해지 완료 문자를 받으시면 안내드린 부가서비스가 정상 해지되었는지 꼭 확인해 주세요.');
+            lines.push('· 다음 달 요금 청구서에 부가서비스 요금이 빠져 있는지도 확인하시면 좋습니다.');
           } else {
-            lines.push('· 개통 시 정하신 요금제 (아래 방법으로 상담사에게 문의하셔도 됩니다)');
+            lines.push('[우리동네 착한휴대폰] 안녕하세요, ' + name + '님!');
+            lines.push(openDate + '에 개통하신 ' + model + '의 요금제 변경 가능일이 되어 안내드립니다.');
+            lines.push('');
+            lines.push('■ 변경하실 요금제');
+            if (targetPlan) {
+              lines.push('· ' + targetPlan);
+            } else {
+              lines.push('· 개통 시 정하신 요금제 (아래 방법으로 상담사에게 문의하셔도 됩니다)');
+            }
+            lines.push('');
+            lines.push('■ 변경 방법 (둘 중 편한 방법 하나만 하셔도 됩니다)');
+            lines.push('1) 휴대폰에서 114 전화 (무료)');
+            lines.push('   · 114(무료)로 전화하셔서 "상담사 연결"을 선택해 주세요.');
+            if (targetPlan) {
+              lines.push('   · 상담사 연결 후 "' + targetPlan + ' 요금제로 변경해 주세요"라고 그대로 말씀하시면 됩니다.');
+            } else {
+              lines.push('   · 상담사에게 "지금 쓰는 요금제보다 낮은 요금제로 변경해 주세요"라고 말씀하시면 됩니다.');
+              lines.push('   · 원하시는 요금제를 알고 계시면 함께 말씀해 주세요.');
+            }
+            lines.push('   · 가입되어 있는 부가서비스는 그대로 유지되는지도 함께 확인해 주세요.');
+            if (ott) {
+              lines.push('   · 개통 시 요금제와 함께 가입하신 ' + ott + '(OTT)도 "요금제 변경과 함께 해지해 주세요"라고 꼭 말씀해 주세요.');
+            }
+            lines.push('2) ' + appName + ' 앱에서 직접 변경');
+            lines.push('   · ' + appName + ' 앱 로그인 → 요금제 변경 메뉴에서 ' + (targetPlan ? '"' + targetPlan + '"' : '원하는 요금제') + '를 선택할 수 있습니다.');
+            if (ott) {
+              lines.push('   · 함께 이용하시던 ' + ott + ' 상품도 앱 내 부가서비스/구독 메뉴에서 같이 해지하셔야 추가 요금이 나오지 않습니다.');
+            }
+            lines.push('');
+            lines.push('■ 변경 후 확인');
+            lines.push('· 변경 완료 문자를 받으시면 요금제명과 적용일을 꼭 확인해 주세요.');
+            if (ott) {
+              lines.push('· 함께 가입되었던 ' + ott + '가 정상 해지되어 추가 비용이 발생하지 않는지도 확인해 주세요.');
+            }
+            lines.push('· 변경한 요금제는 다음 달부터 적용되는 경우가 많으니 청구서도 확인하시면 좋습니다.');
           }
-          lines.push('');
-          lines.push('■ 변경 방법 (둘 중 편한 방법 하나만 하셔도 됩니다)');
-          lines.push('1) 휴대폰에서 114 전화 (무료)');
-          lines.push('   · 114(무료)로 전화하셔서 "상담사 연결"을 선택해 주세요.');
-          if (targetPlan) {
-            lines.push('   · 상담사 연결 후 "' + targetPlan + ' 요금제로 변경해 주세요"라고 그대로 말씀하시면 됩니다.');
-          } else {
-            lines.push('   · 상담사에게 "지금 쓰는 요금제보다 낮은 요금제로 변경해 주세요"라고 말씀하시면 됩니다.');
-            lines.push('   · 원하시는 요금제를 알고 계시면 함께 말씀해 주세요.');
-          }
-          lines.push('   · 가입되어 있는 부가서비스는 그대로 유지되는지도 함께 확인해 주세요.');
-          if (ott) {
-            lines.push('   · 개통 시 요금제와 함께 가입하신 ' + ott + '(OTT)도 "요금제 변경과 함께 해지해 주세요"라고 꼭 말씀해 주세요.');
-          }
-          lines.push('2) ' + appName + ' 앱에서 직접 변경');
-          lines.push('   · ' + appName + ' 앱 로그인 → 요금제 변경 메뉴에서 ' + (targetPlan ? '"' + targetPlan + '"' : '원하는 요금제') + '를 선택할 수 있습니다.');
-          if (ott) {
-            lines.push('   · 함께 이용하시던 ' + ott + ' 상품도 앱 내 부가서비스/구독 메뉴에서 같이 해지하셔야 추가 요금이 나오지 않습니다.');
-          }
-          lines.push('');
-          lines.push('■ 변경 후 확인');
-          lines.push('· 변경 완료 문자를 받으시면 요금제명과 적용일을 꼭 확인해 주세요.');
-          if (ott) {
-            lines.push('· 함께 가입되었던 ' + ott + '가 정상 해지되어 추가 비용이 발생하지 않는지도 확인해 주세요.');
-          }
-          lines.push('· 변경한 요금제는 다음 달부터 적용되는 경우가 많으니 청구서도 확인하시면 좋습니다.');
         }
         lines.push('');
         lines.push('어려우시면 매장(' + STORE_PHONE + ')으로 편하게 연락 주세요.');
