@@ -8825,6 +8825,14 @@ function listSales_(params) {
       // Quote Modal Logic
       function carrierKeyOf(v) { return (v === 'LG' || v === 'LG U+') ? 'LG' : (v === 'KT' ? 'KT' : 'SKT'); }
 
+      function normModelKey(s) {
+        return String(s || '').replace(/\s+/g, '').toLowerCase();
+      }
+
+      function stripBrandModelKey(s) {
+        return normModelKey(s).replace(/^갤럭시/, '').replace(/^z(?=(플립|폴드))/, '');
+      }
+
       function findModelForRecord(rec) {
         if (!rec) return null;
         if (rec.modelId) {
@@ -8832,10 +8840,30 @@ function listSales_(params) {
           if (byId) return byId;
         }
         var name = (rec.form && rec.form.modelName) || rec.modelName || '';
+        if (!name) return null;
         var exact = MODELS.filter(function (m) { return m.name === name; })[0];
         if (exact) return exact;
         var base = baseModelKeyLocal(name);
-        return MODELS.filter(function (m) { return baseModelKeyLocal(m.name) === base; })[0] || null;
+        var byBase = MODELS.filter(function (m) { return baseModelKeyLocal(m.name) === base; })[0];
+        if (byBase) return byBase;
+
+        var nTarget = normModelKey(base);
+        var sTarget = stripBrandModelKey(base);
+        var byNorm = MODELS.filter(function (m) {
+          var mb = baseModelKeyLocal(m.name);
+          return normModelKey(mb) === nTarget || (sTarget && stripBrandModelKey(mb) === sTarget);
+        })[0];
+        if (byNorm) return byNorm;
+
+        // 접미사/괄호 등이 붙은 경우 (예: '갤럭시 A37 5G' -> '갤럭시 A37') 긴 이름 우선 매칭
+        if (sTarget.length >= 2) {
+          var candidates = MODELS.slice().sort(function (a, b) { return b.name.length - a.name.length; });
+          for (var i = 0; i < candidates.length; i++) {
+            var sm = stripBrandModelKey(baseModelKeyLocal(candidates[i].name));
+            if (sm && (sTarget.indexOf(sm) >= 0 || sm === sTarget)) return candidates[i];
+          }
+        }
+        return null;
       }
 
       function formVal(rec, key, fallback) {
@@ -11738,7 +11766,8 @@ function listSales_(params) {
         var m = state.modal.model;
         if (!m) return;
 
-        var retail = m.storages[state.modal.storage] || 0;
+        var storageKeys = Object.keys(m.storages || {});
+        var retail = (m.storages && m.storages[state.modal.storage]) || (storageKeys.length ? m.storages[storageKeys[0]] : 0) || 0;
         var carrierSub = state.modal.supportType === '공시지원금' ? Math.max(0, Number(state.modal.carrierSubsidy) || 0) : 0;
         var extraSub = Math.max(0, Number(state.modal.extraSubsidy) || 0);
         var addonFee = getAddonFee();
