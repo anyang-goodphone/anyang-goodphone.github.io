@@ -11522,12 +11522,15 @@ function listSales_(params) {
         if (!state.sheetUrl || state.sheetUrl.indexOf('https://') !== 0) {
           return { ok: false, msg: '시트 URL이 설정되지 않았습니다.' };
         }
+        var formattedPhone = formatKoreanPhone(record.customerPhone);
+        if (formattedPhone) record.customerPhone = formattedPhone;
+        var payload = Object.assign({}, record, { customerPhone: formattedPhone || record.customerPhone || '' });
         try {
           var res = await fetch(state.sheetUrl, {
             method: 'POST',
             redirect: 'follow',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(record)
+            body: JSON.stringify(payload)
           });
           var text = await res.text();
           try {
