@@ -1028,24 +1028,26 @@
             </select>
           </div>
           <div>
-            <label for="mvno-subcarrier" class="block text-[11px] font-semibold text-slate-600 mb-1">가입통신사 *</label>
-            <input id="mvno-subcarrier" type="text" list="mvno-subcarrier-list" required placeholder="U+ Umobile"
-              class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <datalist id="mvno-subcarrier-list">
-              <option value="U+ Umobile"></option>
-              <option value="KT엠모바일"></option>
-              <option value="LG헬로모바일"></option>
-              <option value="SK세븐모바일"></option>
-              <option value="모빙 선불"></option>
-            </datalist>
+            <label for="mvno-subcarrier-select" class="block text-[11px] font-semibold text-slate-600 mb-1">가입통신사 *</label>
+            <select id="mvno-subcarrier-select" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="U+ Umobile">U+ Umobile</option>
+              <option value="KT엠모바일">KT엠모바일</option>
+              <option value="LG헬로모바일">LG헬로모바일</option>
+              <option value="SK세븐모바일">SK세븐모바일</option>
+              <option value="모빙 선불">모빙 선불</option>
+              <option value="__CUSTOM__">직접 입력...</option>
+            </select>
+            <input id="mvno-subcarrier" type="text" placeholder="통신사명 직접 입력"
+              class="hidden mt-1.5 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <div>
-            <label for="mvno-plan" class="block text-[11px] font-semibold text-slate-600 mb-1">요금제명 *</label>
-            <input id="mvno-plan" type="text" required placeholder="LTE(7GB+/통화기본)"
-              class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <label for="mvno-plan-select" class="block text-[11px] font-semibold text-slate-600 mb-1">요금제명 *</label>
+            <select id="mvno-plan-select" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+            <input id="mvno-plan" type="text" required placeholder="요금제명 직접 입력"
+              class="hidden mt-1.5 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
             <label for="mvno-day" class="block text-[11px] font-semibold text-slate-600 mb-1">가입일</label>
@@ -1066,10 +1068,30 @@
               class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
-            <label for="mvno-policy" class="block text-[11px] font-semibold text-slate-600 mb-1">정책 (마진 금액 · 원)</label>
+            <label for="mvno-policy" class="block text-[11px] font-semibold text-slate-600 mb-1">총 리베이트 (원 · 자동 입력 후 수정 가능)</label>
             <input id="mvno-policy" type="number" step="100" min="0" value="0"
               class="w-full px-2.5 py-2 rounded-xl border border-violet-300 bg-violet-50/40 text-xs font-bold tabular-nums text-right focus:outline-none focus:ring-2 focus:ring-violet-500" />
-            <p id="mvno-policy-hint" class="mt-1 text-[10px] text-slate-500"></p>
+            <p id="mvno-rebate-source" class="mt-1 text-[10px] text-slate-500"></p>
+          </div>
+        </div>
+
+        <div id="mvno-usim-wrap" class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-slate-700">유심 구매 방식 (유피 마루나)</span>
+            <div class="flex items-center gap-2 text-xs">
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white cursor-pointer">
+                <input type="radio" name="mvno-usim-type" value="customer" checked class="accent-emerald-600" />
+                <span class="font-semibold text-slate-700">고객 후청구 (0원)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-rose-300 bg-rose-50/60 cursor-pointer">
+                <input type="radio" name="mvno-usim-type" value="store" class="accent-rose-600" />
+                <span class="font-bold text-rose-700">유심 대납 (-6,600원)</span>
+              </label>
+            </div>
+          </div>
+          <div class="flex items-center justify-between rounded-lg bg-slate-900 text-white px-3 py-2">
+            <span class="text-[11px] text-slate-300">총 마진 (시트 G열 기록 · <span id="mvno-policy-hint" class="text-slate-400"></span>)</span>
+            <span id="mvno-margin-display" class="text-sm font-extrabold text-emerald-400 tabular-nums">0원</span>
           </div>
         </div>
 
@@ -8702,6 +8724,7 @@ function listSales_(params) {
           MODELS = models;
           if (syncedCards.SKT && syncedCards.KT && syncedCards.LG) CARRIER_CARDS = syncedCards;
           applyHomepageAddons(source);
+          if (typeof applyHomepageMvnoPlans === 'function') applyHomepageMvnoPlans(source);
 
           state.lastSync = new Date();
           state.syncError = '';
@@ -9143,9 +9166,123 @@ function listSales_(params) {
         toggleWiredPbDetailsBox();
       }
 
+      function mvnoCurrentSheet() {
+        return (document.getElementById('mvno-sheet') && document.getElementById('mvno-sheet').value) || '유피 마루나';
+      }
+
+      function mvnoCurrentSubCarrier() {
+        var sel = document.getElementById('mvno-subcarrier-select');
+        var custom = document.getElementById('mvno-subcarrier');
+        if (!sel) return (custom && custom.value) || '';
+        return sel.value === '__CUSTOM__' ? ((custom && custom.value) || '').trim() : sel.value;
+      }
+
+      function mvnoUsimType() {
+        if (mvnoCurrentSheet() !== '유피 마루나') return 'customer';
+        var chk = document.querySelector('input[name="mvno-usim-type"]:checked');
+        return chk ? chk.value : 'customer';
+      }
+
+      function toggleMvnoUsimWrap() {
+        var wrap = document.getElementById('mvno-usim-wrap');
+        if (!wrap) return;
+        if (mvnoCurrentSheet() === '유피 마루나') wrap.classList.remove('hidden');
+        else wrap.classList.add('hidden');
+      }
+
       function updateMvnoPolicyHint() {
-        var p = Number(document.getElementById('mvno-policy').value) || 0;
-        document.getElementById('mvno-policy-hint').textContent = '시트 G열에 기록되는 값: ' + Math.round(p / 100) + ' (100원 단위) · 총 매출 = 정책';
+        var rebate = Math.max(0, Math.round((Number(document.getElementById('mvno-policy').value) || 0) / 100) * 100);
+        var usimDeduct = (mvnoCurrentSheet() === '유피 마루나' && mvnoUsimType() === 'store') ? 6600 : 0;
+        var margin = rebate - usimDeduct;
+        var hintEl = document.getElementById('mvno-policy-hint');
+        if (hintEl) hintEl.textContent = 'G열 ' + Math.round(margin / 100) + ' (100원 단위)';
+        var dispEl = document.getElementById('mvno-margin-display');
+        if (dispEl) {
+          dispEl.textContent = formatWon(margin) + (usimDeduct ? ' (유심 대납 -6,600원 적용)' : '');
+          dispEl.className = 'text-sm font-extrabold tabular-nums ' + (margin < 0 ? 'text-rose-400' : 'text-emerald-400');
+        }
+      }
+
+      function renderMvnoPlanOptions(subCarrier, currentPlan) {
+        var sel = document.getElementById('mvno-plan-select');
+        var custom = document.getElementById('mvno-plan');
+        if (!sel || !custom) return;
+        var list = (typeof MVNO_PLANS !== 'undefined' && MVNO_PLANS[subCarrier]) ? MVNO_PLANS[subCarrier] : [];
+        var html = '';
+        var matched = false;
+        list.forEach(function (p) {
+          var isMatch = (currentPlan && p.n === currentPlan);
+          if (isMatch) matched = true;
+          var label = p.n + (p.fee ? (' (' + Number(p.fee).toLocaleString('ko-KR') + '원)') : '');
+          html += '<option value="' + escapeHtml(p.n) + '"' + (isMatch ? ' selected' : '') + '>' + escapeHtml(label) + '</option>';
+        });
+        html += '<option value="__CUSTOM__"' + ((!list.length || (currentPlan && !matched)) ? ' selected' : '') + '>직접 입력...</option>';
+        sel.innerHTML = html;
+        if (!list.length) {
+          sel.value = '__CUSTOM__';
+          custom.classList.remove('hidden');
+          custom.value = currentPlan || '';
+        } else if (currentPlan && !matched) {
+          sel.value = '__CUSTOM__';
+          custom.classList.remove('hidden');
+          custom.value = currentPlan;
+        } else {
+          if (!currentPlan && list.length) sel.value = list[0].n;
+          custom.classList.add('hidden');
+          custom.value = sel.value === '__CUSTOM__' ? '' : sel.value;
+        }
+      }
+
+      function applyMvnoDefaultRebate(force) {
+        if (!force && state.editingMvnoIndex >= 0) return;
+        var sub = mvnoCurrentSubCarrier();
+        var planSel = document.getElementById('mvno-plan-select');
+        var planName = (planSel && planSel.value !== '__CUSTOM__') ? planSel.value : ((document.getElementById('mvno-plan') && document.getElementById('mvno-plan').value) || '').trim();
+        var joinSel = (document.getElementById('mvno-join') && document.getElementById('mvno-join').value) || '신규';
+        var list = (typeof MVNO_PLANS !== 'undefined' && MVNO_PLANS[sub]) ? MVNO_PLANS[sub] : [];
+        var found = null;
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].n === planName) { found = list[i]; break; }
+        }
+        var srcEl = document.getElementById('mvno-rebate-source');
+        if (found && Array.isArray(found.rb) && found.rb.length) {
+          var idx = (joinSel === 'MNP' && found.rb.length > 1) ? 1 : 0;
+          var rbWon = Number(found.rb[idx]) || Number(found.rb[0]) || 0;
+          document.getElementById('mvno-policy').value = String(rbWon);
+          if (srcEl) srcEl.textContent = '단가표 자동 불러옴 (' + joinSel + ' · 수정 가능)';
+        } else {
+          if (force) document.getElementById('mvno-policy').value = '0';
+          if (srcEl) srcEl.textContent = found ? '단가표에 리베이트 미등록 요금제 — 직접 입력해 주세요' : '직접 입력';
+        }
+        updateMvnoPolicyHint();
+      }
+
+      function applyHomepageMvnoPlans(source) {
+        try {
+          var raw = extractJsBlock(source, 'MVNO_DATA');
+          var data = evalDataBlock(raw, null);
+          if (!data || !Array.isArray(data.carriers)) return;
+          var idToKey = { uplus: 'U+ Umobile', kt: 'KT엠모바일', hello: 'LG헬로모바일', seven: 'SK세븐모바일' };
+          var next = {};
+          data.carriers.forEach(function (c) {
+            var key = idToKey[c.id];
+            if (!key || !Array.isArray(c.plans)) return;
+            var seen = {};
+            var ordered = c.plans.slice().sort(function (a, b) {
+              return (a.visible === false ? 1 : 0) - (b.visible === false ? 1 : 0);
+            });
+            next[key] = [];
+            ordered.forEach(function (p) {
+              var n = String(p.n || '').trim();
+              if (!n || seen[n]) return;
+              seen[n] = true;
+              var item = { n: n, fee: Number(p.fee) || 0 };
+              if (Array.isArray(p.rb) && p.rb.length) item.rb = [Number(p.rb[0]) || 0, Number(p.rb[1] != null ? p.rb[1] : p.rb[0]) || 0];
+              next[key].push(item);
+            });
+          });
+          if (Object.keys(next).length) MVNO_PLANS = next;
+        } catch (e) {}
       }
 
       function openWiredModal(idx) {
@@ -9185,8 +9322,8 @@ function listSales_(params) {
       }
 
       function isKtMmobileTarget() {
-        var sheetSel = (document.getElementById('mvno-sheet') && document.getElementById('mvno-sheet').value) || '';
-        var sub = ((document.getElementById('mvno-subcarrier') && document.getElementById('mvno-subcarrier').value) || '').replace(/\s+/g, '').toLowerCase();
+        var sheetSel = mvnoCurrentSheet();
+        var sub = mvnoCurrentSubCarrier().replace(/\s+/g, '').toLowerCase();
         return sheetSel === '유피 마루나' && (sub.indexOf('kt엠모바일') >= 0 || sub.indexOf('엠모바일') >= 0);
       }
 
@@ -9206,6 +9343,13 @@ function listSales_(params) {
         return { birth: birth, cleanMemo: clean };
       }
 
+      function extractUsimFromMemo(memo) {
+        var s = String(memo || '');
+        var hasStore = /유심\s*대납/.test(s);
+        var clean = s.replace(/\s*\/?\s*유심\s*대납(?:\([^\)]*\))?\s*\/?\s*/g, ' / ').replace(/^\s*\/\s*|\s*\/\s*$/g, '').trim();
+        return { isStore: hasStore, cleanMemo: clean };
+      }
+
       function openMvnoModal(idx) {
         var rec = (typeof idx === 'number' && idx >= 0) ? state.sales[idx] : null;
         state.editingMvnoIndex = rec ? idx : -1;
@@ -9213,13 +9357,44 @@ function listSales_(params) {
         if (MVNO_SHEET_NAMES.indexOf(sheetSel) < 0) sheetSel = '유피 마루나';
         document.getElementById('mvno-sheet').value = sheetSel;
         document.getElementById('mvno-join').value = rec ? (rec.mvnoJoinType || rec.joinType || '신규') : '신규';
-        document.getElementById('mvno-subcarrier').value = rec ? (rec.subCarrier || '') : '';
-        document.getElementById('mvno-plan').value = rec ? (rec.plan || '') : '';
+
+        var subSel = document.getElementById('mvno-subcarrier-select');
+        var subCustom = document.getElementById('mvno-subcarrier');
+        var subVal = rec ? (rec.subCarrier || '') : 'U+ Umobile';
+        var subOpts = ['U+ Umobile', 'KT엠모바일', 'LG헬로모바일', 'SK세븐모바일', '모빙 선불'];
+        if (subOpts.indexOf(subVal) >= 0) {
+          subSel.value = subVal;
+          subCustom.classList.add('hidden');
+          subCustom.value = subVal;
+        } else {
+          subSel.value = '__CUSTOM__';
+          subCustom.classList.remove('hidden');
+          subCustom.value = subVal;
+        }
+
+        renderMvnoPlanOptions(mvnoCurrentSubCarrier(), rec ? (rec.plan || '') : '');
         document.getElementById('mvno-day').value = rec ? (rec.saleDay || '') : (new Date().getDate() + '일');
         document.getElementById('mvno-name').value = rec ? (rec.customerName || '') : '';
         document.getElementById('mvno-phone').value = rec ? (rec.customerPhone || '') : '';
-        document.getElementById('mvno-policy').value = rec ? String(Number(rec.policy) || 0) : '0';
-        var parsedMemo = extractBirthFromMemo(rec ? (rec.memo || '') : '');
+
+        var parsedUsim = extractUsimFromMemo(rec ? (rec.memo || '') : '');
+        var isStoreUsim = rec ? ((rec.mvnoUsimType === 'store') || parsedUsim.isStore) : false;
+        var usimRadio = document.querySelector('input[name="mvno-usim-type"][value="' + (isStoreUsim ? 'store' : 'customer') + '"]');
+        if (usimRadio) usimRadio.checked = true;
+        toggleMvnoUsimWrap();
+
+        if (rec) {
+          var rebateVal = (typeof rec.mvnoRebate === 'number')
+            ? rec.mvnoRebate
+            : ((Number(rec.policy) || 0) + (isStoreUsim && sheetSel === '유피 마루나' ? 6600 : 0));
+          document.getElementById('mvno-policy').value = String(rebateVal);
+          var srcEl = document.getElementById('mvno-rebate-source');
+          if (srcEl) srcEl.textContent = '기존 저장값 불러옴 (수정 가능)';
+        } else {
+          applyMvnoDefaultRebate(true);
+        }
+
+        var parsedMemo = extractBirthFromMemo(parsedUsim.cleanMemo);
         document.getElementById('mvno-birth').value = (rec && rec.customerBirth) ? rec.customerBirth : parsedMemo.birth;
         document.getElementById('mvno-memo').value = parsedMemo.cleanMemo;
         toggleMvnoBirthField();
@@ -9345,13 +9520,43 @@ function listSales_(params) {
         if (wPbDate) wPbDate.addEventListener('change', function () { wPbDate.dataset.manual = '1'; });
         var mp = document.getElementById('mvno-policy');
         if (mp) mp.addEventListener('input', updateMvnoPolicyHint);
+        document.querySelectorAll('input[name="mvno-usim-type"]').forEach(function (r) {
+          r.addEventListener('change', updateMvnoPolicyHint);
+        });
         var mSheet = document.getElementById('mvno-sheet');
-        if (mSheet) mSheet.addEventListener('change', toggleMvnoBirthField);
-        var mSub = document.getElementById('mvno-subcarrier');
-        if (mSub) {
-          mSub.addEventListener('input', toggleMvnoBirthField);
-          mSub.addEventListener('change', toggleMvnoBirthField);
+        if (mSheet) mSheet.addEventListener('change', function () {
+          toggleMvnoBirthField();
+          toggleMvnoUsimWrap();
+          updateMvnoPolicyHint();
+        });
+        var mJoin = document.getElementById('mvno-join');
+        if (mJoin) mJoin.addEventListener('change', function () { applyMvnoDefaultRebate(false); });
+        var mSubSel = document.getElementById('mvno-subcarrier-select');
+        var mSubCustom = document.getElementById('mvno-subcarrier');
+        if (mSubSel) mSubSel.addEventListener('change', function () {
+          if (mSubSel.value === '__CUSTOM__') {
+            if (mSubCustom) { mSubCustom.classList.remove('hidden'); mSubCustom.value = ''; mSubCustom.focus(); }
+          } else {
+            if (mSubCustom) { mSubCustom.classList.add('hidden'); mSubCustom.value = mSubSel.value; }
+          }
+          renderMvnoPlanOptions(mvnoCurrentSubCarrier(), '');
+          toggleMvnoBirthField();
+          applyMvnoDefaultRebate(false);
+        });
+        if (mSubCustom) {
+          mSubCustom.addEventListener('input', toggleMvnoBirthField);
+          mSubCustom.addEventListener('change', toggleMvnoBirthField);
         }
+        var mPlanSel = document.getElementById('mvno-plan-select');
+        var mPlanCustom = document.getElementById('mvno-plan');
+        if (mPlanSel) mPlanSel.addEventListener('change', function () {
+          if (mPlanSel.value === '__CUSTOM__') {
+            if (mPlanCustom) { mPlanCustom.classList.remove('hidden'); mPlanCustom.value = ''; mPlanCustom.focus(); }
+          } else {
+            if (mPlanCustom) { mPlanCustom.classList.add('hidden'); mPlanCustom.value = mPlanSel.value; }
+          }
+          applyMvnoDefaultRebate(false);
+        });
 
         document.getElementById('wired-form').addEventListener('submit', async function (e) {
           e.preventDefault();
@@ -9406,16 +9611,24 @@ function listSales_(params) {
           var mm = now.getMonth() + 1;
           var sheetSel = document.getElementById('mvno-sheet').value;
           var joinSel = document.getElementById('mvno-join').value;
-          var subCarrier = document.getElementById('mvno-subcarrier').value.trim();
-          var planVal = document.getElementById('mvno-plan').value.trim();
+          var subCarrier = mvnoCurrentSubCarrier();
+          if (!subCarrier) { showToast('가입통신사를 선택하거나 입력해 주세요.', 'warn'); return; }
+          var planSel = document.getElementById('mvno-plan-select');
+          var planVal = (planSel && planSel.value !== '__CUSTOM__') ? planSel.value : document.getElementById('mvno-plan').value.trim();
+          if (!planVal) { showToast('요금제명을 선택하거나 입력해 주세요.', 'warn'); return; }
           var editingIdx = (typeof state.editingMvnoIndex === 'number') ? state.editingMvnoIndex : -1;
           var prev = editingIdx >= 0 ? state.sales[editingIdx] : null;
           var birthVal = (document.getElementById('mvno-birth') ? document.getElementById('mvno-birth').value : '').trim();
+          var usimType = mvnoUsimType();
+          var usimDeduct = (sheetSel === '유피 마루나' && usimType === 'store') ? 6600 : 0;
+          var rebateWon = Math.max(0, Math.round((Number(document.getElementById('mvno-policy').value) || 0) / 100) * 100);
+          var finalMargin = rebateWon - usimDeduct;
           var rawMemo = document.getElementById('mvno-memo').value.trim();
-          var finalMemo = rawMemo;
-          if (birthVal && isKtMmobileTarget()) {
-            finalMemo = rawMemo ? ('생년월일: ' + birthVal + ' / ' + rawMemo) : ('생년월일: ' + birthVal);
-          }
+          var memoParts = [];
+          if (usimDeduct > 0) memoParts.push('유심 대납(-6,600원)');
+          if (birthVal && isKtMmobileTarget()) memoParts.push('생년월일: ' + birthVal);
+          if (rawMemo) memoParts.push(rawMemo);
+          var finalMemo = memoParts.join(' / ');
           var record = {
             productType: 'mvno',
             targetFileName: '다옴 모바일 ' + yy + '년 ' + mm + '월' + (state.testMode ? ' 자동입력' : ''),
@@ -9427,7 +9640,9 @@ function listSales_(params) {
             joinType: joinSel,
             subCarrier: subCarrier,
             plan: planVal,
-            policy: Math.max(0, Math.round((Number(document.getElementById('mvno-policy').value) || 0) / 100) * 100),
+            mvnoRebate: rebateWon,
+            mvnoUsimType: usimType,
+            policy: finalMargin,
             pb: 0,
             customerBirth: isKtMmobileTarget() ? birthVal : '',
             memo: finalMemo,
@@ -9439,6 +9654,8 @@ function listSales_(params) {
           await submitNonPhoneSale(record, editingIdx, prev, 'mvno-modal');
         });
       }
+
+      var MVNO_PLANS = {"SK세븐모바일": [{"n": "LTE 알뜰 (100GB+/통화맘껏)", "fee": 42790}, {"n": "LTE 알뜰 (11GB+/통화맘껏)", "fee": 36140}, {"n": "LTE 알뜰 (15GB+/100분)", "fee": 25740}, {"n": "LTE 알뜰 (10GB+/통화맘껏)", "fee": 19640}, {"n": "LTE 알뜰 (7GB+/통화맘껏)", "fee": 19140}, {"n": "LTE 알뜰 (3GB+/200분)", "fee": 14340}, {"n": "LTE 알뜰 (1GB+/통화맘껏)", "fee": 13340}, {"n": "LTE 알뜰 (15GB/200분)", "fee": 15750}, {"n": "LTE 알뜰 (8GB/2000분)", "fee": 12210}, {"n": "LTE 알뜰 (6GB/2000분)", "fee": 10780}, {"n": "LTE 알뜰 (4GB/2000분)", "fee": 10340}, {"n": "LTE 알뜰 (2GB/2000분)", "fee": 6820}], "KT엠모바일": [{"n": "M 알뜰 1.5GB 100분", "fee": 5500}, {"n": "M 알뜰 안심", "fee": 7500}, {"n": "통화 맘껏 4.5GB", "fee": 6400}, {"n": "M 알뜰 2.5GB", "fee": 6500}, {"n": "M 알뜰 안심 2.5GB", "fee": 9500}, {"n": "M 라이트 4.5GB 플러스", "fee": 12000}, {"n": "M 라이트 6GB 플러스", "fee": 13000}, {"n": "M 라이트 7GB 플러스", "fee": 14000}, {"n": "M 라이트 10GB 플러스", "fee": 16000}, {"n": "M 스페셜 2.2GB 100분", "fee": 13900}, {"n": "M 스페셜 7GB 플러스", "fee": 17900, "rb": [150000, 230000]}, {"n": "M 스페셜 10GB 플러스", "fee": 20400, "rb": [150000, 230000]}, {"n": "M 스페셜 15GB 플러스", "fee": 22400, "rb": [150000, 230000]}, {"n": "M 스페셜 프리미엄 15GB 100분", "fee": 25900, "rb": [150000, 230000]}, {"n": "M 스페셜 프리미엄 15GB 300분(CU 20%)", "fee": 29000}, {"n": "5G M 알뜰 3GB", "fee": 9900}, {"n": "5G M 알뜰 20GB", "fee": 18900}, {"n": "M 스페셜 프리미엄 11GB", "fee": 33500, "rb": [150000, 230000]}, {"n": "M 스페셜 프리미엄 100GB", "fee": 39400, "rb": [150000, 230000]}, {"n": "M 스페셜 프리미엄 일5GB", "fee": 39400}, {"n": "5G 스페셜 14GB", "fee": 37000}, {"n": "5G 스페셜 30GB", "fee": 41700}, {"n": "5G 프리미엄 110GB", "fee": 46900}, {"n": "5G 프리미엄 200GB", "fee": 53900}, {"n": "M 스페셜 7GB(모아진) NEW", "fee": 18400, "rb": [150000, 230000]}, {"n": "M 스페셜 10GB(모아진) NEW", "fee": 20900, "rb": [150000, 230000]}, {"n": "M 스페셜 15GB(모아진) NEW", "fee": 22900, "rb": [150000, 230000]}, {"n": "M 스페셜 7GB(밀리의서재)", "fee": 18400, "rb": [150000, 230000]}, {"n": "M 스페셜 10GB(밀리의서재)", "fee": 20900, "rb": [150000, 230000]}, {"n": "M 스페셜 10GB(CU 20%)", "fee": 21400, "rb": [150000, 230000]}, {"n": "M 스페셜 15GB(밀리의서재)", "fee": 22900, "rb": [150000, 230000]}, {"n": "M 스페셜 15GB(CU 20%)", "fee": 22900, "rb": [150000, 230000]}, {"n": "M 스페셜 프리미엄 15GB 100분(밀리의서재)", "fee": 26400, "rb": [150000, 230000]}, {"n": "M 스페셜 프리미엄 15GB 100분(CU 20%)", "fee": 26400, "rb": [150000, 230000]}, {"n": "M 스페셜 프리미엄 11GB(밀리의서재)", "fee": 34000, "rb": [150000, 230000]}, {"n": "M 스페셜 프리미엄 11GB(CU 20%)", "fee": 34000, "rb": [150000, 230000]}, {"n": "M 스페셜 프리미엄 100GB(밀리의서재)", "fee": 39900, "rb": [150000, 230000]}, {"n": "M 스페셜 프리미엄 100GB(CU 20%)", "fee": 39900, "rb": [150000, 230000]}], "LG헬로모바일": [{"n": "DATA 걱정없는 유심 1GB", "fee": 12900, "rb": [70000, 80000]}, {"n": "DATA 걱정없는 유심 2.5GB", "fee": 25100, "rb": [70000, 90000]}, {"n": "DATA 걱정없는 유심 4.5GB", "fee": 14500}, {"n": "DATA 걱정없는 유심 5GB", "fee": 17500, "rb": [70000, 205000]}, {"n": "DATA 걱정없는 유심 10GB", "fee": 25000, "rb": [70000, 100000]}, {"n": "DATA 걱정없는 유심 15GB", "fee": 29700, "rb": [70000, 90000]}, {"n": "DATA 걱정없는 유심 100GB", "fee": 41500}, {"n": "DATA 걱정없는 유심 일5GB", "fee": 41500, "rb": [70000, 110000]}, {"n": "The 착한 데이터 유심 0GB", "fee": 7500}, {"n": "The 착한 데이터 유심 9GB 3000분", "fee": 17000}, {"n": "The 착한 데이터 유심 11GB", "fee": 33990, "rb": [70000, 210000]}, {"n": "건강케어 유심 7GB", "fee": 20500, "rb": [30000, 200000]}, {"n": "건강케어 유심 15GB 100분", "fee": 30820, "rb": [30000, 210000]}, {"n": "슬림 안심 유심 1G 100분", "fee": 8800}, {"n": "슬림 유심 500MB 50분", "fee": 3300}, {"n": "슬림 유심 1GB 100분", "fee": 5170}, {"n": "슬림 유심 2GB 200분", "fee": 6600}, {"n": "보편 유심 3.5GB 150분", "fee": 11000}, {"n": "보편 유심 5GB 200분", "fee": 9900}, {"n": "보편 안심 유심 1GB 100분", "fee": 22000}, {"n": "보편 안심 유심 3GB 200분", "fee": 13900}, {"n": "보편 안심 유심 5GB 200분", "fee": 14400}, {"n": "보편 안심 유심 6GB 200분", "fee": 35000}, {"n": "보편 안심 유심 10GB 100분", "fee": 22000}, {"n": "보편 안심 유심 15GB 100분", "fee": 28820}, {"n": "보편 안심 유심 15GB 180분", "fee": 33000}, {"n": "보편 안심 유심 15GB 300분", "fee": 34650}, {"n": "청소년 안심 유심 27", "fee": 16500}, {"n": "LTE 유심 복지 3.5GB 150분", "fee": 11000}, {"n": "5G 라이트 유심 15GB 300분", "fee": 24900}, {"n": "5G유심 15GB 300분", "fee": 21900}, {"n": "DATA 걱정없는 유심 7GB", "fee": 18500, "rb": [70000, 100000]}, {"n": "The 착한 데이터 유심 2.5GB", "fee": 8500, "rb": [50000, 80000]}, {"n": "건강케어 유심 5GB", "fee": 19300, "rb": [30000, 200000]}, {"n": "건강케어 유심 11GB", "fee": 35600, "rb": [30000, 210000]}, {"n": "쿠폰팩 유심 일5GB", "fee": 43900, "rb": [30000, 80000]}, {"n": "쿠폰팩 유심 7GB", "fee": 20900, "rb": [30000, 80000]}, {"n": "쿠폰팩 유심 10GB", "fee": 27400, "rb": [30000, 90000]}, {"n": "쿠폰팩 유심 15GB", "fee": 32100, "rb": [30000, 80000]}, {"n": "쿠폰팩 유심 11GB", "fee": 36390, "rb": [30000, 110000]}, {"n": "쿠폰팩 유심 15GB 100분", "fee": 31220, "rb": [30000, 100000]}, {"n": "쿠폰팩 유심 1GB", "fee": 15300, "rb": [30000, 80000]}, {"n": "쿠폰팩 데이터 더주는 유심 일5GB", "fee": 46000, "rb": [30000, 80000]}, {"n": "쿠폰팩 데이터 더주는 유심 7GB", "fee": 23000, "rb": [30000, 80000]}, {"n": "쿠폰팩 데이터 더주는 유심 10GB", "fee": 29500, "rb": [30000, 90000]}, {"n": "쿠폰팩 데이터 더주는 유심 15GB", "fee": 34200, "rb": [30000, 80000]}, {"n": "쿠폰팩 데이터 더주는 유심 11GB", "fee": 38490, "rb": [30000, 110000]}, {"n": "쿠폰팩 데이터 더주는 유심 15GB 100분", "fee": 33320, "rb": [30000, 100000]}], "U+ Umobile": [{"n": "LTE 스페셜 플러스 N", "fee": 41900, "rb": [83000, 215000]}, {"n": "LTE 스페셜 프로", "fee": 41900}, {"n": "LTE 스페셜", "fee": 34900, "rb": [83000, 215000]}, {"n": "LTE (15GB+/100분)", "fee": 27200, "rb": [83000, 204000]}, {"n": "LTE (10GB+/통화기본)", "fee": 22900, "rb": [83000, 204000]}, {"n": "데이터플러스 (17GB+/통화기본)", "fee": 22900}, {"n": "데이터플러스 (15GB+/100분)", "fee": 29500, "rb": [83000, 204000]}, {"n": "데이터플러스 (10GB+/통화기본)", "fee": 25400, "rb": [83000, 204000]}, {"n": "5G (31GB+/통화기본)", "fee": 36650}, {"n": "다성비 (71GB+/통화기본)", "fee": 35600, "rb": [83000, 215000]}, {"n": "LTE (9GB/3000분)", "fee": 15900}, {"n": "LTE (7GB+/통화기본)", "fee": 18600, "rb": [83000, 204000]}, {"n": "LTE (6GB+/통화기본)", "fee": 17600}, {"n": "LTE (4.5GB+/통화기본)", "fee": 15900}, {"n": "LTE (5GB+/200분)", "fee": 14900}, {"n": "LTE (1GB+/통화기본)", "fee": 13400, "rb": [43000, 120000]}, {"n": "LTE (2.5GB+/200분)", "fee": 12900}, {"n": "LTE (6GB/통화기본)", "fee": 11500}, {"n": "LTE (4GB/통화기본)", "fee": 10900}, {"n": "5G (5GB/통화기본)", "fee": 10900}, {"n": "LTE (1GB+/100분)", "fee": 9900}, {"n": "LTE (2.5GB/통화기본)", "fee": 9500}, {"n": "LTE (1.5GB/통화기본)", "fee": 7900}, {"n": "LTE (2.5GB/200분)", "fee": 6900}, {"n": "LTE (1.5GB/150분)", "fee": 6500}, {"n": "5G (5GB/200분)", "fee": 8900}, {"n": "LTE 스페셜 플러스 [약정형1]", "fee": 40900, "rb": [83000, 215000]}, {"n": "LTE 스페셜 [약정형1]", "fee": 33900, "rb": [83000, 215000]}, {"n": "데이터플러스 (15GB+/100분) [약정형1]", "fee": 28500, "rb": [83000, 204000]}, {"n": "데이터플러스 (10GB+/통화기본) [약정형1]", "fee": 24400, "rb": [83000, 204000]}, {"n": "LTE (15GB+/100분) [약정형1]", "fee": 26200, "rb": [83000, 204000]}, {"n": "LTE (10GB+/통화기본) [약정형1]", "fee": 21900, "rb": [83000, 204000]}, {"n": "LTE (7GB+/통화기본) [약정형1]", "fee": 17600, "rb": [83000, 204000]}, {"n": "다성비 (7GB+/통화기본)", "fee": 19300, "rb": [83000, 204000]}, {"n": "LTE (1GB+/통화기본) [약정형1]", "fee": 12400, "rb": [43000, 120000]}]};
 
       var DB_PLANS = {"SKT": [{"name": "T플랜 세이브", "fee": 33000}, {"name": "Zem플랜 스마트", "fee": 19800}, {"name": "Zem플랜 베스트", "fee": 26000}, {"name": "Zem플랜 퍼펙트", "fee": 36000}, {"name": "라이트39", "fee": 39000}, {"name": "라이트45", "fee": 45000}, {"name": "라이트49", "fee": 49000}, {"name": "라이트55", "fee": 55000}, {"name": "라이트59", "fee": 59000}, {"name": "라이트59 13GB업", "fee": 62000}, {"name": "라이트59 30GB업", "fee": 64000}, {"name": "라이트59 50GB업", "fee": 66000}, {"name": "라이트59 75GB업", "fee": 68000}, {"name": "라이트69", "fee": 69000}, {"name": "라이트79", "fee": 79000}, {"name": "베스트89 (T우주)", "fee": 89000}, {"name": "베스트89 (넷플릭스)", "fee": 89000}, {"name": "베스트89 (디즈니+)", "fee": 89000}, {"name": "베스트89 (티빙&웨이브)", "fee": 89000}, {"name": "베스트99 (T우주)", "fee": 99000}, {"name": "베스트99 (넷플릭스)", "fee": 99000}, {"name": "베스트99 (디즈니+)", "fee": 99000}, {"name": "베스트99 (티빙&웨이브)", "fee": 99000}, {"name": "베스트109 (T우주)", "fee": 109000}, {"name": "베스트109 (스마트기기)", "fee": 109000}, {"name": "베스트109 (넷플릭스)", "fee": 109000}, {"name": "베스트109 (디즈니+)", "fee": 109000}, {"name": "베스트109 (티빙&웨이브)", "fee": 109000}, {"name": "베스트109 (유튜브 프리미엄)", "fee": 109000}, {"name": "베스트Pro (T우주)", "fee": 119000}, {"name": "베스트Pro (스마트기기)", "fee": 119000}, {"name": "베스트Pro (넷플릭스)", "fee": 119000}, {"name": "베스트Pro (디즈니+)", "fee": 119000}, {"name": "베스트Pro (티빙&웨이브)", "fee": 119000}, {"name": "베스트Pro (유튜브 프리미엄)", "fee": 119000}, {"name": "베스트Pro (Google AI)", "fee": 119000}, {"name": "베스트Max (T우주)", "fee": 129000}, {"name": "베스트Max (스마트기기)", "fee": 129000}, {"name": "베스트Max (넷플릭스)", "fee": 129000}, {"name": "베스트Max (디즈니+)", "fee": 129000}, {"name": "베스트Max (티빙&웨이브)", "fee": 129000}, {"name": "베스트Max (유튜브 프리미엄)", "fee": 129000}, {"name": "베스트Max (Google AI)", "fee": 129000}], "KT": [{"name": "베이직1.4GB", "fee": 33000}, {"name": "베이직 4GB", "fee": 37000}, {"name": "베이직 7GB", "fee": 45000}, {"name": "베이직 10GB", "fee": 50000}, {"name": "베이직 14GB", "fee": 55000}, {"name": "베이직 21GB", "fee": 58000}, {"name": "베이직 30GB", "fee": 61000}, {"name": "베이직 50GB", "fee": 63000}, {"name": "베이직 70GB", "fee": 65000}, {"name": "베이직 90GB", "fee": 67000}, {"name": "베이직 110GB", "fee": 69000}, {"name": "베이직80", "fee": 80000}, {"name": "베이직100", "fee": 100000}, {"name": "초이스90 구글 AI Plus", "fee": 90000}, {"name": "초이스90 넷플릭스", "fee": 90000}, {"name": "초이스90 유튜브 프리미엄", "fee": 90000}, {"name": "초이스90 디즈니 플러스", "fee": 90000}, {"name": "초이스90 티빙/지니/밀리", "fee": 90000}, {"name": "초이스90 폰케어", "fee": 90000}, {"name": "초이스90 디바이스", "fee": 90000}, {"name": "초이스90 삼성", "fee": 90000}, {"name": "초이스90 가전구독", "fee": 90000}, {"name": "초이스90 위버스", "fee": 90000}, {"name": "초이스110 구글 AI Plus", "fee": 110000}, {"name": "초이스110 넷플릭스", "fee": 110000}, {"name": "초이스110 유튜브 프리미엄", "fee": 110000}, {"name": "초이스110 디즈니 플러스", "fee": 110000}, {"name": "초이스110 티빙/지니/밀리", "fee": 110000}, {"name": "초이스110 폰케어", "fee": 110000}, {"name": "초이스110 디바이스", "fee": 110000}, {"name": "초이스110 삼성", "fee": 110000}, {"name": "초이스110 가전구독", "fee": 110000}, {"name": "초이스110 위버스", "fee": 110000}, {"name": "초이스 더블 유튜브 프리미엄+넷플릭스", "fee": 120000}, {"name": "초이스 더블 유튜브 프리미엄+디바이스", "fee": 120000}, {"name": "초이스 더블 유튜브 프리미엄+구글 AI Plus", "fee": 120000}, {"name": "초이스 더블 디즈니플러스+폰케어", "fee": 120000}, {"name": "초이스 130 유튜브 프리미엄", "fee": 130000}, {"name": "키즈20", "fee": 20000}, {"name": "키즈24", "fee": 24000}, {"name": "키즈28", "fee": 28000}, {"name": "키즈38", "fee": 38000}], "LG": [{"name": "데이터플랜300MB", "fee": 28000}, {"name": "데이터플랜750MB", "fee": 29000}, {"name": "데이터플랜1.5GB", "fee": 33000}, {"name": "데이터플랜5GB", "fee": 37000}, {"name": "데이터플랜9GB", "fee": 47000}, {"name": "데이터플랜14GB", "fee": 55000}, {"name": "데이터플랜24GB", "fee": 59000}, {"name": "데이터플랜31GB", "fee": 61000}, {"name": "데이터플랜50GB", "fee": 63000}, {"name": "데이터플랜80GB", "fee": 66000}, {"name": "데이터플랜95GB", "fee": 68000}, {"name": "데이터플랜125GB", "fee": 70000}, {"name": "데이터플랜150GB", "fee": 75000}, {"name": "데이터플랜MAX", "fee": 85000}, {"name": "플러스플랜95", "fee": 95000}, {"name": "플러스플랜105", "fee": 105000}, {"name": "플러스플랜105 유튜브 프리미엄", "fee": 105000}, {"name": "플러스플랜105 디즈니 플러스", "fee": 105000}, {"name": "플러스플랜105 티빙", "fee": 105000}, {"name": "플러스플랜105 넷플릭스", "fee": 105000}, {"name": "플러스플랜105 데일리", "fee": 105000}, {"name": "플러스플랜105 삼성디바이스", "fee": 105000}, {"name": "플러스플랜105 애플디바이스", "fee": 105000}, {"name": "플러스플랜105 마니아디바이스", "fee": 105000}, {"name": "플러스플랜105 구글원+보상패스", "fee": 105000}, {"name": "플러스플랜115", "fee": 115000}, {"name": "플러스플랜115 유튜브 프리미엄", "fee": 115000}, {"name": "플러스플랜115 디즈니 플러스", "fee": 115000}, {"name": "플러스플랜115 티빙", "fee": 115000}, {"name": "플러스플랜115 넷플릭스", "fee": 115000}, {"name": "플러스플랜115 데일리", "fee": 115000}, {"name": "플러스플랜115 삼성디바이스", "fee": 115000}, {"name": "플러스플랜115 애플디바이스", "fee": 115000}, {"name": "플러스플랜115 마니아디바이스", "fee": 115000}, {"name": "플러스플랜115 구글원+보상패스", "fee": 115000}, {"name": "플러스플랜130", "fee": 130000}, {"name": "플러스플랜130 유튜브 프리미엄", "fee": 130000}, {"name": "플러스플랜130 디즈니 플러스", "fee": 130000}, {"name": "플러스플랜130 티빙", "fee": 130000}, {"name": "플러스플랜130 넷플릭스", "fee": 130000}, {"name": "플러스플랜130 데일리", "fee": 130000}, {"name": "플러스플랜130 삼성디바이스", "fee": 130000}, {"name": "플러스플랜130 애플디바이스", "fee": 130000}, {"name": "플러스플랜130 마니아디바이스", "fee": 130000}, {"name": "플러스플랜130 구글원+보상패스", "fee": 130000}, {"name": "데이터플랜300MB (키즈)", "fee": 28000}, {"name": "데이터플랜750MB (키즈)", "fee": 29000}, {"name": "데이터플랜1.5GB (키즈)", "fee": 33000}, {"name": "데이터플랜5GB (키즈)", "fee": 37000}, {"name": "데이터플랜9GB (키즈)", "fee": 47000}, {"name": "데이터플랜300MB (청소년)", "fee": 28000}, {"name": "데이터플랜750MB (청소년)", "fee": 29000}, {"name": "데이터플랜1.5GB (청소년)", "fee": 33000}, {"name": "데이터플랜5GB (청소년)", "fee": 37000}, {"name": "데이터플랜9GB (청소년)", "fee": 47000}, {"name": "LTE 키즈22", "fee": 22000}, {"name": "시니어 16.5", "fee": 16500}]};
 
@@ -11407,6 +11624,7 @@ function listSales_(params) {
       }
 
       function syncDefaultPolicy() {
+        if (state.editingIndex >= 0) return;
         var policyEl = document.getElementById('sale-policy');
         if (!policyEl) return;
         var m = state.modal.model;
