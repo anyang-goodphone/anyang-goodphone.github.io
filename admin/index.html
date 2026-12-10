@@ -648,12 +648,19 @@
               <span id="calc-card-val" class="font-semibold tabular-nums">-0원</span>
             </div>
 
-            <div class="pt-3 border-t border-slate-700 flex items-end justify-between">
+            <div class="pt-3 border-t border-slate-700 flex items-end justify-between gap-2">
               <div>
-                <div class="text-xs text-slate-400">최종 할부원금</div>
+                <div class="text-xs text-slate-400">최종 할부원금 (원 · 직접 수정 가능)</div>
                 <div id="calc-monthly" class="text-[11px] text-slate-400 mt-0.5 tabular-nums">24개월 할부 시 월 0원 (5.9%)</div>
               </div>
-              <div id="calc-final-price" class="text-2xl font-extrabold text-emerald-400 tabular-nums">0원</div>
+              <div class="text-right">
+                <div class="flex items-center justify-end gap-1">
+                  <input id="input-final-price" type="number" step="1000" min="0" value="0"
+                    class="w-32 sm:w-36 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-right text-lg sm:text-xl font-extrabold text-emerald-400 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+                  <span class="text-sm font-bold text-emerald-400">원</span>
+                </div>
+                <button id="btn-reset-final-price" type="button" class="hidden mt-1 text-[10px] text-amber-300 hover:underline">자동계산으로 되돌리기</button>
+              </div>
             </div>
           </div>
 
@@ -9050,6 +9057,11 @@ function listSales_(params) {
         document.getElementById('chk-plan-change-guide').checked = false;
         document.getElementById('sale-addon-cancel-date').dataset.manual = '';
         document.getElementById('sale-plan-change-date').dataset.manual = '';
+        var fpElInit = document.getElementById('input-final-price');
+        if (fpElInit) {
+          fpElInit.dataset.manual = '';
+          fpElInit.value = '0';
+        }
 
         if (rec) applySaleFields(rec);
 
@@ -9065,6 +9077,10 @@ function listSales_(params) {
         if (rec) {
           applySalePlanAndExtra(rec);
           document.getElementById('sale-policy').value = String((rec.form && typeof rec.form.policyUnit === 'number') ? rec.form.policyUnit : Math.round((Number(rec.policy) || 0) / 100));
+          if (fpElInit && typeof rec.finalPrice === 'number' && !isNaN(rec.finalPrice)) {
+            fpElInit.value = String(rec.finalPrice);
+            fpElInit.dataset.manual = '1';
+          }
         }
 
         syncGuidePreviews();
@@ -11724,7 +11740,16 @@ function listSales_(params) {
         var addonFee = getAddonFee();
         var cardDisc = Number(state.modal.cardDiscount) || 0;
 
-        var finalPrice = Math.max(0, retail - carrierSub - extraSub + addonFee - cardDisc);
+        var autoFinalPrice = Math.max(0, retail - carrierSub - extraSub + addonFee - cardDisc);
+        var fpEl = document.getElementById('input-final-price');
+        var fpResetBtn = document.getElementById('btn-reset-final-price');
+        var isManualFp = !!(fpEl && fpEl.dataset.manual === '1');
+        var finalPrice = isManualFp ? Math.max(0, Number(fpEl.value) || 0) : autoFinalPrice;
+        if (fpEl && !isManualFp) fpEl.value = String(autoFinalPrice);
+        if (fpResetBtn) {
+          if (isManualFp) fpResetBtn.classList.remove('hidden');
+          else fpResetBtn.classList.add('hidden');
+        }
         var monthly = calcMonthlyInstallment(finalPrice);
 
         document.getElementById('calc-retail').textContent = formatWon(retail);
@@ -11758,9 +11783,25 @@ function listSales_(params) {
           cardRow.classList.add('hidden');
         }
 
-        document.getElementById('calc-final-price').textContent = formatWon(finalPrice);
         document.getElementById('calc-monthly').textContent = '24개월 할부 시 월 ' + formatWon(monthly) + ' (연 5.9%)';
       }
+
+      (function bindFinalPriceInput() {
+        var fpEl = document.getElementById('input-final-price');
+        var fpReset = document.getElementById('btn-reset-final-price');
+        if (fpEl) {
+          fpEl.addEventListener('input', function () {
+            fpEl.dataset.manual = '1';
+            recalcModal();
+          });
+        }
+        if (fpReset) {
+          fpReset.addEventListener('click', function () {
+            if (fpEl) fpEl.dataset.manual = '';
+            recalcModal();
+          });
+        }
+      })();
 
       // Send to Google Sheets via Apps Script (verifies real response)
       async function sendToGoogleSheet(record) {
@@ -12158,6 +12199,8 @@ function listSales_(params) {
           var guideText = guideParts.length ? (guideParts.join(' / ') + (memoVal ? ' / ' : '')) : '';
           var fullMemo = (colorVal ? '[' + colorVal + '] ' : '') + pbText + guideText + memoVal;
 
+          var fpInputEl = document.getElementById('input-final-price');
+          if (fpInputEl) finalPrice = Math.max(0, Number(fpInputEl.value) || 0);
           var noticeAddonDate = document.getElementById('sale-addon-cancel-date').value || '';
           var noticePlanDate = document.getElementById('sale-plan-change-date').value || '';
 
