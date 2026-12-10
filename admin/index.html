@@ -438,6 +438,7 @@
                   <th class="py-2.5 px-3">유형</th>
                   <th class="py-2.5 px-3">정책</th>
                   <th class="py-2.5 px-3">추가 정산</th>
+                  <th class="py-2.5 px-3">추가지원금</th>
                   <th class="py-2.5 px-3">P/B</th>
                   <th class="py-2.5 px-3">현금대납</th>
                   <th class="py-2.5 px-3">총 마진</th>
@@ -10976,10 +10977,10 @@ function listSales_(params) {
             ['히든', Number(r.hidden) || 0],
             ['스팟', Number(r.spot) || 0],
             ['유심', Number(r.usim) || 0],
-            ['추가지원', -Math.abs(Number(r.extraSubsidy) || 0)],
             ['추가+', Number(r.extraPlus) || 0]
           ];
           var extraSettleSum = extraParts.reduce(function (acc, p) { return acc + p[1]; }, 0);
+          var extraSubVal = -Math.abs(Number(r.extraSubsidy) || 0);
           var extraTip = extraParts.filter(function (p) { return p[1] !== 0; })
             .map(function (p) { return p[0] + ' ' + formatWon(p[1]); }).join(' · ');
           var totalCls = (Number(r.total) || 0) < 0 ? 'text-rose-600' : 'text-emerald-700';
@@ -10992,6 +10993,7 @@ function listSales_(params) {
             + '<td class="py-2 px-3 whitespace-nowrap">' + escapeHtml(settleTypeText(r)) + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap">' + settleWonCell(r.policy) + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap" title="' + escapeHtml(extraTip || '세부 내역 없음') + '">' + settleWonCell(extraSettleSum) + '</td>'
+            + '<td class="py-2 px-3 whitespace-nowrap">' + (extraSubVal !== 0 ? ('<span class="tabular-nums font-semibold text-rose-600">' + formatWon(extraSubVal) + '</span>') : '<span class="text-slate-300">—</span>') + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap">' + settleWonCell(r.pb) + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap">' + settleWonCell(r.cash) + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap font-bold tabular-nums ' + totalCls + '">' + formatWon(r.total) + '</td>'
