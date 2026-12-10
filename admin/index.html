@@ -1051,6 +1051,13 @@
           </div>
         </div>
 
+        <div id="mvno-birth-wrap" class="hidden bg-amber-50/70 border border-amber-200 rounded-xl p-3">
+          <label for="mvno-birth" class="block text-[11px] font-bold text-amber-900 mb-1">고객 생년월일 (KT엠모바일 부가서비스 해지용)</label>
+          <input id="mvno-birth" type="text" inputmode="numeric" maxlength="12" placeholder="예: 19860421 또는 860421"
+            class="w-full px-2.5 py-2 rounded-xl border border-amber-300 bg-white text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <p class="mt-1 text-[10px] text-amber-800">저장 시 스프레드시트 특이사항(H열)에 <strong>생년월일</strong>이 함께 기록됩니다.</p>
+        </div>
+
         <div>
           <label for="mvno-memo" class="block text-[11px] font-semibold text-slate-600 mb-1">특이사항</label>
           <input id="mvno-memo" type="text" placeholder="예: 유심 대납"
@@ -9103,6 +9110,28 @@ function listSales_(params) {
         if (window.lucide) window.lucide.createIcons();
       }
 
+      function isKtMmobileTarget() {
+        var sheetSel = (document.getElementById('mvno-sheet') && document.getElementById('mvno-sheet').value) || '';
+        var sub = ((document.getElementById('mvno-subcarrier') && document.getElementById('mvno-subcarrier').value) || '').replace(/\s+/g, '').toLowerCase();
+        return sheetSel === '유피 마루나' && (sub.indexOf('kt엠모바일') >= 0 || sub.indexOf('엠모바일') >= 0);
+      }
+
+      function toggleMvnoBirthField() {
+        var wrap = document.getElementById('mvno-birth-wrap');
+        if (!wrap) return;
+        var birthVal = ((document.getElementById('mvno-birth') && document.getElementById('mvno-birth').value) || '').trim();
+        if (isKtMmobileTarget() || birthVal) wrap.classList.remove('hidden');
+        else wrap.classList.add('hidden');
+      }
+
+      function extractBirthFromMemo(memo) {
+        var s = String(memo || '');
+        var m = s.match(/생년월일\s*[:：]\s*([0-9.\-]+)/);
+        var birth = m ? m[1].trim() : '';
+        var clean = s.replace(/\s*\/?\s*생년월일\s*[:：]\s*[0-9.\-]+\s*\/?\s*/g, ' / ').replace(/^\s*\/\s*|\s*\/\s*$/g, '').trim();
+        return { birth: birth, cleanMemo: clean };
+      }
+
       function openMvnoModal(idx) {
         var rec = (typeof idx === 'number' && idx >= 0) ? state.sales[idx] : null;
         state.editingMvnoIndex = rec ? idx : -1;
@@ -9116,7 +9145,10 @@ function listSales_(params) {
         document.getElementById('mvno-name').value = rec ? (rec.customerName || '') : '';
         document.getElementById('mvno-phone').value = rec ? (rec.customerPhone || '') : '';
         document.getElementById('mvno-policy').value = rec ? String(Number(rec.policy) || 0) : '0';
-        document.getElementById('mvno-memo').value = rec ? (rec.memo || '') : '';
+        var parsedMemo = extractBirthFromMemo(rec ? (rec.memo || '') : '');
+        document.getElementById('mvno-birth').value = (rec && rec.customerBirth) ? rec.customerBirth : parsedMemo.birth;
+        document.getElementById('mvno-memo').value = parsedMemo.cleanMemo;
+        toggleMvnoBirthField();
         var banner = document.getElementById('mvno-edit-banner');
         if (rec) {
           banner.classList.remove('hidden');
@@ -9235,6 +9267,13 @@ function listSales_(params) {
         });
         var mp = document.getElementById('mvno-policy');
         if (mp) mp.addEventListener('input', updateMvnoPolicyHint);
+        var mSheet = document.getElementById('mvno-sheet');
+        if (mSheet) mSheet.addEventListener('change', toggleMvnoBirthField);
+        var mSub = document.getElementById('mvno-subcarrier');
+        if (mSub) {
+          mSub.addEventListener('input', toggleMvnoBirthField);
+          mSub.addEventListener('change', toggleMvnoBirthField);
+        }
 
         document.getElementById('wired-form').addEventListener('submit', async function (e) {
           e.preventDefault();
@@ -9282,6 +9321,12 @@ function listSales_(params) {
           var planVal = document.getElementById('mvno-plan').value.trim();
           var editingIdx = (typeof state.editingMvnoIndex === 'number') ? state.editingMvnoIndex : -1;
           var prev = editingIdx >= 0 ? state.sales[editingIdx] : null;
+          var birthVal = (document.getElementById('mvno-birth') ? document.getElementById('mvno-birth').value : '').trim();
+          var rawMemo = document.getElementById('mvno-memo').value.trim();
+          var finalMemo = rawMemo;
+          if (birthVal && isKtMmobileTarget()) {
+            finalMemo = rawMemo ? ('생년월일: ' + birthVal + ' / ' + rawMemo) : ('생년월일: ' + birthVal);
+          }
           var record = {
             productType: 'mvno',
             targetFileName: '다옴 모바일 ' + yy + '년 ' + mm + '월' + (state.testMode ? ' 자동입력' : ''),
@@ -9295,7 +9340,8 @@ function listSales_(params) {
             plan: planVal,
             policy: Math.max(0, Math.round((Number(document.getElementById('mvno-policy').value) || 0) / 100) * 100),
             pb: 0,
-            memo: document.getElementById('mvno-memo').value.trim(),
+            customerBirth: isKtMmobileTarget() ? birthVal : '',
+            memo: finalMemo,
             customerName: document.getElementById('mvno-name').value.trim(),
             customerPhone: document.getElementById('mvno-phone').value.trim(),
             synced: false,
