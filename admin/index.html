@@ -950,6 +950,27 @@
             <span class="text-[11px] text-slate-300">예상 마진 (정책 − P/B)</span>
             <span id="wired-margin" class="text-sm font-extrabold text-emerald-400 tabular-nums">0원</span>
           </div>
+          <!-- Conditional Payback (P/B) Bank & Date Box -->
+          <div id="wired-pb-details-box" class="hidden mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+            <div class="text-[11px] font-bold text-amber-900">페이백(P/B) 입금 계좌 및 날짜 입력</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div>
+                <label for="wired-pb-holder" class="block text-[10px] font-semibold text-amber-800 mb-0.5">명의자(예금주) *</label>
+                <input id="wired-pb-holder" type="text" placeholder="홍길동"
+                  class="w-full px-2 py-1.5 rounded-lg border border-amber-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div>
+                <label for="wired-pb-bank" class="block text-[10px] font-semibold text-amber-800 mb-0.5">은행 · 계좌번호 *</label>
+                <input id="wired-pb-bank" type="text" placeholder="국민 603102-94-101024"
+                  class="w-full px-2 py-1.5 rounded-lg border border-amber-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div>
+                <label for="wired-pb-date" class="block text-[10px] font-semibold text-amber-800 mb-0.5">입금날짜 *</label>
+                <input id="wired-pb-date" type="date"
+                  class="w-full px-2 py-1.5 rounded-lg border border-amber-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+            </div>
+          </div>
         </div>
 
         <div>
@@ -9072,10 +9093,46 @@ function listSales_(params) {
           String(now.getMinutes()).padStart(2, '0');
       }
 
+      function toggleWiredPbDetailsBox() {
+        var pbVal = Number(document.getElementById('wired-pb').value) || 0;
+        var box = document.getElementById('wired-pb-details-box');
+        var holder = document.getElementById('wired-pb-holder');
+        var bank = document.getElementById('wired-pb-bank');
+        var dt = document.getElementById('wired-pb-date');
+        if (!box) return;
+        if (pbVal !== 0) {
+          box.classList.remove('hidden');
+          if (!dt.value || dt.dataset.manual !== '1') {
+            var carrier = (document.getElementById('wired-carrier') && document.getElementById('wired-carrier').value) || 'SKT';
+            dt.value = getDefaultPbDate(carrier);
+          }
+          holder.required = true;
+          bank.required = true;
+          dt.required = true;
+        } else {
+          box.classList.add('hidden');
+          holder.required = false;
+          bank.required = false;
+          dt.required = false;
+        }
+      }
+
+      function extractPbFromMemo(memo) {
+        var s = String(memo || '');
+        var m = s.match(/\[P\/B\s+([^\/\]]+?)\s*\/\s*([^\(\]]+?)\s*\(([^\)]+)\)\s*\]\s*/);
+        if (!m) return { holder: '', bank: '', cleanMemo: s };
+        return {
+          holder: m[3].trim(),
+          bank: m[2].trim(),
+          cleanMemo: s.replace(m[0], '').trim()
+        };
+      }
+
       function updateWiredMargin() {
         var p = Number(document.getElementById('wired-policy').value) || 0;
         var pb = Number(document.getElementById('wired-pb').value) || 0;
         document.getElementById('wired-margin').textContent = formatWon(p - pb);
+        toggleWiredPbDetailsBox();
       }
 
       function updateMvnoPolicyHint() {
@@ -9096,7 +9153,16 @@ function listSales_(params) {
         document.getElementById('wired-phone').value = rec ? (rec.customerPhone || '') : '';
         document.getElementById('wired-policy').value = rec ? String(Number(rec.policy) || 0) : '0';
         document.getElementById('wired-pb').value = rec ? String(Number(rec.pb) || 0) : '0';
-        document.getElementById('wired-memo').value = rec ? (rec.memo || '') : '';
+        var parsedPb = extractPbFromMemo(rec ? (rec.memo || '') : '');
+        var pbHolder = (rec && rec.form && rec.form.pbHolder) ? rec.form.pbHolder : parsedPb.holder;
+        var pbBank = (rec && rec.form && rec.form.pbBank) ? rec.form.pbBank : parsedPb.bank;
+        var pbDate = (rec && rec.form && rec.form.pbDate) ? rec.form.pbDate : '';
+        document.getElementById('wired-pb-holder').value = pbHolder || '';
+        document.getElementById('wired-pb-bank').value = pbBank || '';
+        var wDt = document.getElementById('wired-pb-date');
+        wDt.value = pbDate || '';
+        wDt.dataset.manual = pbDate ? '1' : '';
+        document.getElementById('wired-memo').value = (rec && rec.form && typeof rec.form.memoText === 'string') ? rec.form.memoText : parsedPb.cleanMemo;
         var banner = document.getElementById('wired-edit-banner');
         if (rec) {
           banner.classList.remove('hidden');
@@ -9265,6 +9331,10 @@ function listSales_(params) {
           var el = document.getElementById(id);
           if (el) el.addEventListener('input', updateWiredMargin);
         });
+        var wCarrier = document.getElementById('wired-carrier');
+        if (wCarrier) wCarrier.addEventListener('change', toggleWiredPbDetailsBox);
+        var wPbDate = document.getElementById('wired-pb-date');
+        if (wPbDate) wPbDate.addEventListener('change', function () { wPbDate.dataset.manual = '1'; });
         var mp = document.getElementById('mvno-policy');
         if (mp) mp.addEventListener('input', updateMvnoPolicyHint);
         var mSheet = document.getElementById('mvno-sheet');
@@ -9287,6 +9357,11 @@ function listSales_(params) {
           var pbWon = Math.max(0, Math.round((Number(document.getElementById('wired-pb').value) || 0) / 100) * 100);
           var editingIdx = (typeof state.editingWiredIndex === 'number') ? state.editingWiredIndex : -1;
           var prev = editingIdx >= 0 ? state.sales[editingIdx] : null;
+          var wMemoText = document.getElementById('wired-memo').value.trim();
+          var wPbHolder = pbWon !== 0 ? document.getElementById('wired-pb-holder').value.trim() : '';
+          var wPbBank = pbWon !== 0 ? document.getElementById('wired-pb-bank').value.trim() : '';
+          var wPbDate = pbWon !== 0 ? document.getElementById('wired-pb-date').value : '';
+          var wPbPrefix = pbWon !== 0 ? ('[P/B ' + formatPbDateText(wPbDate) + ' / ' + wPbBank + ' (' + wPbHolder + ')] ') : '';
           var record = {
             productType: 'wired',
             targetFileName: '다옴 모바일 ' + yy + '년 ' + mm + '월' + (state.testMode ? ' 자동입력' : ''),
@@ -9301,11 +9376,17 @@ function listSales_(params) {
             plan: planVal,
             policy: policyWon,
             pb: pbWon,
-            memo: document.getElementById('wired-memo').value.trim(),
+            memo: (wPbPrefix + wMemoText).trim(),
             customerName: document.getElementById('wired-name').value.trim(),
             customerPhone: document.getElementById('wired-phone').value.trim(),
             synced: false,
-            updatedBy: isOwner() ? 'owner' : 'staff'
+            updatedBy: isOwner() ? 'owner' : 'staff',
+            form: {
+              pbHolder: wPbHolder,
+              pbBank: wPbBank,
+              pbDate: wPbDate,
+              memoText: wMemoText
+            }
           };
           await submitNonPhoneSale(record, editingIdx, prev, 'wired-modal');
         });
