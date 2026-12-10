@@ -1382,7 +1382,7 @@ function doPost(e) {
     data.customerName,
     phoneClean,
     data.joinCode || '번',
-    data.modelName + (data.storage ? ' ' + data.storage : ''),
+    data.modelName || '',
     data.plan,
     data.subProduct || ''
   ]]);
@@ -11551,7 +11551,7 @@ function listSales_(params) {
         }
         var formattedPhone = formatKoreanPhone(record.customerPhone);
         if (formattedPhone) record.customerPhone = formattedPhone;
-        var payload = Object.assign({}, record, { customerPhone: formattedPhone || record.customerPhone || '' });
+        var payload = Object.assign({}, record, { customerPhone: formattedPhone || record.customerPhone || '', storage: '' });
         try {
           var res = await fetch(state.sheetUrl, {
             method: 'POST',
