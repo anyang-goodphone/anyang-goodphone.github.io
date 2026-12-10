@@ -309,7 +309,12 @@
         </div>
 
         <div class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200 shadow-sm flex flex-wrap items-center gap-2">
-          <div class="relative flex-1 min-w-[220px]">
+          <div class="flex items-center gap-1.5 shrink-0">
+            <label for="sales-month-select" class="text-[11px] font-bold text-slate-600 whitespace-nowrap">조회 월</label>
+            <input id="sales-month-select" type="month"
+              class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div class="relative flex-1 min-w-[200px]">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
             <input id="sales-search-input" type="text" placeholder="고객명 또는 전화번호(뒷자리 포함) 검색 · 지난 달 시트까지 함께 조회"
               class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
@@ -8009,6 +8014,9 @@ function listSales_(params) {
         salesImportMonth: '',      // 마지막으로 불러온 월(YYYY-MM)
         salesImporting: false,     // 중복 요청 방지
         salesSearch: '',           // 판매내역 고객명·전화번호 검색어
+        salesSelectedMonth: '',    // 판매내역에서 선택한 연도-월 (YYYY-MM, 빈 값이면 이번 달)
+        salesMonthCache: {},       // 선택한 과거 월별 판매내역 캐시 ({ 'YYYY-MM': [...] })
+        salesMonthLoading: false,  // 선택한 월 시트 불러오는 중 여부
         pastSalesCache: null,      // 지난 달 시트 검색용 캐시 (state.sales와 분리)
         pastSalesLoading: false,   // 지난 달 시트 불러오는 중 여부
         pastNotices: [],           // 지난 3개월(9~11월) 시트에서 모은 약속일 안내 건 (state.sales와 완전히 분리)
@@ -11946,6 +11954,51 @@ function listSales_(params) {
         }
       }
 
+      function currentYmStr() {
+        var now = new Date();
+        return now.getFullYear() + '-' + pad2(now.getMonth() + 1);
+      }
+
+      async function loadSalesForMonth(ym) {
+        if (!ym || ym === currentYmStr()) {
+          renderSalesTable();
+          return;
+        }
+        if (state.salesMonthCache[ym]) {
+          renderSalesTable();
+          return;
+        }
+        if (!sheetUrlReady()) {
+          showToast('시트 URL이 설정되지 않았습니다.', 'warn');
+          return;
+        }
+        state.salesMonthLoading = true;
+        renderSalesTable();
+        try {
+          var sep = state.sheetUrl.indexOf('?') >= 0 ? '&' : '?';
+          var res = await fetch(state.sheetUrl + sep + 'action=list&month=' + encodeURIComponent(ym), { method: 'GET', redirect: 'follow' });
+          var json = await res.json();
+          if (json && json.result === 'ok' && Array.isArray(json.rows)) {
+            var parts = ym.split('-');
+            var label = parts[0].slice(-2) + '년 ' + Number(parts[1]) + '월';
+            var meta = { month: ym, file: json.file || ('다옴 모바일 ' + label) };
+            state.salesMonthCache[ym] = json.rows.map(function (r) {
+              var rec = saleFromSheetRow(r, meta);
+              if (rec) rec._pastMonthLabel = label;
+              return rec;
+            }).filter(Boolean);
+          } else {
+            state.salesMonthCache[ym] = [];
+          }
+        } catch (err) {
+          state.salesMonthCache[ym] = [];
+          showToast(ym + ' 시트를 불러오지 못했습니다.', 'warn');
+        } finally {
+          state.salesMonthLoading = false;
+          renderSalesTable();
+        }
+      }
+
       async function loadPastSalesForSearch() {
         if (state.pastSalesLoading || state.pastSalesCache !== null) return;
         if (!sheetUrlReady()) return;
@@ -12004,9 +12057,21 @@ function listSales_(params) {
         }
 
         var rowsToShow = [];
+        var curYm = currentYmStr();
+        var selYm = state.salesSelectedMonth || curYm;
         if (!query) {
-          rowsToShow = state.sales.map(function (s, idx) { return { s: s, idx: idx, isPast: false }; });
-          if (statusEl) statusEl.textContent = '';
+          if (selYm === curYm) {
+            rowsToShow = state.sales.map(function (s, idx) { return { s: s, idx: idx, isPast: false }; });
+            if (statusEl) statusEl.textContent = '';
+          } else {
+            var mRows = state.salesMonthCache[selYm] || [];
+            rowsToShow = mRows.map(function (s) { return { s: s, idx: -1, isPast: true }; });
+            if (statusEl) {
+              statusEl.textContent = state.salesMonthLoading
+                ? (selYm + ' 시트 불러오는 중...')
+                : (selYm + ' 판매내역 ' + rowsToShow.length + '건');
+            }
+          }
         } else {
           var qLower = query.replace(/\s+/g, '').toLowerCase();
           var qDigits = query.replace(/\D/g, '');
@@ -12034,7 +12099,9 @@ function listSales_(params) {
           tbody.innerHTML = '';
           emptyMsg.textContent = query
             ? (state.pastSalesLoading ? '지난 달 시트까지 검색하는 중입니다...' : '"' + query + '"에 해당하는 판매 내역이 없습니다.')
-            : '아직 등록된 스프레드시트 판매내역이 없습니다. 시세표에서 기종을 선택해 첫 판매를 등록해 보세요.';
+            : (selYm !== curYm
+              ? (state.salesMonthLoading ? (selYm + ' 시트를 불러오는 중입니다...') : (selYm + ' 시트에 등록된 판매내역이 없습니다.'))
+              : '아직 등록된 스프레드시트 판매내역이 없습니다. 시세표에서 기종을 선택해 첫 판매를 등록해 보세요.');
           emptyMsg.classList.remove('hidden');
           return;
         }
@@ -12620,6 +12687,15 @@ function listSales_(params) {
           });
         }
 
+        var salesMonthInput = document.getElementById('sales-month-select');
+        if (salesMonthInput) {
+          if (!salesMonthInput.value) salesMonthInput.value = currentYmStr();
+          state.salesSelectedMonth = salesMonthInput.value;
+          salesMonthInput.addEventListener('change', function () {
+            state.salesSelectedMonth = salesMonthInput.value || currentYmStr();
+            loadSalesForMonth(state.salesSelectedMonth);
+          });
+        }
         var salesSearchInput = document.getElementById('sales-search-input');
         var salesSearchClear = document.getElementById('sales-search-clear');
         if (salesSearchInput) {
