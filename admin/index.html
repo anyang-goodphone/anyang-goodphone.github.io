@@ -9017,8 +9017,9 @@ function listSales_(params) {
           document.getElementById('sale-color').value = String(formVal(rec, 'color', '') || '');
           document.getElementById('sale-memo').value = String(formVal(rec, 'memoText', '') || '');
         } else {
+          var parsedPbMemo = extractPbFromMemo(rec.memo || '');
           document.getElementById('sale-color').value = '';
-          document.getElementById('sale-memo').value = String(rec.memo || '');
+          document.getElementById('sale-memo').value = parsedPbMemo.cleanMemo;
         }
       }
 
@@ -9068,10 +9069,11 @@ function listSales_(params) {
         document.getElementById('sale-pb').value = String(unitVal('pbUnit', rec.pb));
         document.getElementById('sale-cash').value = String(unitVal('cashUnit', rec.cashPay));
 
-        // P/B 계좌
-        var pbHolder = formVal(rec, 'pbHolder', '');
-        var pbBank = formVal(rec, 'pbBank', '');
-        var pbDate = formVal(rec, 'pbDate', '');
+        // P/B 계좌 (로컬 form 또는 시트 메모 [P/B 날짜 / 은행 계좌 (예금주)]에서 복원)
+        var parsedPb = extractPbFromMemo(rec.memo || '');
+        var pbHolder = formVal(rec, 'pbHolder', '') || parsedPb.holder;
+        var pbBank = formVal(rec, 'pbBank', '') || parsedPb.bank;
+        var pbDate = formVal(rec, 'pbDate', '') || parsedPb.date;
         if (pbHolder) document.getElementById('sale-pb-holder').value = pbHolder;
         if (pbBank) document.getElementById('sale-pb-bank').value = pbBank;
         togglePbDetailsBox();
@@ -9287,10 +9289,23 @@ function listSales_(params) {
       function extractPbFromMemo(memo) {
         var s = String(memo || '');
         var m = s.match(/\[P\/B\s+([^\/\]]+?)\s*\/\s*([^\(\]]+?)\s*\(([^\)]+)\)\s*\]\s*/);
-        if (!m) return { holder: '', bank: '', cleanMemo: s };
+        if (!m) return { holder: '', bank: '', date: '', cleanMemo: s };
+        var dtText = m[1].trim();
+        var dtYmd = '';
+        var nowY = new Date().getFullYear();
+        var mEnd = dtText.match(/(\d{1,2})\s*월\s*말/);
+        var mDay = dtText.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일?/);
+        if (mEnd) {
+          var mmEnd = parseInt(mEnd[1], 10);
+          var lastD = new Date(nowY, mmEnd, 0).getDate();
+          dtYmd = nowY + '-' + String(mmEnd).padStart(2, '0') + '-' + String(lastD).padStart(2, '0');
+        } else if (mDay) {
+          dtYmd = nowY + '-' + String(parseInt(mDay[1], 10)).padStart(2, '0') + '-' + String(parseInt(mDay[2], 10)).padStart(2, '0');
+        }
         return {
           holder: m[3].trim(),
           bank: m[2].trim(),
+          date: dtYmd,
           cleanMemo: s.replace(m[0], '').trim()
         };
       }
@@ -9437,7 +9452,7 @@ function listSales_(params) {
         var parsedPb = extractPbFromMemo(rec ? (rec.memo || '') : '');
         var pbHolder = (rec && rec.form && rec.form.pbHolder) ? rec.form.pbHolder : parsedPb.holder;
         var pbBank = (rec && rec.form && rec.form.pbBank) ? rec.form.pbBank : parsedPb.bank;
-        var pbDate = (rec && rec.form && rec.form.pbDate) ? rec.form.pbDate : '';
+        var pbDate = (rec && rec.form && rec.form.pbDate) ? rec.form.pbDate : parsedPb.date;
         document.getElementById('wired-pb-holder').value = pbHolder || '';
         document.getElementById('wired-pb-bank').value = pbBank || '';
         var wDt = document.getElementById('wired-pb-date');
