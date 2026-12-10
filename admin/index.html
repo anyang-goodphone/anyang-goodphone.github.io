@@ -487,6 +487,7 @@
             <button type="button" data-notice-filter="due" class="notice-filter-btn px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold shadow-sm transition">오늘·지연 <span id="notice-due-count" class="tabular-nums">0</span>건</button>
             <button type="button" data-notice-filter="soon" class="notice-filter-btn px-3 py-1.5 rounded-lg bg-sky-50 text-sky-700 font-bold border border-sky-200 transition">7일 내 <span id="notice-soon-count" class="tabular-nums">0</span>건</button>
             <button type="button" data-notice-filter="all" class="notice-filter-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-bold border border-slate-200 transition">전체 예정 <span id="notice-all-count" class="tabular-nums">0</span>건</button>
+            <button type="button" data-notice-filter="done" class="notice-filter-btn px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 font-bold border border-emerald-200 transition">처리 완료건 보기 <span id="notice-done-count" class="tabular-nums">0</span>건</button>
             <button id="btn-refresh-past-notice" type="button"
               class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-semibold transition">
               <span>🔄 지난 3개월 약속 불러오기</span>
@@ -10275,7 +10276,11 @@ function listSales_(params) {
           : '';
         var actions;
         if (doneMode) {
-          actions = '<button type="button" ' + (task.past ? 'data-past-undo="' + escapeHtml(task.id) + '"' : 'data-notice-undo="' + task.idx + '"')
+          var doneDateStr = String(task.at || '').slice(0, 10);
+          var doneBadge = doneDateStr
+            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold tabular-nums mr-1.5">완료 ' + escapeHtml(doneDateStr) + '</span>'
+            : '';
+          actions = doneBadge + '<button type="button" ' + (task.past ? 'data-past-undo="' + escapeHtml(task.id) + '"' : 'data-notice-undo="' + task.idx + '"')
             + ' data-notice-type="' + task.type + '" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-semibold">되돌리기</button>';
         } else {
           var isMvno = s.productType === 'mvno';
@@ -10362,50 +10367,65 @@ function listSales_(params) {
         var dueCountEl = document.getElementById('notice-due-count');
         var soonCountEl = document.getElementById('notice-soon-count');
         var allCountEl = document.getElementById('notice-all-count');
+        var doneCountEl = document.getElementById('notice-done-count');
         if (dueCountEl) dueCountEl.textContent = String(dueCount);
         if (soonCountEl) soonCountEl.textContent = String(soon.length);
         if (allCountEl) allCountEl.textContent = String(allCount);
+        if (doneCountEl) doneCountEl.textContent = String(doneTasks.length);
 
-        // 월별 필터 바 (약속 예정일 YYYY-MM 기준)
-        var allOpenTasks = overdue.concat(todayTasks, soon, later, pastOpen);
+        var filter = state.noticeFilter || 'due';
+        // 월별 필터 바 (예정 보기: 약속 예정일 / 처리 완료건 보기: 완료한 날짜 기준)
+        var monthSource = (filter === 'done') ? doneTasks : overdue.concat(todayTasks, soon, later, pastOpen);
+        function taskMonthYm(t) {
+          var raw = (filter === 'done') ? (t.at || t.due || '') : (t.due || '');
+          var ym = String(raw).slice(0, 7);
+          return /^\d{4}-\d{2}$/.test(ym) ? ym : '';
+        }
         var monthCounts = {};
-        allOpenTasks.forEach(function (t) {
-          var ym = (t.due || '').slice(0, 7);
-          if (/^\d{4}-\d{2}$/.test(ym)) monthCounts[ym] = (monthCounts[ym] || 0) + 1;
+        monthSource.forEach(function (t) {
+          var ym = taskMonthYm(t);
+          if (ym) monthCounts[ym] = (monthCounts[ym] || 0) + 1;
         });
         var monthKeys = Object.keys(monthCounts).sort(function (a, b) { return a < b ? 1 : (a > b ? -1 : 0); });
-        var monthFilter = state.noticeMonthFilter || 'all';
+        var monthFilter = (filter === 'done') ? (state.noticeDoneMonthFilter || 'all') : (state.noticeMonthFilter || 'all');
         if (monthFilter !== 'all' && !monthCounts[monthFilter]) {
           monthFilter = 'all';
-          state.noticeMonthFilter = 'all';
+          if (filter === 'done') state.noticeDoneMonthFilter = 'all';
+          else state.noticeMonthFilter = 'all';
         }
         var monthBar = document.getElementById('notice-month-filter-bar');
         if (monthBar) {
-          var mHtml = '<span class="text-slate-400 font-semibold mr-1">월별 보기:</span>';
+          var mHtml = '<span class="text-slate-400 font-semibold mr-1">' + (filter === 'done' ? '완료 월별:' : '월별 보기:') + '</span>';
           mHtml += '<button type="button" data-notice-month="all" class="notice-month-btn px-2.5 py-1 rounded-lg font-bold transition '
             + (monthFilter === 'all' ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200')
-            + '">전체 월 <span class="tabular-nums">' + allOpenTasks.length + '</span>건</button>';
+            + '">전체 월 <span class="tabular-nums">' + monthSource.length + '</span>건</button>';
           monthKeys.forEach(function (ym) {
             var parts = ym.split('-');
             var label = parts[0].slice(2) + '년 ' + Number(parts[1]) + '월';
             var active = monthFilter === ym;
             mHtml += '<button type="button" data-notice-month="' + ym + '" class="notice-month-btn px-2.5 py-1 rounded-lg font-bold transition '
-              + (active ? 'bg-violet-600 text-white shadow-sm' : 'bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100')
+              + (active
+                ? (filter === 'done' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-violet-600 text-white shadow-sm')
+                : (filter === 'done' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100' : 'bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100'))
               + '">' + label + ' <span class="tabular-nums">' + monthCounts[ym] + '</span>건</button>';
           });
           monthBar.innerHTML = mHtml;
           monthBar.querySelectorAll('.notice-month-btn').forEach(function (btn) {
             btn.addEventListener('click', function () {
               var ym = btn.getAttribute('data-notice-month') || 'all';
-              state.noticeMonthFilter = ym;
-              if (ym !== 'all') state.noticeFilter = 'all';
+              if (state.noticeFilter === 'done') {
+                state.noticeDoneMonthFilter = ym;
+              } else {
+                state.noticeMonthFilter = ym;
+                if (ym !== 'all') state.noticeFilter = 'all';
+              }
               renderNoticeView();
             });
           });
         }
 
         function matchMonth(t) {
-          return monthFilter === 'all' || (t.due || '').slice(0, 7) === monthFilter;
+          return monthFilter === 'all' || taskMonthYm(t) === monthFilter;
         }
         var fOverdue = overdue.filter(matchMonth);
         var fToday = todayTasks.filter(matchMonth);
@@ -10414,7 +10434,6 @@ function listSales_(params) {
         var fPastOpen = pastOpen.filter(matchMonth);
         var fDone = doneTasks.filter(matchMonth);
 
-        var filter = state.noticeFilter || 'due';
         document.querySelectorAll('.notice-filter-btn').forEach(function (btn) {
           var key = btn.getAttribute('data-notice-filter');
           var active = key === filter;
@@ -10424,6 +10443,9 @@ function listSales_(params) {
           } else if (key === 'soon') {
             btn.className = 'notice-filter-btn px-3 py-1.5 rounded-lg font-bold transition '
               + (active ? 'bg-sky-600 text-white shadow-sm' : 'bg-sky-50 text-sky-700 border border-sky-200');
+          } else if (key === 'done') {
+            btn.className = 'notice-filter-btn px-3 py-1.5 rounded-lg font-bold transition '
+              + (active ? 'bg-emerald-600 text-white shadow-sm' : 'bg-emerald-50 text-emerald-700 border border-emerald-200');
           } else {
             btn.className = 'notice-filter-btn px-3 py-1.5 rounded-lg font-bold transition '
               + (active ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-100 text-slate-700 border border-slate-200');
@@ -10436,6 +10458,22 @@ function listSales_(params) {
           html += noticeGroupHtml('오늘 안내할 고객', fToday, today, 'rose', false);
         } else if (filter === 'soon') {
           html += noticeGroupHtml('7일 이내 예정', fSoon, today, 'sky', false);
+        } else if (filter === 'done') {
+          if (monthFilter === 'all') {
+            var doneByMonth = {};
+            fDone.forEach(function (t) {
+              var ym = taskMonthYm(t) || '기타';
+              if (!doneByMonth[ym]) doneByMonth[ym] = [];
+              doneByMonth[ym].push(t);
+            });
+            Object.keys(doneByMonth).sort(function (a, b) { return a < b ? 1 : (a > b ? -1 : 0); }).forEach(function (ym) {
+              var mLabel = /^\d{4}-\d{2}$/.test(ym) ? (ym.slice(0, 4) + '년 ' + Number(ym.slice(5, 7)) + '월 처리 완료') : '기타 처리 완료';
+              html += noticeGroupHtml('✅ ' + mLabel + ' (최신순)', doneByMonth[ym], today, 'emerald', true);
+            });
+          } else {
+            var mLabelSel = /^\d{4}-\d{2}$/.test(monthFilter) ? (monthFilter.slice(0, 4) + '년 ' + Number(monthFilter.slice(5, 7)) + '월 처리 완료') : '처리 완료';
+            html += noticeGroupHtml('✅ ' + mLabelSel + ' (최신순)', fDone, today, 'emerald', true);
+          }
         } else {
           html += noticeGroupHtml('지연된 안내', fOverdue, today, 'amber', false);
           html += noticeGroupHtml('오늘 안내할 고객', fToday, today, 'rose', false);
@@ -10451,7 +10489,6 @@ function listSales_(params) {
             var mLabel = /^\d{4}-\d{2}$/.test(ym) ? (ym.slice(0, 4) + '년 ' + Number(ym.slice(5, 7)) + '월 예정') : '기타 예정';
             html += noticeGroupHtml('📅 ' + mLabel, list, today, 'violet', false);
           });
-          html += noticeGroupHtml('안내 완료 (최근 20건)', fDone.slice(0, 20), today, 'slate', true);
         }
 
         listEl.innerHTML = html;
