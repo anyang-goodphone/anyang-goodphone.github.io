@@ -1222,8 +1222,22 @@ var DATA_ROW_START = 2;            // 헤더(1행)는 건드리지 않음
 var DATA_ROW_END = 101;            // 기존 코드가 쓰던 데이터 행 범위
 
 function doGet(e) {
-  // action=list : 사장님 모드의 [시트 정산·마진] 탭에서 월별 시트 전체를 JSON으로 읽어간다
+  // action=list : 사장님 모드의 [시트 정산] 탭에서 월별 시트 전체를 JSON으로 읽어간다
   var action = (e &amp;&amp; e.parameter &amp;&amp; e.parameter.action) || '';
+  if (action === 'auth') {
+    try {
+      var rawAuth = PropertiesService.getScriptProperties().getProperty('AUTH_CONFIG');
+      var authObj = rawAuth ? JSON.parse(rawAuth) : {};
+      return jsonOut_({
+        result: 'ok',
+        ownerId: authObj.ownerId || '',
+        ownerHash: authObj.ownerHash || '',
+        staffHash: authObj.staffHash || ''
+      });
+    } catch (err) {
+      return jsonOut_({ result: 'error', msg: String(err &amp;&amp; err.message ? err.message : err) });
+    }
+  }
   if (action === 'list' || action === 'read') {
     try {
       return jsonOut_(listSales_(e.parameter || {}));
@@ -1334,6 +1348,20 @@ function clearDataRows_(sheet, sheetName) {
 
 function doPost(e) {
   var data = JSON.parse(e.postData.contents);
+  if (data.action === 'setAuth') {
+    try {
+      var props = PropertiesService.getScriptProperties();
+      var prevRaw = props.getProperty('AUTH_CONFIG');
+      var cur = prevRaw ? JSON.parse(prevRaw) : {};
+      if (data.ownerId) cur.ownerId = String(data.ownerId).trim();
+      if (data.ownerHash) cur.ownerHash = String(data.ownerHash).trim();
+      if (data.staffHash) cur.staffHash = String(data.staffHash).trim();
+      props.setProperty('AUTH_CONFIG', JSON.stringify(cur));
+      return jsonOut_({ result: 'ok', action: 'setAuth' });
+    } catch (err) {
+      return jsonOut_({ result: 'error', msg: String(err &amp;&amp; err.message ? err.message : err) });
+    }
+  }
   var now = new Date();
   var dataSheet = String(data.sheetName || '').trim();
   var sheetName = (MVNO_SHEETS.indexOf(dataSheet) &gt;= 0) ? dataSheet : (SHEET_MAP[data.carrier] || 'PS&amp;M');
@@ -8332,12 +8360,61 @@ function listSales_(params) {
         }
       }
 
-      document.getElementById('login-form').addEventListener('submit', function (e) {
+      var authSyncedOnce = false;
+      var authSyncPromise = null;
+
+      async function syncAuthFromSheet() {
+        if (!state.sheetUrl || state.sheetUrl.indexOf('https://') !== 0) return false;
+        try {
+          var sep = state.sheetUrl.indexOf('?') >= 0 ? '&' : '?';
+          var res = await fetch(state.sheetUrl + sep + 'action=auth', { method: 'GET', redirect: 'follow' });
+          var json = await res.json();
+          if (json && json.result === 'ok') {
+            if (json.ownerId && json.ownerHash) {
+              lsSet(STORAGE_KEYS.AUTH, { id: json.ownerId, pwHash: json.ownerHash });
+            } else if (json.ownerHash) {
+              var curO = lsGet(STORAGE_KEYS.AUTH, null) || {};
+              lsSet(STORAGE_KEYS.AUTH, { id: curO.id || DEFAULT_OWNER_ID, pwHash: json.ownerHash });
+            }
+            if (json.staffHash) {
+              lsSet(STORAGE_KEYS.STAFF_AUTH, { id: DEFAULT_STAFF_ID, pwHash: json.staffHash });
+            }
+            authSyncedOnce = true;
+            return true;
+          }
+        } catch (e) {}
+        return false;
+      }
+
+      async function pushAuthToSheet(patch) {
+        if (!state.sheetUrl || state.sheetUrl.indexOf('https://') !== 0) return false;
+        try {
+          var res = await fetch(state.sheetUrl, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(Object.assign({ action: 'setAuth' }, patch || {}))
+          });
+          var json = await res.json();
+          return !!(json && json.result === 'ok');
+        } catch (e) { return false; }
+      }
+
+      document.getElementById('login-form').addEventListener('submit', async function (e) {
         e.preventDefault();
         var idVal = document.getElementById('login-id').value.trim();
         var pwVal = document.getElementById('login-pw').value;
         var errEl = document.getElementById('login-error');
+        if (!authSyncedOnce) {
+          if (authSyncPromise) await authSyncPromise;
+          else await syncAuthFromSheet();
+        }
         var account = authenticate(idVal, pwVal);
+        if (!account) {
+          // 로컬 캐시와 다를 수 있어 서버 최신 비번을 한 번 더 확인한다
+          var refreshed = await syncAuthFromSheet();
+          if (refreshed) account = authenticate(idVal, pwVal);
+        }
 
         if (account) {
           errEl.classList.add('hidden');
@@ -13072,34 +13149,39 @@ function listSales_(params) {
           ta.remove();
         }
 
-        document.getElementById('btn-save-auth').addEventListener('click', function () {
+        document.getElementById('btn-save-auth').addEventListener('click', async function () {
           var newId = document.getElementById('set-new-id').value.trim();
           var newPw = document.getElementById('set-new-pw').value;
           if (!newId || !newPw) {
             showToast('새 아이디와 비밀번호를 모두 입력해 주세요.', 'warn');
             return;
           }
-          lsSet(STORAGE_KEYS.AUTH, { id: newId, pwHash: hashPassword(newPw) });
+          var newHash = hashPassword(newPw);
+          lsSet(STORAGE_KEYS.AUTH, { id: newId, pwHash: newHash });
           document.getElementById('set-new-pw').value = '';
           document.getElementById('set-new-id').value = newId;
-          showToast('사장님 로그인 정보가 변경되었습니다.');
+          var synced = await pushAuthToSheet({ ownerId: newId, ownerHash: newHash });
+          showToast(synced ? '사장님 로그인 정보가 전 기기(시트)에 동기화되었습니다.' : '이 기기에만 저장되었습니다. (Apps Script 재배포 확인 필요)', synced ? 'success' : 'warn');
         });
 
-        document.getElementById('btn-save-staff-auth').addEventListener('click', function () {
+        document.getElementById('btn-save-staff-auth').addEventListener('click', async function () {
           if (!isOwner()) { showToast('사장님 계정에서만 변경할 수 있습니다.', 'warn'); return; }
           var staffPw = document.getElementById('set-staff-pw').value;
           if (!staffPw || staffPw.length < 4) {
             showToast('직원용 비밀번호를 4자 이상 입력해 주세요.', 'warn');
             return;
           }
-          lsSet(STORAGE_KEYS.STAFF_AUTH, { id: DEFAULT_STAFF_ID, pwHash: hashPassword(staffPw) });
+          var staffHash = hashPassword(staffPw);
+          lsSet(STORAGE_KEYS.STAFF_AUTH, { id: DEFAULT_STAFF_ID, pwHash: staffHash });
           document.getElementById('set-staff-pw').value = '';
-          showToast('직원용 비밀번호가 변경되었습니다. (아이디: admin)');
+          var synced = await pushAuthToSheet({ staffHash: staffHash });
+          showToast(synced ? '직원용 비밀번호가 전 기기(시트)에 동기화되었습니다.' : '이 기기에만 저장되었습니다. (Apps Script 재배포 확인 필요)', synced ? 'success' : 'warn');
         });
       }
 
       // Initialize
       setupIdleWatch();
+      authSyncPromise = syncAuthFromSheet();
       checkSession();
       if (window.lucide) window.lucide.createIcons();
     })();
