@@ -9262,15 +9262,8 @@ function listSales_(params) {
             showToast('판매 내역이 수정되었습니다.', 'success');
 
             if (record.synced && state.sheetUrl && state.sheetUrl.indexOf('https://') === 0) {
-              var okSync = await openActionConfirm({
-                title: '시트에도 반영할까요?',
-                desc: '이미 구글 시트로 전송된 내역입니다. 기존 행을 지우고 수정한 값으로 다시 기록하려면 [시트 반영]을 눌러 주세요.',
-                okText: '시트 반영',
-                danger: false,
-                requirePassword: false
-              });
-              if (okSync) {
-                await deleteFromGoogleSheet(prev);
+              var dRes2 = await deleteFromGoogleSheet(prev);
+              if (dRes2.ok) {
                 var sRes2 = await sendToGoogleSheet(record);
                 record.synced = !!sRes2.ok;
                 if (sRes2.ok) {
@@ -9278,6 +9271,7 @@ function listSales_(params) {
                   record.sheetName = sRes2.sheet || record.sheetName;
                   record.sheetRow = sRes2.row || -1;
                   record.dirty = false;
+                  delete record._prevForDelete;
                 }
                 state.sales[editingIdx] = record;
                 lsSet(STORAGE_KEYS.SALES, state.sales);
@@ -9285,6 +9279,12 @@ function listSales_(params) {
                 updateKPIs();
                 if (sRes2.ok) showToast('시트 ' + (sRes2.sheet || '') + ' ' + (sRes2.row || '') + '행에 수정 내용을 반영했습니다.', 'success');
                 else showToast('시트 반영 실패: ' + (sRes2.msg || '설정 확인'), 'warn');
+              } else {
+                record._prevForDelete = prev;
+                state.sales[editingIdx] = record;
+                lsSet(STORAGE_KEYS.SALES, state.sales);
+                renderSalesTable();
+                showToast('로컬은 수정됐지만 기존 시트 행을 찾지 못해 중복 방지를 위해 시트 전송을 보류했습니다: ' + (dRes2.msg || '확인 필요'), 'warn');
               }
             }
             return;
@@ -12024,15 +12024,8 @@ function listSales_(params) {
               showToast('판매 내역이 수정되었습니다.', 'success');
 
               if (record.synced && state.sheetUrl && state.sheetUrl.indexOf('https://') === 0) {
-                var okSync = await openActionConfirm({
-                  title: '시트에도 반영할까요?',
-                  desc: '이미 구글 시트로 전송된 내역입니다. 기존 행을 지우고 수정한 값으로 다시 기록하려면 [시트 반영]을 눌러 주세요.',
-                  okText: '시트 반영',
-                  danger: false,
-                  requirePassword: false
-                });
-                if (okSync) {
-                  var dRes = await deleteFromGoogleSheet(prev);
+                var dRes = await deleteFromGoogleSheet(prev);
+                if (dRes.ok) {
                   var sRes = await sendToGoogleSheet(record);
                   record.synced = !!sRes.ok;
                   if (sRes.ok) {
@@ -12040,6 +12033,7 @@ function listSales_(params) {
                     record.sheetName = sRes.sheet || '';
                     record.sheetRow = sRes.row || -1;
                     record.dirty = false;
+                    delete record._prevForDelete;
                   }
                   state.sales[editingIdx] = record;
                   lsSet(STORAGE_KEYS.SALES, state.sales);
@@ -12050,6 +12044,12 @@ function listSales_(params) {
                   } else {
                     showToast('시트 반영 실패: ' + (sRes.msg || '설정 확인') + (dRes && dRes.ok ? ' (기존 행은 삭제됨)' : ''), 'warn');
                   }
+                } else {
+                  record._prevForDelete = prev;
+                  state.sales[editingIdx] = record;
+                  lsSet(STORAGE_KEYS.SALES, state.sales);
+                  renderSalesTable();
+                  showToast('로컬은 수정됐지만 기존 시트 행을 찾지 못해 중복 방지를 위해 시트 전송을 보류했습니다: ' + (dRes.msg || '확인 필요'), 'warn');
                 }
               } else if (!record.synced) {
                 showToast('로컬에만 저장되었습니다. 필요하면 목록에서 [재전송]을 눌러 주세요.', 'warn');
@@ -12183,6 +12183,9 @@ function listSales_(params) {
             rec.targetFileName = '다옴 모바일 ' + yyR + '년 ' + mmR + '월' + (state.testMode ? ' 자동입력' : '');
             resendBtn.disabled = true;
             resendBtn.textContent = '전송중...';
+            if (Number(rec.sheetRow) > 0 || rec.dirty) {
+              await deleteFromGoogleSheet(rec._prevForDelete || rec);
+            }
             var rRes = await sendToGoogleSheet(rec);
             rec.synced = !!rRes.ok;
             if (rRes.ok) {
@@ -12190,6 +12193,7 @@ function listSales_(params) {
               rec.sheetName = rRes.sheet || '';
               rec.sheetRow = rRes.row || -1;
               rec.dirty = false;
+              delete rec._prevForDelete;
             }
             lsSet(STORAGE_KEYS.SALES, state.sales);
             renderSalesTable();
@@ -12249,7 +12253,10 @@ function listSales_(params) {
           }
           var okCount = 0;
           for (var i = 0; i < state.sales.length; i++) {
-            if (!state.sales[i].synced) {
+            if (!state.sales[i].synced || state.sales[i].dirty) {
+              if (Number(state.sales[i].sheetRow) > 0 || state.sales[i].dirty) {
+                await deleteFromGoogleSheet(state.sales[i]._prevForDelete || state.sales[i]);
+              }
               var r = await sendToGoogleSheet(state.sales[i]);
               if (r.ok) {
                 state.sales[i].synced = true;
@@ -12257,6 +12264,7 @@ function listSales_(params) {
                 state.sales[i].sheetName = r.sheet || '';
                 state.sales[i].sheetRow = r.row || -1;
                 state.sales[i].dirty = false;
+                delete state.sales[i]._prevForDelete;
                 okCount++;
               }
             }
