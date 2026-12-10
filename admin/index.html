@@ -318,7 +318,7 @@
                   <th class="py-3 px-4">기종 · 용량</th>
                   <th class="py-3 px-4">통신사 · 유형</th>
                   <th class="py-3 px-4">지원금 / 정책</th>
-                  <th class="py-3 px-4">할부원금 / 예상마진</th>
+                  <th class="py-3 px-4">할부원금</th>
                   <th class="py-3 px-4">비고 (매장메모)</th>
                   <th class="py-3 px-4">시트 상태</th>
                   <th class="py-3 px-4 text-right">관리</th>
@@ -11896,13 +11896,13 @@ function listSales_(params) {
               + '<div class="text-[11px] text-slate-500">유선(인터넷·TV)' + (Number(s.pb) ? ' · P/B ' + formatWon(s.pb) : '') + '</div>';
             carrierCell = '<span class="font-semibold">' + escapeHtml(s.carrier || '') + '</span> · 유선';
             subCell = '<span class="text-slate-600">' + formatWon(s.policy) + '</span>';
-            finalCell = '<span class="text-emerald-700">' + formatWon((Number(s.policy) || 0) - (Number(s.pb) || 0)) + '</span>';
+            finalCell = '<span class="text-slate-300">—</span>';
           } else if (type === 'mvno') {
             modelCell = '<div class="font-semibold text-slate-800">' + prodBadge + escapeHtml(s.plan || '') + '</div>'
               + '<div class="text-[11px] text-slate-500">' + escapeHtml(s.subCarrier || '') + '</div>';
             carrierCell = '<span class="font-semibold">' + escapeHtml(s.carrier || s.sheetName || '') + '</span> · ' + escapeHtml(s.mvnoJoinType || '') ;
             subCell = '<span class="text-slate-300">—</span>';
-            finalCell = '<span class="text-emerald-700">' + formatWon(s.policy) + '</span>';
+            finalCell = '<span class="text-slate-300">—</span>';
           } else {
             modelCell = '<div class="font-semibold text-slate-800">' + escapeHtml(s.modelName || '') + '</div>'
               + '<div class="text-[11px] text-slate-500">' + escapeHtml(s.storage || '') + (s.color ? ' · ' + escapeHtml(s.color) : '') + '</div>';
