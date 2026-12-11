@@ -13153,7 +13153,8 @@ function listSales_(params) {
             var nowR = new Date();
             var yyR = String(nowR.getFullYear()).slice(-2);
             var mmR = nowR.getMonth() + 1;
-            rec.targetFileName = '다옴 모바일 ' + yyR + '년 ' + mmR + '월' + (state.testMode ? ' 자동입력' : '');
+            // 이미 시트에 기록된 건은 그 달 파일로 다시 보낸다 (지난달 건이 이번 달 시트로 옮겨가 중복처럼 잡히지 않게)
+            rec.targetFileName = rec.sheetFile || ('다옴 모바일 ' + yyR + '년 ' + mmR + '월' + (state.testMode ? ' 자동입력' : ''));
             resendBtn.disabled = true;
             resendBtn.textContent = '전송중...';
             if (Number(rec.sheetRow) > 0 || rec.dirty) {
