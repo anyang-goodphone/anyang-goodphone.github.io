@@ -10313,7 +10313,7 @@ function listSales_(params) {
           var pk = noticePersonKey(n.customerName, n.customerPhone, n.type, n.due);
           if (pk && claimed[pk]) return;
           if (pk) claimed[pk] = true;
-          if (pDoneMap[n.id] || (pk && ppersistDone[pk]) || n.doneAt) return;
+          if (pDoneMap[n.id] !== '0' && (pDoneMap[n.id] || (pk && ppersistDone[pk]) || n.doneAt)) return;
           due++;
         });
         var badge = document.getElementById('notice-count-badge');
@@ -10437,7 +10437,9 @@ function listSales_(params) {
           var pKey = noticePersonKey(n.customerName, n.customerPhone, n.type, n.due);
           if (pKey && claimedKeys[pKey]) return;   // 같은 고객·같은 약속이 이미 판매 내역에 있음
           if (pKey) claimedKeys[pKey] = true;      // 시트에 중복 행이 있어도 한 건만 남긴다
-          var at = doneMap[n.id] || (pKey ? persistDone[pKey] : '') || n.doneAt || '';
+          var rawDone = doneMap[n.id];
+          var isUndone = rawDone === '0';
+          var at = isUndone ? '' : (rawDone || (pKey ? persistDone[pKey] : '') || n.doneAt || '');
           var task = { idx: -1, past: true, id: n.id, type: n.type, due: n.due, sale: n, month: n.month, at: at };
           if (at) doneTasks.push(task);
           else if (n.due === today) todayTasks.push(task);
@@ -11141,7 +11143,7 @@ function listSales_(params) {
         return (state.pastNoticeDone && typeof state.pastNoticeDone === 'object') ? state.pastNoticeDone : {};
       }
 
-      function isPastNoticeDone(id) { return !!pastNoticeDoneMap()[id]; }
+      function isPastNoticeDone(id) { var v = pastNoticeDoneMap()[id]; return !!v && v !== '0'; }
 
       // 시트 행들 → 안내 건 목록 (state.sales는 건드리지 않는다)
       function buildPastNoticesFromRows(rows, month) {
@@ -11331,7 +11333,7 @@ function listSales_(params) {
           nowText = ymdLocal(stamp) + ' ' + pad2(stamp.getHours()) + ':' + pad2(stamp.getMinutes());
           map[id] = nowText;
         } else {
-          delete map[id];
+          map[id] = '0';   // 시트에 적힌 '안내완료' 표시를 되돌릴 때도 취소가 되도록 '0'을 남긴다
         }
         state.pastNoticeDone = map;
         lsSet(STORAGE_KEYS.PAST_NOTICE_DONE, map);
