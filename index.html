@@ -1978,6 +1978,16 @@ const PRICE_DB = {
     let SHEET_PRICE_LOADED = false;
 
     function sheetModelKey(name) { return String(name || "").replace(/\s+/g, "").toLowerCase(); }
+    // 시세표는 용량을 묶어 "갤럭시 S26"처럼 보여주므로 실제 PRICE_DB 기종명으로 되돌린다
+    function dbRealModelName(item) {
+      if (!item) return "";
+      if (PRICE_DB[item.model]) return item.model;
+      const idx = (item.originalIndex !== undefined) ? item.originalIndex : -1;
+      if (idx >= 0 && phoneData[idx] && PRICE_DB[phoneData[idx].model]) return phoneData[idx].model;
+      const key = baseModelKey(item.model);
+      const hit = Object.keys(PRICE_DB).find(k => baseModelKey(k) === key);
+      return hit || item.model;
+    }
     function sheetWonValue(raw) {
       if (raw === null || raw === undefined) return null;
       const s0 = String(raw).trim();
@@ -2002,7 +2012,7 @@ const PRICE_DB = {
       // 시트 금액은 '기준 요금제' 금액이므로 다른 요금제를 고르면 자동계산을 쓴다
       const basePlanId = dbBasePlan(item, carrier);
       if (planId && basePlanId && planId !== basePlanId) return null;
-      const byModel = SHEET_PRICE_OVERRIDE[sheetModelKey(item.model)];
+      const byModel = SHEET_PRICE_OVERRIDE[sheetModelKey(dbRealModelName(item))];
       if (!byModel) return null;
       const byCarrier = byModel[carrier];
       if (!byCarrier) return null;
