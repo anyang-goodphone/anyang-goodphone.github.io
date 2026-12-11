@@ -1921,6 +1921,98 @@ const PRICE_DB = {
 "갤럭시 버디5":{"m":528000,"c":{"LG":{"b":"lg_ess2","p":{"lg_ess2":{"sub":354000,"rbp":[170000,500000,140000],"rbs":[170000,500000,140000],"pub":[0,320000,0],"sel":[0,133000,0]},"lg_val1":{"sub":400000,"rbp":[190000,510000,220000],"rbs":[190000,510000,220000],"pub":[0,330000,40000],"sel":[0,143000,40000]},"lg_ess1":{"sub":200000,"rbp":[140000,260000,90000],"rbs":[140000,260000,90000],"pub":[0,80000,0],"sel":[0,80000,0]}}}}}
 };
 
+    // ============================================================
+    // ★ 구글 시트 가격 연동 (하이브리드 · 2026-12-12 재활성화)
+    //   시트: 지인용_시세표(15)  (gid=1326288914)
+    //   · 기본은 PRICE_DB로 즉시 렌더 → 페이지 로드 후 시트 공개 CSV를 비동기로 읽는다
+    //   · 칸이 비었거나 읽기 실패 → PRICE_DB 값 그대로 유지
+    //   · 시트 금액이 SHEET_PRICE_BASELINE(=시트에 적어 둔 기준 금액)과 다르면
+    //     사장님이 시트에서 직접 고친 것으로 보고 그 금액을 최종 할부원금으로 우선 반영
+    //   · 상한 규칙 유지: 할부원금 ≤ 출고가 − 공시지원금 (직접 넣은 금액도 상한에서 자름)
+    // ============================================================
+    const SHEET_PRICE_GID = "1326288914";
+    const SHEET_PRICE_BASELINE = {"갤럭시 Z 폴드8 256GB|SKT|MNP":1118100,"갤럭시 Z 폴드8 256GB|SKT|CHG":988100,"갤럭시 Z 폴드8 256GB|SKT|NEW":1628100,"갤럭시 Z 폴드8 256GB|KT|MNP":1188100,"갤럭시 Z 폴드8 256GB|KT|CHG":1188100,"갤럭시 Z 폴드8 256GB|KT|NEW":1538100,"갤럭시 Z 폴드8 256GB|LG|MNP":1048100,"갤럭시 Z 폴드8 256GB|LG|CHG":978100,"갤럭시 Z 폴드8 256GB|LG|NEW":1628100,"갤럭시 Z 폴드8 512GB|SKT|MNP":1371100,"갤럭시 Z 폴드8 512GB|SKT|CHG":1241100,"갤럭시 Z 폴드8 512GB|SKT|NEW":1881100,"갤럭시 Z 폴드8 512GB|KT|MNP":1621100,"갤럭시 Z 폴드8 512GB|KT|CHG":1621100,"갤럭시 Z 폴드8 512GB|KT|NEW":1791100,"갤럭시 Z 폴드8 512GB|LG|MNP":1461100,"갤럭시 Z 폴드8 512GB|LG|CHG":1451100,"갤럭시 Z 폴드8 512GB|LG|NEW":1881100,"갤럭시 Z 폴드8 울트라 256GB|SKT|MNP":1387300,"갤럭시 Z 폴드8 울트라 256GB|SKT|CHG":1557300,"갤럭시 Z 폴드8 울트라 256GB|SKT|NEW":2027300,"갤럭시 Z 폴드8 울트라 256GB|KT|MNP":1717300,"갤럭시 Z 폴드8 울트라 256GB|KT|CHG":1547300,"갤럭시 Z 폴드8 울트라 256GB|KT|NEW":1937300,"갤럭시 Z 폴드8 울트라 256GB|LG|MNP":1307300,"갤럭시 Z 폴드8 울트라 256GB|LG|CHG":1357300,"갤럭시 Z 폴드8 울트라 256GB|LG|NEW":1827300,"갤럭시 Z 폴드8 울트라 512GB|SKT|MNP":1640300,"갤럭시 Z 폴드8 울트라 512GB|SKT|CHG":1760300,"갤럭시 Z 폴드8 울트라 512GB|SKT|NEW":2280300,"갤럭시 Z 폴드8 울트라 512GB|KT|MNP":1880300,"갤럭시 Z 폴드8 울트라 512GB|KT|CHG":1710300,"갤럭시 Z 폴드8 울트라 512GB|KT|NEW":2190300,"갤럭시 Z 폴드8 울트라 512GB|LG|MNP":1560300,"갤럭시 Z 폴드8 울트라 512GB|LG|CHG":1450300,"갤럭시 Z 폴드8 울트라 512GB|LG|NEW":2080300,"갤럭시 Z 플립8 256GB|SKT|MNP":493000,"갤럭시 Z 플립8 256GB|SKT|CHG":663000,"갤럭시 Z 플립8 256GB|SKT|NEW":1133000,"갤럭시 Z 플립8 256GB|KT|MNP":823000,"갤럭시 Z 플립8 256GB|KT|CHG":653000,"갤럭시 Z 플립8 256GB|KT|NEW":963000,"갤럭시 Z 플립8 256GB|LG|MNP":443000,"갤럭시 Z 플립8 256GB|LG|CHG":493000,"갤럭시 Z 플립8 256GB|LG|NEW":933000,"갤럭시 Z 플립8 512GB|SKT|MNP":746000,"갤럭시 Z 플립8 512GB|SKT|CHG":866000,"갤럭시 Z 플립8 512GB|SKT|NEW":1386000,"갤럭시 Z 플립8 512GB|KT|MNP":986000,"갤럭시 Z 플립8 512GB|KT|CHG":816000,"갤럭시 Z 플립8 512GB|KT|NEW":1216000,"갤럭시 Z 플립8 512GB|LG|MNP":696000,"갤럭시 Z 플립8 512GB|LG|CHG":596000,"갤럭시 Z 플립8 512GB|LG|NEW":1186000,"갤럭시 S26 256GB|SKT|MNP":64000,"갤럭시 S26 256GB|SKT|CHG":134000,"갤럭시 S26 256GB|SKT|NEW":604000,"갤럭시 S26 256GB|KT|MNP":104000,"갤럭시 S26 256GB|KT|CHG":124000,"갤럭시 S26 256GB|KT|NEW":434000,"갤럭시 S26 256GB|LG|MNP":0,"갤럭시 S26 256GB|LG|CHG":54000,"갤럭시 S26 256GB|LG|NEW":604000,"갤럭시 S26 512GB|SKT|MNP":317000,"갤럭시 S26 512GB|SKT|CHG":387000,"갤럭시 S26 512GB|SKT|NEW":857000,"갤럭시 S26 512GB|KT|MNP":357000,"갤럭시 S26 512GB|KT|CHG":377000,"갤럭시 S26 512GB|KT|NEW":687000,"갤럭시 S26 512GB|LG|MNP":127000,"갤럭시 S26 512GB|LG|CHG":327000,"갤럭시 S26 512GB|LG|NEW":857000,"갤럭시 S26 울트라 256GB|SKT|MNP":607400,"갤럭시 S26 울트라 256GB|SKT|CHG":677400,"갤럭시 S26 울트라 256GB|SKT|NEW":1147400,"갤럭시 S26 울트라 256GB|KT|MNP":747400,"갤럭시 S26 울트라 256GB|KT|CHG":827400,"갤럭시 S26 울트라 256GB|KT|NEW":977400,"갤럭시 S26 울트라 256GB|LG|MNP":387400,"갤럭시 S26 울트라 256GB|LG|CHG":727400,"갤럭시 S26 울트라 256GB|LG|NEW":1147400,"갤럭시 S26 울트라 512GB|SKT|MNP":860400,"갤럭시 S26 울트라 512GB|SKT|CHG":930400,"갤럭시 S26 울트라 512GB|SKT|NEW":1400400,"갤럭시 S26 울트라 512GB|KT|MNP":1000400,"갤럭시 S26 울트라 512GB|KT|CHG":1080400,"갤럭시 S26 울트라 512GB|KT|NEW":1230400,"갤럭시 S26+ 256GB|SKT|MNP":262000,"갤럭시 S26+ 256GB|SKT|CHG":332000,"갤럭시 S26+ 256GB|SKT|NEW":802000,"갤럭시 S26+ 256GB|KT|MNP":402000,"갤럭시 S26+ 256GB|KT|CHG":482000,"갤럭시 S26+ 256GB|KT|NEW":632000,"갤럭시 S26+ 256GB|LG|MNP":72000,"갤럭시 S26+ 256GB|LG|CHG":382000,"갤럭시 S26+ 256GB|LG|NEW":802000,"갤럭시 S26+ 512GB|SKT|MNP":515000,"갤럭시 S26+ 512GB|SKT|CHG":585000,"갤럭시 S26+ 512GB|SKT|NEW":1055000,"갤럭시 S26+ 512GB|KT|MNP":655000,"갤럭시 S26+ 512GB|KT|CHG":735000,"갤럭시 S26+ 512GB|KT|NEW":885000,"갤럭시 S26+ 512GB|LG|MNP":345000,"갤럭시 S26+ 512GB|LG|CHG":655000,"갤럭시 S26+ 512GB|LG|NEW":1055000,"갤럭시 S25 엣지 256GB|SKT|MNP":314000,"갤럭시 S25 엣지 256GB|SKT|CHG":64000,"갤럭시 S25 엣지 256GB|SKT|NEW":644000,"갤럭시 S25 엣지 256GB|KT|MNP":54000,"갤럭시 S25 엣지 256GB|KT|CHG":84000,"갤럭시 S25 엣지 256GB|KT|NEW":244000,"갤럭시 S25 엣지 256GB|LG|MNP":14000,"갤럭시 S25 엣지 256GB|LG|CHG":114000,"갤럭시 S25 엣지 256GB|LG|NEW":604000,"갤럭시 S25 엣지 512GB|SKT|MNP":567000,"갤럭시 S25 엣지 512GB|SKT|CHG":317000,"갤럭시 S25 엣지 512GB|SKT|NEW":897000,"갤럭시 S26 FE|SKT|MNP":165000,"갤럭시 S26 FE|SKT|CHG":365000,"갤럭시 S26 FE|SKT|NEW":495000,"갤럭시 S26 FE|KT|MNP":255000,"갤럭시 S26 FE|KT|CHG":255000,"갤럭시 S26 FE|KT|NEW":225000,"갤럭시 S26 FE|LG|MNP":355000,"갤럭시 S26 FE|LG|CHG":375000,"갤럭시 S26 FE|LG|NEW":495000,"아이폰 18 프로 256GB|SKT|MNP":1021000,"아이폰 18 프로 256GB|SKT|CHG":1171000,"아이폰 18 프로 256GB|SKT|NEW":1491000,"아이폰 18 프로 256GB|KT|MNP":1041000,"아이폰 18 프로 256GB|KT|CHG":1101000,"아이폰 18 프로 256GB|KT|NEW":1321000,"아이폰 18 프로 256GB|LG|MNP":841000,"아이폰 18 프로 256GB|LG|CHG":1171000,"아이폰 18 프로 256GB|LG|NEW":1491000,"아이폰 18 프로 512GB|SKT|MNP":1329000,"아이폰 18 프로 512GB|SKT|CHG":1479000,"아이폰 18 프로 512GB|SKT|NEW":1799000,"아이폰 18 프로 512GB|KT|MNP":1359000,"아이폰 18 프로 512GB|KT|CHG":1419000,"아이폰 18 프로 512GB|KT|NEW":1629000,"아이폰 18 프로 512GB|LG|MNP":1149000,"아이폰 18 프로 512GB|LG|CHG":1479000,"아이폰 18 프로 512GB|LG|NEW":1799000,"아이폰 18 프로 맥스 256GB|SKT|MNP":1910000,"아이폰 18 프로 맥스 256GB|SKT|CHG":1930000,"아이폰 18 프로 맥스 256GB|SKT|NEW":1930000,"아이폰 18 프로 맥스 256GB|KT|MNP":1499000,"아이폰 18 프로 맥스 256GB|KT|CHG":1559000,"아이폰 18 프로 맥스 256GB|KT|NEW":1779000,"아이폰 18 프로 맥스 256GB|LG|MNP":1316000,"아이폰 18 프로 맥스 256GB|LG|CHG":1646000,"아이폰 18 프로 맥스 256GB|LG|NEW":1946000,"아이폰 18 프로 맥스 512GB|SKT|MNP":2207000,"아이폰 18 프로 맥스 512GB|SKT|CHG":2227000,"아이폰 18 프로 맥스 512GB|SKT|NEW":2227000,"아이폰 18 프로 맥스 512GB|KT|MNP":1806000,"아이폰 18 프로 맥스 512GB|KT|CHG":1866000,"아이폰 18 프로 맥스 512GB|KT|NEW":2076000,"아이폰 18 프로 맥스 512GB|LG|MNP":1613000,"아이폰 18 프로 맥스 512GB|LG|CHG":1943000,"아이폰 18 프로 맥스 512GB|LG|NEW":2243000,"아이폰 Duo 256GB|SKT|MNP":2560000,"아이폰 Duo 256GB|SKT|CHG":2760000,"아이폰 Duo 256GB|SKT|NEW":2760000,"아이폰 Duo 256GB|KT|MNP":2600000,"아이폰 Duo 256GB|KT|CHG":2580000,"아이폰 Duo 256GB|KT|NEW":2850000,"아이폰 Duo 256GB|LG|MNP":2700000,"아이폰 Duo 256GB|LG|CHG":2750000,"아이폰 Duo 256GB|LG|NEW":2800000,"아이폰 Duo 512GB|SKT|MNP":2857000,"아이폰 Duo 512GB|SKT|CHG":3057000,"아이폰 Duo 512GB|SKT|NEW":3057000,"아이폰 Duo 512GB|KT|MNP":2897000,"아이폰 Duo 512GB|KT|CHG":2877000,"아이폰 Duo 512GB|KT|NEW":3147000,"아이폰 Duo 512GB|LG|MNP":2997000,"아이폰 Duo 512GB|LG|CHG":3047000,"아이폰 Duo 512GB|LG|NEW":3097000,"아이폰 17 프로 256GB|SKT|MNP":1192000,"아이폰 17 프로 256GB|SKT|CHG":1222000,"아이폰 17 프로 256GB|SKT|NEW":1282000,"아이폰 17 프로 256GB|KT|MNP":842000,"아이폰 17 프로 256GB|KT|CHG":842000,"아이폰 17 프로 256GB|KT|NEW":1012000,"아이폰 17 프로 512GB|SKT|MNP":1500000,"아이폰 17 프로 512GB|SKT|CHG":1530000,"아이폰 17 프로 512GB|SKT|NEW":1590000,"아이폰 17 프로 512GB|KT|MNP":1160000,"아이폰 17 프로 512GB|KT|CHG":1160000,"아이폰 17 프로 512GB|KT|NEW":1320000,"아이폰 17 256GB|SKT|MNP":487000,"아이폰 17 256GB|SKT|CHG":457000,"아이폰 17 256GB|SKT|NEW":787000,"아이폰 17 256GB|LG|MNP":297000,"아이폰 17 256GB|LG|CHG":547000,"아이폰 17 256GB|LG|NEW":687000,"아이폰 에어 256GB|KT|MNP":414000,"아이폰 에어 256GB|KT|CHG":414000,"아이폰 에어 256GB|KT|NEW":564000,"아이폰 에어 512GB|SKT|MNP":421000,"아이폰 에어 512GB|SKT|CHG":471000,"아이폰 에어 512GB|SKT|NEW":1181000,"아이폰 에어 512GB|KT|MNP":711000,"아이폰 에어 512GB|KT|CHG":711000,"아이폰 에어 512GB|KT|NEW":861000,"아이폰 15 프로 128GB|SKT|MNP":380000,"아이폰 15 프로 128GB|SKT|CHG":380000,"아이폰 15 프로 128GB|SKT|NEW":860000,"아이폰 15 프로 256GB|SKT|MNP":534000,"아이폰 15 프로 256GB|SKT|CHG":534000,"아이폰 15 프로 256GB|SKT|NEW":1014000,"갤럭시 Wide9|SKT|MNP":9700,"갤럭시 Wide9|SKT|CHG":89700,"갤럭시 Wide9|SKT|NEW":89700,"갤럭시 A37|SKT|MNP":410400,"갤럭시 A37|SKT|CHG":510400,"갤럭시 A37|SKT|NEW":500400,"갤럭시 A37|KT|MNP":241400,"갤럭시 A37|KT|CHG":171400,"갤럭시 A37|KT|NEW":0,"갤럭시 Jump5|KT|MNP":238600,"갤럭시 Jump5|KT|CHG":118600,"갤럭시 Jump5|KT|NEW":0,"갤럭시 Jump4|KT|MNP":2900,"갤럭시 Jump4|KT|CHG":82900,"갤럭시 Jump4|KT|NEW":0,"갤럭시 A18|SKT|MNP":45700,"갤럭시 A18|SKT|CHG":135700,"갤럭시 A18|SKT|NEW":45700,"갤럭시 A18|KT|MNP":128700,"갤럭시 A18|KT|CHG":108700,"갤럭시 A18|KT|NEW":58700,"갤럭시 A18|LG|MNP":272700,"갤럭시 A18|LG|CHG":272700,"갤럭시 A18|LG|NEW":272700,"갤럭시 버디5|LG|MNP":0,"갤럭시 버디5|LG|CHG":124000,"갤럭시 버디5|LG|NEW":124000,"갤럭시 퀀텀7|SKT|MNP":424200,"갤럭시 퀀텀7|SKT|CHG":524200,"갤럭시 퀀텀7|SKT|NEW":514200,"산리오캐릭터즈 키즈폰|KT|MNP":150000,"산리오캐릭터즈 키즈폰|KT|CHG":180000,"산리오캐릭터즈 키즈폰|KT|NEW":0,"무너키즈폰2|LG|MNP":105500,"무너키즈폰2|LG|CHG":105500,"무너키즈폰2|LG|NEW":0,"스타일폴더2 (폴더폰2)|SKT|MNP":77600,"스타일폴더2 (폴더폰2)|SKT|CHG":167600,"스타일폴더2 (폴더폰2)|SKT|NEW":77600,"스타일폴더2 (폴더폰2)|LG|MNP":0,"스타일폴더2 (폴더폰2)|LG|CHG":0,"스타일폴더2 (폴더폰2)|LG|NEW":0};
+    let SHEET_PRICE_OVERRIDE = {};
+    let SHEET_PRICE_LOADED = false;
+
+    function sheetModelKey(name) { return String(name || "").replace(/\s+/g, "").toLowerCase(); }
+    function sheetWonValue(raw) {
+      if (raw === null || raw === undefined) return null;
+      const s0 = String(raw).trim();
+      if (!s0) return null;
+      // "122만"처럼 만원 단위로 적어도 그대로 읽는다
+      if (s0.indexOf("만") >= 0) {
+        const mm = s0.replace(/,/g, "").match(/(\d+(?:\.\d+)?)/);
+        if (!mm) return null;
+        const man = Math.round(parseFloat(mm[1]) * 10000);
+        return isFinite(man) && man > 0 ? man : null;
+      }
+      const s = s0.replace(/[^0-9]/g, "");
+      if (!s) return null;
+      const n = Number(s);
+      if (!isFinite(n)) return null;
+      if (n > 0 && n < 1000) return null;   // 금액이 아닌 숫자(오타)는 무시 → 자동계산 유지
+      return n;
+    }
+    // 시트에서 고친 금액(공시 기준 최종 할부원금). 기준값과 같거나 빈칸이면 null → PRICE_DB 사용
+    function sheetOverrideWon(item, carrier, type, planId) {
+      if (!SHEET_PRICE_LOADED || !item) return null;
+      // 시트 금액은 '기준 요금제' 금액이므로 다른 요금제를 고르면 자동계산을 쓴다
+      const basePlanId = dbBasePlan(item, carrier);
+      if (planId && basePlanId && planId !== basePlanId) return null;
+      const byModel = SHEET_PRICE_OVERRIDE[sheetModelKey(item.model)];
+      if (!byModel) return null;
+      const byCarrier = byModel[carrier];
+      if (!byCarrier) return null;
+      const v = byCarrier[type];
+      if (typeof v !== "number") return null;
+      const e = dbEntry(item);
+      if (!e) return null;
+      const sub = dbSub(item, carrier, basePlanId, type);
+      const cap = (sub === null || sub === undefined) ? e.m : Math.max(0, e.m - sub);
+      return Math.max(0, Math.min(v, e.m, cap));
+    }
+    function loadSheetPriceOverrides() {
+      const url = `https://docs.google.com/spreadsheets/d/e/${PUBLISHED_SHEET_ID}/pub?gid=${SHEET_PRICE_GID}&single=true&output=csv&t=${Date.now()}`;
+      fetch(url)
+        .then(res => { if (!res.ok) throw new Error("Price sheet CSV fetch failed"); return res.text(); })
+        .then(text => {
+          const rows = parseCsvRows(text);
+          const map = {};
+          let applied = 0;
+          for (let i = 0; i < rows.length; i++) {
+            const c = rows[i];
+            if (!c || c.length < 6) continue;
+            const model = String(c[0] || "").trim();
+            const carrier = String(c[2] || "").trim().toUpperCase();
+            if (!model || model === "기종명") continue;
+            if (["SKT", "KT", "LG"].indexOf(carrier) < 0) continue;
+            const types = ["MNP", "CHG", "NEW"];
+            for (let k = 0; k < types.length; k++) {
+              const t = types[k];
+              const v = sheetWonValue(c[3 + k]);
+              if (v === null) continue;
+              const base = SHEET_PRICE_BASELINE[model + "|" + carrier + "|" + t];
+              if (typeof base === "number" && Math.abs(base - v) < 1) continue;   // 시트 그대로 → 자동계산 유지
+              const mk = sheetModelKey(model);
+              map[mk] = map[mk] || {};
+              map[mk][carrier] = map[mk][carrier] || {};
+              map[mk][carrier][t] = v;
+              applied++;
+            }
+          }
+          if (applied > 0) {
+            SHEET_PRICE_OVERRIDE = map;
+            SHEET_PRICE_LOADED = true;
+            renderPriceList();
+            const modal = document.getElementById("price-modal");
+            if (modal && !modal.classList.contains("hidden")) renderPriceModalUI();
+            console.info("[시트 가격 연동] 시트에서 고친 금액 " + applied + "칸 반영");
+          }
+        })
+        .catch(e => console.error("가격 시트 CSV 로드 오류(PRICE_DB 유지):", e));
+    }
+
     const DB_MARGIN_MAN = 20;   // PRICE_DB는 마진 20만 기준으로 생성됨 (지인몰은 15만으로 다시 계산)
     const DB_TYPE_IDX = { NEW: 0, MNP: 1, CHG: 2 };
     // 표시 규칙: 매장 추가지원금이 0원이면 원 단위 그대로, 있으면 만원 단위 올림(상한=출고가−공시지원금)
@@ -1996,6 +2088,11 @@ const PRICE_DB = {
     // 최종 할부원금
     function dbPrice(item, carrier, planId, kind, type) {
       const e = dbEntry(item);
+      // ★ 시트에서 직접 고친 금액이 있으면 그 금액(공시 기준 최종 할부원금)을 우선한다
+      if (kind === "pub") {
+        const sheetWon = sheetOverrideWon(item, carrier, type, planId);
+        if (sheetWon !== null) return sheetWon;
+      }
       const store = dbStore(item, carrier, planId, kind, type);
       if (!e || store === null) return null;
       if (kind === "sel") return Math.max(0, e.m - store);
@@ -2020,6 +2117,8 @@ const PRICE_DB = {
       return (up === 0 ? "0원" : (up / 10000) + "만");
     }
     function dbPriceLabel(item, carrier, planId, kind, type) {
+      const sheetWonLabel = (kind === "pub") ? sheetOverrideWon(item, carrier, type, planId) : null;
+      if (sheetWonLabel !== null) return (sheetWonLabel % 10000 === 0) ? (sheetWonLabel / 10000) + "만" : formatWon(sheetWonLabel);
       const won = dbPrice(item, carrier, planId, kind, type);
       if (won === null) return "상담 문의";
       const store = dbStore(item, carrier, planId, kind, type);
@@ -2029,6 +2128,7 @@ const PRICE_DB = {
     // ★ 기준 요금제에서 선택약정 할부원금이 공시보다 낮으면 선택약정을 기본 노출 (전 기종 공통, 2026-12-08)
     function dbPreferredKind(item, carrier, planId, type) {
       const pid = planId || dbBasePlan(item, carrier);
+      if (sheetOverrideWon(item, carrier, type, pid) !== null) return "pub"; // 시트 금액을 지정하면 그 금액 그대로 노출
       const pub = dbPrice(item, carrier, pid, "pub", type);
       const sel = dbPrice(item, carrier, pid, "sel", type);
       if (sel !== null && (pub === null || sel < pub)) return "sel";
@@ -2897,6 +2997,7 @@ const PRICE_DB = {
     function loadGoogleSheetData() {
       renderPriceList();
       renderTips();
+      loadSheetPriceOverrides();   // ★ 시트에서 고친 금액 비동기 반영 (없으면 PRICE_DB 그대로)
 
       // ★ 시세는 PRICE_DB(3사 단가표 + 통신사 공식 공시지원금)만 사용한다. 구글 시트 시세는 읽지 않는다.
 
@@ -3749,7 +3850,13 @@ const PRICE_DB = {
       let finalWon = null;
       let priceText = "상담 문의";
       let commonApplied = isChoice ? 0 : subWon;
-      if (msrp && storeWon !== null && (isChoice || subWon !== null)) {
+      const sheetModalWon = isChoice ? null : sheetOverrideWon(item, activeModalCarrier, activeModalType, activeModalPlan);
+      if (sheetModalWon !== null) {
+        // ★ 시트에서 지정한 금액 — 부가서비스 미가입 가산만 더하고 상한(출고가−공시지원금)에서 자른다
+        const sheetCap = (msrp || 0) - (subWon || 0);
+        finalWon = Math.max(0, Math.min(sheetModalWon + extraManwon * 10000, sheetCap > 0 ? sheetCap : (msrp || 0)));
+        priceText = wonToManText(finalWon);
+      } else if (msrp && storeWon !== null && (isChoice || subWon !== null)) {
         const shown = dbDisplayPrice(msrp, subWon, storeWon, extraManwon * 10000);
         finalWon = shown.won;
         priceText = shown.text;
