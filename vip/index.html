@@ -4898,7 +4898,17 @@ const PRICE_DB = {
         }
         if (subEl) subEl.textContent = "실시간 시세표 기준 · 클릭하면 바로 견적";
         obGo(0);
+        obFit();
         obStart();
+      }
+      function obFit() {
+        var track = document.getElementById("ob-track");
+        if (!track) return;
+        var vp = track.parentNode;
+        var cur = track.children[obState.i];
+        if (!vp || !cur) return;
+        var h = cur.offsetHeight;
+        if (h > 0) vp.style.height = h + "px";
       }
       function obGo(i) {
         var track = document.getElementById("ob-track");
@@ -4907,6 +4917,7 @@ const PRICE_DB = {
         track.style.transform = "translateX(-" + (obState.i * 100) + "%)";
         var dots = document.querySelectorAll("#ob-dots .ob-dot-btn");
         for (var k = 0; k < dots.length; k++) dots[k].classList.toggle("is-on", k === obState.i);
+        obFit();
       }
       function obStart() {
         if (obState.timer) clearInterval(obState.timer);
@@ -4942,6 +4953,7 @@ const PRICE_DB = {
           if (cardId) setTimeout(function () { selectPartnerCard(cardId); }, 80);
           if (typeof gtag === "function") gtag("event", "offer_banner_click", { model: phoneData[idx].model, carrier: carrier || "", type: type });
         });
+        window.addEventListener("resize", function () { obFit(); });
         root.addEventListener("mouseenter", obStop);
         root.addEventListener("mouseleave", obStart);
         root.addEventListener("focusin", obStop);
