@@ -43,7 +43,16 @@
       border-color: #2563eb;
       background-color: #eff6ff;
     }
-  </style>
+  
+    /* 2026-12-12 모바일 시세표 카드 정렬 — 제목/상세버튼·가격행을 한 열로 맞춘다 */
+    .price-card .pc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+    .price-card .pc-top>div:first-child{min-width:0;flex:1 1 auto}
+    .price-card .pc-top>span{flex:0 0 auto;white-space:nowrap;align-self:flex-start}
+    .price-card .pc-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0;width:100%}
+    .price-card .pc-label{font-weight:800;font-size:11px;line-height:1.2}
+    .price-card .pc-cat{display:inline-block;background:#EEF3FF;color:#3157A4;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;line-height:1.2}
+    .price-card .pc-row .price-chip{margin-left:auto}
+</style>
   <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
   <link rel="icon" type="image/png" href="favicon.png?v=2" />
   <link rel="apple-touch-icon" href="favicon.png?v=2" />
@@ -2359,7 +2368,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
         const oos = isOutOfStockCarrier(item, c);
         if (!itemSupportsCarrier(item, c)) {
           if (!exclusive) {
-            parts.push(`<span class="inline-flex flex-col items-center"><span class="price-chip" style="background:#F4F6FA;color:#98A1B4;border:1px solid #E6EAF3"><span class="cp-tag">${dbCarrierTag(c)}</span>재고없음</span><span class="text-[8.5px] font-bold text-rose-500 leading-tight mt-0.5">재고가 소진되었습니다</span></span>`);
+            parts.push(`<span class="inline-flex flex-col items-center"><span class="price-chip" style="background:#F4F6FA;color:#98A1B4;border:1px solid #E6EAF3"><span class="cp-tag">${dbCarrierTag(c)}</span>재고없음</span><span class="text-[8.5px] font-bold text-rose-500 leading-tight mt-0.5 whitespace-nowrap">재고 소진</span></span>`);
           }
           return;
         }
@@ -2392,7 +2401,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
           : (canPcOpen ? `onclick="openPriceModalWithChip(event, ${item.originalIndex}, '${type}', '${c}')"` : "");
         const chipHtml = `<span class="price-chip ${(canSelect || canPcOpen) ? "cursor-pointer hover:opacity-80" : ""}" ${clickAttr} style="${color};${activeRing}"><span class="cp-tag">${dbCarrierTag(c)}</span>${selTag}${label}</span>`;
         if (oos) {
-          parts.push(`<span class="inline-flex flex-col items-center">${chipHtml}<span class="text-[8.5px] font-bold text-rose-500 leading-tight mt-0.5">재고가 소진되었습니다</span></span>`);
+          parts.push(`<span class="inline-flex flex-col items-center">${chipHtml}<span class="text-[8.5px] font-bold text-rose-500 leading-tight mt-0.5 whitespace-nowrap">재고 소진</span></span>`);
         } else {
           parts.push(chipHtml);
         }
