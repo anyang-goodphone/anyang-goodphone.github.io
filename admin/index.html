@@ -1853,7 +1853,11 @@ function listSales_(params) {
       // ===== 기본 내장 시트 URL =====
       // 기기에 저장된 URL이 없으면(새 휴대폰·직원용·PC 첫 로그인) 이 주소로 바로 연결한다.
       // [시트 연동·설정]에서 다른 URL을 저장하면 그 값이 우선한다.
-      var DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzVWfUBgb1S84SNMiThyO4oyXYu6wLQ_KlnSz0SAJv0kYmpPcFzQwhjj57MdSjTL4Mo/exec';
+      // 2026-12-12 사용자가 Code.gs(연락처 010 유지)를 새로 배포한 주소로 교체.
+      var DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxqUBqqUT-86hYgPWsEDNLjcrDVYyE5vqzubM8K2CZsTuewj6gao3y_WHUsacu4-FOI/exec';
+      // 예전 기본 주소(구 배포판)를 기기에 저장해 둔 경우, 새 배포판 주소로 자동 전환한다.
+      // (010 연락처 문제를 고친 Code.gs는 새 배포판에만 들어 있어서 구 주소를 계속 쓰면 안 된다)
+      var LEGACY_SHEET_URLS = ['https://script.google.com/macros/s/AKfycbzVWfUBgb1S84SNMiThyO4oyXYu6wLQ_KlnSz0SAJv0kYmpPcFzQwhjj57MdSjTL4Mo/exec'];
 
       var STORAGE_KEYS = {
         AUTH: 'goodphone_admin_auth_v2',
@@ -8089,7 +8093,7 @@ function listSales_(params) {
         search: '',
         activeNav: 'prices',
         sales: lsGet(STORAGE_KEYS.SALES, []),
-        sheetUrl: normalizeSheetUrl(lsGet(STORAGE_KEYS.SHEET_URL, '')) || DEFAULT_SHEET_URL,
+        sheetUrl: resolveSheetUrl(),
         testMode: lsGet(STORAGE_KEYS.TEST_MODE, false),
         editingIndex: -1,
         lastSync: null,
@@ -8138,6 +8142,17 @@ function listSales_(params) {
       // Helpers
       function escapeHtml(s) {
         return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      // 기기에 저장된 시트 URL을 읽어 실제로 쓸 주소를 고른다. 예전 기본 주소면 새 주소로 바꾼다.
+      function resolveSheetUrl() {
+        var saved = normalizeSheetUrl(lsGet(STORAGE_KEYS.SHEET_URL, ''));
+        if (!saved) return DEFAULT_SHEET_URL;
+        if (LEGACY_SHEET_URLS.indexOf(saved) >= 0) {
+          lsSet(STORAGE_KEYS.SHEET_URL, '');
+          return DEFAULT_SHEET_URL;
+        }
+        return saved;
       }
 
       // 시트 URL 입력값 정리 (모바일 키보드의 앞·뒤 공백, 줄바꿈, 괄호 붙여넣기 방지)
