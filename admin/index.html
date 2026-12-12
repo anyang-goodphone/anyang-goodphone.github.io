@@ -8766,17 +8766,96 @@ function listSales_(params) {
         return m ? m[1] : '기본';
       }
 
-      // 홈페이지와 같은 방식으로 최종 할부원금 계산 (매장 추가지원금 상한·만원 올림 포함)
-      function homepageDisplayWon(msrp, sub, plan, typeIdx, siteMargin) {
-        var pub = (plan && plan.pub) || [], rbp = (plan && plan.rbp) || [];
-        var store = Math.min(Number(rbp[typeIdx]) || 0, Math.max(0, (Number(pub[typeIdx]) || 0) + (DB_MARGIN_MAN_LOCAL - siteMargin) * 10000));
-        var cap = Math.max(0, msrp - (sub || 0));
-        var raw = Math.max(0, cap - store);
-        var won = store ? Math.ceil(raw / 10000) * 10000 : raw;
-        return Math.min(won, cap);
+      // ===== 2026-12-12 3사 총리베 정책 계산식 (index.html 과 완전 동일) =====
+      //  이전 계산식은 pub[] 배열과 DB_MARGIN_MAN_LOCAL(20만) 을 섞어 써서
+      //  KT 100K↑ 번이·기변 +7만, LG 스팟 +7만/+5만, 키즈폰 리베이트가 빠져
+      //  41개 단가표 × 통신사 × 가입유형 중 116개 조합이 홈페이지와 달랐다.
+      //  아래 기본값은 2026-12-12 기준이며 syncFromHomepage 가 ../index.html 소스에서 다시 파싱해 덮어쓴다.
+      var HOMEPAGE_PRICING = {
+        siteMargin: DEFAULT_SITE_MARGIN,
+        pureMarginWon: { SKT: { 25: 190000, 15: 90000 }, KT: { 25: 200000, 15: 100000 }, LG: { 25: 150000, 15: 50000 } },
+        planMonthlyWon: { '109': 109000, '99': 99000, '89': 89000, 't_save': 33000, 'light39': 39000, 'zem_smart': 19800, 'zem_best': 26000, 'kt_care': 110000, 'kt_yt': 110000, 'kt_basic100': 100000, 'kt_basic50': 61000, 'kt_basic4': 37000, 'kt_kids28': 28000, 'kt_kids38': 38000, 'lg_115_tving': 115000, 'lg_115_daily': 115000, 'lg_105_tving': 105000, 'lg_105_daily': 105000, 'lg_95': 95000, 'lg_85': 85000, 'lg_ess1': 33000, 'lg_ess2': 47000, 'lg_val1': 61000, 'lg_kids22': 22000, 'lg_kids300': 28000 },
+        lgSpotModels: ['갤럭시 Z 폴드8', '갤럭시 Z 폴드8 울트라', '갤럭시 Z 플립8', '갤럭시 S26', '갤럭시 S26+', '갤럭시 S26 울트라', '갤럭시 S25 엣지', '아이폰 18 프로', '아이폰 18 프로 맥스', '아이폰 Duo', '아이폰 17'],
+        rbOverride: { '무너키즈폰2|LG|NEW': 440000 }
+      };
+      var JOIN_TYPE_CODE = { '신규가입': 'NEW', '번호이동': 'MNP', '기기변경': 'CHG' };
+
+      // 홈페이지 소스에서 정책 상수(PURE_MARGIN_WON · PLAN_MONTHLY_WON · LG_SPOT_MODELS · RB_OVERRIDE)를 그대로 읽어온다
+      function parseHomepagePricing(source, siteMargin) {
+        var pm = evalDataBlock(extractJsBlock(source, 'PURE_MARGIN_WON'), null);
+        if (pm && typeof pm === 'object' && pm.SKT && pm.KT && pm.LG) HOMEPAGE_PRICING.pureMarginWon = pm;
+        var pmw = evalDataBlock(extractJsBlock(source, 'PLAN_MONTHLY_WON'), null);
+        if (pmw && typeof pmw === 'object' && Object.keys(pmw).length) HOMEPAGE_PRICING.planMonthlyWon = pmw;
+        var spot = evalDataBlock(extractJsBlock(source, 'LG_SPOT_MODELS'), null);
+        if (Array.isArray(spot) && spot.length) HOMEPAGE_PRICING.lgSpotModels = spot.map(function (s) { return String(s); });
+        var ovs = evalDataBlock(extractJsBlock(source, 'RB_OVERRIDE'), null);
+        if (ovs && typeof ovs === 'object') HOMEPAGE_PRICING.rbOverride = ovs;
+        HOMEPAGE_PRICING.siteMargin = (typeof siteMargin === 'number' && siteMargin > 0) ? siteMargin : DEFAULT_SITE_MARGIN;
+      }
+
+      // 통신사별 마진 (홈페이지 PURE_MARGIN_WON[carrier][사이트마진])
+      function homeMarginWon(carrier) {
+        var t = HOMEPAGE_PRICING.pureMarginWon ? HOMEPAGE_PRICING.pureMarginWon[carrier] : null;
+        var v = t ? t[HOMEPAGE_PRICING.siteMargin] : null;
+        return (v === undefined || v === null) ? HOMEPAGE_PRICING.siteMargin * 10000 : Number(v);
+      }
+      function homePlanMonthly(pid) {
+        var pmw = HOMEPAGE_PRICING.planMonthlyWon || {};
+        var v = pmw[String(pid)];
+        return (typeof v === 'number') ? v : 0;
+      }
+      // KT: 100K 이상 요금제(초이스110·유튜브프리미엄·베이직100) 번이·기변만 히든 +7만
+      function homeKtAddon(pid, type) {
+        return (homePlanMonthly(pid) >= 100000 && (type === 'MNP' || type === 'CHG')) ? 70000 : 0;
+      }
+      // LG: 스팟정책 대상 기종 + 85요금제 이상 → 번이 +7만 / 기변 +5만
+      function homeLgAddon(pid, base, type) {
+        var spot = HOMEPAGE_PRICING.lgSpotModels || [];
+        if (spot.indexOf(base) >= 0 && homePlanMonthly(pid) >= 85000) {
+          return (type === 'MNP') ? 70000 : ((type === 'CHG') ? 50000 : 0);
+        }
+        return 0;
+      }
+      // 홈페이지 dbTotalRb — 2026-12-12 선택약정 폐지로 항상 공시 줄(rbp) 기준
+      function homeTotalRb(plan, base, carrier, planId, joinType, typeIdx) {
+        var rbArr = plan ? plan.rbp : null;
+        if (!rbArr) return null;
+        var type = JOIN_TYPE_CODE[joinType] || 'MNP';
+        var ovs = HOMEPAGE_PRICING.rbOverride || {};
+        var rb = rbArr[typeIdx];
+        var ov = ovs[base + '|' + carrier + '|' + type];
+        if (typeof ov === 'number') rb = ov;
+        if (rb === undefined || rb === null) return null;
+        if (carrier === 'SKT') return Number(rb);            // SKT 공시 줄은 R/B 그대로
+        if (carrier === 'KT') return Number(rb) + homeKtAddon(planId, type);
+        if (carrier === 'LG') {
+          // 키즈폰(무너키즈폰2) 신규는 확정 리베이트 그대로 (스팟 가산 없음)
+          if (ovs[base + '|LG|' + type] !== undefined && type === 'NEW') return Number(rb);
+          return Number(rb) + homeLgAddon(planId, base, type);
+        }
+        return Number(rb);
+      }
+      // 홈페이지 dbDisplayPrice(msrp, sub, store, 0) — 매장 추가지원금이 있으면 만원 단위 올림 (상한 = 출고가 − 공시지원금)
+      function homeDisplayWon(msrp, sub, store) {
+        var capWon = Math.max(0, msrp - (sub || 0));
+        var appliedStore = Math.min(store || 0, capWon);
+        var raw = Math.max(0, capWon - appliedStore);
+        if (!appliedStore) return raw;
+        return Math.min(Math.ceil(raw / 10000) * 10000, capWon);
+      }
+      // 홈페이지 시세표가 보여 주는 최종 할부원금 (매장 추가지원금 = max(0, 총리베 − 통신사별 마진))
+      function homepageDisplayWon(msrp, sub, plan, base, carrier, planId, joinType) {
+        if (sub === null || sub === undefined) return null;      // 공시지원금 미확인 → 상담 문의
+        var typeIdx = JOIN_TYPE_INDEX[joinType];
+        if (typeIdx === undefined) return null;
+        var totalRb = homeTotalRb(plan, base, carrier, planId, joinType, typeIdx);
+        if (totalRb === null) return null;
+        var store = Math.max(0, totalRb - homeMarginWon(carrier));
+        return homeDisplayWon(msrp, sub, store);
       }
 
       function buildModelsFromHomepage(priceDb, phoneRows, siteMargin) {
+        if (typeof siteMargin === 'number' && siteMargin > 0) HOMEPAGE_PRICING.siteMargin = siteMargin;
         var byBase = {}, order = [];
         Object.keys(priceDb || {}).forEach(function (key) {
           var e = priceDb[key];
@@ -8784,17 +8863,15 @@ function listSales_(params) {
           var base = baseModelKeyLocal(key), storage = storageKeyOf(key);
           if (!byBase[base]) {
             byBase[base] = { name: base, storages: {}, carriers: [], carrierSub: {}, carrierSubByType: {},
-              prices: { '번호이동': {}, '기기변경': {}, '신규가입': {} }, plans: {}, planDetail: {} };
+              prices: { '번호이동': {}, '기기변경': {}, '신규가입': {} },
+              priceByStorage: {}, plans: {}, planDetail: {} };
             order.push(base);
           }
           var g = byBase[base];
           if (!g.baseStorage) g.baseStorage = storage;      // 첫 용량을 기준(대표) 가격으로 사용
+          var isBaseStorage = (storage === g.baseStorage);
           g.storages[storage] = e.m;
-          if (storage !== g.baseStorage) {
-            // 추가 용량은 출고가만 반영 (가격은 기준 용량 + 용량 차액으로 계산됨)
-            Object.keys(e.c || {}).forEach(function (c) { if (g.carriers.indexOf(c) < 0) g.carriers.push(c); });
-            return;
-          }
+          g.priceByStorage[storage] = { '번호이동': {}, '기기변경': {}, '신규가입': {} };
           Object.keys(e.c || {}).forEach(function (c) {
             var cd = e.c[c];
             if (!cd) return;
@@ -8802,8 +8879,10 @@ function listSales_(params) {
             var pids = cd.p ? Object.keys(cd.p) : [];
             var pid = cd.b || pids[0];
             var plan = cd.p ? (cd.p[pid] || cd.p[pids[0]]) : null;
-            g.plans[c] = (c === 'LG' ? 'LG U+ ' : c + ' ') + (PLAN_LABEL_KO[pid] || pid || '기준 요금제');
-            if (cd.p) g.planDetail[c] = { base: pid, plans: cd.p };
+            if (isBaseStorage) {
+              g.plans[c] = (c === 'LG' ? 'LG U+ ' : c + ' ') + (PLAN_LABEL_KO[pid] || pid || '기준 요금제');
+              if (cd.p) g.planDetail[c] = { base: pid, plans: cd.p };
+            }
             if (!plan) return;
             // 홈페이지 PRICE_DB의 sub는 숫자(전 가입유형 동일)이거나 [신규, 번이, 기변] 배열이다.
             // 배열(예: KT 갤럭시 A18 2차 단가표)이면 가입유형별 공통지원금을 각각 읽어 계산한다 (2026-12-11)
@@ -8815,13 +8894,18 @@ function listSales_(params) {
                 var v = subArr[JOIN_TYPE_INDEX[t]];
                 subByType[t] = (typeof v === 'number') ? v : 0;
               });
-              g.carrierSubByType[c] = subByType;
+              if (isBaseStorage) g.carrierSubByType[c] = subByType;
             }
             var sub = (typeof plan.sub === 'number') ? plan.sub : (subByType ? subByType['번호이동'] : null);
-            g.carrierSub[c] = (sub === null) ? 0 : sub;
+            if (isBaseStorage) g.carrierSub[c] = (sub === null) ? 0 : sub;
+            // ★ 홈페이지와 같은 총리베(단가표 R/B + KT/LG 가산) → 마진 차감 → 매장 추가지원금 → 최종 할부원금
+            //   용량별로 단가표 R/B 자체가 달라서 모든 용량을 각자의 PRICE_DB 행으로 계산해 둔다
             ['번호이동', '기기변경', '신규가입'].forEach(function (t) {
               var subT = subByType ? subByType[t] : sub;
-              g.prices[t][c] = (subT === null) ? null : homepageDisplayWon(e.m, subT, plan, JOIN_TYPE_INDEX[t], siteMargin);
+              var won = (subT === null || subT === undefined) ? null
+                : homepageDisplayWon(e.m, subT, plan, base, c, pid, t);
+              g.priceByStorage[storage][t][c] = won;
+              if (isBaseStorage) g.prices[t][c] = won;
             });
           });
         });
@@ -8845,6 +8929,7 @@ function listSales_(params) {
             name: base,
             badge: row ? (row.note || Object.keys(g.storages).join(' / ')) : Object.keys(g.storages).join(' / '),
             storages: g.storages,
+            priceByStorage: g.priceByStorage,
             planDetail: g.planDetail,
             carriers: g.carriers,
             plans: g.plans,
@@ -8924,6 +9009,8 @@ function listSales_(params) {
           var phoneRows = evalDataBlock(extractJsBlock(source, 'phoneData'), []);
           var mm = /SITE_MARGIN_MAN\s*=\s*(-?\d+)/.exec(source);
           var siteMargin = mm ? Number(mm[1]) : DEFAULT_SITE_MARGIN;
+          // ★ 홈페이지의 3사 총리베 정책 상수도 함께 읽어 계산식을 완전히 맞춘다 (2026-12-12)
+          parseHomepagePricing(source, siteMargin);
           var models = buildModelsFromHomepage(priceDb, phoneRows, siteMargin);
           if (!models.length) throw new Error('기종 변환 실패');
 
@@ -12272,9 +12359,16 @@ function listSales_(params) {
 
         var c = state.modal.carrier;
         var j = state.modal.joinType;
-        var targetPrice = (m.prices[j] && typeof m.prices[j][c] === 'number')
-          ? m.prices[j][c] + storageDiff
-          : retail;
+        // ★ 용량별 시세도 홈페이지 단가표 그대로 쓴다 (512GB·1TB는 R/B 자체가 다름) — 2026-12-12
+        var storagePrices = m.priceByStorage ? m.priceByStorage[state.modal.storage] : null;
+        var targetPrice;
+        if (storagePrices && storagePrices[j] && typeof storagePrices[j][c] === 'number') {
+          targetPrice = storagePrices[j][c];
+        } else if (m.prices[j] && typeof m.prices[j][c] === 'number') {
+          targetPrice = m.prices[j][c] + storageDiff;   // 용량별 시세가 없을 때만 기준 용량 + 용량 차액
+        } else {
+          targetPrice = retail;
+        }
 
         // 공시지원금이 가입유형별 배열이면 지금 선택한 가입유형 값을 쓴다 (2026-12-11)
         var carrierSubBase = (m.carrierSubByType && m.carrierSubByType[c] && typeof m.carrierSubByType[c][j] === 'number')
