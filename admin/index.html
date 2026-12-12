@@ -10719,6 +10719,8 @@ function listSales_(params) {
         }
         var targetPlan = String(sale.targetPlan || (sale.form && sale.form.targetPlan) || '').trim();
         var ott = String(sale.subProduct || sale.ott || (sale.form && (sale.form.subProduct || sale.form.ott)) || '').trim();
+        // 구독서비스(OTT) 표기: 값에 'OTT'가 이미 붙어 있으면 그대로, 아니면 'T우주(OTT)'처럼 붙여 쓴다.
+        var ottLabel = ott ? (ott.indexOf('OTT') >= 0 ? ott : ott + '(OTT)') : '';
         var lines = [];
 
         if (isWired) {
@@ -10756,6 +10758,9 @@ function listSales_(params) {
               lines.push('· ' + targetPlan);
             } else {
               lines.push('· 가입 시 안내받으신 TV요금제 (아래 고객센터 상담사에게 문의하셔도 됩니다)');
+            }
+            if (ottLabel) {
+              lines.push('· ' + ottLabel + ' 구독은 TV요금제 변경 시 함께 해지해 주세요.');
             }
             lines.push('');
             lines.push('■ 변경 방법 (둘 중 편한 방법 하나만 하셔도 됩니다)');
@@ -10815,6 +10820,9 @@ function listSales_(params) {
               lines.push('· ' + targetPlan);
             } else {
               lines.push('· 개통 시 정하신 요금제 (아래 방법으로 상담사에게 문의하셔도 됩니다)');
+            }
+            if (ottLabel) {
+              lines.push('· ' + ottLabel + ' 구독은 요금제 변경 시 함께 해지해 주세요.');
             }
             lines.push('');
             lines.push('■ 변경 방법 (둘 중 편한 방법 하나만 하셔도 됩니다)');
