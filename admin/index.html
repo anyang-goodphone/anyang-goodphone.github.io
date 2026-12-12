@@ -519,7 +519,9 @@
         <div>
           <div class="flex items-center gap-2">
             <span id="modal-cat-badge" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/20 text-emerald-300">갤럭시</span>
-            <h3 id="modal-model-name" class="text-base sm:text-lg font-bold">갤럭시 S26</h3>
+            <h3 id="modal-model-name" class="hidden">갤럭시 S26</h3>
+            <label for="modal-model-select" class="sr-only">모델명 변경</label>
+            <select id="modal-model-select" title="모델명 변경 (여기서 기종을 바꿀 수 있습니다)" class="max-w-[56vw] sm:max-w-md text-sm sm:text-base font-bold bg-slate-800 text-white border border-slate-600 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
           </div>
           <p id="modal-model-sub" class="text-xs text-slate-300 mt-0.5">추가지원금을 수정하고 고객 정보 입력 후 구글 시트로 바로 전송하세요.</p>
         </div>
@@ -9366,6 +9368,7 @@ function listSales_(params) {
 
         document.getElementById('modal-cat-badge').textContent = m.cat;
         document.getElementById('modal-model-name').textContent = m.name;
+        renderModalModelSelect(m);
 
         syncDefaultExtraSubsidy();
         syncAddonRebates();
@@ -11091,6 +11094,23 @@ function listSales_(params) {
         return { modelName: s, storage: '' };
       }
 
+      // 시트 E열에 적힌 기종 코드(M176·S942·A185…)를 시세표 이름으로 풀어서 목록에 보여 준다.
+      //  · 실제 시트에 쓰는 값은 sheetModelRaw(코드 원문)로 따로 보관한다.
+      function resolveSheetModelDisplay(rawModel, carrier) {
+        var mm = splitSheetModel(rawModel);
+        var name = String(mm.modelName || '');
+        if (!name) return { modelName: '', storage: '' };
+        var carrierGuess = carrier || '';
+        var codeVariants = modelCodeVariants(name);
+        for (var i = 0; i < codeVariants.length; i++) {
+          var aliasVal = MODEL_CODE_ALIASES[codeVariants[i]];
+          if (!aliasVal) continue;
+          var aliasName = aliasNameForCarrier(aliasVal, carrierGuess);
+          if (aliasName) return { modelName: aliasName, storage: mm.storage };
+        }
+        return { modelName: name, storage: mm.storage };
+      }
+
       // 시트 특이사항 안내: '12월 5일 부가서비스 해지안내 하기' / '1월 5일 베스트89 요금제 변경 안내하기'
       //  · 날짜 뒤에 '해지'가 먼저 나오면 부가서비스 해지, '변경'이 먼저 나오면 요금제 변경으로 본다.
       //  · '4/5 마스콜 해지' 같은 M/D 표기도 함께 읽는다.
@@ -11497,7 +11517,7 @@ function listSales_(params) {
           if (r.joinType) { rec.mvnoJoinType = r.joinType; }
           if (!rec.plan) rec.plan = r.plan || '';
         } else {
-          var mm = splitSheetModel(r.model);
+          var mm = resolveSheetModelDisplay(r.model, rec.carrier || SHEET_TO_CARRIER[r.sheet] || '');
           if (mm.modelName) rec.modelName = mm.modelName;
           rec.sheetModelRaw = String(r.model || '');
           if (mm.storage) rec.storage = mm.storage;
@@ -11574,7 +11594,7 @@ function listSales_(params) {
           rec.modelName = '';
           rec.storage = '';
         } else {
-          var mm = splitSheetModel(r.model);
+          var mm = resolveSheetModelDisplay(r.model, rec.carrier || SHEET_TO_CARRIER[r.sheet] || '');
           rec.joinCode = r.joinType || '';
           rec.joinType = SHEET_JOIN_TO_LABEL[r.joinType] || '';
           rec.modelName = mm.modelName;
@@ -12279,6 +12299,76 @@ function listSales_(params) {
         policyEl.value = String(Math.round(rawWon / 100));
       }
 
+      // ===== 수정 모달 상단 '모델명 변경' 드롭다운 (2026-12-12) =====
+      //  사용자가 판매내역 수정 모달에서 기종을 직접 바꿀 수 있게 현재 시세표(MODELS) 목록을 보여 준다.
+      function renderModalModelSelect(m) {
+        var sel = document.getElementById('modal-model-select');
+        if (!sel) return;
+        var curName = String((m && m.name) || '');
+        var curIdx = -1;
+        var groups = {}, order = [];
+        MODELS.forEach(function (mm, i) {
+          var g = mm.cat || '기타';
+          if (!groups[g]) { groups[g] = []; order.push(g); }
+          groups[g].push('<option value="i' + i + '">' + escapeHtml(mm.name) + '</option>');
+          if (mm.name === curName) curIdx = i;
+        });
+        var html = '';
+        if (curName && curIdx < 0) {
+          // 시세표에 없는 기종(시트 코드 등)을 수정할 때는 현재 이름을 맨 위에 둔다
+          html += '<option value="cur">' + escapeHtml(curName) + ' (시트 기종)</option>';
+        }
+        order.forEach(function (g) {
+          html += '<optgroup label="' + escapeHtml(g) + '">' + groups[g].join('') + '</optgroup>';
+        });
+        sel.innerHTML = html;
+        sel.value = curIdx >= 0 ? ('i' + curIdx) : 'cur';
+      }
+
+      function modelByName(name) {
+        var n = String(name || '');
+        for (var i = 0; i < MODELS.length; i++) { if (MODELS[i].name === n) return MODELS[i]; }
+        return null;
+      }
+
+      // 기종을 바꾸면 용량·통신사·요금제·출고가·공시지원금을 새 기종 시세로 다시 맞춘다.
+      //  · 고객 정보·부가서비스·특이사항 등 이미 입력한 값은 건드리지 않는다.
+      //  · 저장할 때 기종을 바꿨는지는 state.modal.initialModelId와 비교해 판단한다(바꾼 경우에만 새 모델명을 시트에 쓴다).
+      function changeModalModel(name) {
+        var next = modelByName(name);
+        if (!next) return;
+        var prev = state.modal.model;
+        if (prev && prev.name === next.name) return;
+        state.modal.model = next;
+        var m = next;
+        var storageKeys = Object.keys(m.storages || {});
+        if (storageKeys.indexOf(state.modal.storage) < 0) state.modal.storage = storageKeys[0] || '기본';
+        if ((m.carriers || []).indexOf(state.modal.carrier) < 0) state.modal.carrier = (m.carriers || ['SKT'])[0];
+        document.getElementById('modal-cat-badge').textContent = m.cat || '';
+        document.getElementById('modal-model-name').textContent = m.name;
+        var planSel = document.getElementById('sel-base-plan');
+        var prevPlan = planSel ? planSel.value : '';
+        var fpEl = document.getElementById('input-final-price');
+        if (fpEl) fpEl.dataset.manual = '';   // 최종금액은 새 기종 시세로 자동 재계산
+        renderModalOptions();
+        renderBasePlanOptions(state.modal.carrier, (m.plans && m.plans[state.modal.carrier]) || '');
+        if (planSel && prevPlan) {            // 같은 이름의 요금제가 새 기종에도 있으면 그대로 유지
+          for (var i = 0; i < planSel.options.length; i++) {
+            if (planSel.options[i].value === prevPlan) { planSel.value = prevPlan; break; }
+          }
+        }
+        syncDefaultExtraSubsidy();
+        syncAddonRebates();
+        renderCardOptions(state.modal.carrier);
+        renderTargetPlanOptions(state.modal.carrier);
+        syncGuidePreviews();
+        togglePbDetailsBox();
+        refreshNoticeDates(false);
+        recalcModal();
+        renderModalModelSelect(m);
+        showToast('기종을 ' + m.name + '(으)로 바꿨습니다. 저장하면 시트에 이 이름으로 기록됩니다.');
+      }
+
       function renderModalOptions() {
         var m = state.modal.model;
         if (!m) return;
@@ -12750,6 +12840,15 @@ function listSales_(params) {
         document.getElementById('btn-close-quote').addEventListener('click', function () {
           document.getElementById('quote-modal').classList.add('hidden');
           state.editingIndex = -1;
+        });
+
+        // 모달 상단 모델명 드롭다운 → 기종 변경
+        document.getElementById('modal-model-select').addEventListener('change', function (e) {
+          var v = String(e.target.value || '');
+          if (v.indexOf('i') === 0) {
+            var mm = MODELS[Number(v.slice(1))];
+            if (mm) changeModalModel(mm.name);
+          }
         });
 
         // Modal option delegations
