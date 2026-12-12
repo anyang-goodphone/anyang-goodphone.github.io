@@ -1062,7 +1062,6 @@
               <option value="KT엠모바일">KT엠모바일</option>
               <option value="LG헬로모바일">LG헬로모바일</option>
               <option value="SK세븐모바일">SK세븐모바일</option>
-              <option value="모빙 선불">모빙 선불</option>
               <option value="__CUSTOM__">직접 입력...</option>
             </select>
             <input id="mvno-subcarrier" type="text" placeholder="통신사명 직접 입력"
@@ -9761,6 +9760,36 @@ function listSales_(params) {
         return sel.value === '__CUSTOM__' ? ((custom && custom.value) || '').trim() : sel.value;
       }
 
+      // ★ 기록할 시트(유피 마루나 / 모빙)에 따라 가입통신사 선택지를 바꾼다.
+      //   유피 마루나 = 알뜰폰 4사, 모빙 = 선불·후불 각 3종. 두 목록에 없는 값(예전 저장값·시트 값)은
+      //   목록 끝에 그대로 남겨 수정할 때 통신사가 조용히 바뀌지 않게 한다.
+      var MVNO_SUB_OPTIONS = {
+        '유피 마루나': ['U+ Umobile', 'KT엠모바일', 'LG헬로모바일', 'SK세븐모바일'],
+        '모빙': ['선불 SK', '선불 KT', '선불 LG', '후불 SK', '후불 KT', '후불 LG']
+      };
+      function mvnoSubOptionsFor(sheetSel) {
+        return (MVNO_SUB_OPTIONS[sheetSel] || MVNO_SUB_OPTIONS['유피 마루나']).slice();
+      }
+      function renderMvnoSubCarrierOptions(sheetSel, currentSub) {
+        var sel = document.getElementById('mvno-subcarrier-select');
+        var custom = document.getElementById('mvno-subcarrier');
+        if (!sel) return '';
+        var list = mvnoSubOptionsFor(sheetSel);
+        var cur = String(currentSub == null ? '' : currentSub).trim();
+        var keepLegacy = !!cur && list.indexOf(cur) < 0;
+        var target = cur ? cur : list[0];
+        var html = '';
+        list.forEach(function (v) {
+          html += '<option value="' + escapeHtml(v) + '">' + escapeHtml(v) + '</option>';
+        });
+        if (keepLegacy) html += '<option value="' + escapeHtml(cur) + '">' + escapeHtml(cur) + '</option>';
+        html += '<option value="__CUSTOM__">직접 입력...</option>';
+        sel.innerHTML = html;
+        sel.value = target;
+        if (custom) { custom.classList.add('hidden'); custom.value = target; }
+        return sel.value;
+      }
+
       function mvnoUsimType() {
         if (mvnoCurrentSheet() !== '유피 마루나') return 'customer';
         var chk = document.querySelector('input[name="mvno-usim-type"]:checked');
@@ -9984,20 +10013,9 @@ function listSales_(params) {
         document.getElementById('mvno-sheet').value = sheetSel;
         document.getElementById('mvno-join').value = rec ? (rec.mvnoJoinType || rec.joinType || '신규') : '신규';
 
-        var subSel = document.getElementById('mvno-subcarrier-select');
-        var subCustom = document.getElementById('mvno-subcarrier');
         // ★ 시트에서 불러온 'KT M mobile'은 UI 값('KT엠모바일')으로 되돌려 선택칸·요금제·생년월일 로직이 그대로 동작하게 한다
-        var subVal = rec ? subCarrierFromSheet(sheetSel, rec.subCarrier || '') : 'U+ Umobile';
-        var subOpts = ['U+ Umobile', 'KT엠모바일', 'LG헬로모바일', 'SK세븐모바일', '모빙 선불'];
-        if (subOpts.indexOf(subVal) >= 0) {
-          subSel.value = subVal;
-          subCustom.classList.add('hidden');
-          subCustom.value = subVal;
-        } else {
-          subSel.value = '__CUSTOM__';
-          subCustom.classList.remove('hidden');
-          subCustom.value = subVal;
-        }
+        var subVal = rec ? subCarrierFromSheet(sheetSel, rec.subCarrier || '') : '';
+        renderMvnoSubCarrierOptions(sheetSel, subVal);   // 시트별 목록 + 기본값(유피 마루나=U+ Umobile, 모빙=선불 SK)
 
         renderMvnoPlanOptions(mvnoCurrentSubCarrier(), rec ? (rec.plan || '') : '');
         document.getElementById('mvno-day').value = rec ? (rec.saleDay || '') : (new Date().getDate() + '일');
@@ -10181,8 +10199,17 @@ function listSales_(params) {
         });
         var mSheet = document.getElementById('mvno-sheet');
         if (mSheet) mSheet.addEventListener('change', function () {
+          var sheetVal = mSheet.value;
+          var prevSub = mvnoCurrentSubCarrier();
+          // 새 시트 목록에 있는 통신사면 유지, 아니면 그 시트의 첫 항목(유피 마루나=U+ Umobile, 모빙=선불 SK)
+          renderMvnoSubCarrierOptions(sheetVal, mvnoSubOptionsFor(sheetVal).indexOf(prevSub) >= 0 ? prevSub : '');
+          renderMvnoPlanOptions(mvnoCurrentSubCarrier(), '');
           toggleMvnoBirthField();
           toggleMvnoUsimWrap();
+          // 모빙은 단가표가 없어 요금제·리베이트를 직접 입력한다. 새 등록 중에 시트를 바꿔 오면
+          // 앞 시트에서 자동 채워진 리베이트가 그대로 남지 않도록 0으로 비운다(수정 중에는 저장값 보존).
+          var editingMvno = (state.editingMvnoIndex >= 0) || !!state.editingPastRecord;
+          applyMvnoDefaultRebate(!editingMvno && sheetVal !== '유피 마루나');
           updateMvnoPolicyHint();
         });
         var mJoin = document.getElementById('mvno-join');
