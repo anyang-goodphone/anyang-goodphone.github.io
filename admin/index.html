@@ -1752,6 +1752,11 @@ function listSales_(params) {
           </button>
           <button id="btn-notice-copy" type="button"
             class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">문구 복사</button>
+          <button id="btn-notice-copy-phone" type="button"
+            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+            <span>전화번호 복사</span>
+          </button>
           <button id="btn-notice-done" type="button"
             class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">안내완료</button>
         </div>
@@ -12036,6 +12041,26 @@ function listSales_(params) {
         if (copyBtn) copyBtn.addEventListener('click', function () {
           copyText(document.getElementById('notice-preview-body').value);
           showToast('문자 문구를 복사했습니다.');
+        });
+        // 전화번호만 복사 (PC에서 채팅+ 검색창에 바로 붙여넣을 수 있게 하이픈 없는 숫자로)
+        var copyPhoneBtn = document.getElementById('btn-notice-copy-phone');
+        if (copyPhoneBtn) copyPhoneBtn.addEventListener('click', function () {
+          var digits = normalizeKoreanPhone(document.getElementById('notice-preview-phone').value);
+          if (!digits) {
+            showToast('복사할 전화번호가 없습니다. 받는 사람 연락처를 확인해 주세요.', 'warn');
+            return;
+          }
+          copyText(digits);
+          var lbl = copyPhoneBtn.querySelector('span');
+          if (lbl) {
+            if (!copyPhoneBtn.dataset.originalLabel) copyPhoneBtn.dataset.originalLabel = lbl.textContent;
+            lbl.textContent = '복사됨!';
+            clearTimeout(copyPhoneBtn._copyTimer);
+            copyPhoneBtn._copyTimer = setTimeout(function () {
+              lbl.textContent = copyPhoneBtn.dataset.originalLabel;
+            }, 1500);
+          }
+          showToast('전화번호 ' + digits + ' 를 복사했습니다.');
         });
         var doneBtn2 = document.getElementById('btn-notice-done');
         if (doneBtn2) doneBtn2.addEventListener('click', function () {
