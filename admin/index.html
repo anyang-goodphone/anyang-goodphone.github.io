@@ -567,6 +567,18 @@
             </div>
           </div>
 
+          <!-- VIP 지인몰 단가 (2026-12-12) — 체크하면 vip/index.html(마진 15만) 기준으로 단가·정책을 다시 계산 -->
+          <div class="bg-violet-50 border border-violet-300 rounded-xl p-3">
+            <label class="flex items-center justify-between gap-2 cursor-pointer">
+              <span class="flex items-center gap-2">
+                <input id="chk-vip" type="checkbox" class="w-4 h-4 rounded text-violet-600 focus:ring-violet-500" />
+                <span class="text-xs font-bold text-violet-900">VIP 지인몰 단가</span>
+              </span>
+              <span id="vip-status" class="text-[10px] font-semibold text-violet-700 tabular-nums">공식몰 기준</span>
+            </label>
+            <p class="mt-1 text-[10px] text-violet-800/80 leading-snug">체크하면 지인몰(vip/index.html · 마진 15만 · 지인용 시트) 단가와 R/B 정책으로 다시 계산하고, 특이사항에 <b>VIP</b>를 남깁니다.</p>
+          </div>
+
           <!-- Plan Select (DB Sheet List) -->
           <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-1.5">
             <label for="sel-base-plan" class="block text-[11px] font-semibold text-slate-500">가입 기준 요금제 (DB 시트 전체 리스트 · 기본값 자동 선택)</label>
@@ -8261,6 +8273,7 @@ function listSales_(params) {
           cardName: '' ,
           defaultExtraSubsidy: 0,
           extraSubsidy: 0,
+          vip: false,           // 지인몰 VIP 단가 사용 여부 (가격·정책 계산에만 영향 · 시트 열은 그대로)
           appliedAddonFee: 0   // 매장 추가지원금에 이미 반영해 둔 부가서비스 미가입 가산금 (2026-12-12)
         }
       };
@@ -8821,6 +8834,8 @@ function listSales_(params) {
       // ===== 공식 홈페이지 시세표 실시간 자동 연동 =====
       // admin/ 페이지에서 ../index.html 을 읽어 PRICE_DB · phoneData · 제휴카드 · 부가서비스 데이터를 파싱합니다.
       var HOMEPAGE_CANDIDATES = ['../index.html', 'https://anyang-goodphone.github.io/index.html'];
+      var VIP_HOMEPAGE_CANDIDATES = ['../vip/index.html', 'https://anyang-goodphone.github.io/vip/index.html'];
+      var DEFAULT_VIP_SITE_MARGIN = 15;  // vip/index.html 의 SITE_MARGIN_MAN — 소스를 읽지 못했을 때만 쓰는 기본값
       var DEFAULT_SITE_MARGIN = 25;      // 공식 홈페이지 마진(만원) — index.html의 SITE_MARGIN_MAN 값을 우선 사용
       var DB_MARGIN_MAN_LOCAL = 20;      // PRICE_DB가 생성된 기준 마진(만원)
       var HOMEPAGE_ADDONS = null;
@@ -8913,10 +8928,12 @@ function listSales_(params) {
       }
 
       // 통신사별 마진 (홈페이지 PURE_MARGIN_WON[carrier][사이트마진])
-      function homeMarginWon(carrier) {
+      //  siteMargin 을 주면 그 마진 기준(공식몰 25 · 지인몰 VIP 15)으로 계산한다
+      function homeMarginWon(carrier, siteMargin) {
+        var sm = (typeof siteMargin === 'number' && siteMargin > 0) ? siteMargin : HOMEPAGE_PRICING.siteMargin;
         var t = HOMEPAGE_PRICING.pureMarginWon ? HOMEPAGE_PRICING.pureMarginWon[carrier] : null;
-        var v = t ? t[HOMEPAGE_PRICING.siteMargin] : null;
-        return (v === undefined || v === null) ? HOMEPAGE_PRICING.siteMargin * 10000 : Number(v);
+        var v = t ? t[sm] : null;
+        return (v === undefined || v === null) ? sm * 10000 : Number(v);
       }
       function homePlanMonthly(pid) {
         var pmw = HOMEPAGE_PRICING.planMonthlyWon || {};
@@ -8963,18 +8980,20 @@ function listSales_(params) {
         return Math.min(Math.ceil(raw / 10000) * 10000, capWon);
       }
       // 홈페이지 시세표가 보여 주는 최종 할부원금 (매장 추가지원금 = max(0, 총리베 − 통신사별 마진))
-      function homepageDisplayWon(msrp, sub, plan, base, carrier, planId, joinType) {
+      function homepageDisplayWon(msrp, sub, plan, base, carrier, planId, joinType, siteMargin) {
         if (sub === null || sub === undefined) return null;      // 공시지원금 미확인 → 상담 문의
         var typeIdx = JOIN_TYPE_INDEX[joinType];
         if (typeIdx === undefined) return null;
         var totalRb = homeTotalRb(plan, base, carrier, planId, joinType, typeIdx);
         if (totalRb === null) return null;
-        var store = Math.max(0, totalRb - homeMarginWon(carrier));
+        var store = Math.max(0, totalRb - homeMarginWon(carrier, siteMargin));
         return homeDisplayWon(msrp, sub, store);
       }
 
-      function buildModelsFromHomepage(priceDb, phoneRows, siteMargin) {
+      function buildModelsFromHomepage(priceDb, phoneRows, siteMargin, vipMargin) {
         if (typeof siteMargin === 'number' && siteMargin > 0) HOMEPAGE_PRICING.siteMargin = siteMargin;
+        // ★ VIP(지인몰) 마진 — vip/index.html 의 SITE_MARGIN_MAN (기본 15만)
+        var vipSiteMargin = (typeof vipMargin === 'number' && vipMargin > 0) ? vipMargin : DEFAULT_VIP_SITE_MARGIN;
         var byBase = {}, order = [];
         Object.keys(priceDb || {}).forEach(function (key) {
           var e = priceDb[key];
@@ -8983,7 +9002,8 @@ function listSales_(params) {
           if (!byBase[base]) {
             byBase[base] = { name: base, storages: {}, carriers: [], carrierSub: {}, carrierSubByType: {},
               prices: { '번호이동': {}, '기기변경': {}, '신규가입': {} },
-              priceByStorage: {}, plans: {}, planDetail: {} };
+              vipPrices: { '번호이동': {}, '기기변경': {}, '신규가입': {} },
+              priceByStorage: {}, vipPriceByStorage: {}, plans: {}, planDetail: {}, vipPolicy: {} };
             order.push(base);
           }
           var g = byBase[base];
@@ -8991,6 +9011,7 @@ function listSales_(params) {
           var isBaseStorage = (storage === g.baseStorage);
           g.storages[storage] = e.m;
           g.priceByStorage[storage] = { '번호이동': {}, '기기변경': {}, '신규가입': {} };
+          g.vipPriceByStorage[storage] = { '번호이동': {}, '기기변경': {}, '신규가입': {} };
           Object.keys(e.c || {}).forEach(function (c) {
             var cd = e.c[c];
             if (!cd) return;
@@ -9021,10 +9042,14 @@ function listSales_(params) {
             //   용량별로 단가표 R/B 자체가 달라서 모든 용량을 각자의 PRICE_DB 행으로 계산해 둔다
             ['번호이동', '기기변경', '신규가입'].forEach(function (t) {
               var subT = subByType ? subByType[t] : sub;
+              // 공식몰(마진 25만) · 지인몰 VIP(마진 15만) 두 가지 기준을 함께 계산해 둔다
               var won = (subT === null || subT === undefined) ? null
                 : homepageDisplayWon(e.m, subT, plan, base, c, pid, t);
+              var vipWon = (subT === null || subT === undefined) ? null
+                : homepageDisplayWon(e.m, subT, plan, base, c, pid, t, vipSiteMargin);
               g.priceByStorage[storage][t][c] = won;
-              if (isBaseStorage) g.prices[t][c] = won;
+              g.vipPriceByStorage[storage][t][c] = vipWon;
+              if (isBaseStorage) { g.prices[t][c] = won; g.vipPrices[t][c] = vipWon; }
             });
           });
         });
@@ -9049,12 +9074,15 @@ function listSales_(params) {
             badge: row ? (row.note || Object.keys(g.storages).join(' / ')) : Object.keys(g.storages).join(' / '),
             storages: g.storages,
             priceByStorage: g.priceByStorage,
+            vipPriceByStorage: g.vipPriceByStorage,
             planDetail: g.planDetail,
             carriers: g.carriers,
             plans: g.plans,
             carrierSub: g.carrierSub,
             carrierSubByType: g.carrierSubByType,
-            prices: g.prices
+            prices: g.prices,
+            vipPrices: g.vipPrices,
+            vipPolicy: g.vipPolicy
           });
         });
         models.sort(function (a, b) {
@@ -9101,10 +9129,10 @@ function listSales_(params) {
         };
       }
 
-      async function fetchHomepageHtml() {
+      async function fetchHtmlFrom(urls) {
         var errs = [];
-        for (var i = 0; i < HOMEPAGE_CANDIDATES.length; i++) {
-          var url = HOMEPAGE_CANDIDATES[i];
+        for (var i = 0; i < urls.length; i++) {
+          var url = urls[i];
           try {
             var res = await fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'v=' + Date.now(), { cache: 'no-store' });
             if (!res.ok) { errs.push(url.replace(/\?.*$/, '') + ' HTTP ' + res.status); continue; }
@@ -9116,6 +9144,319 @@ function listSales_(params) {
           }
         }
         throw new Error(errs.join(' / '));
+      }
+
+      function fetchHomepageHtml() { return fetchHtmlFrom(HOMEPAGE_CANDIDATES); }
+
+      // ============================================================
+      // ★ 구글 시트(시세표양식) 공개 CSV 실시간 오버라이드 — 공식몰 / 지인몰(VIP)
+      //   index.html · vip/index.html 의 loadSheetPriceOverrides() 와 같은 규칙을 그대로 쓴다:
+      //   · 칸이 비었거나 읽기 실패 → 코드 계산값(PRICE_DB 기반) 그대로 유지
+      //   · 시트 금액이 SHEET_PRICE_BASELINE(시트에 적어 둔 기준 금액)과 다르면 사장님이 직접 고친 값으로 보고 반영
+      //   · 상한 규칙 유지: 할부원금 ≤ 출고가, 할부원금 ≤ 출고가 − 공시지원금
+      //   두 벌(공식 3탭 · VIP 3탭)을 각각 받아 두고, VIP 체크 상태에 따라 어느 맵을 쓸지 고른다.
+      // ============================================================
+      var SHEET_CONF = { official: null, vip: null };
+      var SHEET_OVERRIDE = { official: {}, vip: {} };   // sheetModelKey(기종+용량) → 통신사 → 요금제ID → 가입유형 → { pub }
+      var SHEET_RB = { official: {}, vip: {} };         // 같은 키 → 가입유형 → R/B(참고) 원
+      var SHEET_OVERRIDE_INFO = {
+        official: { applied: 0, unknownPlan: 0, loadedAt: 0, error: '' },
+        vip: { applied: 0, unknownPlan: 0, loadedAt: 0, error: '' }
+      };
+
+      function sheetNormLocal(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
+
+      // index.html parseCsvRows() 와 동일한 CSV 리더
+      function parseCsvRowsLocal(csvText) {
+        var rows = [];
+        var row = [], val = '', inQuotes = false;
+        for (var i = 0; i < csvText.length; i++) {
+          var ch = csvText.charAt(i);
+          if (inQuotes) {
+            if (ch === '"' && csvText.charAt(i + 1) === '"') { val += '"'; i++; }
+            else if (ch === '"') { inQuotes = false; }
+            else { val += ch; }
+          } else {
+            if (ch === '"') { inQuotes = true; }
+            else if (ch === ',') { row.push(val); val = ''; }
+            else if (ch === '\n') { row.push(val.replace(/\r$/, '')); rows.push(row); row = []; val = ''; }
+            else { val += ch; }
+          }
+        }
+        if (val.length > 0 || row.length > 0) { row.push(val.replace(/\r$/, '')); rows.push(row); }
+        return rows;
+      }
+
+      // index.html sheetWonValue() 와 동일 — "122만" 같은 만원 단위도 읽고, 금액이 아닌 숫자는 무시
+      function sheetWonLocal(raw) {
+        if (raw === null || raw === undefined) return null;
+        var s0 = String(raw).trim();
+        if (!s0) return null;
+        if (s0.indexOf('만') >= 0) {
+          var mm = s0.replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
+          if (!mm) return null;
+          var man = Math.round(parseFloat(mm[1]) * 10000);
+          return (isFinite(man) && man > 0) ? man : null;
+        }
+        var s = s0.replace(/[^0-9]/g, '');
+        if (!s) return null;
+        var n = Number(s);
+        if (!isFinite(n)) return null;
+        if (n > 0 && n < 1000) return null;
+        return n;
+      }
+
+      // index.html sheetPlanLabelKey() 와 동일
+      function sheetPlanKeyLocal(s) {
+        return String(s || '').replace(/\(\s*월[^)]*\)/g, '').replace(/\s+/g, '').replace(/[()]/g, '').toLowerCase();
+      }
+
+      function buildSheetPlanIdMap(labelById, aliases) {
+        var map = {};
+        Object.keys(labelById || {}).forEach(function (id) {
+          map[sheetPlanKeyLocal(labelById[id])] = id;
+          map[sheetPlanKeyLocal(id)] = id;
+        });
+        Object.keys(aliases || {}).forEach(function (k) { map[sheetPlanKeyLocal(k)] = aliases[k]; });
+        return map;
+      }
+
+      // 홈페이지(vip 페이지) 소스에서 게시 시트 설정을 그대로 읽는다
+      function parseSheetConf(source, kind) {
+        if (!source) return null;
+        var pubId = (/PUBLISHED_SHEET_ID\s*=\s*"([^"]+)"/.exec(source) || [])[1] || '';
+        var gids = evalDataBlock(extractJsBlock(source, 'SHEET_PRICE_GIDS'), null);
+        var baseline = evalDataBlock(extractJsBlock(source, 'SHEET_PRICE_BASELINE'), null);
+        var labels = evalDataBlock(extractJsBlock(source, 'PLAN_LABEL_BY_ID'), null);
+        var aliases = evalDataBlock(extractJsBlock(source, 'PLAN_LABEL_ALIASES'), null);
+        if (!pubId || !Array.isArray(gids) || !gids.length) return null;
+        if (!baseline || typeof baseline !== 'object') return null;
+        if (!labels || typeof labels !== 'object') return null;
+        return {
+          kind: kind,
+          pubId: pubId,
+          gids: gids.map(function (g) { return String(g); }),
+          baseline: baseline,
+          planIdByLabel: buildSheetPlanIdMap(labels, aliases || {})
+        };
+      }
+
+      // 시트 기준값(기준 금액) 조회 — 5단계 키(기종|통신사|요금제|유형|공시·선약), 옛 4·3단계 키도 읽는다
+      function sheetBaselineLocal(conf, model, carrier, pid, type, kind) {
+        var b = conf && conf.baseline ? conf.baseline : null;
+        if (!b) return undefined;
+        var k5 = model + '|' + carrier + '|' + pid + '|' + type + '|' + (kind || 'pub');
+        if (typeof b[k5] === 'number') return b[k5];
+        var k4 = model + '|' + carrier + '|' + pid + '|' + type;
+        if (typeof b[k4] === 'number') return b[k4];
+        var k3 = model + '|' + carrier + '|' + type;
+        if (typeof b[k3] === 'number') return b[k3];
+        return undefined;
+      }
+
+      // index.html loadSheetPriceOverrides() 의 파싱 루프 — 할부원금 오버라이드 + R/B(참고) 를 함께 모은다
+      function buildSheetOverrideMap(texts, conf) {
+        var map = {}, rbMap = {}, applied = 0, unknownPlan = 0;
+        (texts || []).forEach(function (text) {
+          var rows = parseCsvRowsLocal(text || '');
+          if (!rows.length) return;
+          var head = (rows[0] || []).map(sheetNormLocal);
+          function findCol(names, fallback) {
+            for (var i = 0; i < names.length; i++) {
+              var idx = head.indexOf(sheetNormLocal(names[i]));
+              if (idx >= 0) return idx;
+            }
+            return fallback;
+          }
+          var iModel = findCol(['기종명'], 0);
+          var iCarrier = findCol(['통신사'], 2);
+          var iPlan = (function () {
+            var exact = findCol(['기준요금제(월요금)', '기준요금제', '요금제'], -1);
+            if (exact >= 0) return exact;
+            for (var i = 0; i < head.length; i++) { if (head[i].indexOf('요금제') >= 0) return i; }
+            return -1;
+          })();
+          var iKind = findCol(['지원유형'], -1);
+          var colByType = {
+            NEW: findCol(['010신규할부원금(원)', '010신규할부원금', '신규할부원금(원)'], 4),
+            MNP: findCol(['번이할부원금(원)', '번호이동할부원금(원)', '번호이동할부원금'], 5),
+            CHG: findCol(['기변할부원금(원)', '기기변경할부원금(원)', '기기변경할부원금'], 6)
+          };
+          var rbColByType = {
+            NEW: findCol(['010신규R/B(참고)', '신규R/B(참고)', '010신규R/B'], -1),
+            MNP: findCol(['번이R/B(참고)', '번호이동R/B(참고)', '번이R/B'], -1),
+            CHG: findCol(['기변R/B(참고)', '기기변경R/B(참고)', '기변R/B'], -1)
+          };
+          for (var i = 1; i < rows.length; i++) {
+            var c = rows[i];
+            if (!c || !c.length) continue;
+            var model = String(c[iModel] || '').trim();
+            var carrier = String(c[iCarrier] || '').trim().toUpperCase();
+            if (!model || model === '기종명') continue;
+            if (['SKT', 'KT', 'LG'].indexOf(carrier) < 0) continue;
+            var planText = iPlan >= 0 ? String(c[iPlan] || '').trim() : '';
+            var planId = planText ? (conf.planIdByLabel[sheetPlanKeyLocal(planText)] || null) : null;
+            if (planText && !planId) { unknownPlan++; continue; }   // 요금제 이름을 못 읽으면 그 행은 건드리지 않는다
+            var mk = sheetNormLocal(model);
+            var types = ['MNP', 'CHG', 'NEW'];
+            var kindText = iKind >= 0 ? String(c[iKind] || '').trim() : '공시';
+            var kindKey = (kindText === '선약') ? 'sel' : 'pub';
+            for (var k = 0; k < types.length; k++) {
+              var t = types[k];
+              // R/B(참고) 값 — VIP 정책(sale-policy) 입력칸에 쓸 값
+              if (rbColByType[t] >= 0) {
+                var rbVal = sheetWonLocal(c[rbColByType[t]]);
+                if (rbVal !== null) {
+                  rbMap[mk] = rbMap[mk] || {};
+                  rbMap[mk][carrier] = rbMap[mk][carrier] || {};
+                  rbMap[mk][carrier][planId] = rbMap[mk][carrier][planId] || {};
+                  rbMap[mk][carrier][planId][t] = rbVal;
+                }
+              }
+              var v = sheetWonLocal(c[colByType[t]]);
+              if (v === null) continue;
+              var base = sheetBaselineLocal(conf, model, carrier, planId, t, kindKey);
+              if (typeof base === 'number' && Math.abs(base - v) < 1) continue;   // 시트 그대로 → 자동계산 유지
+              map[mk] = map[mk] || {};
+              map[mk][carrier] = map[mk][carrier] || {};
+              map[mk][carrier][planId] = map[mk][carrier][planId] || {};
+              map[mk][carrier][planId][t] = map[mk][carrier][planId][t] || {};
+              map[mk][carrier][planId][t][kindKey] = v;
+              applied++;
+            }
+          }
+        });
+        return { map: map, rbMap: rbMap, applied: applied, unknownPlan: unknownPlan };
+      }
+
+      // 시트 CSV 3탭을 병렬로 읽어 한 벌의 오버라이드 맵으로 합친다 (실패는 비치명적)
+      async function loadSheetOverridesFor(conf, kind) {
+        var info = SHEET_OVERRIDE_INFO[kind];
+        if (!conf) { info.error = '시세표 설정을 읽지 못했습니다'; return false; }
+        try {
+          var texts = await Promise.all(conf.gids.map(function (gid) {
+            var url = 'https://docs.google.com/spreadsheets/d/e/' + conf.pubId + '/pub?gid=' + gid + '&single=true&output=csv&t=' + Date.now();
+            return fetch(url, { cache: 'no-store' }).then(function (res) {
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              return res.text();
+            }).catch(function () { return null; });
+          }));
+          var usable = texts.filter(function (t) { return typeof t === 'string' && t.length > 0; });
+          if (!usable.length) { info.error = '시트 CSV 응답 없음'; return false; }
+          var built = buildSheetOverrideMap(usable, conf);
+          SHEET_OVERRIDE[kind] = built.map;
+          SHEET_RB[kind] = built.rbMap;
+          info.applied = built.applied;
+          info.unknownPlan = built.unknownPlan;
+          info.loadedAt = Date.now();
+          info.error = '';
+          return true;
+        } catch (e) {
+          info.error = String((e && e.message) || e);
+          return false;
+        }
+      }
+
+      async function loadSheetOverrides() {
+        var r = await Promise.all([
+          loadSheetOverridesFor(SHEET_CONF.official, 'official'),
+          loadSheetOverridesFor(SHEET_CONF.vip, 'vip')
+        ]);
+        return { official: !!r[0], vip: !!r[1] };
+      }
+
+      // 모델(기본 용량) + 용량 → 시트 행 키 (예: '갤럭시 S26' + '256GB' → '갤럭시s26256gb')
+      function sheetRowKey(model, storage) {
+        var st = String(storage || '');
+        if (!st || st === '기본') return sheetNormLocal(model);
+        return sheetNormLocal(String(model) + ' ' + st);
+      }
+
+      // 그 칸의 공시지원금 (carrierSubByType 우선, 없으면 carrierSub)
+      function modelCarrierSub(model, carrier, joinType) {
+        if (!model) return 0;
+        var byType = model.carrierSubByType && model.carrierSubByType[carrier];
+        if (byType && typeof byType[joinType] === 'number') return byType[joinType];
+        var v = model.carrierSub ? model.carrierSub[carrier] : 0;
+        return (typeof v === 'number') ? v : 0;
+      }
+
+      // 시트에서 고친 최종 할부원금 (기본 요금제 기준). 없으면 null → 코드 계산값 유지
+      function sheetPriceForModel(model, storage, carrier, joinType, kind) {
+        var map = SHEET_OVERRIDE[kind || 'official'] || {};
+        var byModel = map[sheetRowKey(model && model.name, storage)];
+        if (!byModel) return null;
+        var byCarrier = byModel[carrier];
+        if (!byCarrier) return null;
+        var pd = model.planDetail && model.planDetail[carrier] ? model.planDetail[carrier] : null;
+        var pid = pd ? pd.base : null;
+        if (pid === null || pid === undefined) {
+          var keys = Object.keys(byCarrier);
+          if (!keys.length) return null;
+          pid = keys[0];
+        }
+        var byPlan = byCarrier[pid];
+        if (!byPlan) return null;
+        var type = JOIN_TYPE_CODE[joinType] || 'MNP';
+        var byType = byPlan[type];
+        if (!byType) return null;
+        var v = byType.pub;   // 선택약정 폐지 — 항상 공시 줄
+        if (typeof v !== 'number') return null;
+        var msrp = (model.storages && model.storages[storage]) || 0;
+        if (!msrp) return null;
+        var sub = modelCarrierSub(model, carrier, joinType);
+        var cap = Math.max(0, msrp - (sub || 0));
+        return Math.max(0, Math.min(v, msrp, cap));
+      }
+
+      // 시트 R/B(참고) — VIP 체크 시 sale-policy(정책) 입력칸에 쓰는 값
+      function sheetRbForModel(model, storage, carrier, joinType, kind) {
+        var map = SHEET_RB[kind || 'official'] || {};
+        var byModel = map[sheetRowKey(model && model.name, storage)];
+        if (!byModel) return null;
+        var byCarrier = byModel[carrier];
+        if (!byCarrier) return null;
+        var pd = model.planDetail && model.planDetail[carrier] ? model.planDetail[carrier] : null;
+        var pid = pd ? pd.base : Object.keys(byCarrier)[0];
+        var byPlan = byCarrier[pid];
+        if (!byPlan) return null;
+        var type = JOIN_TYPE_CODE[joinType] || 'MNP';
+        return (typeof byPlan[type] === 'number') ? byPlan[type] : null;
+      }
+
+      // 모델들의 시세(prices·priceByStorage / VIP 는 vipPrices·vipPriceByStorage)에 시트 오버라이드를 덮어쓴다
+      function applySheetOverridesToModels(models, kind) {
+        var pricesKey = (kind === 'vip') ? 'vipPrices' : 'prices';
+        var byStorageKey = (kind === 'vip') ? 'vipPriceByStorage' : 'priceByStorage';
+        var n = 0;
+        (models || []).forEach(function (m) {
+          var storages = Object.keys(m.storages || {});
+          var baseStorage = storages[0];
+          storages.forEach(function (st) {
+            if (!m[byStorageKey] || !m[byStorageKey][st]) return;
+            ['번호이동', '기기변경', '신규가입'].forEach(function (t) {
+              (m.carriers || []).forEach(function (c) {
+                var ov = sheetPriceForModel(m, st, c, t, kind);
+                if (ov === null) return;
+                m[byStorageKey][st][t][c] = ov;
+                if (st === baseStorage && m[pricesKey] && m[pricesKey][t]) m[pricesKey][t][c] = ov;
+                n++;
+              });
+            });
+          });
+          // VIP 정책(R/B) — 기준 용량·기본 요금제 기준으로 모델에 남겨 둔다
+          if (kind === 'vip') {
+            (m.carriers || []).forEach(function (c) {
+              var rb = {};
+              ['신규가입', '번호이동', '기기변경'].forEach(function (t) {
+                var v = sheetRbForModel(m, baseStorage, c, t, kind);
+                if (v !== null) rb[JOIN_TYPE_CODE[t]] = v;
+              });
+              if (Object.keys(rb).length) m.vipPolicy[c] = rb;
+            });
+          }
+        });
+        return n;
       }
 
       async function syncFromHomepage(showNotice) {
@@ -9130,7 +9471,16 @@ function listSales_(params) {
           var siteMargin = mm ? Number(mm[1]) : DEFAULT_SITE_MARGIN;
           // ★ 홈페이지의 3사 총리베 정책 상수도 함께 읽어 계산식을 완전히 맞춘다 (2026-12-12)
           parseHomepagePricing(source, siteMargin);
-          var models = buildModelsFromHomepage(priceDb, phoneRows, siteMargin);
+
+          // ★ VIP(지인몰) 페이지 소스 — 마진 15만·지인용 시트 기준값을 그대로 읽는다 (실패는 비치명적)
+          var vipSource = null;
+          try { vipSource = await fetchHtmlFrom(VIP_HOMEPAGE_CANDIDATES); } catch (e) { vipSource = null; }
+          var vipMargin = DEFAULT_VIP_SITE_MARGIN;
+          if (vipSource) {
+            var vm = /SITE_MARGIN_MAN\s*=\s*(-?\d+)/.exec(vipSource);
+            if (vm && Number(vm[1]) > 0) vipMargin = Number(vm[1]);
+          }
+          var models = buildModelsFromHomepage(priceDb, phoneRows, siteMargin, vipMargin);
           if (!models.length) throw new Error('기종 변환 실패');
 
           var groups = {};
@@ -9139,6 +9489,13 @@ function listSales_(params) {
             groups[c] = evalDataBlock(extractJsBlock(source, cardVars[c]), null);
           });
           var syncedCards = buildCardsFromHomepage(groups);
+
+          // ★ 게시 시트(공식 3탭 · VIP 3탭)를 읽어 시세에 덮어쓴다 — 실패하면 코드 계산값 그대로
+          SHEET_CONF.official = parseSheetConf(source, 'official');
+          SHEET_CONF.vip = vipSource ? parseSheetConf(vipSource, 'vip') : null;
+          var sheetRes = await loadSheetOverrides();
+          var offApplied = applySheetOverridesToModels(models, 'official');
+          var vipApplied = applySheetOverridesToModels(models, 'vip');
 
           MODELS = models;
           if (syncedCards.SKT && syncedCards.KT && syncedCards.LG) CARRIER_CARDS = syncedCards;
@@ -9152,9 +9509,19 @@ function listSales_(params) {
           updateNoticeBadge();
           if (lbl) {
             var d = state.lastSync;
-            lbl.textContent = '홈페이지 연동 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+            var hhmm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+            lbl.textContent = (offApplied > 0 ? '홈페이지+시트 연동 ' : '홈페이지 연동 ') + hhmm;
           }
-          if (showNotice) showToast('홈페이지 시세표에서 ' + models.length + '개 기종(출고가·공통지원금·추가지원금·제휴카드)을 자동으로 불러왔습니다.', 'success');
+          if (showNotice) {
+            var msg = '홈페이지 시세표에서 ' + models.length + '개 기종(출고가·공통지원금·추가지원금·제휴카드)을 자동으로 불러왔습니다.';
+            if (offApplied > 0) msg += ' 시트에서 고친 금액 ' + offApplied + '칸 반영.';
+            if (vipApplied > 0) msg += ' VIP 시트 ' + vipApplied + '칸.';
+            if (!sheetRes.official) msg += ' (시세 시트는 불러오지 못해 홈페이지 계산값 사용' + (SHEET_OVERRIDE_INFO.official.error ? ': ' + SHEET_OVERRIDE_INFO.official.error : '') + ')';
+            showToast(msg, sheetRes.official ? 'success' : 'warn');
+            if (sheetRes.vip) showToast('VIP(지인몰) 시트 연동 완료 — 판매등록에서 VIP 체크 시 적용됩니다.', 'success');
+            else if (sheetRes.official) showToast('VIP 시트는 불러오지 못했습니다 — VIP 체크 시 공식몰 단가로 계산됩니다.', 'warn');
+          }
+          if (typeof updateVipBadge === 'function') updateVipBadge();
           return true;
         } catch (err) {
           state.syncError = String((err && err.message) || err);
@@ -9390,6 +9757,13 @@ function listSales_(params) {
         var support = formVal(rec, 'supportType', rec.supportType) || '공시지원금';
         state.modal.supportType = (support === '선택약정') ? '선택약정' : '공시지원금';
 
+        // ★ 특이사항에 VIP 표시가 있던 판매는 VIP 단가로 다시 열고, 토큰은 메모 입력칸에서 분리한다
+        var vipMemoSource = String((rec.form && rec.form.memoText) || rec.memo || '');
+        var isVipRec = memoHasVipTag(vipMemoSource) || memoHasVipTag(rec.memo || '');
+        state.modal.vip = isVipRec;
+        var vipChkEl = document.getElementById('chk-vip');
+        if (vipChkEl) vipChkEl.checked = isVipRec;
+
         var cfg = getAddonConfig(carrier);
         var list = String(rec.addons || '').split(',').map(function (s) { return s.trim(); });
         function has(label) { return !!label && list.indexOf(label) >= 0; }
@@ -9419,11 +9793,11 @@ function listSales_(params) {
         document.getElementById('sale-sub-product').value = formVal(rec, 'subProduct', rec.subProduct) || '';
         if (rec.form) {
           document.getElementById('sale-color').value = String(formVal(rec, 'color', '') || '');
-          document.getElementById('sale-memo').value = String(formVal(rec, 'memoText', '') || '');
+          document.getElementById('sale-memo').value = stripVipTag(String(formVal(rec, 'memoText', '') || ''));
         } else {
           var parsedPbMemo = extractPbFromMemo(rec.memo || '');
           document.getElementById('sale-color').value = '';
-          document.getElementById('sale-memo').value = parsedPbMemo.cleanMemo;
+          document.getElementById('sale-memo').value = stripVipTag(parsedPbMemo.cleanMemo);
         }
       }
 
@@ -9550,6 +9924,9 @@ function listSales_(params) {
         state.modal.carrier = defaultCarrier;
         state.modal.joinType = '번호이동';
         state.modal.supportType = '공시지원금';
+        state.modal.vip = false;   // 새 판매는 공식몰 단가로 시작 (기존 내역을 열면 applySaleFields 가 VIP 표시를 보고 다시 켠다)
+        var vipChkInit = document.getElementById('chk-vip');
+        if (vipChkInit) vipChkInit.checked = false;
         state.modal.addon1 = true;
         state.modal.addon2 = true;
         state.modal.addon3 = true;
@@ -12703,6 +13080,70 @@ function listSales_(params) {
         }
       }
 
+      // ===== VIP(지인몰) 단가 표시 · 특이사항 VIP 토큰 (2026-12-12) =====
+      function updateVipBadge() {
+        var el = document.getElementById('vip-status');
+        if (!el) return;
+        var infoOff = SHEET_OVERRIDE_INFO.official || {};
+        var infoVip = SHEET_OVERRIDE_INFO.vip || {};
+        if (!state.modal.vip) {
+          el.textContent = '공식몰 기준' + (infoOff.applied > 0 ? ' · 시트 연동' : ' · 코드 계산');
+          el.className = 'text-[10px] font-semibold text-violet-700 tabular-nums';
+          return;
+        }
+        var m = state.modal.model;
+        var canVip = false;
+        if (m) {
+          var st = state.modal.storage;
+          var c = state.modal.carrier;
+          var j = state.modal.joinType;
+          var bySt = m.vipPriceByStorage ? m.vipPriceByStorage[st] : null;
+          canVip = !!(bySt && bySt[j] && typeof bySt[j][c] === 'number');
+        }
+        if (!canVip) {
+          el.textContent = 'VIP 시세 없음 → 공식몰 단가';
+          el.className = 'text-[10px] font-semibold text-amber-600 tabular-nums';
+          return;
+        }
+        var txt = 'VIP 단가 적용' + (infoVip.applied > 0 ? ' · VIP 시트' : '');
+        if (infoVip.error) txt = 'VIP 단가 적용 · 시트 미연동';
+        el.textContent = txt;
+        el.className = 'text-[10px] font-semibold text-violet-700 tabular-nums';
+      }
+
+      // 특이사항에서 'VIP' 표시를 찾아낸다 — 사용자가 쓴 다른 메모와 구분해 토큰만 본다
+      function stripVipTag(memo) {
+        var s = String(memo || '');
+        if (!s) return '';
+        // 다른 단어 안에 붙은 'VIP'(예: 영문 약어)는 건드리지 않고, 따로 선 토큰만 지운다
+        if (!/(^|[^A-Za-z0-9])VIP([^A-Za-z0-9]|$)/.test(s)) return s.trim();
+        s = s.replace(/(^|[^A-Za-z0-9])VIP(?=[^A-Za-z0-9]|$)/g, '$1');
+        s = s.replace(/\]\s*·\s*/g, '] ');          // '[블랙] · 케이스' → '[블랙] 케이스'
+        s = s.replace(/(\s*·\s*)+/g, ' · ');
+        s = s.replace(/^[\s·,\/]+|[\s·,\/]+$/g, '');
+        s = s.replace(/\s{2,}/g, ' ');
+        return s.trim();
+      }
+      function memoHasVipTag(memo) {
+        var s = String(memo || '').trim();
+        if (!s) return false;
+        return stripVipTag(s) !== s;
+      }
+
+      // 판매 특이사항(시트 비고) 문구 조립 — 색상·P/B·자동 안내문구·VIP 표시 + 사용자 메모
+      //  · VIP 는 [색상] 바로 뒤에 가장 먼저 오게 해서 시트에서 바로 눈에 띄게 한다
+      //  · memoText 는 사용자가 쓴 메모만 (VIP 토큰 제외) — 다시 열어 수정할 때 중복되지 않게
+      function composeSaleMemo(parts) {
+        var p = parts || {};
+        var memoText = stripVipTag(p.memo || '');
+        var guide = String(p.guide || '');
+        var guideText = guide ? (guide + (memoText ? ' / ' : '')) : '';
+        var colorPart = p.color ? ('[' + p.color + '] ') : '';
+        var tail = String(p.pbText || '') + guideText + memoText;
+        var out = colorPart + (p.vip ? (tail ? 'VIP · ' : 'VIP') : '') + tail;
+        return { memo: out.trim(), memoText: memoText };
+      }
+
       function syncDefaultExtraSubsidy() {
         var m = state.modal.model;
         if (!m) return;
@@ -12714,10 +13155,16 @@ function listSales_(params) {
         var c = state.modal.carrier;
         var j = state.modal.joinType;
         // ★ 용량별 시세도 홈페이지 단가표 그대로 쓴다 (512GB·1TB는 R/B 자체가 다름) — 2026-12-12
-        var storagePrices = m.priceByStorage ? m.priceByStorage[state.modal.storage] : null;
+        // ★ VIP 체크 시에는 지인몰(vip/index.html · 마진 15만) 기준 시세를 쓴다. 없는 칸만 공식몰 값으로 대체
+        var vipOn = !!state.modal.vip;
+        var storagePrices = m[vipModeKey(vipOn, 'vipPriceByStorage', 'priceByStorage')]
+          ? m[vipModeKey(vipOn, 'vipPriceByStorage', 'priceByStorage')][state.modal.storage] : null;
+        var fallbackPrices = m.priceByStorage ? m.priceByStorage[state.modal.storage] : null;
         var targetPrice;
         if (storagePrices && storagePrices[j] && typeof storagePrices[j][c] === 'number') {
           targetPrice = storagePrices[j][c];
+        } else if (vipOn && fallbackPrices && fallbackPrices[j] && typeof fallbackPrices[j][c] === 'number') {
+          targetPrice = fallbackPrices[j][c];   // VIP 시세가 없는 칸 → 공식몰 시세로 계산
         } else if (m.prices[j] && typeof m.prices[j][c] === 'number') {
           targetPrice = m.prices[j][c] + storageDiff;   // 용량별 시세가 없을 때만 기준 용량 + 용량 차액
         } else {
@@ -12747,8 +13194,12 @@ function listSales_(params) {
         state.modal.appliedAddonFee = addonFeeNow;
         state.modal.extraSubsidy = Math.max(0, defaultExtra - addonFeeNow);
         document.getElementById('input-extra-subsidy').value = String(state.modal.extraSubsidy);
+        updateVipBadge();
         syncDefaultPolicy();
       }
+
+      // VIP 체크 상태에 따라 읽을 시세 맵을 고른다 (모델에 두 벌로 계산해 둠)
+      function vipModeKey(isVip, vipKey, officialKey) { return isVip ? vipKey : officialKey; }
 
       function syncDefaultPolicy() {
         if (state.editingIndex >= 0 || state.editingPastRecord) return;
@@ -12782,6 +13233,12 @@ function listSales_(params) {
         var typeIdx = (j === '신규가입') ? 0 : (j === '기기변경' ? 2 : 1);
         var arr = (state.modal.supportType === '공시지원금') ? pObj.rbp : pObj.rbs;
         var rawWon = Number(arr && arr[typeIdx]) || 0;
+        // ★ VIP 체크 시에는 지인용 시트의 R/B(참고) 값을 그대로 정책 입력칸에 쓴다 (2026-12-12)
+        if (state.modal.vip && m.vipPolicy) {
+          var vp = m.vipPolicy[c];
+          var vType = (j === '신규가입') ? 'NEW' : (j === '기기변경' ? 'CHG' : 'MNP');
+          if (vp && typeof vp[vType] === 'number') rawWon = vp[vType];
+        }
         policyEl.value = String(Math.round(rawWon / 100));
       }
 
@@ -13343,7 +13800,10 @@ function listSales_(params) {
             var supCash = Math.abs(Number(s.cashPay) || 0);
             var supTotal = supExtra + supCash;
             var supTip = '추가지원금 ' + formatWon(supExtra) + ' + 현금수납 ' + formatWon(supCash);
-            modelCell = '<div class="font-semibold text-slate-800">' + escapeHtml(saleModelDisplayName(s)) + '</div>'
+            // ★ 특이사항에 VIP 표시가 있는 판매는 목록에서도 배지로 보여 준다 (시트에서 불러온 내역 포함)
+            var vipBadge = (memoHasVipTag(s.memo || '') || (s.form && memoHasVipTag(s.form.memoText || '')))
+              ? '<span class="px-1.5 py-0.5 rounded bg-fuchsia-100 text-fuchsia-800 text-[10px] font-bold mr-1">VIP</span>' : '';
+            modelCell = '<div class="font-semibold text-slate-800">' + vipBadge + escapeHtml(saleModelDisplayName(s)) + '</div>'
               + '<div class="text-[11px] text-slate-500">' + escapeHtml(saleStorageDisplayName(s)) + (s.color ? ' · ' + escapeHtml(s.color) : '') + '</div>';
             carrierCell = '<span class="font-semibold">' + escapeHtml(s.carrier || '') + '</span> · ' + escapeHtml(s.joinType || '');
             subCell = '<span class="font-semibold text-emerald-700 tabular-nums" title="' + escapeHtml(supTip) + '">' + formatWon(supTotal) + '</span>';
@@ -13483,6 +13943,19 @@ function listSales_(params) {
           renderModalOptions();
           recalcModal();
         });
+
+        // ★ VIP 지인몰 단가 체크 (2026-12-12) — 체크 상태를 유지한 채 통신사·가입유형·용량을 바꿔도 VIP 기준으로 다시 계산
+        var vipChkEl = document.getElementById('chk-vip');
+        if (vipChkEl) {
+          vipChkEl.addEventListener('change', function (e) {
+            state.modal.vip = !!e.target.checked;
+            syncDefaultExtraSubsidy();   // VIP/공식 시세로 추가지원금·할부원금 재계산 (정책·배지도 함께 갱신)
+            recalcModal();
+            showToast(state.modal.vip
+              ? 'VIP 지인몰 단가로 다시 계산했습니다 · 특이사항에 VIP 표시가 남습니다.'
+              : '공식 홈페이지 단가로 돌아왔습니다 · 특이사항의 VIP 표시도 빠집니다.');
+          });
+        }
 
         document.getElementById('chk-addon-1').addEventListener('change', function (e) {
           state.modal.addon1 = e.target.checked;
@@ -13655,8 +14128,16 @@ function listSales_(params) {
           // 이미 특이사항에 들어 있는 같은 종류의 자동 문구는 빼고 다시 쓴다 (문구가 둘 쌓여 약속이 중복되지 않게)
           if (hasAddonGuideChk) memoVal = stripGuideSentences(memoVal, 'addon');
           if (hasPlanGuideChk) memoVal = stripGuideSentences(memoVal, 'plan');
-          var guideText = guideParts.length ? (guideParts.join(' / ') + (memoVal ? ' / ' : '')) : '';
-          var fullMemo = (colorVal ? '[' + colorVal + '] ' : '') + pbText + guideText + memoVal;
+          // ★ VIP 판매는 시트 특이사항에 VIP 를 남긴다 (사용자가 쓴 메모는 그대로 둔다)
+          var composedMemo = composeSaleMemo({
+            memo: memoVal,
+            vip: state.modal.vip,
+            guide: guideParts.join(' / '),
+            color: colorVal,
+            pbText: pbText
+          });
+          memoVal = composedMemo.memoText;
+          var fullMemo = composedMemo.memo;
 
           var fpInputEl = document.getElementById('input-final-price');
           if (fpInputEl) finalPrice = Math.max(0, Number(fpInputEl.value) || 0);
