@@ -1386,6 +1386,8 @@ function doPost(e) {
 
   var fileName = ss.getName();
   var phoneClean = String(data.customerPhone || '').replace(/[^0-9]/g, '').replace(/^010/, '');
+  // 시트 C열에는 010을 살린 '010-XXXX-XXXX'로 적는다 (숫자로 바뀌며 앞 0이 사라지지 않게)
+  var phoneText = formatPhoneText_(data.customerPhone);
 
   // 삭제 요청 처리 (총 수식 열은 보존하고 입력 칸만 비우기)
   if (isDelete) {
@@ -1437,12 +1439,23 @@ function doPost(e) {
 
   var toUnit = function (v) { var n = Math.round((Number(v) || 0) / 100); return n === 0 ? '' : n; };
 
+  // 연락처 → 시트에 적을 텍스트 ('010-1234-5678'). 예전에 010 없이 저장된 8자리도 되살린다
+  function formatPhoneText_(v) {
+    var s = String(v == null ? '' : v).trim();
+    var d = s.replace(/[^0-9]/g, '');
+    if (!d) return s;
+    if (d.length === 11 && d.indexOf('010') === 0) return '010-' + d.slice(3, 7) + '-' + d.slice(7);
+    if (d.length === 10 && d.indexOf('010') === 0) return '010-' + d.slice(3, 6) + '-' + d.slice(6);
+    if (d.length === 8) return '010-' + d.slice(0, 4) + '-' + d.slice(4);
+    return s;
+  }
+
   // 알뜰폰(모빙·유피 마루나): A 가입일 / B 가입자 / C 연락처 / D 가입유형(신규·MNP) / E 가입통신사 / F 요금제 / G 정책(100원 단위) / H 특이사항
   if (isMvno) {
     sheet.getRange(targetRow, 1, 1, 8).setValues([[
       data.saleDay || (now.getDate() + '일'),
       data.customerName,
-      phoneClean,
+      phoneText,
       data.mvnoJoinType || data.joinType || '신규',
       data.subCarrier || '',
       data.plan || '',
@@ -1456,7 +1469,7 @@ function doPost(e) {
   sheet.getRange(targetRow, 1, 1, 7).setValues([[
     data.saleDay || (now.getDate() + '일'),
     data.customerName,
-    phoneClean,
+    phoneText,
     data.joinCode || '번',
     data.modelName || '',
     data.plan,
@@ -8531,10 +8544,12 @@ function listSales_(params) {
       }
 
       function updateKPIs() {
-        var total = state.sales.length;
-        var synced = state.sales.filter(function (s) { return s.synced; }).length;
+        // 이번 달(현재 월) 판매만 센다 — 지난 달 시트에서 불러온 예전 건은 이번 달 목록·숫자에 섮이지 않는다
+        var monthSales = state.sales.filter(isCurrentMonthSale);
+        var total = monthSales.length;
+        var synced = monthSales.filter(function (s) { return s.synced; }).length;
         var counts = { SKT: 0, KT: 0, 'LG U+': 0, '모빙': 0, '유피 마루나': 0 };
-        state.sales.forEach(function (s) {
+        monthSales.forEach(function (s) {
           var c = (s.carrier === 'LG') ? 'LG U+' : (s.carrier || '');
           if (counts[c] === undefined) counts[c] = 0;
           counts[c]++;
@@ -8557,6 +8572,14 @@ function listSales_(params) {
         document.getElementById('kpi-synced-sales').textContent = String(synced);
         updateNoticeBadge();
         renderRevenue();
+      }
+
+      // 판매일(soldAt)의 달이 이번 달인지 — 시트에서 불러온 예전 달 건이 이번 달 목록에 섮이지 않게 한다
+      function isCurrentMonthSale(s) {
+        var ym = String((s && s.soldAt) || '').slice(0, 7);
+        if (!ym) return true;                       // 개통일이 비어 있는 건은 이번 달 목록에 남긴다
+        var now = new Date();
+        return ym === now.getFullYear() + '-' + pad2(now.getMonth() + 1);
       }
 
       function blankRevenue() { return { count: 0, sales: 0, payback: 0, vat: 0, net: 0, wired: 0, mobile: 0, mvno: 0 }; }
@@ -8982,29 +9005,61 @@ function listSales_(params) {
       // Quote Modal Logic
       function carrierKeyOf(v) { return (v === 'LG' || v === 'LG U+') ? 'LG' : (v === 'KT' ? 'KT' : 'SKT'); }
 
+      // 시트 E열의 기종 코드 → 시세표 모델명 (2026-12-12 3사 단가표 기준으로 1:1 대조)
+      //  · 같은 코드가 통신사마다 다른 기종이면 통신사별로 나눠 적는다 (값이 없으면 그 통신사에는 없는 기종).
+      //    A175 = SKT 갤럭시 A17 / KT 갤럭시 A18 / LG 무너키즈폰2
+      //    M166 = SKT 갤럭시 Wide8 / KT 갤럭시 Jump5
+      //    A366 = SKT 갤럭시 A36 / KT 갤럭시 Jump4 / LG 갤럭시 A36
+      //  · M176 = 갤럭시 Wide9, A576 = 갤럭시 퀀텀7, A566 = 갤럭시 퀀텀6, M140 = 스타일폴더2 (2026-12-12 SKT·KT·LG 단가표)
       var MODEL_CODE_ALIASES = {
-        'f971': '갤럭시 Z 폴드8', 'smf971': '갤럭시 Z 폴드8', 'smf971n': '갤럭시 Z 폴드8',
-        'f976': '갤럭시 Z 폴드8 울트라', 'smf976': '갤럭시 Z 폴드8 울트라', 'f978': '갤럭시 Z 폴드8 울트라', 'smf978': '갤럭시 Z 폴드8 울트라',
-        'f771': '갤럭시 Z 플립8', 'smf771': '갤럭시 Z 플립8', 'smf771n': '갤럭시 Z 플립8',
-        's942': '갤럭시 S26', 'sms942': '갤럭시 S26', 'sms942n': '갤럭시 S26',
-        's946': '갤럭시 S26+', 'sms946': '갤럭시 S26+', 'sms946n': '갤럭시 S26+',
-        's948': '갤럭시 S26 울트라', 'sms948': '갤럭시 S26 울트라', 'sms948n': '갤럭시 S26 울트라',
-        's931': '갤럭시 S25', 'sms931': '갤럭시 S25', 's941': '갤럭시 S25',
-        's937': '갤럭시 S25 엣지', 'sms937': '갤럭시 S25 엣지',
-        's731': '갤럭시 S26 FE', 's940': '갤럭시 S26 FE',
-        'a376': '갤럭시 A37', 'sma376': '갤럭시 A37', 'a37': '갤럭시 A37',
-        'a176': '갤럭시 A18', 'sma176': '갤럭시 A18',
-        'm140': '갤럭시 Wide9', 'smm140': '갤럭시 Wide9', 'wide9': '갤럭시 Wide9',
-        'm176': '갤럭시 퀀텀7', 'smm176': '갤럭시 퀀텀7', 'quantum7': '갤럭시 퀀텀7',
-        'a366': '갤럭시 Jump4', 'm366': '갤럭시 Jump5',
-        'ip18pro': '아이폰 18 프로', 'iphone18pro': '아이폰 18 프로',
-        'ip18promax': '아이폰 18 프로 맥스', 'ip18pm': '아이폰 18 프로 맥스', 'iphone18promax': '아이폰 18 프로 맥스',
-        'ip18air': '아이폰 에어', 'ipair': '아이폰 에어', 'iphoneair': '아이폰 에어',
-        'ip17pro': '아이폰 17 프로', 'iphone17pro': '아이폰 17 프로',
-        'ip17': '아이폰 17', 'iphone17': '아이폰 17',
+        'f776': '갤럭시 Z 플립8', 'f771': '갤럭시 Z 플립8',
+        'f971': '갤럭시 Z 폴드8',
+        'f976': '갤럭시 Z 폴드8 울트라', 'f978': '갤럭시 Z 폴드8 울트라',
+        'f966': '갤럭시 Z 폴드7',
+        's942': '갤럭시 S26',
+        's947': '갤럭시 S26+',
+        's948': '갤럭시 S26 울트라',
+        's741': '갤럭시 S26 FE',
+        's931': '갤럭시 S25',
+        's937': '갤럭시 S25 엣지',
+        's938': '갤럭시 S25 울트라',
+        'm176': { SKT: '갤럭시 Wide9' },
+        'm166': { SKT: '갤럭시 Wide8', KT: '갤럭시 Jump5' },
+        'a566': '갤럭시 퀀텀6',
+        'a576': '갤럭시 퀀텀7',
+        'a376': '갤럭시 A37',
+        'a366': { SKT: '갤럭시 A36', KT: '갤럭시 Jump4', LG: '갤럭시 A36' },
+        'a175': { SKT: '갤럭시 A17', KT: '갤럭시 A18', LG: '무너키즈폰2' },
+        'a185': '갤럭시 A18',
+        'a176': { LG: '갤럭시 버디5' },
+        'm140': '스타일폴더2 (폴더폰2)',
+        'm150': 'ZEM폰 포켓몬에디션3', 'm130': 'ZEM폰 포켓몬에디션2', 'm120': '스타일폴더',
+        'ip18pro': '아이폰 18 프로', 'iphone18pro': '아이폰 18 프로', 'aip18p': '아이폰 18 프로',
+        'ip18promax': '아이폰 18 프로 맥스', 'ip18pm': '아이폰 18 프로 맥스', 'iphone18promax': '아이폰 18 프로 맥스', 'aip18pm': '아이폰 18 프로 맥스',
+        'ip18air': '아이폰 에어', 'ipair': '아이폰 에어', 'iphoneair': '아이폰 에어', 'aipa': '아이폰 에어',
+        'ip17pro': '아이폰 17 프로', 'iphone17pro': '아이폰 17 프로', 'aip17p': '아이폰 17 프로',
+        'ip17': '아이폰 17', 'iphone17': '아이폰 17', 'aip17': '아이폰 17',
         'ip15pro': '아이폰 15 프로', 'iphone15pro': '아이폰 15 프로',
-        'ipduo': '아이폰 Duo', 'iphonedou': '아이폰 Duo', 'iphoneduo': '아이폰 Duo'
+        'ipduo': '아이폰 Duo', 'iphonedou': '아이폰 Duo', 'iphoneduo': '아이폰 Duo', 'aipd': '아이폰 Duo'
       };
+
+      // 'SM-M176S' · 'AT-M140S' · 'M176' · 'A185NK-P' 같은 표기를 모두 'm176' · 'm140' · 'a185' 로 맞춘다
+      function modelCodeVariants(s) {
+        var full = normModelKey(s).replace(/[^a-z0-9]/g, '');
+        var out = [];
+        function add(v) { if (v && out.indexOf(v) < 0) out.push(v); }
+        add(full);
+        var noVendor = full.replace(/^(sm|at|lm)(?=[a-z]?\d{3,4})/, '');
+        add(noVendor);
+        add(noVendor.replace(/[a-z]+$/, ''));
+        return out;
+      }
+
+      function aliasNameForCarrier(val, carrier) {
+        if (!val) return '';
+        if (typeof val === 'string') return val;
+        return val[carrierKeyOf(carrier)] || '';
+      }
 
       function normModelKey(s) {
         return String(s || '').replace(/\s+/g, '').toLowerCase();
@@ -9028,9 +9083,14 @@ function listSales_(params) {
         var byBase = MODELS.filter(function (m) { return baseModelKeyLocal(m.name) === base; })[0];
         if (byBase) return byBase;
 
-        var codeKey = normModelKey(base).replace(/[-_]/g, '');
-        if (MODEL_CODE_ALIASES[codeKey]) {
-          var aliasName = MODEL_CODE_ALIASES[codeKey];
+        // 시트에 적힌 기종 코드(S942·M176·SM-A185N …) → 시세표 모델명
+        var carrierGuess = rec.carrier || (rec.form && rec.form.carrier) || SHEET_TO_CARRIER[rec.sheetName] || '';
+        var codeVariants = modelCodeVariants(base);
+        for (var cv = 0; cv < codeVariants.length; cv++) {
+          var aliasVal = MODEL_CODE_ALIASES[codeVariants[cv]];
+          if (!aliasVal) continue;
+          var aliasName = aliasNameForCarrier(aliasVal, carrierGuess);
+          if (!aliasName) continue;
           var byAlias = MODELS.filter(function (m) { return m.name === aliasName || baseModelKeyLocal(m.name) === aliasName; })[0];
           if (byAlias) return byAlias;
         }
@@ -9243,6 +9303,7 @@ function listSales_(params) {
         var rec = state.editingPastRecord || (state.editingIndex >= 0 ? state.sales[state.editingIndex] : null);
 
         state.modal.model = m;
+        state.modal.initialModelId = m.id || '';   // 수정 모드에서 기종을 바꿨는지 판단하는 기준
         state.modal.storage = defaultStorage;
         state.modal.carrier = defaultCarrier;
         state.modal.joinType = '번호이동';
@@ -10791,6 +10852,19 @@ function listSales_(params) {
         return d;
       }
 
+      // 저장·시트 전송에 쓰는 연락처 — 010을 살린 '010-1234-5678' (8자리로 적힌 예전 값도 되살린다)
+      //  전화번호 형태가 아니면 입력한 그대로 둔다
+      function phoneForRecord(raw) {
+        var s = String(raw == null ? '' : raw).trim();
+        var d = s.replace(/[^0-9]/g, '');
+        if (!d) return s;
+        if (d.length === 8) d = '010' + d;
+        else if (d.length === 10 && d.indexOf('10') === 0) d = '0' + d;
+        if (d.length === 11 && d.indexOf('010') === 0) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+        if (d.length === 10 && d.indexOf('010') === 0) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+        return s;
+      }
+
       function buildSmsUri(phone, body) {
         var p = normalizeKoreanPhone(phone);
         var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
@@ -11410,6 +11484,7 @@ function listSales_(params) {
         } else {
           var mm = splitSheetModel(r.model);
           if (mm.modelName) rec.modelName = mm.modelName;
+          rec.sheetModelRaw = String(r.model || '');
           if (mm.storage) rec.storage = mm.storage;
           if (r.plan) rec.plan = r.plan;
           if (r.subProduct) rec.subProduct = r.subProduct;
@@ -11458,6 +11533,7 @@ function listSales_(params) {
           sheetFile: meta.file || '',
           sheetName: r.sheet || '',
           sheetRow: Number(r.row) || -1,
+          sheetModelRaw: String(r.model || ''),      // 시트 E열에 적힌 그대로(S942·M176 같은 코드) — 수정 저장 때 그대로 되돌려 쓴다
           soldAt: sheetSaleDayToYmd(meta.month, r.saleDay),
           saleDay: r.saleDay || '',
           customerName: r.customerName || '',
@@ -11633,6 +11709,14 @@ function listSales_(params) {
           });
           var meta = { file: json.file || '', month: json.month || month };
           var result = mergeSheetRowsIntoSales(rows, meta);
+          // 지난 달 시트에서 들어온 예전 기록은 이 기기 목록에서 정리한다
+          //  (그 달 시트에서 '지난 달' 보기로 그대로 볼 수 있고, 다시 수정할 수도 있다)
+          var beforePrune = state.sales.length;
+          state.sales = state.sales.filter(function (s) {
+            if (!s || !s.imported || !s.synced || s.dirty) return true;
+            return isCurrentMonthSale(s);
+          });
+          var prunedCount = beforePrune - state.sales.length;
           state.salesImportAt = Date.now();
           state.salesImportMonth = month;
           lsSet(STORAGE_KEYS.SALES, state.sales);
@@ -11644,6 +11728,7 @@ function listSales_(params) {
           var now = new Date();
           var summary = month + ' 시트 ' + rows.length + '건 확인 · 새로 ' + result.added + '건 / 갱신 ' + result.updated + '건'
             + (result.keptLocal ? ' / 로컬 수정 ' + result.keptLocal + '건 유지' : '')
+            + (prunedCount ? ' / 지난 달 기록 ' + prunedCount + '건 정리' : '')
             + ' (' + pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ') · ' + (meta.file || '');
           setSalesSyncStatus(summary, rows.length ? '' : 'warn');
           if (!silent) {
@@ -12314,7 +12399,7 @@ function listSales_(params) {
         if (!state.sheetUrl || state.sheetUrl.indexOf('https://') !== 0) {
           return { ok: false, msg: '시트 URL이 설정되지 않았습니다.' };
         }
-        var formattedPhone = formatKoreanPhone(record.customerPhone);
+        var formattedPhone = phoneForRecord(record.customerPhone);
         if (formattedPhone) record.customerPhone = formattedPhone;
         var payload = Object.assign({}, record, { customerPhone: formattedPhone || record.customerPhone || '', storage: '' });
         try {
@@ -12480,7 +12565,12 @@ function listSales_(params) {
         var selYm = state.salesSelectedMonth || curYm;
         if (!query) {
           if (selYm === curYm) {
-            rowsToShow = state.sales.map(function (s, idx) { return { s: s, idx: idx, isPast: false }; });
+            // 이번 달 목록 — 이번 달 판매 + 아직 시트에 못 보낸 로컬 전용 건만 보여 준다
+            rowsToShow = [];
+            state.sales.forEach(function (s, idx) {
+              if (!isCurrentMonthSale(s) && s.synced) return;
+              rowsToShow.push({ s: s, idx: idx, isPast: false });
+            });
             if (statusEl) statusEl.textContent = '';
           } else {
             var mRows = state.salesMonthCache[selYm] || [];
@@ -12882,7 +12972,7 @@ function listSales_(params) {
             saleDay: document.getElementById('sale-day').value.trim() || (now.getDate() + '일'),
             joinCode: document.getElementById('sale-join-code').value,
             customerName: document.getElementById('sale-customer-name').value.trim(),
-            customerPhone: document.getElementById('sale-customer-phone').value.trim(),
+            customerPhone: phoneForRecord(document.getElementById('sale-customer-phone').value),
             modelId: m.id,
             modelName: m.name,
             storage: state.modal.storage,
@@ -12959,6 +13049,19 @@ function listSales_(params) {
               planChangeDate: noticePlanDate
             }
           };
+
+          // 시트에 코드(S942·M176·A185)로 적어 둔 행을 수정할 때, 기종을 바꾸지 않았다면
+          //  시트에 적혀 있던 원래 표기를 그대로 다시 쓴다 (저장할 때마다 풀네임으로 바꾸지 않는다)
+          if (prev || state.editingPastRecord) {
+            var prevForModel = prev || state.editingPastRecord;
+            var modelChanged = !!(state.modal.initialModelId && m.id && m.id !== state.modal.initialModelId);
+            var rawModel = String(prevForModel.sheetModelRaw || '').trim();
+            if (!modelChanged && rawModel) {
+              record.modelName = rawModel;
+              if (record.form) record.form.modelName = rawModel;
+            }
+            record.sheetModelRaw = modelChanged ? '' : rawModel;
+          }
 
           var btn = document.getElementById('btn-submit-sale');
           var btnLabel = document.getElementById('btn-submit-sale-label');
