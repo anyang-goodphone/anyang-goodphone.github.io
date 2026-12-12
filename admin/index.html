@@ -9906,24 +9906,45 @@ function listSales_(params) {
       }
 
       // ★ 유피 마루나 시트 E열(가입통신사)은 드롭다운(데이터 검증)이라 값이 정확히 일치해야 기록된다.
-      //   앱 UI·요금제 조회(MVNO_PLANS)·isKtMmobileTarget()은 'KT엠모바일'을 그대로 쓰고,
-      //   시트로 보낼 때만 'KT M mobile'로 바꾼다(반대로 시트에서 불러올 때는 'KT엠모바일'로 되돌린다).
-      var KT_MMOBILE_SHEET_LABEL = 'KT M mobile';
+      //   앱 UI·요금제 조회(MVNO_PLANS)·isKtMmobileTarget()은 아래 왼쪽(UI) 값을 그대로 쓰고,
+      //   시트로 보낼 때만 오른쪽(시트 드롭다운) 값으로 바꾼다(불러올 때는 반대로 되돌린다).
+      //   [앱 UI 값, 유피 마루나 E열 드롭다운 값] — 시트에만 있는 값은 양쪽이 같다(그대로 통과).
+      var MVNO_SUB_CARRIER_LABELS = [
+        ['KT엠모바일', 'KT M mobile'],
+        ['SK세븐모바일', 'SK 7Mobile'],
+        ['LG헬로모바일', 'LG Hello Mobile'],
+        ['U+ Umobile', 'U+ Umobile'],
+        ['KT Skylife', 'KT Skylife'],
+        ['KT 후불유심', 'KT 후불유심'],
+        ['프리티 선불', '프리티 선불'],
+        ['SK유선', 'SK유선'],
+        ['KT유선', 'KT유선'],
+        ['LG헬로비전+유선', 'LG헬로비전+유선']
+      ];
       function mvnoSubCarrierKey(v) {
         return String(v == null ? '' : v).replace(/\s+/g, '').toLowerCase();
       }
+      var MVNO_SUB_TO_SHEET = {};   // UI 값·시트 값 → 시트 드롭다운 값
+      var MVNO_SHEET_TO_SUB = {};   // 시트 값·UI 값 → 앱 UI 값
+      MVNO_SUB_CARRIER_LABELS.forEach(function (pair) {
+        var uiKey = mvnoSubCarrierKey(pair[0]);
+        var sheetKey = mvnoSubCarrierKey(pair[1]);
+        MVNO_SUB_TO_SHEET[uiKey] = pair[1];
+        MVNO_SUB_TO_SHEET[sheetKey] = pair[1];
+        MVNO_SHEET_TO_SUB[uiKey] = pair[0];
+        MVNO_SHEET_TO_SUB[sheetKey] = pair[0];
+      });
       function subCarrierForSheet(sheetName, subCarrier) {
         var v = String(subCarrier == null ? '' : subCarrier).trim();
         if (!v || String(sheetName || '') !== '유피 마루나') return v;
-        var key = mvnoSubCarrierKey(v);
-        if (key === 'kt엠모바일' || key === 'ktmmobile') return KT_MMOBILE_SHEET_LABEL;
-        return v;
+        var mapped = MVNO_SUB_TO_SHEET[mvnoSubCarrierKey(v)];
+        return mapped || v;   // 표에 없는 직접 입력 값은 그대로 보낸다
       }
       function subCarrierFromSheet(sheetName, subCarrier) {
         var v = String(subCarrier == null ? '' : subCarrier).trim();
         if (!v || String(sheetName || '') !== '유피 마루나') return v;
-        if (mvnoSubCarrierKey(v) === 'ktmmobile') return 'KT엠모바일';
-        return v;
+        var mapped = MVNO_SHEET_TO_SUB[mvnoSubCarrierKey(v)];
+        return mapped || v;
       }
 
       function isKtMmobileTarget() {
