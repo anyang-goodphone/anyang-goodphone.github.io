@@ -1219,11 +1219,14 @@
 var AUTO_MONTHLY_FILE = true;      // 월이 바뀌면 새 매출 파일 자동 생성
 var FILE_NAME_PREFIX = '다옴 모바일';
 var SHEET_NAMES = ['PS&amp;M', '뉴스타', '여담'];
-var MVNO_SHEETS = ['모빙', '유피 마루나'];        // 알뜰폰 시트 (A~H 8열: 가입일/가입자/연락처/가입유형/가입통신사/요금제/정책/특이사항)
+var MVNO_SHEETS = ['모빙', '유피 마루나'];        // 알뜰폰 시트
+//  · 모빙       : A~H  8열 (가입일/가입자/연락처/가입유형/가입통신사/요금제/정책/특이사항)
+//  · 유피 마루나 : A~J 10열 (가입일/가입자/연락처/가입유형/가입통신사/요금제/정책/P·B/총(수식)/특이사항)
 var ALL_SHEET_NAMES = SHEET_NAMES.concat(MVNO_SHEETS);
 var SHEET_MAP = { 'SKT': 'PS&amp;M', 'KT': '뉴스타', 'LG U+': '여담', '모빙': '모빙', '유피 마루나': '유피 마루나' };
 var DATA_ROW_START = 2;            // 헤더(1행)는 건드리지 않음
 var DATA_ROW_END = 101;            // 기존 코드가 쓰던 데이터 행 범위
+var CODE_VERSION = '2026-12-12-1'; // 배포본 확인용 — 연결 테스트 응답에 표시된다 (관리자페이지의 EXPECTED_CODE_VERSION과 같아야 최신)
 
 function doGet(e) {
   // action=list : 사장님 모드의 [시트 정산] 탭에서 월별 시트 전체를 JSON으로 읽어간다
@@ -1258,6 +1261,7 @@ function doGet(e) {
     }
   } catch (err) {}
   info += ' / 월 자동 생성: ' + (AUTO_MONTHLY_FILE ? 'ON' : 'OFF');
+  info += ' / 코드 버전: ' + CODE_VERSION;
   return ContentService.createTextOutput(info).setMimeType(ContentService.MimeType.TEXT);
 }
 
@@ -1339,7 +1343,10 @@ function clearDataRows_(sheet, sheetName) {
     var nameVal = String(sheet.getRange(row, 2).getValue() || '').trim();
     if (!nameVal) continue;                       // 비어 있는 행은 건드리지 않음
     if (isMvno) {
-      sheet.getRange(row, 1, 1, 8).clearContent();   // 알뜰폰 A~H
+      var mvLayoutClear = mvnoLayout_(sheet);
+      sheet.getRange(row, 1, 1, Math.min(8, sheet.getMaxColumns())).clearContent();   // 알뜰폰 A~H
+      // 유피 마루나(10열): J열 특이사항도 비운다 (I열 총 수식은 그대로)
+      if (mvLayoutClear.memoCol === 10 &amp;&amp; sheet.getMaxColumns() &gt;= 10) sheet.getRange(row, 10).clearContent();
     } else if (sheetName === 'PS&amp;M') {
       sheet.getRange(row, 1, 1, 18).clearContent();  // A~R (S열 총액 수식 유지)
       sheet.getRange(row, 20).clearContent();        // T열 특이사항
@@ -1350,7 +1357,70 @@ function clearDataRows_(sheet, sheetName) {
   }
 }
 
+/**
+ * B열(가입자)이 비어 있는 첫 행을 찾는다 (기록 범위 2~101행).
+ *  · 시트가 101행보다 짧으면(알뜰폰 시트 등) 있는 행까지만 본다.
+ *    예전 코드의 getRange(2, 2, 100, 1)은 행이 적은 시트에서 '범위를 벗어남' 예외를 던져
+ *    HTML 오류 페이지가 나갔고, 브라우저에는 'Apps Script 연결 실패'로만 보였다.
+ */
+function firstEmptyRow_(sheet) {
+  var end = Math.min(DATA_ROW_END, sheet.getMaxRows());
+  if (end &lt; DATA_ROW_START || sheet.getMaxColumns() &lt; 2) return -1;
+  var values = sheet.getRange(DATA_ROW_START, 2, end - DATA_ROW_START + 1, 1).getValues();
+  for (var i = 0; i &lt; values.length; i++) {
+    if (!values[i][0]) return i + DATA_ROW_START;
+  }
+  return -1;
+}
+
+/** 삭제 매칭용: 2행~마지막 기록행 중 실제로 존재하는 행만 B·C열로 읽는다 */
+function dataRowsBToC_(sheet) {
+  var last = Math.min(Math.max(sheet.getLastRow(), DATA_ROW_START - 1), DATA_ROW_END, sheet.getMaxRows());
+  var rows = last - DATA_ROW_START + 1;
+  if (rows &lt; 1 || sheet.getMaxColumns() &lt; 3) return { start: DATA_ROW_START, values: [] };
+  return { start: DATA_ROW_START, values: sheet.getRange(DATA_ROW_START, 2, rows, 2).getValues() };
+}
+
+/**
+ * 알뜰폰 시트의 열 구성을 돌려준다.
+ *  · 모빙        : A~H  8열  (H = 특이사항)
+ *  · 유피 마루나 : A~J 10열  (H = P/B, I = 총(수식), J = 특이사항)
+ *  H1 헤더가 'P/B'면 10열, 아니면 시트 이름으로 판단한다.
+ */
+function mvnoLayout_(sheet) {
+  var name = (sheet.getName ? String(sheet.getName() || '') : '');
+  var tenCols = (name === '유피 마루나');
+  try {
+    if (sheet.getMaxColumns() &gt;= 9) {
+      var h1 = String(sheet.getRange(1, 8).getValue() || '').replace(/\s/g, '').toUpperCase();
+      if (h1 === 'P/B' || h1 === 'PB') tenCols = true;
+    }
+  } catch (e) {}
+  if (tenCols) return { needs: 10, pbCol: 8, totalCol: 9, memoCol: 10 };
+  return { needs: 8, pbCol: 0, totalCol: 0, memoCol: 8 };
+}
+
 function doPost(e) {
+  // 어떤 실행 오류든 JSON(오류 메시지)으로 돌려준다.
+  // 그대로 두면 Apps Script가 HTML 오류 페이지를 내보내 CORS 헤더가 없어, 브라우저에는
+  // 'Failed to fetch' → 'Apps Script 연결 실패'로만 보이고 원인을 알 수 없다.
+  try {
+    return doPost_(e);
+  } catch (err) {
+    var where = '';
+    try {
+      var d = JSON.parse(e.postData.contents);
+      where = ' [' + String(d.sheetName || d.carrier || '') + (d.productType ? ' · ' + d.productType : '') + ']';
+    } catch (e2) {}
+    return jsonOut_({
+      result: 'error',
+      ver: CODE_VERSION,
+      msg: 'doPost 오류' + where + ': ' + String(err &amp;&amp; err.message ? err.message : err)
+    });
+  }
+}
+
+function doPost_(e) {
   var data = JSON.parse(e.postData.contents);
   if (data.action === 'setAuth') {
     try {
@@ -1397,7 +1467,7 @@ function doPost(e) {
   if (isDelete) {
     var delRow = -1;
     var rHint = Number(data.targetRow) || -1;
-    if (rHint &gt;= 2 &amp;&amp; rHint &lt;= 101) {
+    if (rHint &gt;= DATA_ROW_START &amp;&amp; rHint &lt;= Math.min(DATA_ROW_END, sheet.getMaxRows()) &amp;&amp; sheet.getMaxColumns() &gt;= 3) {
       var bVal = String(sheet.getRange(rHint, 2).getValue() || '').trim();
       var cVal = phoneCore_(sheet.getRange(rHint, 3).getValue());
       if (bVal === String(data.customerName || '').trim() &amp;&amp; (!phoneClean || cVal === phoneClean)) {
@@ -1405,12 +1475,13 @@ function doPost(e) {
       }
     }
     if (delRow === -1) {
-      var rowsBC = sheet.getRange(2, 2, 100, 2).getValues();
+      var bc = dataRowsBToC_(sheet);
+      var rowsBC = bc.values;
       for (var k = rowsBC.length - 1; k &gt;= 0; k--) {
         var rName = String(rowsBC[k][0] || '').trim();
         var rPhone = phoneCore_(rowsBC[k][1]);
         if (rName === String(data.customerName || '').trim() &amp;&amp; (!phoneClean || rPhone === phoneClean)) {
-          delRow = k + 2;
+          delRow = bc.start + k;
           break;
         }
       }
@@ -1418,27 +1489,40 @@ function doPost(e) {
     if (delRow === -1) {
       return jsonOut_({ result: 'error', msg: '삭제할 행을 시트에서 찾지 못했습니다.' });
     }
+    // 시트에 없는 열을 지우려 하면 예외가 나므로, 있는 열까지만 비운다
+    var maxCols = sheet.getMaxColumns();
+    var clearRowCols_ = function (numCols) {
+      var n = Math.min(numCols, maxCols);
+      if (n &gt;= 1) sheet.getRange(delRow, 1, 1, n).clearContent();
+    };
+    var clearCell_ = function (col) {
+      if (col &lt;= maxCols) sheet.getRange(delRow, col).clearContent();
+    };
     if (isMvno) {
-      sheet.getRange(delRow, 1, 1, 8).clearContent();    // 알뜰폰 A~H
+      var mvLayoutDel = mvnoLayout_(sheet);
+      clearRowCols_(8);             // 알뜰폰 A~H
+      if (mvLayoutDel.memoCol === 10) {
+        clearCell_(10);             // 유피 마루나: J열 특이사항 (I열 총 수식은 보존)
+      }
     } else if (sheetName === 'PS&amp;M') {
-      sheet.getRange(delRow, 1, 1, 18).clearContent();
-      sheet.getRange(delRow, 20).clearContent();
+      clearRowCols_(18);
+      clearCell_(20);
     } else {
-      sheet.getRange(delRow, 1, 1, 19).clearContent();
-      sheet.getRange(delRow, 21).clearContent();
+      clearRowCols_(19);
+      clearCell_(21);
     }
     deleteSaleMeta_(fileName, sheetName, data.customerName, phoneClean);
     return jsonOut_({ result: 'ok', action: 'delete', file: fileName, sheet: sheetName, row: delRow });
   }
 
   // 기존 수식/정산표 보호: B열(가입자)이 비어있는 첫 행(2~101행) 찾기
-  var targetRow = -1;
-  var colB = sheet.getRange(2, 2, 100, 1).getValues();
-  for (var i = 0; i &lt; colB.length; i++) {
-    if (!colB[i][0]) { targetRow = i + 2; break; }
-  }
+  //  · 시트가 101행보다 짧아도 오류가 나지 않게 실제 행 범위에서 찾는다
+  var targetRow = firstEmptyRow_(sheet);
   if (targetRow === -1) {
-    return jsonOut_({ result: 'error', msg: 'No empty row' });
+    return jsonOut_({
+      result: 'error',
+      msg: '시트에 빈 행이 없습니다 (' + sheetName + ' · 2~' + Math.min(DATA_ROW_END, sheet.getMaxRows()) + '행). 시트에 행을 추가한 뒤 다시 보내 주세요.'
+    });
   }
 
   var toUnit = function (v) { var n = Math.round((Number(v) || 0) / 100); return n === 0 ? '' : n; };
@@ -1454,19 +1538,35 @@ function doPost(e) {
     return s;
   }
 
-  // 알뜰폰(모빙·유피 마루나): A 가입일 / B 가입자 / C 연락처 / D 가입유형(신규·MNP) / E 가입통신사 / F 요금제 / G 정책(100원 단위) / H 특이사항
+  // 알뜰폰(모빙·유피 마루나): A 가입일 / B 가입자 / C 연락처 / D 가입유형(신규·MNP) / E 가입통신사 / F 요금제 / G 정책(100원 단위)
+  //  · 모빙(8열)       : H = 특이사항
+  //  · 유피 마루나(10열): H = P/B, I = 총(수식 — 건드리지 않음), J = 특이사항
   if (isMvno) {
-    sheet.getRange(targetRow, 1, 1, 8).setValues([[
+    var mvCols = mvnoLayout_(sheet);
+    if (sheet.getMaxColumns() &lt; mvCols.needs) {
+      return jsonOut_({ result: 'error', msg: '알뜰폰 시트의 열이 부족합니다 (' + sheetName + ' · ' + sheet.getMaxColumns() + '열 / ' + mvCols.needs + '열 필요)' });
+    }
+    var mvRow = [
       data.saleDay || (now.getDate() + '일'),
       data.customerName,
       phoneText,
       data.mvnoJoinType || data.joinType || '신규',
       data.subCarrier || '',
       data.plan || '',
-      toUnit(data.policy),
-      data.memo || ''
-    ]]);
-    return jsonOut_({ result: 'ok', file: fileName, sheet: sheetName, row: targetRow, created: !!resolved.created });
+      toUnit(data.policy)
+    ];
+    if (mvCols.memoCol === 10) {
+      // 유피 마루나: A~G 기록 · H(P/B)는 값이 있을 때만 기록해 기존 P/B를 지우지 않는다 · I(총) 수식 유지 · J 특이사항
+      sheet.getRange(targetRow, 1, 1, 7).setValues([mvRow]);
+      var pbUnit = toUnit(data.pb);
+      if (pbUnit !== '') sheet.getRange(targetRow, mvCols.pbCol).setValue(pbUnit);
+      sheet.getRange(targetRow, mvCols.memoCol).setValue(data.memo || '');
+    } else {
+      // 모빙: A~H (H = 특이사항)
+      mvRow.push(data.memo || '');
+      sheet.getRange(targetRow, 1, 1, 8).setValues([mvRow]);
+    }
+    return jsonOut_({ result: 'ok', file: fileName, sheet: sheetName, row: targetRow, created: !!resolved.created, layout: mvCols.needs + '열' });
   }
 
   // A~G 공통: 가입일, 가입자, 연락처, 가입유형, 모델, 요금제, 우주/구독 상품
@@ -1595,7 +1695,8 @@ function listSales_(params) {
     if (!sh) { out.sheets.push({ name: sn, count: 0, missing: true }); continue; }
     var last = Math.min(Math.max(sh.getLastRow(), DATA_ROW_START), DATA_ROW_END);
     if (last &lt; DATA_ROW_START) { out.sheets.push({ name: sn, count: 0 }); continue; }
-    var width = isMvno ? 8 : 21;
+    var mvLayout = isMvno ? mvnoLayout_(sh) : null;
+    var width = Math.min(mvLayout ? mvLayout.needs : 21, sh.getMaxColumns());
     var values = sh.getRange(DATA_ROW_START, 1, last - DATA_ROW_START + 1, width).getValues();
     var count = 0;
     for (var i = 0; i &lt; values.length; i++) {
@@ -1605,8 +1706,11 @@ function listSales_(params) {
       count++;
       var isPsm = (sn === 'PS&amp;M');
       if (isMvno) {
-        // 알뜰폰: G열 정책(100원 단위)이 곧 마진이자 총액 (P/B 없음)
+        // 알뜰폰 G열 = 정책(마진). 모빙은 8열(H=특이사항), 유피 마루나는 10열(H=P/B, I=총, J=특이사항)
         var mvnoPolicy = num_(r[6]);
+        var mvnoPb = mvLayout.pbCol ? num_(r[mvLayout.pbCol - 1]) : 0;
+        var mvnoTotal = mvLayout.totalCol ? num_(r[mvLayout.totalCol - 1]) : 0;
+        if (!mvnoTotal) mvnoTotal = mvnoPolicy - mvnoPb;    // 총 수식이 비어 있으면 정책 - P/B
         out.rows.push({
           sheet: sn,
           productType: 'mvno',
@@ -1621,9 +1725,9 @@ function listSales_(params) {
           subProduct: '',
           policy: mvnoPolicy,
           addon1: 0, addon2: 0, addon3: 0, card: 0, hidden: 0, spot: 0, usim: 0,
-          extraSubsidy: 0, extraPlus: 0, pb: 0, cash: 0,
-          total: mvnoPolicy,
-          memo: String(r[7] || '')
+          extraSubsidy: 0, extraPlus: 0, pb: mvnoPb, cash: 0,
+          total: mvnoTotal,
+          memo: String(r[mvLayout.memoCol - 1] || '')
         });
         continue;
       }
@@ -1872,6 +1976,8 @@ function listSales_(params) {
       // [시트 연동·설정]에서 다른 URL을 저장하면 그 값이 우선한다.
       // 2026-12-12 사용자가 Code.gs(연락처 010 유지)를 새로 배포한 주소로 교체.
       var DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxqUBqqUT-86hYgPWsEDNLjcrDVYyE5vqzubM8K2CZsTuewj6gao3y_WHUsacu4-FOI/exec';
+      // 배포된 Code.gs의 CODE_VERSION과 같아야 최신. 연결 테스트가 이 값과 비교해 구버전 배포를 알려 준다.
+      var EXPECTED_CODE_VERSION = '2026-12-12-1';
       // 예전 기본 주소(구 배포판)를 기기에 저장해 둔 경우, 새 배포판 주소로 자동 전환한다.
       // (010 연락처 문제를 고친 Code.gs는 새 배포판에만 들어 있어서 구 주소를 계속 쓰면 안 된다)
       var LEGACY_SHEET_URLS = ['https://script.google.com/macros/s/AKfycbzVWfUBgb1S84SNMiThyO4oyXYu6wLQ_KlnSz0SAJv0kYmpPcFzQwhjj57MdSjTL4Mo/exec'];
@@ -12884,10 +12990,14 @@ function listSales_(params) {
             }
             return { ok: false, msg: (json && json.msg) ? json.msg : '시트 기록 오류' };
           } catch (parseErr) {
-            return { ok: false, msg: 'Apps Script 응답이 JSON이 아닙니다. Code.gs 및 배포 상태를 확인해 주세요.' };
+            // HTML 오류 페이지가 돌아온 경우: 태그를 걷어 낸 앞부분을 같이 보여 원인을 보이게 한다
+            var snippet = String(text || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+            return { ok: false, msg: 'Apps Script 응답이 JSON이 아닙니다' + (snippet ? ' · 응답: ' + snippet : '') + ' · Code.gs 및 배포 상태를 확인해 주세요.' };
           }
         } catch (err) {
-          return { ok: false, msg: 'Apps Script 연결 실패 (웹 앱 배포 및 액세스 권한: 모든 사용자 확인 필요)' };
+          // fetch 자체가 실패한 경우(대개 CORS 헤더 없는 HTML 오류 페이지) 브라우저 오류를 그대로 보여 준다
+          var fetchErr = (err && err.message) ? String(err.message) : '';
+          return { ok: false, msg: 'Apps Script 연결 실패' + (fetchErr ? ' (' + fetchErr + ')' : '') + ' · 웹 앱 배포 및 액세스 권한: 모든 사용자 확인 필요' };
         }
       }
 
@@ -14019,7 +14129,15 @@ function listSales_(params) {
             var res = await fetch(val, { method: 'GET', redirect: 'follow' });
             var txt = await res.text();
             if (txt.indexOf('OK') === 0) {
-              showToast('연결 성공: ' + txt, 'success');
+              // Code.gs가 '코드 버전: ...'을 같이 보낸다. 다르면 알뜰폰 전송이 실패할 수 있는 구버전 배포다.
+              var verMatch = String(txt).match(/코드 버전:\s*([^\s\/]+)/);
+              if (verMatch && verMatch[1] === EXPECTED_CODE_VERSION) {
+                showToast('연결 성공: ' + txt, 'success');
+              } else if (verMatch) {
+                showToast('연결은 되지만 배포된 Code.gs가 구버전(' + verMatch[1] + ')입니다. [코드 복사]로 새 코드를 넣고 다시 배포해 주세요.', 'warn');
+              } else {
+                showToast('연결 성공(버전 표시 없음 = 구버전 Code.gs). 알뜰폰 전송이 실패하면 새 코드로 다시 배포해 주세요.', 'warn');
+              }
             } else {
               showToast('연결 응답 이상: Code.gs 코드 및 웹 앱 배포를 확인해 주세요.', 'warn');
             }
