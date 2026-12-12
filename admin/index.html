@@ -9236,18 +9236,32 @@ function listSales_(params) {
         return null;
       }
 
+      // 통신사 표시명('LG U+'·'여담')과 시세표 데이터 키('LG')를 하나로 모은다 — 기준은 데이터 키.
+      //  m.carriers · m.plans · m.prices · m.carrierSub · m.planDetail은 모두 'LG' 키를 쓴다.
+      function normalizeCarrierKey(v) {
+        var s = String(v || '').trim();
+        if (s === 'LG' || s === 'LG U+' || s === 'LGU+' || s === 'LG유플러스' || s === '여담') return 'LG';
+        if (s === 'KT' || s === '뉴스타') return 'KT';
+        if (s === 'SKT' || s === 'PS&M') return 'SKT';
+        return s;
+      }
+
       function applySaleFields(rec) {
         var m = state.modal.model;
         if (!m) return;
         var rawCarrier = String(formVal(rec, 'carrier', rec.carrier) || SHEET_TO_CARRIER[rec.sheetName] || '').trim();
-        var carrier = (rawCarrier === 'LG' || rawCarrier === 'LG U+' || rawCarrier === '여담') ? 'LG U+'
+        // ★ 통신사 키는 'LG'로 맞춘다 (2026-12-12 수정).
+        //   표시명인 'LG U+'를 m.carriers에 넣으면 통신사 버튼이 'LG'·'LG U+' 두 개로 그려져
+        //   'LG U+' 버튼이 2개로 보이고, 시트 배지도 여담 시트 대신 SKT(PS&M) 시트로 잡힌다.
+        var carrier = (rawCarrier === 'LG' || rawCarrier === 'LG U+' || rawCarrier === '여담') ? 'LG'
           : (rawCarrier === 'KT' || rawCarrier === '뉴스타') ? 'KT'
           : (rawCarrier === 'SKT' || rawCarrier === 'PS&M') ? 'SKT'
-          : m.carriers[0];
-        if (m.carriers.indexOf(carrier) < 0) {
-          m.carriers = m.carriers.concat([carrier]);
-          if (m.plans && !m.plans[carrier]) m.plans[carrier] = rec.plan || '';
-        }
+          : (normalizeCarrierKey(m.carriers[0]) || 'SKT');
+        var carrierList = (m.carriers || []).map(function (c) { return normalizeCarrierKey(c); })
+          .filter(function (c, i, arr) { return c && arr.indexOf(c) === i; });
+        if (carrierList.indexOf(carrier) < 0) carrierList.push(carrier);
+        m.carriers = carrierList;
+        if (m.plans && !m.plans[carrier]) m.plans[carrier] = rec.plan || '';
         var storage = formVal(rec, 'storage', rec.storage);
         if (!storage || m.storages[storage] === undefined) storage = Object.keys(m.storages)[0];
 
@@ -9498,11 +9512,11 @@ function listSales_(params) {
           id: 'sheet_fallback',
           cat: cat,
           name: name,
-          carriers: ['SKT', 'KT', 'LG U+'],
-          plans: { 'SKT': plan, 'KT': plan, 'LG U+': plan },
+          carriers: ['SKT', 'KT', 'LG'],
+          plans: { 'SKT': plan, 'KT': plan, 'LG': plan },
           storages: storages,
           prices: { '번호이동': {}, '기기변경': {}, '신규가입': {} },
-          carrierSub: { 'SKT': 0, 'KT': 0, 'LG U+': 0 }
+          carrierSub: { 'SKT': 0, 'KT': 0, 'LG': 0 }
         };
       }
 
@@ -12492,7 +12506,11 @@ function listSales_(params) {
         var storageKeys = Object.keys(m.storages || {});
         if (storageKeys.indexOf(state.modal.storage) < 0) state.modal.storage = storageKeys[0] || '기본';
         var oldCarrier = state.modal.carrier;
-        if ((m.carriers || []).indexOf(state.modal.carrier) < 0) state.modal.carrier = (m.carriers || ['SKT'])[0];
+        var nextCarrierKeys = (m.carriers || []).map(function (c) { return normalizeCarrierKey(c); })
+          .filter(function (c, i, arr) { return c && arr.indexOf(c) === i; });
+        var keepCarrier = normalizeCarrierKey(state.modal.carrier);
+        // 기존 통신사가 새 기종에도 있으면 그대로 유지 (LG U+ → 'LG' 키 차이로 SKT로 튀지 않게)
+        state.modal.carrier = (nextCarrierKeys.indexOf(keepCarrier) >= 0) ? keepCarrier : (nextCarrierKeys[0] || 'SKT');
         var carrierChanged = oldCarrier !== state.modal.carrier;
         document.getElementById('modal-cat-badge').textContent = m.cat || '';
         document.getElementById('modal-model-name').textContent = m.name;
@@ -12534,8 +12552,12 @@ function listSales_(params) {
 
         // Carriers
         var carrierEl = document.getElementById('opt-carrier');
-        carrierEl.innerHTML = m.carriers.map(function (c) {
-          var active = c === state.modal.carrier;
+        // 같은 통신사가 두 번 그려지지 않게 데이터 키('LG') 기준으로 한 번만 남긴다 (2026-12-12)
+        var carrierKeys = (m.carriers || []).map(function (c) { return normalizeCarrierKey(c); })
+          .filter(function (c, i, arr) { return c && arr.indexOf(c) === i; });
+        var activeCarrier = normalizeCarrierKey(state.modal.carrier);
+        carrierEl.innerHTML = carrierKeys.map(function (c) {
+          var active = c === activeCarrier;
           var label = c === 'LG' ? 'LG U+' : c;
           return '<button type="button" data-carrier="' + c + '" class="carrier-opt-btn py-2 px-2 rounded-xl border text-xs font-semibold transition ' +
             (active ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50') + '">' + label + '</button>';
@@ -12556,9 +12578,9 @@ function listSales_(params) {
         });
 
 
-        var sheetMap = { SKT: 'PS&M 시트', KT: '뉴스타 시트', LG: '여담 시트' };
+        var sheetMap = { SKT: 'PS&M 시트', KT: '뉴스타 시트', LG: '여담 시트', 'LG U+': '여담 시트' };
         var badgeEl = document.getElementById('sale-target-sheet-badge');
-        if (badgeEl) badgeEl.textContent = sheetMap[state.modal.carrier] || 'PS&M 시트';
+        if (badgeEl) badgeEl.textContent = sheetMap[normalizeCarrierKey(state.modal.carrier)] || 'PS&M 시트';
         var subWrap = document.getElementById('sale-sub-product-wrap');
         var subLabel = document.getElementById('sale-sub-product-label');
         if (subWrap) {
