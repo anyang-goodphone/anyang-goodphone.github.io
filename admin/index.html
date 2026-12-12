@@ -1556,10 +1556,10 @@ function doPost_(e) {
       toUnit(data.policy)
     ];
     if (mvCols.memoCol === 10) {
-      // 유피 마루나: A~G 기록 · H(P/B)는 값이 있을 때만 기록해 기존 P/B를 지우지 않는다 · I(총) 수식 유지 · J 특이사항
+      // 유피 마루나: A~G 기록 · I(총) 수식 유지 · J 특이사항
+      //  H(P/B)는 앱이 만들지 않는다 — 시트에서 읽은 pb는 이미 시트 단위(/100)라
+      //  되돌려 쓰면 값이 깨지고(예: 2075.2 → 21), 새 기록은 pb가 0이라 기존 P/B를 지울 수 있다.
       sheet.getRange(targetRow, 1, 1, 7).setValues([mvRow]);
-      var pbUnit = toUnit(data.pb);
-      if (pbUnit !== '') sheet.getRange(targetRow, mvCols.pbCol).setValue(pbUnit);
       sheet.getRange(targetRow, mvCols.memoCol).setValue(data.memo || '');
     } else {
       // 모빙: A~H (H = 특이사항)
