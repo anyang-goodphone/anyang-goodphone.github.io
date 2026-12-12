@@ -1713,7 +1713,7 @@
       <div class="sc-msgs" id="sc-msgs" aria-live="polite"></div>
       <div class="sc-quick" id="sc-quick"></div>
       <form class="sc-inputrow" id="sc-form" autocomplete="off">
-        <input type="text" id="sc-input" placeholder="예) s26 얼마예요? / 0원 뭐 있어요?" aria-label="질문 입력" />
+        <input type="text" id="sc-input" placeholder="예) 듀오 얼마예요? / 18프맥 / 무너2 / 0원 뭐 있어요?" aria-label="질문 입력" />
         <button type="submit" id="sc-send" aria-label="보내기">&#10148;</button>
       </form>
     </section>
@@ -5007,13 +5007,72 @@ const PRICE_DB = {
          ============================================================ */
       var scState = { open: false, greeted: false, ctx: { idx: null, carrier: null, type: null } };
 
+      /* ---------- 2-1. 질의 정규화 (한글·영문·붙여쓰기·띄어쓰기·오타 흡수) ---------- */
+      // 기종명이 "아이폰 Duo", "갤럭시 Wide9", "갤럭시 Jump5"처럼 한글·영문이 섞여 있어서
+      // 손님이 "듀오", "듀오 얼마에요", "아이폰 듀오", "duo", "와이드9", "wide 9" 어느 쪽으로 쳐도 같은 기종으로 맞춘다.
+      var SC_WORD_MAP = [
+        ["아이폰", "iphone"], ["아이퐁", "iphone"], ["아이펀", "iphone"], ["애플", "iphone"],
+        ["ipone", "iphone"], ["ifone", "iphone"], ["iphone", "iphone"],
+        ["갤럭시", "galaxy"], ["겔럭시", "galaxy"], ["갤럭", "galaxy"], ["삼성", "galaxy"], ["samsung", "galaxy"],
+        ["울트라", "ultra"], ["울투라", "ultra"], ["울트러", "ultra"], ["울트", "ultra"],
+        ["플러스", "plus"], ["플러쓰", "plus"],
+        ["맥스", "max"], ["맥쓰", "max"], ["맥", "max"],
+        ["프로", "pro"], ["프", "pro"],
+        ["듀오", "duo"], ["듀어", "duo"],
+        ["에어", "air"],
+        ["폴드", "fold"], ["폴더", "fold"],
+        ["플립", "flip"], ["플리프", "flip"],
+        ["엣지", "edge"],
+        ["버디", "buddy"],
+        ["퀀텀", "quantum"],
+        ["점프", "jump"],
+        ["와이드", "wide"],
+        ["스타일", "style"]
+      ];
       function normText(s) {
-        return String(s || "").toLowerCase()
+        var t = String(s === null || s === undefined ? "" : s).toLowerCase()
           .replace(/\([^)]*\)/g, "")
-          .replace(/\s+/g, "")
-          .replace(/와이드/g, "wide")
-          .replace(/점프/g, "jump");
+          .replace(/＋/g, "+")
+          .replace(/[?？!！.,、。~'"“”‘’·:;\[\]{}<>\/\\|_\-]/g, "")
+          .replace(/\s+/g, "");
+        for (var i = 0; i < SC_WORD_MAP.length; i++) {
+          if (t.indexOf(SC_WORD_MAP[i][0]) >= 0) t = t.split(SC_WORD_MAP[i][0]).join(SC_WORD_MAP[i][1]);
+        }
+        return t;
       }
+
+      /* ---------- 2-2. 전 기종 별칭 사전 ---------- */
+      // 시세표(PRICE_DB)에 있는 기종 전부에 대해 손님이 실제로 칠 만한 표기를 모아 둔다.
+      // · 긴 별칭이 항상 먼저 매칭된다("18프로맥스" > "18프로" > "18").
+      // · 기종을 추가하면 여기에도 한 줄 넣으면 바로 인식된다. (별칭이 없어도 기종명 그대로는 인식됨)
+      var SC_MODEL_ALIASES = [
+        { base: "갤럭시 Z 폴드8 울트라", a: ["폴드8울트라", "폴드8 울트라", "폴드울트라", "폴드 울트라", "z폴드8울트라", "fold8ultra", "폴드8u", "폴드8울", "폴드울", "울트라폴드"] },
+        { base: "갤럭시 Z 폴드8", a: ["폴드8", "폴더8", "z폴드8", "fold8", "zfold8", "폴드 8", "폴드"] },
+        { base: "갤럭시 Z 플립8", a: ["플립8", "플립", "z플립8", "flip8", "zflip8", "플립 8"] },
+        { base: "갤럭시 S26 울트라", a: ["s26울트라", "s26울", "s26ultra", "s26u", "에스26울트라", "에스26울", "26울트라"] },
+        { base: "갤럭시 S26+", a: ["s26+", "s26plus", "s26플러스", "s26플", "에스26플러스", "에스26플", "s26 플러스"] },
+        { base: "갤럭시 S26 FE", a: ["s26fe", "에스26fe", "s26페", "s26에프이"] },
+        { base: "갤럭시 S26", a: ["s26", "에스26", "s26기본", "s26일반"] },
+        { base: "갤럭시 S25 엣지", a: ["s25엣지", "s25edge", "에스25엣지", "25엣지", "엣지", "edge"] },
+        { base: "갤럭시 Wide9", a: ["와이드9", "wide9", "와이드", "wide"] },
+        { base: "갤럭시 퀀텀7", a: ["퀀텀7", "퀀텀", "quantum7", "quantum"] },
+        { base: "갤럭시 A37", a: ["a37", "에이37"] },
+        { base: "갤럭시 A18", a: ["a18", "에이18"] },
+        { base: "갤럭시 Jump5", a: ["점프5", "jump5", "점프", "jump"] },
+        { base: "갤럭시 Jump4", a: ["점프4", "jump4"] },
+        { base: "갤럭시 버디5", a: ["버디5", "버디", "buddy5", "buddy"] },
+        { base: "무너키즈폰2", a: ["무너키즈폰2", "무너2", "무너", "muno2", "muno", "무너키즈", "무너폰"] },
+        { base: "산리오캐릭터즈 키즈폰", a: ["산리오캐릭터즈키즈폰", "산리오캐릭터즈", "산리오키즈폰", "산리오"] },
+        { base: "스타일폴더2 (폴더폰2)", a: ["스타일폴더2", "스타일폴더", "스타일 폴더", "폴더폰2", "폴더폰", "효도폰", "stylefold2", "stylefold", "fold폰2", "fold폰"] },
+        { base: "아이폰 18 프로 맥스", a: ["18프로맥스", "18프로 맥스", "18프맥", "아이폰18프맥", "프로맥스", "18promax", "18pm", "18prom", "promax"] },
+        { base: "아이폰 18 프로", a: ["18프로", "아이폰18프로", "18pro", "18p", "18", "아이폰18"] },
+        { base: "아이폰 Duo", a: ["듀오", "duo", "아이폰듀오", "듀오폰", "아이폰 duo"] },
+        { base: "아이폰 17 프로", a: ["17프로", "아이폰17프로", "17pro", "17p"] },
+        { base: "아이폰 17", a: ["17", "아이폰17"] },
+        { base: "아이폰 에어", a: ["에어", "air", "아이폰에어", "air폰"] },
+        { base: "아이폰 15 프로", a: ["15프로", "아이폰15프로", "15pro", "15p"] }
+      ];
+
       var MODEL_LIST = null;
       function modelList() {
         if (MODEL_LIST) return MODEL_LIST;
@@ -5023,35 +5082,174 @@ const PRICE_DB = {
           if (String(item.category || "").indexOf("010") >= 0) return;
           var info = splitModelCapacity(item.model);
           var baseModel = info.baseModel || info.base || item.model;
-          var key = normText(baseModel).replace(/^갤럭시/, "").replace(/^아이폰/, "").replace(/^z/, "");
-          if (key.length < 2) return;
-          list.push({ idx: idx, key: key, model: item.model, base: baseModel, cap: info.capacity });
+          if (!baseModel) return;
+          list.push({ idx: idx, base: baseModel, model: item.model, cap: info.capacity || "", nbase: normText(baseModel) });
         });
-        list.sort(function (a, b) { return b.key.length - a.key.length; });
         MODEL_LIST = list;
         return list;
       }
+
+      var SC_ALIAS_TABLE = null;
+      function scAliasTable() {
+        if (SC_ALIAS_TABLE) return SC_ALIAS_TABLE;
+        var list = modelList(), byBase = {}, order = [];
+        list.forEach(function (m) {
+          if (!byBase[m.nbase]) { byBase[m.nbase] = []; order.push(m.nbase); }
+          byBase[m.nbase].push(m);
+        });
+        var rows = [];
+        order.forEach(function (nbase) {
+          var def = null, i;
+          for (i = 0; i < SC_MODEL_ALIASES.length; i++) {
+            if (normText(SC_MODEL_ALIASES[i].base) === nbase) { def = SC_MODEL_ALIASES[i]; break; }
+          }
+          var names = def ? def.a.slice() : [];
+          names.push(nbase);                       // 기종명 그대로("갤럭시S26울트라")도 인식
+          var seen = {};
+          names.forEach(function (raw) {
+            var al = normText(raw);
+            if (al.length < 2 || seen[al]) return;
+            seen[al] = 1;
+            rows.push({ alias: al, nbase: nbase, items: byBase[nbase] });
+          });
+        });
+        rows.sort(function (a, b) { return b.alias.length - a.alias.length; });
+        SC_ALIAS_TABLE = rows;
+        return rows;
+      }
+
+      // "18" 같은 숫자 별칭이 "183일"·"18만원"의 일부에 걸리지 않도록 앞뒤 숫자를 확인한다
+      function scDigitEdgeOk(nq, pos, al) {
+        if (!/^[0-9]/.test(al)) return true;
+        var prev = pos > 0 ? nq.charAt(pos - 1) : "";
+        var next = nq.charAt(pos + al.length);
+        return !/[0-9]/.test(prev) && !/[0-9]/.test(next);
+      }
+
+      // 같은 기종의 여러 용량 중에서 질문에 맞는 것(없으면 256GB → 128GB → 기본)을 고른다
+      function pickCapacityRow(row, nq) {
+        var items = row.items, i, pick = null;
+        var want = /1tb|1테라|테라/.test(nq) ? "1TB"
+          : (/512/.test(nq) ? "512GB" : (/256/.test(nq) ? "256GB" : (/128/.test(nq) ? "128GB" : null)));
+        if (want) {
+          for (i = 0; i < items.length; i++) {
+            if (String(items[i].cap).toUpperCase() === want) { pick = items[i]; break; }
+          }
+        }
+        var pref = ["256GB", "128GB", "", "512GB", "1TB"];
+        for (var k = 0; k < pref.length && !pick; k++) {
+          for (i = 0; i < items.length; i++) { if ((items[i].cap || "") === pref[k]) { pick = items[i]; break; } }
+        }
+        return pick || items[0];
+      }
+
+      function scLev(a, b) {
+        var m = a.length, n = b.length, i, j;
+        if (!m) return n;
+        if (!n) return m;
+        var prev = [], cur = [];
+        for (j = 0; j <= n; j++) prev[j] = j;
+        for (i = 1; i <= m; i++) {
+          cur[0] = i;
+          for (j = 1; j <= n; j++) {
+            var cost = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+            cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+          }
+          for (j = 0; j <= n; j++) prev[j] = cur[j];
+        }
+        return prev[n];
+      }
+
+      // 오타·철자 차이(한 글자 안팎)까지 맞춰 본다 — "겔럭시 s26 울투라" 같은 입력
+      // 숫자는 절대 바꿔 보지 않는다: "16프로맥스"를 "18프로맥스"로 읽으면 다른 기종이다
+      function scDigits(s) { return String(s || "").replace(/[^0-9]/g, ""); }
+      function scFuzzyMatch(nq) {
+        var rows = scAliasTable(), best = null;
+        for (var i = 0; i < rows.length; i++) {
+          var al = rows[i].alias, L = al.length;
+          if (L < 4) continue;
+          if (/^[0-9]+$/.test(al)) continue;
+          if (!/[0-9]/.test(al) && !scGenOk(nq, rows[i].nbase)) continue;
+          var maxD = L >= 10 ? 2 : 1;
+          var alDigits = scDigits(al);
+          for (var len = L - maxD; len <= L + maxD; len++) {
+            if (len < 3 || len > nq.length) continue;
+            for (var s = 0; s + len <= nq.length; s++) {
+              var win = nq.substr(s, len);
+              if (scDigits(win) !== alDigits) continue;
+              var d = scLev(win, al);
+              if (d > maxD) continue;
+              var score = d * 1000 - L;
+              if (!best || score < best.score) best = { row: rows[i], score: score, d: d };
+            }
+          }
+        }
+        return best ? pickCapacityRow(best.row, nq) : null;
+      }
+
+      // "16프로맥스"처럼 세대 숫자가 다른데 "프로맥스"만 보고 18 프로 맥스로 답하지 않도록
+      // 숫자가 없는 별칭(프로맥스·듀오·에어·엣지 등)은 질문 속 세대 숫자가 같은 기종일 때만 인정한다
+      function scGenNums(nq) {
+        var out = [], re = /[0-9]{2,3}/g, m;
+        var skip = { "128": 1, "256": 1, "512": 1, "1024": 1, "010": 1, "183": 1, "24": 1, "36": 1, "48": 1, "12": 1 };
+        while ((m = re.exec(String(nq || "")))) { if (!skip[m[0]]) out.push(m[0]); }
+        return out;
+      }
+      function scGenOk(nq, nbase) {
+        var nums = scGenNums(nq), bd = String(nbase || "").replace(/[^0-9]/g, "");
+        for (var i = 0; i < nums.length; i++) { if (bd.indexOf(nums[i]) < 0) return false; }
+        return true;
+      }
       function findModelMatch(nq) {
-        var list = modelList(), i;
-        for (i = 0; i < list.length; i++) if (nq.indexOf(list[i].key) >= 0) return list[i];
-        var compact = nq.replace(/^(갤럭시|아이폰)/, "");
-        if (compact.length >= 2) {
-          var hits = list.filter(function (m) { return m.key.indexOf(compact) === 0; });
-          if (hits.length) { hits.sort(function (a, b) { return a.key.length - b.key.length; }); return hits[0]; }
-          var part = list.filter(function (m) { return m.key.indexOf(compact) >= 0; });
-          if (part.length) { part.sort(function (a, b) { return a.key.length - b.key.length; }); return part[0]; }
+        if (!nq) return null;
+        var rows = scAliasTable(), i, pos, from;
+        for (i = 0; i < rows.length; i++) {
+          var al = rows[i].alias;
+          var generic = !/[0-9]/.test(al);
+          from = 0;
+          while ((pos = nq.indexOf(al, from)) >= 0) {
+            if (scDigitEdgeOk(nq, pos, al) && (!generic || scGenOk(nq, rows[i].nbase))) {
+              return pickCapacityRow(rows[i], nq);
+            }
+            from = pos + 1;
+          }
+        }
+        return scFuzzyMatch(nq);
+      }
+
+      function detectBrand(nq) {
+        if (/iphone|아이퐁|아이펀|애플/.test(nq)) return "iphone";
+        if (/galaxy|겔럭시|갤럭/.test(nq)) return "galaxy";
+        return null;
+      }
+
+      // 앞서 본 기종에 대해 "512기가요"처럼 용량만 말한 경우
+      function findSiblingByCapacity(idx, nq) {
+        var cur = phoneData[idx];
+        if (!cur) return null;
+        var base = baseName(cur.model);
+        var want = /1tb|1테라|테라/.test(nq) ? "1TB"
+          : (/512/.test(nq) ? "512GB" : (/256/.test(nq) ? "256GB" : (/128/.test(nq) ? "128GB" : null)));
+        if (!want) return null;
+        for (var i = 0; i < phoneData.length; i++) {
+          if (isExcludedModel(phoneData[i].model)) continue;
+          if (String(phoneData[i].category || "").indexOf("010") >= 0) continue;
+          if (baseName(phoneData[i].model) !== base) continue;
+          if (capName(phoneData[i].model) === want) return { idx: i };
         }
         return null;
       }
+
       function detectCarrier(nq) {
         if (/skt|에스케이|sk텔레콤/.test(nq)) return "SKT";
         var s = nq.replace(/skt/g, "");
+        if (/sk(?![a-z])/.test(s)) return "SKT";
         if (/kt|케이티/.test(s)) return "KT";
         if (/lg|엘지|유플|u\+/.test(s)) return "LG";
         return null;
       }
       function detectType(nq) {
-        if (/번호이동|번이|mnp|타사/.test(nq)) return "MNP";
+        if (/번호이동|번이|mnp|타사|넘버이동/.test(nq)) return "MNP";
         if (/기기변경|기변|chg/.test(nq)) return "CHG";
         if (/010|신규|새번호/.test(nq)) return "NEW";
         return null;
@@ -5060,15 +5258,74 @@ const PRICE_DB = {
       function introAnswer() {
         return {
           html: '안녕하세요! <b>우리동네 착한휴대폰 AI 견적 상담</b>입니다.' +
-            '<p class="sc-note">기종·통신사·가입유형을 말씀해 주시면 <b>오늘 시세표에 있는 그 금액 그대로</b> 답해드립니다. 아래 버튼을 눌러도 됩니다.</p>',
+            '<p class="sc-note">기종·통신사·가입유형을 말씀해 주시면 <b>오늘 시세표에 있는 그 금액 그대로</b> 답해드립니다. “듀오”, “18프맥”, “무너2”처럼 짧게 쓰셔도 알아듣습니다.</p>',
           acts: []
         };
       }
+
+      // 못 알아들었을 때: 카테고리·기종 버튼을 함께 띄워 한 번에 고를 수 있게 한다
       function fallbackAnswer() {
+        var quick = [
+          { t: "갤럭시 S26", l: "갤럭시 S26" },
+          { t: "갤럭시 S26 울트라", l: "S26 울트라" },
+          { t: "갤럭시 Z 플립8", l: "Z 플립8" },
+          { t: "아이폰 18 프로", l: "아이폰 18 프로" },
+          { t: "아이폰 Duo", l: "아이폰 Duo" },
+          { t: "0원 휴대폰", l: "0원 휴대폰" },
+          { t: "키즈폰", l: "키즈폰" },
+          { t: "효도폰", l: "효도폰" },
+          { t: "알뜰폰 요금제", l: "알뜰폰" }
+        ];
+        var acts = quick.map(function (x) { return { act: "quick", text: x.t, label: x.l }; });
+        acts.push({ act: "tab", tab: "price", label: "시세표 전체 보기", tone: "primary" });
+        acts.push({ act: "tel", label: "전화 상담 " + STORE_PHONE });
         return {
-          html: '질문을 정확히 알아듣지 못했어요. 이런 걸 물어보실 수 있습니다.' +
-            '<p class="sc-note">· “갤럭시 S26 얼마예요?” · “0원 휴대폰 뭐 있나요?” · “SK 번이로 플립8 견적” · “제휴카드 할인 얼마?” · “인터넷·TV 사은품” · “오시는 길·영업시간”</p>',
-          acts: [{ act: "tel", label: "전화 상담 " + STORE_PHONE }]
+          html: '질문을 정확히 알아듣지 못했어요. <b>기종 이름만</b> 말씀하셔도 되고(예: “듀오”, “18프맥”, “무너2”), 아래 버튼에서 골라 누르셔도 됩니다.' +
+            '<p class="sc-note">· “듀오 얼마예요?” · “0원 휴대폰 뭐 있나요?” · “SK 번이로 플립8 견적” · “제휴카드 할인 얼마?” · “인터넷·TV 사은품” · “오시는 길·영업시간”</p>',
+          acts: acts
+        };
+      }
+
+      // "아이폰 얼마에요", "갤럭시 시세"처럼 기종을 특정하지 않은 넓은 질문
+      function brandAnswer(brand) {
+        var wantIphone = brand === "iphone";
+        var picks = [];
+        phoneData.forEach(function (item, idx) {
+          if (isExcludedModel(item.model)) return;
+          if (String(item.category || "").indexOf("010") >= 0) return;
+          var cat = String(item.category || "");
+          if (wantIphone ? cat !== "아이폰" : !/갤럭시|중저가/.test(cat)) return;
+          var best = null, bestC = null, bestT = null;
+          CARRIERS.forEach(function (c) {
+            if (!inStock(item, c)) return;
+            ["MNP", "CHG", "NEW"].forEach(function (t) {
+              var b = bestOf(item, c, t);
+              if (!b || b.won === null) return;
+              if (!best || b.won < best.won) { best = b; bestC = c; bestT = t; }
+            });
+          });
+          if (!best) return;
+          picks.push({ idx: idx, model: item.model, won: best.won, c: bestC, t: bestT,
+            txt: labelOf(item, bestC, best.pid, best.kind, bestT) });
+        });
+        picks.sort(function (a, b) { return a.won - b.won; });
+        var seen = {}, top = [];
+        picks.forEach(function (p) {
+          var k = baseName(p.model);
+          if (seen[k] || top.length >= 8) return;
+          seen[k] = 1; top.push(p);
+        });
+        if (!top.length) return fallbackAnswer();
+        var label = wantIphone ? "아이폰" : "갤럭시(중저가 포함)";
+        return {
+          html: '<b>' + label + ' 시세 ' + top.length + '종</b> <span class="sc-dim">통신사·가입유형 중 가장 낮은 금액 순</span>' +
+            '<div class="sc-rows">' + top.map(function (p) {
+              return '<div class="sc-row"><b>' + esc(baseName(p.model)) + '</b><span class="sc-cells">' +
+                '<span class="sc-k">' + cShort(p.c) + ' ' + TYPE_SHORT[p.t] + '</span><span class="sc-v sc-hl">' + esc(p.txt) + '</span></span>' +
+                '<button type="button" class="sc-mini" data-sc-act="quote" data-idx="' + p.idx + '" data-type="' + p.t + '" data-carrier="' + p.c + '">견적</button></div>';
+            }).join("") + '</div>' +
+            '<p class="sc-note">기준 요금제 183일 유지 · 제휴카드 미적용 순수 할부원금입니다. 원하시는 기종을 그대로 입력하시면 통신사별로 자세히 보여드립니다.</p>',
+          acts: [{ act: "tab", tab: "price", label: "시세표 전체 보기", tone: "primary" }, { act: "naver", label: "네이버 예약" }]
         };
       }
 
@@ -5094,9 +5351,12 @@ const PRICE_DB = {
         });
         var msrp = dbEntry(item) ? dbEntry(item).m : null;
         var cap = capName(item.model);
-        var siblings = phoneData.map(function (it) { return splitModelCapacity(it.model); })
+        var siblings = phoneData
+          .filter(function (it) { return !isExcludedModel(it.model) && String(it.category || "").indexOf("010") < 0; })
+          .map(function (it) { return splitModelCapacity(it.model); })
           .filter(function (inf) { return inf.baseModel === baseName(item.model) && inf.capacity && inf.capacity !== cap; })
-          .map(function (inf) { return inf.capacity; });
+          .map(function (inf) { return inf.capacity; })
+          .filter(function (c, i, arr) { return arr.indexOf(c) === i; });
         var planTxt = carrier ? planText(carrier) : (planText("SKT") + " · " + planText("KT") + " · " + planText("LG"));
         var html = '<b>' + esc(baseName(item.model)) + '</b>' + (cap ? " " + cap : "") +
           (msrp ? ' <span class="sc-dim">출고가 ' + formatWon(msrp) + '</span>' : "") +
@@ -5303,7 +5563,7 @@ const PRICE_DB = {
         var seen = {}, top = [];
         picks.forEach(function (p) { var k = baseName(p.model); if (!seen[k] && top.length < 3) { seen[k] = 1; top.push(p); } });
         if (!top.length) return fallbackAnswer();
-        var label = wantIphone ? "아이폰" : (wantGalaxy ? "갤럭시" : "");
+        var label = wantIphone ? "아이폰" : (wantGalaxy ? "갤럭시" : "가장 싼");
         return {
           html: '<b>' + label + ' 추천 ' + top.length + '종</b> <span class="sc-dim">번호이동·기기변경 중 낮은 금액 순</span>' +
             '<div class="sc-rows">' + top.map(function (p) {
@@ -5422,6 +5682,11 @@ const PRICE_DB = {
 
         if (/카드|국민|라이트할부|캐시백/.test(nq)) return cardAnswer(m ? phoneData[m.idx] : ctxItem, m ? m.idx : scState.ctx.idx);
         if (m) return modelAnswer(phoneData[m.idx], m.idx);
+        // 앞서 본 기종에 대해 용량만 말한 경우 (예: "512기가요")
+        if (/^(128|256|512|1t|1tb)/.test(nq) && scState.ctx.idx !== null && scState.ctx.idx !== undefined) {
+          var sib = findSiblingByCapacity(scState.ctx.idx, nq);
+          if (sib) { scState.ctx.idx = sib.idx; return modelAnswer(phoneData[sib.idx], sib.idx); }
+        }
         if (/인터넷|티비|tv|iptv|결합|사은품|설치비|공유기/.test(nq)) return internetAnswer();
         if (/알뜰|유심|선불|자급제|공신폰|저가요금/.test(nq)) return mvnoAnswer();
         if (/키즈|어린이|초등/.test(nq)) return budgetAnswer("kids");
@@ -5446,6 +5711,8 @@ const PRICE_DB = {
           acts: [{ act: "naver", label: "네이버 예약", tone: "primary" }]
         };
         if (/안녕|하이|헬로|반가|시작/.test(nq)) return introAnswer();
+        var brand = detectBrand(nq);
+        if (brand) return brandAnswer(brand);
         return fallbackAnswer();
       }
 
