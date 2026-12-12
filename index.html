@@ -2057,7 +2057,8 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       "데이터플랜300MB(키즈+0.7GB)": "lg_kids300", "키즈300MB": "lg_kids300"
     };
     function sheetPlanLabelKey(s) {
-      return String(s || "").replace(/\s+/g, "").replace(/[()]/g, "").toLowerCase();
+      // "베이직30GB (월 61,000원)"처럼 월 요금이 함께 적혀도 요금제 이름만 남긴다
+      return String(s || "").replace(/\(\s*월[^)]*\)/g, "").replace(/\s+/g, "").replace(/[()]/g, "").toLowerCase();
     }
     const PLAN_ID_BY_LABEL = (function () {
       const map = {};
@@ -2121,7 +2122,12 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
           };
           const iModel = findCol(["기종명"], 0);
           const iCarrier = findCol(["통신사"], 2);
-          const iPlan = findCol(["요금제"], -1);
+          const iPlan = (function () {
+            const exact = findCol(["기준요금제(월요금)", "기준요금제", "요금제"], -1);
+            if (exact >= 0) return exact;
+            for (let i = 0; i < head.length; i++) if (head[i].indexOf("요금제") >= 0) return i;   // 열 이름이 바뀌어도 찾는다
+            return -1;
+          })();
           const colByType = {
             MNP: findCol(["번호이동할부원금(원)", "번호이동할부원금"], 3),
             CHG: findCol(["기기변경할부원금(원)", "기기변경할부원금"], 4),
