@@ -12363,7 +12363,9 @@ function listSales_(params) {
         var m = next;
         var storageKeys = Object.keys(m.storages || {});
         if (storageKeys.indexOf(state.modal.storage) < 0) state.modal.storage = storageKeys[0] || '기본';
+        var oldCarrier = state.modal.carrier;
         if ((m.carriers || []).indexOf(state.modal.carrier) < 0) state.modal.carrier = (m.carriers || ['SKT'])[0];
+        var carrierChanged = oldCarrier !== state.modal.carrier;
         document.getElementById('modal-cat-badge').textContent = m.cat || '';
         document.getElementById('modal-model-name').textContent = m.name;
         var planSel = document.getElementById('sel-base-plan');
@@ -12378,7 +12380,8 @@ function listSales_(params) {
           }
         }
         syncDefaultExtraSubsidy();
-        syncAddonRebates();
+        // 부가서비스(마스콜3·All케어) 리베이트는 기종과 무관하다 — 통신사가 바뀔 때만 새 통신사 기준으로 다시 잡는다
+        if (carrierChanged) syncAddonRebates();
         renderCardOptions(state.modal.carrier);
         renderTargetPlanOptions(state.modal.carrier);
         syncGuidePreviews();
