@@ -9431,7 +9431,7 @@ function listSales_(params) {
         var t = recordProductType(rec);
         if (t === 'wired') return '유선 · ' + (rec.plan || '');
         if (t === 'mvno') return (rec.carrier || rec.sheetName || '알뜰폰') + ' · ' + (rec.plan || '');
-        return (rec.modelName || '') + (rec.storage ? ' ' + rec.storage : '');
+        return (saleModelDisplayName(rec) || '') + (saleStorageDisplayName(rec) ? ' ' + saleStorageDisplayName(rec) : '');
       }
 
       function nowSoldAt() {
@@ -10455,7 +10455,7 @@ function listSales_(params) {
           + '<div class="flex items-center gap-2 flex-wrap">' + monthBadge + typeBadge
           + '<span class="font-bold text-slate-900 text-sm">' + (s.customerName || '고객') + '</span>'
           + '<span class="text-[11px] text-slate-500 tabular-nums">' + (s.customerPhone || '') + '</span></div>'
-          + '<div class="text-[11px] text-slate-500 mt-0.5">' + (s.modelName || s.plan || '') + (s.storage ? ' ' + s.storage : '')
+          + '<div class="text-[11px] text-slate-500 mt-0.5">' + escapeHtml(saleModelDisplayName(s) || s.plan || '') + (saleStorageDisplayName(s) ? ' ' + escapeHtml(saleStorageDisplayName(s)) : '')
           + ' · ' + carrierLabel + ' · 개통 ' + (s.soldAt || '') + sourceNote + '</div>'
           + guideNote
           + '</div>'
@@ -10910,7 +10910,7 @@ function listSales_(params) {
         state.preview = { idx: idx, type: type };
         var isAddon = type === 'addon';
         document.getElementById('notice-preview-title').textContent = isAddon ? '부가서비스 해지 안내 문자' : '요금제 변경 안내 문자';
-        document.getElementById('notice-preview-sub').textContent = (sale.customerName || '') + ' · ' + (sale.modelName || '') + (sale.storage ? ' ' + sale.storage : '');
+        document.getElementById('notice-preview-sub').textContent = (sale.customerName || '') + ' · ' + saleModelDisplayName(sale) + (saleStorageDisplayName(sale) ? ' ' + saleStorageDisplayName(sale) : '');
         document.getElementById('notice-preview-phone').value = sale.customerPhone || '';
         document.getElementById('notice-preview-body').value = buildNoticeMessage(sale, type);
         document.getElementById('notice-preview-modal').classList.remove('hidden');
@@ -10927,7 +10927,7 @@ function listSales_(params) {
         state.preview = { idx: -1, pastId: id, type: n.type };
         var isAddon = n.type === 'addon';
         document.getElementById('notice-preview-title').textContent = isAddon ? '부가서비스 해지 안내 문자' : '요금제 변경 안내 문자';
-        document.getElementById('notice-preview-sub').textContent = (n.customerName || '') + ' · ' + (n.modelName || n.plan || '') + ' · ' + n.month + ' 시트';
+        document.getElementById('notice-preview-sub').textContent = (n.customerName || '') + ' · ' + saleModelDisplayName(n) + ' · ' + n.month + ' 시트';
         document.getElementById('notice-preview-phone').value = n.customerPhone || '';
         document.getElementById('notice-preview-body').value = buildNoticeMessage(n, n.type);
         document.getElementById('notice-preview-modal').classList.remove('hidden');
@@ -11277,7 +11277,7 @@ function listSales_(params) {
           if (!notices.length) return;
           var doneMarkers = parseNoticeDoneMarkers(r.memo);
           var type = (r.productType === 'wired' || r.productType === 'mvno') ? r.productType : 'mobile';
-          var mm = type === 'mobile' ? splitSheetModel(r.model) : { modelName: '', storage: '' };
+          var mm = type === 'mobile' ? resolveSheetModelDisplay(r.model, SHEET_TO_CARRIER[r.sheet] || r.sheet || '') : { modelName: '', storage: '' };
           notices.forEach(function (n) {
             var id = pastNoticeId(month, r.sheet || '', r.row, n.type, n.date);
             var pk = [normName(r.customerName), normPhone(r.phone), n.type, n.date].join('|');
@@ -12299,6 +12299,26 @@ function listSales_(params) {
         policyEl.value = String(Math.round(rawWon / 100));
       }
 
+      // 판매내역 목록에 보여 줄 기종명 — 시트에 코드(M176·S942)로 적혀 있어도 시세표 이름으로 보여 준다.
+      function saleModelDisplayName(s) {
+        if (!s) return '';
+        var raw = String(s.sheetModelRaw || s.modelName || '').trim();
+        if (raw) {
+          var dm = resolveSheetModelDisplay(raw, s.carrier || '');
+          if (dm.modelName) return dm.modelName;
+        }
+        return String(s.modelName || '');
+      }
+
+      // 시트 코드행에는 용량이 없으므로 '기본' 같은 자동 용량은 보여 주지 않는다
+      function saleStorageDisplayName(s) {
+        if (!s) return '';
+        var st = String(s.storage || '').trim();
+        if (!st) return '';
+        if (String(s.sheetModelRaw || '').trim() && st === '기본') return '';
+        return st;
+      }
+
       // ===== 수정 모달 상단 '모델명 변경' 드롭다운 (2026-12-12) =====
       //  사용자가 판매내역 수정 모달에서 기종을 직접 바꿀 수 있게 현재 시세표(MODELS) 목록을 보여 준다.
       function renderModalModelSelect(m) {
@@ -12756,8 +12776,8 @@ function listSales_(params) {
             var supCash = Math.abs(Number(s.cashPay) || 0);
             var supTotal = supExtra + supCash;
             var supTip = '추가지원금 ' + formatWon(supExtra) + ' + 현금수납 ' + formatWon(supCash);
-            modelCell = '<div class="font-semibold text-slate-800">' + escapeHtml(s.modelName || '') + '</div>'
-              + '<div class="text-[11px] text-slate-500">' + escapeHtml(s.storage || '') + (s.color ? ' · ' + escapeHtml(s.color) : '') + '</div>';
+            modelCell = '<div class="font-semibold text-slate-800">' + escapeHtml(saleModelDisplayName(s)) + '</div>'
+              + '<div class="text-[11px] text-slate-500">' + escapeHtml(saleStorageDisplayName(s)) + (s.color ? ' · ' + escapeHtml(s.color) : '') + '</div>';
             carrierCell = '<span class="font-semibold">' + escapeHtml(s.carrier || '') + '</span> · ' + escapeHtml(s.joinType || '');
             subCell = '<span class="font-semibold text-emerald-700 tabular-nums" title="' + escapeHtml(supTip) + '">' + formatWon(supTotal) + '</span>';
             finalCell = (s.finalPrice === null || s.finalPrice === undefined)
