@@ -13059,6 +13059,8 @@ function listSales_(params) {
             if (!modelChanged && rawModel) {
               record.modelName = rawModel;
               if (record.form) record.form.modelName = rawModel;
+              // 시트 코드행은 용량이 없으니 '기본' 같은 자동 용량 표시를 붙이지 않는다
+              if (rawModel !== m.name) record.storage = String(prevForModel.storage || '');
             }
             record.sheetModelRaw = modelChanged ? '' : rawModel;
           }
