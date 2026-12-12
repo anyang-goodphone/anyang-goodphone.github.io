@@ -1974,13 +1974,16 @@ function listSales_(params) {
       // ===== 기본 내장 시트 URL =====
       // 기기에 저장된 URL이 없으면(새 휴대폰·직원용·PC 첫 로그인) 이 주소로 바로 연결한다.
       // [시트 연동·설정]에서 다른 URL을 저장하면 그 값이 우선한다.
-      // 2026-12-12 사용자가 Code.gs(연락처 010 유지)를 새로 배포한 주소로 교체.
-      var DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxqUBqqUT-86hYgPWsEDNLjcrDVYyE5vqzubM8K2CZsTuewj6gao3y_WHUsacu4-FOI/exec';
+      // 2026-12-12 사용자가 Code.gs(유피 마루나 10열·오류 JSON 응답)를 새로 배포한 주소로 교체.
+      var DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbyhsFiA4crsm3AsO8sSyBJ6HJpbJJ94E6QX1yvF4IHv1XEsCiAb4FUjUgS9H1mi6Rwm/exec';
       // 배포된 Code.gs의 CODE_VERSION과 같아야 최신. 연결 테스트가 이 값과 비교해 구버전 배포를 알려 준다.
       var EXPECTED_CODE_VERSION = '2026-12-12-1';
       // 예전 기본 주소(구 배포판)를 기기에 저장해 둔 경우, 새 배포판 주소로 자동 전환한다.
-      // (010 연락처 문제를 고친 Code.gs는 새 배포판에만 들어 있어서 구 주소를 계속 쓰면 안 된다)
-      var LEGACY_SHEET_URLS = ['https://script.google.com/macros/s/AKfycbzVWfUBgb1S84SNMiThyO4oyXYu6wLQ_KlnSz0SAJv0kYmpPcFzQwhjj57MdSjTL4Mo/exec'];
+      // (010 연락처·유피 마루나 10열을 고친 Code.gs는 새 배포판에만 들어 있어서 구 주소를 계속 쓰면 안 된다)
+      var LEGACY_SHEET_URLS = [
+        'https://script.google.com/macros/s/AKfycbxqUBqqUT-86hYgPWsEDNLjcrDVYyE5vqzubM8K2CZsTuewj6gao3y_WHUsacu4-FOI/exec',
+        'https://script.google.com/macros/s/AKfycbzVWfUBgb1S84SNMiThyO4oyXYu6wLQ_KlnSz0SAJv0kYmpPcFzQwhjj57MdSjTL4Mo/exec'
+      ];
 
       var STORAGE_KEYS = {
         AUTH: 'goodphone_admin_auth_v2',
@@ -9902,6 +9905,27 @@ function listSales_(params) {
         if (window.lucide) window.lucide.createIcons();
       }
 
+      // ★ 유피 마루나 시트 E열(가입통신사)은 드롭다운(데이터 검증)이라 값이 정확히 일치해야 기록된다.
+      //   앱 UI·요금제 조회(MVNO_PLANS)·isKtMmobileTarget()은 'KT엠모바일'을 그대로 쓰고,
+      //   시트로 보낼 때만 'KT M mobile'로 바꾼다(반대로 시트에서 불러올 때는 'KT엠모바일'로 되돌린다).
+      var KT_MMOBILE_SHEET_LABEL = 'KT M mobile';
+      function mvnoSubCarrierKey(v) {
+        return String(v == null ? '' : v).replace(/\s+/g, '').toLowerCase();
+      }
+      function subCarrierForSheet(sheetName, subCarrier) {
+        var v = String(subCarrier == null ? '' : subCarrier).trim();
+        if (!v || String(sheetName || '') !== '유피 마루나') return v;
+        var key = mvnoSubCarrierKey(v);
+        if (key === 'kt엠모바일' || key === 'ktmmobile') return KT_MMOBILE_SHEET_LABEL;
+        return v;
+      }
+      function subCarrierFromSheet(sheetName, subCarrier) {
+        var v = String(subCarrier == null ? '' : subCarrier).trim();
+        if (!v || String(sheetName || '') !== '유피 마루나') return v;
+        if (mvnoSubCarrierKey(v) === 'ktmmobile') return 'KT엠모바일';
+        return v;
+      }
+
       function isKtMmobileTarget() {
         var sheetSel = mvnoCurrentSheet();
         var sub = mvnoCurrentSubCarrier().replace(/\s+/g, '').toLowerCase();
@@ -9941,7 +9965,8 @@ function listSales_(params) {
 
         var subSel = document.getElementById('mvno-subcarrier-select');
         var subCustom = document.getElementById('mvno-subcarrier');
-        var subVal = rec ? (rec.subCarrier || '') : 'U+ Umobile';
+        // ★ 시트에서 불러온 'KT M mobile'은 UI 값('KT엠모바일')으로 되돌려 선택칸·요금제·생년월일 로직이 그대로 동작하게 한다
+        var subVal = rec ? subCarrierFromSheet(sheetSel, rec.subCarrier || '') : 'U+ Umobile';
         var subOpts = ['U+ Umobile', 'KT엠모바일', 'LG헬로모바일', 'SK세븐모바일', '모빙 선불'];
         if (subOpts.indexOf(subVal) >= 0) {
           subSel.value = subVal;
@@ -12975,6 +13000,10 @@ function listSales_(params) {
         var formattedPhone = phoneForRecord(record.customerPhone);
         if (formattedPhone) record.customerPhone = formattedPhone;
         var payload = Object.assign({}, record, { customerPhone: formattedPhone || record.customerPhone || '', storage: '' });
+        // ★ 유피 마루나 시트 가입통신사(E열)는 드롭다운 검증 — 'KT엠모바일'을 'KT M mobile'로 바꿔 보낸다
+        if (record.productType === 'mvno') {
+          payload.subCarrier = subCarrierForSheet(record.sheetName || record.carrier || '', payload.subCarrier);
+        }
         try {
           var res = await fetch(state.sheetUrl, {
             method: 'POST',
