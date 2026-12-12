@@ -4968,9 +4968,10 @@ const PRICE_DB = {
           if (isExcludedModel(item.model)) return;
           if (String(item.category || "").indexOf("010") >= 0) return;
           var info = splitModelCapacity(item.model);
-          var key = normText(info.base).replace(/^갤럭시/, "").replace(/^아이폰/, "").replace(/^z/, "");
+          var baseModel = info.baseModel || info.base || item.model;
+          var key = normText(baseModel).replace(/^갤럭시/, "").replace(/^아이폰/, "").replace(/^z/, "");
           if (key.length < 2) return;
-          list.push({ idx: idx, key: key, model: item.model, base: info.base, cap: info.capacity });
+          list.push({ idx: idx, key: key, model: item.model, base: baseModel, cap: info.capacity });
         });
         list.sort(function (a, b) { return b.key.length - a.key.length; });
         MODEL_LIST = list;
