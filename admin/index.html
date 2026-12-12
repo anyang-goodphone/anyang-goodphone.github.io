@@ -9453,6 +9453,7 @@ function listSales_(params) {
         var fpElInit = document.getElementById('input-final-price');
         if (fpElInit) {
           fpElInit.dataset.manual = '';
+          fpElInit.dataset.typed = '';
           fpElInit.value = '0';
         }
 
@@ -12498,7 +12499,7 @@ function listSales_(params) {
         var planSel = document.getElementById('sel-base-plan');
         var prevPlan = planSel ? planSel.value : '';
         var fpEl = document.getElementById('input-final-price');
-        if (fpEl) fpEl.dataset.manual = '';   // 최종금액은 새 기종 시세로 자동 재계산
+        if (fpEl) { fpEl.dataset.manual = ''; fpEl.dataset.typed = ''; }   // 최종금액은 새 기종 시세로 자동 재계산
         renderModalOptions();
         renderBasePlanOptions(state.modal.carrier, (m.plans && m.plans[state.modal.carrier]) || '');
         if (planSel && prevPlan) {            // 같은 이름의 요금제가 새 기종에도 있으면 그대로 유지
@@ -12592,6 +12593,20 @@ function listSales_(params) {
         var isManualFp = !!(fpEl && fpEl.dataset.manual === '1');
         var finalPrice = isManualFp ? Math.max(0, Number(fpEl.value) || 0) : autoFinalPrice;
         if (fpEl && !isManualFp) fpEl.value = String(autoFinalPrice);
+        // ★ 양방향 연동 (2026-12-12): 할부원금을 직접 수정한 상태면 매장 추가지원금을 역산해 함께 맞춘다.
+        //   extraSub = 출고가 − 공통지원금 + 부가서비스 가산 − 제휴카드 할인 − 최종 할부원금
+        if (isManualFp && fpEl && fpEl.dataset.typed === '1') {
+          var fpRaw = String(fpEl.value).trim();
+          if (fpRaw !== '' && !isNaN(Number(fpRaw))) {
+            var backExtra = Math.max(0, Math.round(retail - carrierSub + addonFee - cardDisc - finalPrice));
+            if (backExtra !== extraSub) {
+              extraSub = backExtra;
+              state.modal.extraSubsidy = backExtra;
+              var exInputEl = document.getElementById('input-extra-subsidy');
+              if (exInputEl) exInputEl.value = String(backExtra);
+            }
+          }
+        }
         if (fpResetBtn) {
           if (isManualFp) fpResetBtn.classList.remove('hidden');
           else fpResetBtn.classList.add('hidden');
@@ -12637,17 +12652,25 @@ function listSales_(params) {
         var fpReset = document.getElementById('btn-reset-final-price');
         if (fpEl) {
           fpEl.addEventListener('input', function () {
+            // ★ 할부원금 직접 수정 → recalcModal 이 매장 추가지원금을 역산해 같이 맞춘다
             fpEl.dataset.manual = '1';
+            fpEl.dataset.typed = '1';
             recalcModal();
           });
         }
         if (fpReset) {
           fpReset.addEventListener('click', function () {
-            if (fpEl) fpEl.dataset.manual = '';
+            if (fpEl) { fpEl.dataset.manual = ''; fpEl.dataset.typed = ''; }
             recalcModal();
           });
         }
       })();
+
+      // ★ 매장 추가지원금을 손댈 때는 할부원금 고정을 풀어 자동 재계산으로 돌린다 (2026-12-12 양방향 연동)
+      function clearManualFinalPrice() {
+        var fEl = document.getElementById('input-final-price');
+        if (fEl) { fEl.dataset.manual = ''; fEl.dataset.typed = ''; }
+      }
 
       // Send to Google Sheets via Apps Script (verifies real response)
       async function sendToGoogleSheet(record) {
@@ -13141,6 +13164,7 @@ function listSales_(params) {
         // Editable extra subsidy input & quick buttons (원 단위)
         document.getElementById('input-extra-subsidy').addEventListener('input', function (e) {
           state.modal.extraSubsidy = Math.max(0, Number(e.target.value) || 0);
+          clearManualFinalPrice();       // 추가지원금을 고쳤으면 할부원금은 자동 재계산
           recalcModal();
         });
 
@@ -13150,6 +13174,7 @@ function listSales_(params) {
             var nextVal = Math.max(0, (Number(state.modal.extraSubsidy) || 0) + delta);
             state.modal.extraSubsidy = nextVal;
             document.getElementById('input-extra-subsidy').value = String(nextVal);
+            clearManualFinalPrice();
             recalcModal();
           });
         });
@@ -13157,6 +13182,7 @@ function listSales_(params) {
         document.getElementById('btn-reset-extra').addEventListener('click', function () {
           state.modal.extraSubsidy = state.modal.defaultExtraSubsidy;
           document.getElementById('input-extra-subsidy').value = String(state.modal.defaultExtraSubsidy);
+          clearManualFinalPrice();
           recalcModal();
           showToast('기본 추가지원금으로 복원했습니다.');
         });
