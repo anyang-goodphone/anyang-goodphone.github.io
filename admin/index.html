@@ -460,6 +460,7 @@
                   <th class="py-2.5 px-3">현금대납</th>
                   <th class="py-2.5 px-3">총 마진</th>
                   <th class="py-2.5 px-3">비고</th>
+                  <th class="py-2.5 px-3 text-right">관리</th>
                 </tr>
               </thead>
               <tbody id="settle-table-body" class="divide-y divide-slate-100 text-[11px]"></tbody>
@@ -1387,7 +1388,8 @@ function doPost(e) {
   }
 
   var fileName = ss.getName();
-  var phoneClean = String(data.customerPhone || '').replace(/[^0-9]/g, '').replace(/^010/, '');
+  // 번호 비교용 코어: 숫자만 남기고 010·앞자리 0을 떼어 낸다 (0789456·789456 같은 표기 차이를 같은 번호로 본다)
+  var phoneClean = phoneCore_(data.customerPhone);
   // 시트 C열에는 010을 살린 '010-XXXX-XXXX'로 적는다 (숫자로 바뀌며 앞 0이 사라지지 않게)
   var phoneText = formatPhoneText_(data.customerPhone);
 
@@ -1397,7 +1399,7 @@ function doPost(e) {
     var rHint = Number(data.targetRow) || -1;
     if (rHint &gt;= 2 &amp;&amp; rHint &lt;= 101) {
       var bVal = String(sheet.getRange(rHint, 2).getValue() || '').trim();
-      var cVal = String(sheet.getRange(rHint, 3).getValue() || '').replace(/[^0-9]/g, '').replace(/^010/, '');
+      var cVal = phoneCore_(sheet.getRange(rHint, 3).getValue());
       if (bVal === String(data.customerName || '').trim() &amp;&amp; (!phoneClean || cVal === phoneClean)) {
         delRow = rHint;
       }
@@ -1406,7 +1408,7 @@ function doPost(e) {
       var rowsBC = sheet.getRange(2, 2, 100, 2).getValues();
       for (var k = rowsBC.length - 1; k &gt;= 0; k--) {
         var rName = String(rowsBC[k][0] || '').trim();
-        var rPhone = String(rowsBC[k][1] || '').replace(/[^0-9]/g, '').replace(/^010/, '');
+        var rPhone = phoneCore_(rowsBC[k][1]);
         if (rName === String(data.customerName || '').trim() &amp;&amp; (!phoneClean || rPhone === phoneClean)) {
           delRow = k + 2;
           break;
@@ -1511,7 +1513,7 @@ function doPost(e) {
 }
 
 function saleMetaKey_(fileName, sheetName, customerName, phone) {
-  var p = String(phone || '').replace(/[^0-9]/g, '').replace(/^010/, '');
+  var p = phoneCore_(phone);
   var n = String(customerName || '').replace(/\s+/g, '').trim();
   return 'META::' + String(fileName || '').trim() + '::' + String(sheetName || '').trim() + '::' + n + '::' + p;
 }
@@ -1528,6 +1530,14 @@ function deleteSaleMeta_(fileName, sheetName, customerName, phone) {
     var key = saleMetaKey_(fileName, sheetName, customerName, phone);
     PropertiesService.getScriptProperties().deleteProperty(key);
   } catch (e) {}
+}
+
+/** 삭제 매칭용 번호 코어: 숫자만 남기고 010·앞자리 0을 떼어 낸다 */
+function phoneCore_(v) {
+  var d = String(v == null ? '' : v).replace(/[^0-9]/g, '');
+  if (d.indexOf('010') === 0) d = d.slice(3);
+  else if (d.length === 10 &amp;&amp; d.indexOf('10') === 0) d = d.slice(2);   // 숫자로 저장되며 앞 0이 사라진 010 번호
+  return d.replace(/^0+/, '');
 }
 
 function num_(v) {
@@ -10989,7 +10999,8 @@ function listSales_(params) {
         if (!d) return '';
         if (d.length === 8) d = '010' + d;
         else if (d.length === 10 && d.indexOf('10') === 0) d = '0' + d;
-        else if (d.indexOf('0') !== 0) d = '0' + d;
+        // ★ 그 밖의 숫자(테스트용 6자리 789456 등)는 임의로 '0'을 붙이지 않는다.
+        //   붙이면 시트 C열에 적힌 번호와 값이 달라져 '시트 행 삭제'가 행을 못 찾는다 (2026-12-12)
         return d;
       }
 
@@ -11631,6 +11642,7 @@ function listSales_(params) {
         rec.synced = true;
         if (r.customerName) rec.customerName = r.customerName;
         if (r.phone) rec.customerPhone = formatKoreanPhone(r.phone);
+        if (r.phone != null) rec.sheetPhoneRaw = String(r.phone);   // 시트 C열 원본 번호 — 삭제·매칭 때 그대로 쓴다
         if (r.saleDay) rec.saleDay = r.saleDay;
         if (!rec.soldAt) rec.soldAt = sheetSaleDayToYmd(meta.month, r.saleDay);
         if (r.memo) rec.memo = r.memo;
@@ -11704,6 +11716,7 @@ function listSales_(params) {
           saleDay: r.saleDay || '',
           customerName: r.customerName || '',
           customerPhone: formatKoreanPhone(r.phone),
+          sheetPhoneRaw: String(r.phone == null ? '' : r.phone),   // 시트 C열에 적힌 그대로 — 삭제·매칭 때 그대로 쓴다
           memo: r.memo || '',
           policy: Number(r.policy) || 0,
           pb: Number(r.pb) || 0,
@@ -11945,6 +11958,70 @@ function listSales_(params) {
         return String(r.joinType || '');
       }
 
+      function openActionConfirm(opts) {
+        return new Promise(function (resolve) {
+          var modal = document.getElementById('action-confirm-modal');
+          var titleEl = document.getElementById('confirm-modal-title');
+          var descEl = document.getElementById('confirm-modal-desc');
+          var pwWrap = document.getElementById('confirm-pw-wrap');
+          var pwInput = document.getElementById('confirm-pw-input');
+          var pwErr = document.getElementById('confirm-pw-error');
+          var okBtn = document.getElementById('btn-confirm-ok');
+          var cancelBtn = document.getElementById('btn-confirm-cancel');
+          var closeBtn = document.getElementById('btn-close-confirm');
+
+          titleEl.textContent = opts.title || '확인';
+          descEl.textContent = opts.desc || '';
+          okBtn.textContent = opts.okText || '확인';
+          okBtn.className = opts.danger
+            ? 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold'
+            : 'px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold';
+
+          pwInput.value = '';
+          pwErr.classList.add('hidden');
+          pwErr.textContent = '';
+          if (opts.requirePassword) {
+            pwWrap.classList.remove('hidden');
+          } else {
+            pwWrap.classList.add('hidden');
+          }
+
+          modal.classList.remove('hidden');
+          if (opts.requirePassword) {
+            setTimeout(function () { pwInput.focus(); }, 30);
+          }
+
+          function cleanup(result) {
+            okBtn.removeEventListener('click', onOk);
+            cancelBtn.removeEventListener('click', onCancel);
+            closeBtn.removeEventListener('click', onCancel);
+            pwInput.removeEventListener('keydown', onKey);
+            modal.classList.add('hidden');
+            resolve(result);
+          }
+
+          function onOk() {
+            if (opts.requirePassword) {
+              if (!verifyPassword(pwInput.value)) {
+                pwErr.textContent = '비밀번호가 일치하지 않습니다.';
+                pwErr.classList.remove('hidden');
+                pwInput.focus();
+                return;
+              }
+            }
+            cleanup(true);
+          }
+
+          function onCancel() { cleanup(false); }
+          function onKey(ev) { if (ev.key === 'Enter') { ev.preventDefault(); onOk(); } }
+
+          okBtn.addEventListener('click', onOk);
+          cancelBtn.addEventListener('click', onCancel);
+          closeBtn.addEventListener('click', onCancel);
+          pwInput.addEventListener('keydown', onKey);
+        });
+      }
+
       function renderSettlement(rows, meta) {
         var tbody = document.getElementById('settle-table-body');
         var empty = document.getElementById('empty-settle-msg');
@@ -11986,6 +12063,8 @@ function listSales_(params) {
           var extraTip = extraParts.filter(function (p) { return p[1] !== 0; })
             .map(function (p) { return p[0] + ' ' + formatWon(p[1]); }).join(' · ');
           var totalCls = (Number(r.total) || 0) < 0 ? 'text-rose-600' : 'text-emerald-700';
+          // 시트에서 불러온 줄만 삭제 버튼을 준다 (오프라인 추정 목록에는 시트 행 번호가 없다)
+          var canDelSettle = isOwner() && /다옴 모바일/.test(String(state.settleNote || '')) && Number(r.row) > 0;
           return '<tr class="hover:bg-slate-50">'
             + '<td class="py-2 px-3 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">' + escapeHtml(r.sheet || '') + (r.row ? ' ' + r.row : '') + '</span></td>'
             + '<td class="py-2 px-3 whitespace-nowrap">' + escapeHtml(r.saleDay || '') + '</td>'
@@ -12000,6 +12079,9 @@ function listSales_(params) {
             + '<td class="py-2 px-3 whitespace-nowrap">' + settleWonCell(r.cash) + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap font-bold tabular-nums ' + totalCls + '">' + formatWon(r.total) + '</td>'
             + '<td class="py-2 px-3"><div class="max-w-[240px] text-[10px] text-slate-600 leading-snug whitespace-pre-wrap break-words">' + (r.memo ? escapeHtml(r.memo) : '<span class="text-slate-300">—</span>') + '</div></td>'
+            + '<td class="py-2 px-3 text-right whitespace-nowrap">' + (canDelSettle
+              ? '<button type="button" data-settle-sheet="' + escapeHtml(r.sheet || '') + '" data-settle-row="' + (Number(r.row) || 0) + '" class="del-settle-row-btn text-rose-600 hover:text-rose-800 text-[11px] font-semibold">삭제</button>'
+              : '<span class="text-slate-300">—</span>') + '</td>'
             + '</tr>';
         }).join('');
       }
@@ -12109,6 +12191,50 @@ function listSales_(params) {
           if (!state.sheetUrl) { showToast('시트 URL이 설정되지 않았습니다.', 'warn'); return; }
           window.open(settlementSheetUrl(settlementMonthValue()), '_blank');
         });
+        // 시트 정산 표에서 바로 행 삭제 (사장님 전용 · 시트 삭제 성공해야 목록에서 지운다)
+        var settleTbody = document.getElementById('settle-table-body');
+        if (settleTbody && !settleTbody.dataset.delBound) {
+          settleTbody.dataset.delBound = '1';
+          settleTbody.addEventListener('click', async function (e) {
+            var dBtn = e.target.closest('.del-settle-row-btn');
+            if (!dBtn) return;
+            if (!isOwner()) { showToast('판매 내역 삭제는 사장님 계정에서만 가능합니다.', 'warn'); return; }
+            var dSheet = dBtn.dataset.settleSheet || '';
+            var dRow = Number(dBtn.dataset.settleRow) || 0;
+            var dRaw = (state.settleAllRows || []).filter(function (r) {
+              return String(r.sheet || '') === dSheet && Number(r.row) === dRow;
+            })[0];
+            if (!dRaw) return;
+            var okS = await openActionConfirm({
+              title: '시트 판매내역 삭제 확인',
+              desc: '[' + (dRaw.customerName || '') + '] ' + dSheet + ' ' + dRow + '행을 시트에서 지웁니다. 계속하려면 로그인 비밀번호를 입력하세요.',
+              okText: '삭제 확인',
+              danger: true,
+              requirePassword: true
+            });
+            if (!okS) return;
+            var delTarget = {
+              sheetFile: state.settleNote || '',
+              sheetName: dSheet,
+              sheetRow: dRow,
+              carrier: SHEET_TO_CARRIER[dSheet] || '',
+              customerName: dRaw.customerName || '',
+              customerPhone: dRaw.phone || '',
+              sheetPhoneRaw: dRaw.phone || ''
+            };
+            dBtn.disabled = true;
+            dBtn.textContent = '삭제중...';
+            var sDelRes = await deleteFromGoogleSheet(delTarget);
+            if (!sDelRes.ok && !sDelRes.skipped) {
+              dBtn.disabled = false;
+              dBtn.textContent = '삭제';
+              showToast('시트 행을 지우지 못해 목록에 그대로 남겼습니다. 원인: ' + (sDelRes.msg || '확인 필요'), 'error');
+              return;
+            }
+            showToast((sDelRes.sheet || dSheet) + ' ' + (sDelRes.row || dRow) + '행을 삭제했습니다.', 'success');
+            await loadSettlement();
+          });
+        }
         var mEl = document.getElementById('settle-month');
         if (mEl && !mEl.value) mEl.value = settlementMonthValue();
         var fEl = document.getElementById('settle-sheet-filter');
@@ -12765,21 +12891,32 @@ function listSales_(params) {
         }
       }
 
+      // soldAt(YYYY-MM-DD)이 속한 달의 시트 파일 이름 — 지난 달 건도 그 달 파일에서 찾도록
+      function monthFileNameFromSoldAt(soldAt, autoTag) {
+        var m = String(soldAt || '').match(/^(\d{4})-(\d{1,2})/);
+        if (!m) return '';
+        return '다옴 모바일 ' + m[1].slice(-2) + '년 ' + Number(m[2]) + '월' + (autoTag ? ' 자동입력' : '');
+      }
+
       async function deleteFromGoogleSheet(record) {
         if (!state.sheetUrl || state.sheetUrl.indexOf('https://') !== 0) {
-          return { ok: false, skipped: true };
+          return { ok: false, skipped: true, msg: '이 기기에 시트 URL이 없습니다.' };
         }
         var nowD = new Date();
         var yyD = String(nowD.getFullYear()).slice(-2);
         var mmD = nowD.getMonth() + 1;
+        var fallbackFile = monthFileNameFromSoldAt(record.soldAt, state.testMode)
+          || ('다옴 모바일 ' + yyD + '년 ' + mmD + '월' + (state.testMode ? ' 자동입력' : ''));
         var payload = {
           action: 'delete',
-          targetFileName: record.sheetFile || ('다옴 모바일 ' + yyD + '년 ' + mmD + '월' + (state.testMode ? ' 자동입력' : '')),
+          targetFileName: record.sheetFile || record.targetFileName || fallbackFile,
           carrier: record.carrier,
           sheetName: record.sheetName || '',
           targetRow: record.sheetRow || -1,
           customerName: record.customerName,
-          customerPhone: record.customerPhone
+          // ★ 시트 C열에 적힌 그대로의 번호를 우선 보낸다
+          //   (앱이 010/0을 붙여 형식을 바꾼 값과 어긋나면 시트가 행을 찾지 못한다)
+          customerPhone: record.sheetPhoneRaw || record.customerPhone
         };
         try {
           var res = await fetch(state.sheetUrl, {
@@ -12789,14 +12926,41 @@ function listSales_(params) {
             body: JSON.stringify(payload)
           });
           var text = await res.text();
-          var json = JSON.parse(text);
+          var json = null;
+          try { json = JSON.parse(text); } catch (parseErr) {
+            return { ok: false, msg: 'Apps Script 응답이 JSON이 아닙니다. Code.gs 배포 상태를 확인해 주세요.' };
+          }
           if (json && json.result === 'ok') {
             return { ok: true, sheet: json.sheet, row: json.row };
           }
           return { ok: false, msg: (json && json.msg) ? json.msg : '시트 삭제 실패' };
         } catch (err) {
-          return { ok: false, msg: '시트 삭제 통신 오류' };
+          return { ok: false, msg: '시트 삭제 통신 오류 (' + ((err && err.message) || err) + ')' };
         }
+      }
+
+      // 목록(state.sales)과 월별·지난달 캐시에서 같은 시트 행(또는 같은 레코드)을 함께 지운다.
+      //  시트 행 삭제가 성공한 뒤에만 부른다.
+      function sheetRowKeyOf(rec) {
+        if (!rec || !rec.sheetName || !(Number(rec.sheetRow) > 0)) return '';
+        return String(rec.sheetFile || '') + '|' + String(rec.sheetName) + '|' + Number(rec.sheetRow);
+      }
+      function forgetRecordEverywhere(rec) {
+        var key = sheetRowKeyOf(rec);
+        var same = function (s) {
+          if (!s) return false;
+          if (s === rec) return true;
+          return !!key && sheetRowKeyOf(s) === key;
+        };
+        state.sales = state.sales.filter(function (s) { return !same(s); });
+        Object.keys(state.salesMonthCache || {}).forEach(function (ym) {
+          var arrM = state.salesMonthCache[ym];
+          if (Array.isArray(arrM)) state.salesMonthCache[ym] = arrM.filter(function (s) { return !same(s); });
+        });
+        if (Array.isArray(state.pastSalesCache)) {
+          state.pastSalesCache = state.pastSalesCache.filter(function (s) { return !same(s); });
+        }
+        lsSet(STORAGE_KEYS.SALES, state.sales);
       }
 
       function currentYmStr() {
@@ -13013,6 +13177,7 @@ function listSales_(params) {
             '<td class="py-3 px-4 text-right whitespace-nowrap space-x-2">' +
               (isPast
                 ? '<button type="button" data-row-idx="' + rIdx + '" class="edit-past-sale-btn text-emerald-600 hover:text-emerald-800 text-xs font-semibold">수정</button>'
+                  + (isOwner() ? '<button type="button" data-row-idx="' + rIdx + '" class="del-past-sale-btn text-rose-600 hover:text-rose-800 text-xs font-semibold">삭제</button>' : '')
                 : '<button type="button" data-idx="' + idx + '" class="edit-sale-btn text-emerald-600 hover:text-emerald-800 text-xs font-semibold">수정</button>' +
                   '<button type="button" data-idx="' + idx + '" class="resend-sale-btn text-blue-600 hover:text-blue-800 text-xs font-semibold">재전송</button>' +
                   (isOwner() ? '<button type="button" data-idx="' + idx + '" class="del-sale-btn text-rose-600 hover:text-rose-800 text-xs font-semibold">삭제</button>' : '')) +
@@ -13544,69 +13709,7 @@ function listSales_(params) {
           }
         });
 
-        function openActionConfirm(opts) {
-          return new Promise(function (resolve) {
-            var modal = document.getElementById('action-confirm-modal');
-            var titleEl = document.getElementById('confirm-modal-title');
-            var descEl = document.getElementById('confirm-modal-desc');
-            var pwWrap = document.getElementById('confirm-pw-wrap');
-            var pwInput = document.getElementById('confirm-pw-input');
-            var pwErr = document.getElementById('confirm-pw-error');
-            var okBtn = document.getElementById('btn-confirm-ok');
-            var cancelBtn = document.getElementById('btn-confirm-cancel');
-            var closeBtn = document.getElementById('btn-close-confirm');
 
-            titleEl.textContent = opts.title || '확인';
-            descEl.textContent = opts.desc || '';
-            okBtn.textContent = opts.okText || '확인';
-            okBtn.className = opts.danger
-              ? 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold'
-              : 'px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold';
-
-            pwInput.value = '';
-            pwErr.classList.add('hidden');
-            pwErr.textContent = '';
-            if (opts.requirePassword) {
-              pwWrap.classList.remove('hidden');
-            } else {
-              pwWrap.classList.add('hidden');
-            }
-
-            modal.classList.remove('hidden');
-            if (opts.requirePassword) {
-              setTimeout(function () { pwInput.focus(); }, 30);
-            }
-
-            function cleanup(result) {
-              okBtn.removeEventListener('click', onOk);
-              cancelBtn.removeEventListener('click', onCancel);
-              closeBtn.removeEventListener('click', onCancel);
-              pwInput.removeEventListener('keydown', onKey);
-              modal.classList.add('hidden');
-              resolve(result);
-            }
-
-            function onOk() {
-              if (opts.requirePassword) {
-                if (!verifyPassword(pwInput.value)) {
-                  pwErr.textContent = '비밀번호가 일치하지 않습니다.';
-                  pwErr.classList.remove('hidden');
-                  pwInput.focus();
-                  return;
-                }
-              }
-              cleanup(true);
-            }
-
-            function onCancel() { cleanup(false); }
-            function onKey(ev) { if (ev.key === 'Enter') { ev.preventDefault(); onOk(); } }
-
-            okBtn.addEventListener('click', onOk);
-            cancelBtn.addEventListener('click', onCancel);
-            closeBtn.addEventListener('click', onCancel);
-            pwInput.addEventListener('keydown', onKey);
-          });
-        }
 
         var salesMonthInput = document.getElementById('sales-month-select');
         if (salesMonthInput) {
@@ -13699,6 +13802,39 @@ function listSales_(params) {
             }
             return;
           }
+          var pastDelBtn = e.target.closest('.del-past-sale-btn');
+          if (pastDelBtn) {
+            if (!isOwner()) { showToast('판매 내역 삭제는 사장님 계정에서만 가능합니다.', 'warn'); return; }
+            var pItem = (state.renderedSalesRows || [])[Number(pastDelBtn.dataset.rowIdx)];
+            var pRec = pItem && pItem.s;
+            if (!pRec) return;
+            var okPastDel = await openActionConfirm({
+              title: '지난 달 시트 판매내역 삭제',
+              desc: '[' + pRec.customerName + ' · ' + saleDisplayName(pRec) + '] ' + (pRec._pastMonthLabel || '지난 달') + ' 시트 ' + (pRec.sheetName || '') + ' ' + (pRec.sheetRow || '') + '행을 지웁니다. 계속하려면 로그인 비밀번호를 입력하세요.',
+              okText: '삭제 확인',
+              danger: true,
+              requirePassword: true
+            });
+            if (!okPastDel) return;
+            if (!state.sheetUrl || state.sheetUrl.indexOf('https://') !== 0) {
+              showToast('이 기기에 시트 URL이 없어 시트 행을 지울 수 없습니다. [시트 연동·설정]에서 URL을 저장한 뒤 다시 시도해 주세요.', 'error');
+              return;
+            }
+            pastDelBtn.disabled = true;
+            pastDelBtn.textContent = '삭제중...';
+            var pRes = await deleteFromGoogleSheet(pRec);
+            if (!pRes.ok && !pRes.skipped) {
+              pastDelBtn.disabled = false;
+              pastDelBtn.textContent = '삭제';
+              showToast('시트 삭제에 실패해 목록에 그대로 남겼습니다: ' + (pRes.msg || '원인 확인 필요'), 'error');
+              return;
+            }
+            forgetRecordEverywhere(pRec);
+            renderSalesTable();
+            updateKPIs();
+            showToast('목록 및 ' + (pRes.sheet || '시트') + ' ' + (pRes.row || '') + '행에서 삭제되었습니다.', 'success');
+            return;
+          }
           var btn = e.target.closest('.del-sale-btn');
           if (!btn) return;
           if (!isOwner()) { showToast('판매 내역 삭제는 사장님 계정에서만 가능합니다.', 'warn'); return; }
@@ -13714,24 +13850,34 @@ function listSales_(params) {
           });
           if (!okDel) return;
 
-          var msg = '판매 내역이 삭제되었습니다.';
-          var msgType = 'success';
-          if (delRec.synced && state.sheetUrl) {
+          // ★ 시트에 기록된 건은 '시트 행 삭제 성공'을 확인한 뒤에만 목록에서 지운다.
+          //   시트 삭제에 실패했는데 목록에서 지우면 새로고침 때 시트에서 다시 불러와져 되살아난다 (2026-12-12)
+          var inSheet = !!(delRec.synced || Number(delRec.sheetRow) > 0);
+          if (inSheet) {
+            if (!state.sheetUrl || state.sheetUrl.indexOf('https://') !== 0) {
+              showToast('목록에 그대로 남겼습니다. 이 기기에 시트 URL이 없어 구글 시트 행을 지울 수 없습니다. [시트 연동·설정]에서 URL을 저장한 뒤 다시 시도해 주세요.', 'error');
+              return;
+            }
             btn.disabled = true;
             btn.textContent = '삭제중...';
             var dRes = await deleteFromGoogleSheet(delRec);
-            if (dRes.ok) {
-              msg = '목록 및 ' + (dRes.sheet || '시트') + ' ' + (dRes.row || '') + '행에서 삭제되었습니다.';
-            } else {
-              msg = '목록에서 삭제됨 (시트 삭제 실패: ' + (dRes.msg || '확인 필요') + ')';
-              msgType = 'warn';
+            if (!dRes.ok && !dRes.skipped) {
+              btn.disabled = false;
+              btn.textContent = '삭제';
+              setSalesSyncStatus('시트 삭제 실패: ' + (dRes.msg || '원인 확인 필요'), 'error');
+              showToast('시트 행을 지우지 못해 목록에 그대로 남겼습니다. 원인: ' + (dRes.msg || '확인 필요'), 'error');
+              return;
             }
+            forgetRecordEverywhere(delRec);
+            renderSalesTable();
+            updateKPIs();
+            showToast('목록 및 ' + (dRes.sheet || '시트') + ' ' + (dRes.row || '') + '행에서 삭제되었습니다.', 'success');
+            return;
           }
-          state.sales.splice(idx, 1);
-          lsSet(STORAGE_KEYS.SALES, state.sales);
+          forgetRecordEverywhere(delRec);
           renderSalesTable();
           updateKPIs();
-          showToast(msg, msgType);
+          showToast('판매 내역이 삭제되었습니다. (시트에 기록되지 않은 로컬 건)', 'success');
         });
 
         // Retry unsynced sales
