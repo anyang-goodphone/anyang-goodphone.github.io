@@ -9489,7 +9489,18 @@ function listSales_(params) {
           applySalePlanAndExtra(rec);
           // ★ 저장된 내역의 extraSubsidy 는 이미 미가입 가산금이 반영된 값이므로
           //   지금 체크 상태 기준 가산금을 '적용 완료'로 표시해 두고 다시 빼지 않는다 (2026-12-12)
-          state.modal.appliedAddonFee = getAddonFee();
+          var savedAddonFee = getAddonFee();
+          state.modal.appliedAddonFee = savedAddonFee;
+          // 예전 저장분(가산금을 할부원금에만 더하고 추가지원금에서는 빼지 않던 방식)은 미반영(0)으로 둔다.
+          //  → 할부원금 = 출고가 − 공통지원금 + 가산금 − 카드 − 추가지원금 이면 예전 방식으로 저장된 건
+          if (savedAddonFee > 0 && typeof rec.finalPrice === 'number' && !isNaN(rec.finalPrice)) {
+            var savedRetail = (m.storages && m.storages[state.modal.storage]) || 0;
+            var savedCarrierSub = state.modal.supportType === '공시지원금' ? (Number(state.modal.carrierSubsidy) || 0) : 0;
+            var savedCardDisc = Number(state.modal.cardDiscount) || 0;
+            var gapFromNewRule = Math.round(rec.finalPrice
+              - (savedRetail - savedCarrierSub - savedCardDisc - (Number(state.modal.extraSubsidy) || 0)));
+            if (Math.abs(gapFromNewRule - savedAddonFee) <= 1) state.modal.appliedAddonFee = 0;
+          }
           document.getElementById('sale-policy').value = String((rec.form && typeof rec.form.policyUnit === 'number') ? rec.form.policyUnit : Math.round((Number(rec.policy) || 0) / 100));
           if (fpElInit && typeof rec.finalPrice === 'number' && !isNaN(rec.finalPrice)) {
             fpElInit.value = String(rec.finalPrice);
