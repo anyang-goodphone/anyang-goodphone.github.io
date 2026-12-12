@@ -1096,7 +1096,7 @@ body.vip .sc-act{color:#6B4E14}
 body.vip .sc-act.primary{background:linear-gradient(135deg,#8A6A20,#3D2A12);color:#fff}
 .sc-quick{display:flex;gap:.35rem;padding:.5rem .6rem;overflow-x:auto;border-top:1px solid var(--line);background:#fff}
 .sc-quick-btn{flex:0 0 auto;border:1px solid var(--line-strong);background:#F7F9FD;color:#26324C;font-size:.68rem;font-weight:800;
-  padding:.32rem .6rem;border-radius:999px;cursor:pointer;white-space:nowrap}
+  padding:.44rem .68rem;border-radius:999px;cursor:pointer;white-space:nowrap}
 body.vip .sc-quick-btn{background:#F7F2E7;color:#3A2A10}
 .sc-inputrow{display:flex;gap:.35rem;padding:.5rem .6rem calc(.55rem + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}
 .sc-inputrow input{flex:1 1 auto;min-width:0;border:1px solid var(--line-strong);border-radius:999px;padding:.5rem .8rem;font-size:.78rem;outline:none}

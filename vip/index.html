@@ -5098,7 +5098,7 @@ const PRICE_DB = {
               ? '<span class="sc-v sc-hl">카드 없이 0원</span>'
               : (after === null
                 ? '<span class="sc-warn">카드 조건 미달</span>'
-                : '<span class="sc-dim">→</span> <span class="sc-v sc-hl">' + wonText(after) + '</span>');
+                : '<span class="sc-dim">→</span> <span class="sc-v sc-hl">' + wonToManText(after) + '</span>');
             rows.push('<div class="sc-row"><b>' + cShort(c) + '</b><span class="sc-cells">' +
               '<span class="sc-cell"><span class="sc-k">' + TYPE_SHORT[type] + '</span><span class="sc-v">' +
               (b.won === null ? "상담 문의" : labelOf(item, c, b.pid, b.kind, type)) + '</span></span>' + right + '</span></div>');
@@ -5108,7 +5108,7 @@ const PRICE_DB = {
             html: '<b>' + esc(baseName(item.model)) + '</b> KB국민카드 적용 시' +
               '<div class="sc-rows">' + rows.join("") + '</div>' +
               '<p class="sc-note">카드는 <b>선택</b>입니다. 받지 않으셔도 왼쪽 금액 그대로 개통됩니다. ' +
-              (card0 ? esc(card0.perf) + ' 사용 · 라이트할부 24개월 총 ' + wonText(card0.total) + ' 할인 조건입니다.' : "") + '</p>',
+              (card0 ? esc(card0.perf) + ' 사용 · 라이트할부 24개월 총 ' + wonToManText(card0.total) + ' 할인 조건입니다.' : "") + '</p>',
             acts: [
               { act: "cardquote", idx: idx, type: type, carrier: firstStockCarrier(item, scState.ctx.carrier), card: card0 ? card0.id : "", label: "카드 적용 견적 보기", tone: "primary" },
               { act: "quote", idx: idx, type: type, carrier: firstStockCarrier(item, scState.ctx.carrier), label: "카드 없이 견적" }
@@ -5121,7 +5121,7 @@ const PRICE_DB = {
           if (!cards.length) return;
           var top = cards.reduce(function (a, b) { return (b.total || 0) > (a.total || 0) ? b : a; }, cards[0]);
           lines.push('<div class="sc-row"><b>' + cShort(c) + '</b><span class="sc-cells">' +
-            '<span class="sc-cell"><span class="sc-k">최대</span><span class="sc-v sc-hl">' + wonText(top.total) + '</span></span>' +
+            '<span class="sc-cell"><span class="sc-k">최대</span><span class="sc-v sc-hl">' + wonToManText(top.total) + '</span></span>' +
             '<span class="sc-dim">' + esc(top.name) + ' · ' + esc(top.perf) + ' · ' + cards.length + '종</span></span></div>');
         });
         var kb = kbCardOf("SKT");
@@ -5129,7 +5129,7 @@ const PRICE_DB = {
           html: '<b>제휴카드 할인은 선택 사항입니다</b>' +
             '<div class="sc-rows">' + lines.join("") + '</div>' +
             '<p class="sc-note">SKT 10종 · KT 8종 · LG U+ 10종 카드 중 최저 전월실적 구간 월 할인액 × 24개월을 할부원금에서 빼 드립니다. ' +
-            'KB국민카드는 3사 모두 라이트할부 24개월 총 ' + (kb ? wonText(kb.total) : "60만원") + ' 할인 카드가 있습니다(' + (kb ? esc(kb.perf) : "전월 30만원 이상") + ').</p>',
+            'KB국민카드는 3사 모두 라이트할부 24개월 총 ' + (kb ? wonToManText(kb.total) : "60만원") + ' 할인 카드가 있습니다(' + (kb ? esc(kb.perf) : "전월 30만원 이상") + ').</p>',
           acts: (scState.ctx.idx !== null && scState.ctx.idx !== undefined)
             ? [{ act: "quote", idx: scState.ctx.idx, type: type, carrier: scState.ctx.carrier, label: "기종 견적에서 카드 계산", tone: "primary" }]
             : [{ act: "quick", text: "갤럭시 S26 얼마예요?", label: "기종별 금액 보기" }]
@@ -5206,7 +5206,7 @@ const PRICE_DB = {
             });
           });
           if (!best) return;
-          rows.push({ idx: idx, model: item.model, won: best.won, c: bestC, t: bestT });
+          rows.push({ idx: idx, model: item.model, won: best.won, c: bestC, t: bestT, txt: labelOf(item, bestC, best.pid, best.kind, bestT) });
         });
         rows.sort(function (a, b) { return a.won - b.won; });
         rows = rows.slice(0, 5);
@@ -5214,7 +5214,7 @@ const PRICE_DB = {
         var html = '<b>' + (wantKids ? "키즈폰" : "효도·학생폰") + ' 최저가 순</b>' +
           '<div class="sc-rows">' + rows.map(function (r) {
             return '<div class="sc-row"><b>' + esc(baseName(r.model)) + '</b><span class="sc-cells">' +
-              '<span class="sc-k">' + cShort(r.c) + ' ' + TYPE_SHORT[r.t] + '</span><span class="sc-v sc-hl">' + (r.won === 0 ? "0원" : wonText(r.won)) + '</span></span>' +
+              '<span class="sc-k">' + cShort(r.c) + ' ' + TYPE_SHORT[r.t] + '</span><span class="sc-v sc-hl">' + r.txt + '</span></span>' +
               '<button type="button" class="sc-mini" data-sc-act="quote" data-idx="' + r.idx + '" data-type="' + r.t + '" data-carrier="' + r.c + '">견적</button></div>';
           }).join("") + '</div>' +
           '<p class="sc-note">실속 요금제(키즈·베이직) 기준 금액입니다. 견적 버튼을 누르면 통신사·요금제별로 비교됩니다.</p>';
@@ -5243,7 +5243,7 @@ const PRICE_DB = {
             });
           });
           if (!best) return;
-          picks.push({ idx: idx, model: item.model, won: best.won, c: bestC, t: bestT, cat: cat });
+          picks.push({ idx: idx, model: item.model, won: best.won, c: bestC, t: bestT, cat: cat, txt: labelOf(item, bestC, best.pid, best.kind, bestT) });
         });
         picks.sort(function (a, b) { return a.won - b.won; });
         var seen = {}, top = [];
@@ -5254,7 +5254,7 @@ const PRICE_DB = {
           html: '<b>' + label + ' 추천 ' + top.length + '종</b> <span class="sc-dim">번호이동·기기변경 중 낮은 금액 순</span>' +
             '<div class="sc-rows">' + top.map(function (p) {
               return '<div class="sc-row"><b>' + esc(baseName(p.model)) + '</b><span class="sc-cells">' +
-                '<span class="sc-k">' + cShort(p.c) + ' ' + TYPE_SHORT[p.t] + '</span><span class="sc-v sc-hl">' + (p.won === 0 ? "0원" : wonText(p.won)) + '</span></span>' +
+                '<span class="sc-k">' + cShort(p.c) + ' ' + TYPE_SHORT[p.t] + '</span><span class="sc-v sc-hl">' + p.txt + '</span></span>' +
                 '<button type="button" class="sc-mini" data-sc-act="quote" data-idx="' + p.idx + '" data-type="' + p.t + '" data-carrier="' + p.c + '">견적</button></div>';
             }).join("") + '</div>' +
             '<p class="sc-note">최신 프리미엄은 갤럭시 S26 · 아이폰 18 프로 라인이고, 위 목록은 지금 시세가 가장 낮은 순입니다.</p>',
@@ -5320,8 +5320,8 @@ const PRICE_DB = {
           return {
             html: '<b>' + esc(baseName(item.model)) + '</b> ' + cShort(c) + ' ' + TYPE_SHORT[t] + ' 기준' +
               '<div class="sc-rows">' +
-              '<div class="sc-row"><b>공시</b><span class="sc-cells"><span class="sc-v">' + wonText(pub) + '</span><span class="sc-dim">공시지원금 + 매장 추가지원금</span></span></div>' +
-              '<div class="sc-row"><b>선약</b><span class="sc-cells"><span class="sc-v">' + wonText(sel) + '</span><span class="sc-dim">요금 25% 할인(24개월) 반영 · 할부원금</span></span></div>' +
+              '<div class="sc-row"><b>공시</b><span class="sc-cells"><span class="sc-v">' + labelOf(item, c, pid, "pub", t) + '</span><span class="sc-dim">공시지원금 + 매장 추가지원금</span></span></div>' +
+              '<div class="sc-row"><b>선약</b><span class="sc-cells"><span class="sc-v">' + labelOf(item, c, pid, "sel", t) + '</span><span class="sc-dim">요금 25% 할인(24개월) 반영 · 할부원금</span></span></div>' +
               '</div><p class="sc-note">두 방식 중 유리한 쪽을 시세표에 자동 표시합니다. 요금제를 바꾸면 금액이 달라지니 견적에서 확인해 보세요.</p>',
             acts: [{ act: "quote", idx: scState.ctx.idx, type: t, carrier: c, label: "견적에서 비교", tone: "primary" }]
           };
