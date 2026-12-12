@@ -1034,6 +1034,11 @@ body.vip .ob-card em{color:#F1DCA6}
 body.vip .ob-dot-btn.is-on{background:#E9C87C}
 .ob-foot-note{font-size:.62rem;font-weight:600;color:#8C9CBE}
 .ob-empty{margin:0;font-size:.78rem;font-weight:700;color:#C9D3EA;padding:.4rem 0}
+/* 모바일: 카드 5~8장이 세로로 길어지지 않게 가로 스와이프 한 줄로 */
+@media(max-width:639px){
+  .ob-grid{display:flex;gap:.45rem;overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding-bottom:.2rem}
+  .ob-card{flex:0 0 46%;scroll-snap-align:start}
+}
 
 /* --- 스마트 상담 챗봇 --- */
 .sc-fab{position:fixed;right:14px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:65;
