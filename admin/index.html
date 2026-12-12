@@ -660,8 +660,8 @@
             </div>
 
             <div id="calc-addon-row" class="hidden flex items-center justify-between text-xs text-amber-300">
-              <span>부가서비스 미가입 추가금</span>
-              <span id="calc-addon-fee" class="font-semibold tabular-nums">+0원</span>
+              <span>부가서비스 미가입 → 추가지원금 차감</span>
+              <span id="calc-addon-fee" class="font-semibold tabular-nums">-0원</span>
             </div>
             <div id="calc-card-row" class="hidden flex items-center justify-between text-xs text-violet-300">
               <span>제휴카드 할인</span>
@@ -8142,7 +8142,8 @@ function listSales_(params) {
           cardDiscount: 0,
           cardName: '' ,
           defaultExtraSubsidy: 0,
-          extraSubsidy: 0
+          extraSubsidy: 0,
+          appliedAddonFee: 0   // 매장 추가지원금에 이미 반영해 둔 부가서비스 미가입 가산금 (2026-12-12)
         }
       };
 
@@ -9434,6 +9435,7 @@ function listSales_(params) {
         state.modal.addon1 = true;
         state.modal.addon2 = true;
         state.modal.addon3 = true;
+        state.modal.appliedAddonFee = 0;   // 새 판매는 부가서비스 전부 가입 상태 — 차감할 가산금 없음
         state.modal.cardDiscount = 0;
         state.modal.cardName = '';
 
@@ -9485,6 +9487,9 @@ function listSales_(params) {
         refreshNoticeDates(true);
         if (rec) {
           applySalePlanAndExtra(rec);
+          // ★ 저장된 내역의 extraSubsidy 는 이미 미가입 가산금이 반영된 값이므로
+          //   지금 체크 상태 기준 가산금을 '적용 완료'로 표시해 두고 다시 빼지 않는다 (2026-12-12)
+          state.modal.appliedAddonFee = getAddonFee();
           document.getElementById('sale-policy').value = String((rec.form && typeof rec.form.policyUnit === 'number') ? rec.form.policyUnit : Math.round((Number(rec.policy) || 0) / 100));
           if (fpElInit && typeof rec.finalPrice === 'number' && !isNaN(rec.finalPrice)) {
             fpElInit.value = String(rec.finalPrice);
@@ -12247,6 +12252,24 @@ function listSales_(params) {
         return fee;
       }
 
+      // ★ 부가서비스 체크가 바뀌면 미가입 가산금만큼 매장 추가지원금을 바로 차감/복원한다 (2026-12-12).
+      //   할부원금은 추가지원금에서 자동 계산되므로, 여기서 +addonFee 를 따로 더하지 않는다 — 이중 계산 방지.
+      function applyAddonFeeDelta() {
+        var newFee = getAddonFee();
+        var prevFee = Number(state.modal.appliedAddonFee) || 0;
+        var delta = newFee - prevFee;
+        if (delta !== 0) {
+          var nextExtra = Math.max(0, (Number(state.modal.extraSubsidy) || 0) - delta);
+          state.modal.extraSubsidy = nextExtra;
+          var exEl = document.getElementById('input-extra-subsidy');
+          if (exEl) exEl.value = String(nextExtra);
+        }
+        state.modal.appliedAddonFee = newFee;
+        clearManualFinalPrice();   // 할부원금 고정을 풀어 추가지원금 기준으로 자동 재계산
+        syncAddonRebates();
+        recalcModal();
+      }
+
       function syncAddonRebates() {
         var cfg = getAddonConfig(state.modal.carrier);
         var a1 = !!state.modal.addon1;
@@ -12401,8 +12424,13 @@ function listSales_(params) {
         }
 
         state.modal.defaultExtraSubsidy = defaultExtra;
-        state.modal.extraSubsidy = defaultExtra;
-        document.getElementById('input-extra-subsidy').value = String(defaultExtra);
+        // ★ 부가서비스 미가입분은 추가지원금에서 바로 차감해 둔다 (2026-12-12)
+        //   defaultExtraSubsidy 는 '부가서비스 전부 가입' 기준 기본 견적이라 그대로 두고,
+        //   실제 추가지원금만 미가입 가산금을 뺀 값으로 맞춘다 (그래서 차액 배지가 -XX,XXX원 조정으로 보인다).
+        var addonFeeNow = getAddonFee();
+        state.modal.appliedAddonFee = addonFeeNow;
+        state.modal.extraSubsidy = Math.max(0, defaultExtra - addonFeeNow);
+        document.getElementById('input-extra-subsidy').value = String(state.modal.extraSubsidy);
         syncDefaultPolicy();
       }
 
@@ -12609,18 +12637,20 @@ function listSales_(params) {
         var addonFee = getAddonFee();
         var cardDisc = Number(state.modal.cardDiscount) || 0;
 
-        var autoFinalPrice = Math.max(0, retail - carrierSub - extraSub + addonFee - cardDisc);
+        // ★ 부가서비스 미가입 가산금은 extraSubsidy 안에 이미 차감돼 있다
+        //   (체크 변경 시 applyAddonFeeDelta 가 extraSubsidy 를 직접 줄인다) — 여기서 또 더하면 이중 계산.
+        var autoFinalPrice = Math.max(0, retail - carrierSub - extraSub - cardDisc);
         var fpEl = document.getElementById('input-final-price');
         var fpResetBtn = document.getElementById('btn-reset-final-price');
         var isManualFp = !!(fpEl && fpEl.dataset.manual === '1');
         var finalPrice = isManualFp ? Math.max(0, Number(fpEl.value) || 0) : autoFinalPrice;
         if (fpEl && !isManualFp) fpEl.value = String(autoFinalPrice);
         // ★ 양방향 연동 (2026-12-12): 할부원금을 직접 수정한 상태면 매장 추가지원금을 역산해 함께 맞춘다.
-        //   extraSub = 출고가 − 공통지원금 + 부가서비스 가산 − 제휴카드 할인 − 최종 할부원금
+        //   extraSub = 출고가 − 공통지원금 − 제휴카드 할인 − 최종 할부원금 (미가입 가산금은 extraSub 안에 이미 반영)
         if (isManualFp && fpEl && fpEl.dataset.typed === '1') {
           var fpRaw = String(fpEl.value).trim();
           if (fpRaw !== '' && !isNaN(Number(fpRaw))) {
-            var backExtra = Math.max(0, Math.round(retail - carrierSub + addonFee - cardDisc - finalPrice));
+            var backExtra = Math.max(0, Math.round(retail - carrierSub - cardDisc - finalPrice));
             if (backExtra !== extraSub) {
               extraSub = backExtra;
               state.modal.extraSubsidy = backExtra;
@@ -12653,7 +12683,7 @@ function listSales_(params) {
         var addonRow = document.getElementById('calc-addon-row');
         if (addonFee > 0) {
           addonRow.classList.remove('hidden');
-          document.getElementById('calc-addon-fee').textContent = '+' + formatWon(addonFee);
+          document.getElementById('calc-addon-fee').textContent = '-' + formatWon(addonFee);
         } else {
           addonRow.classList.add('hidden');
         }
@@ -13093,20 +13123,17 @@ function listSales_(params) {
 
         document.getElementById('chk-addon-1').addEventListener('change', function (e) {
           state.modal.addon1 = e.target.checked;
-          syncAddonRebates();
-          recalcModal();
+          applyAddonFeeDelta();
         });
 
         document.getElementById('chk-addon-2').addEventListener('change', function (e) {
           state.modal.addon2 = e.target.checked;
-          syncAddonRebates();
-          recalcModal();
+          applyAddonFeeDelta();
         });
 
         document.getElementById('chk-addon-3').addEventListener('change', function (e) {
           state.modal.addon3 = e.target.checked;
-          syncAddonRebates();
-          recalcModal();
+          applyAddonFeeDelta();
         });
 
         // 고객 안내 약속일 (자동 계산 + 직접 수정)
@@ -13202,8 +13229,11 @@ function listSales_(params) {
         });
 
         document.getElementById('btn-reset-extra').addEventListener('click', function () {
-          state.modal.extraSubsidy = state.modal.defaultExtraSubsidy;
-          document.getElementById('input-extra-subsidy').value = String(state.modal.defaultExtraSubsidy);
+          // 기본 복원도 지금 체크 상태 기준 — 미가입 가산금은 빼고 복원한다 (2026-12-12)
+          var feeNow = getAddonFee();
+          state.modal.appliedAddonFee = feeNow;
+          state.modal.extraSubsidy = Math.max(0, state.modal.defaultExtraSubsidy - feeNow);
+          document.getElementById('input-extra-subsidy').value = String(state.modal.extraSubsidy);
           clearManualFinalPrice();
           recalcModal();
           showToast('기본 추가지원금으로 복원했습니다.');
@@ -13227,9 +13257,9 @@ function listSales_(params) {
           var retail = m.storages[state.modal.storage] || 0;
           var carrierSub = state.modal.supportType === '공시지원금' ? Math.max(0, Number(state.modal.carrierSubsidy) || 0) : 0;
           var extraSub = Math.max(0, Number(state.modal.extraSubsidy) || 0);
-          var addonFee = getAddonFee();
           var cardDisc = Number(state.modal.cardDiscount) || 0;
-          var finalPrice = Math.max(0, retail - carrierSub - extraSub + addonFee - cardDisc);
+          // 부가서비스 미가입 가산금은 extraSub 안에 이미 반영돼 있다 — 여기서 또 더하면 이중 계산 (2026-12-12)
+          var finalPrice = Math.max(0, retail - carrierSub - extraSub - cardDisc);
 
           var addonCfg = getAddonConfig(state.modal.carrier);
           var addonsList = [];
