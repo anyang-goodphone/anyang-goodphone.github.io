@@ -2330,7 +2330,8 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
     }
     function dbPriceLabel(item, carrier, planId, kind, type) {
       const sheetWonLabel = sheetOverrideWon(item, carrier, type, planId, kind);
-      if (sheetWonLabel !== null) return sheetWonLabel <= 0 ? "0원" : ((sheetWonLabel % 10000 === 0) ? (sheetWonLabel / 10000) + "만" : formatWon(sheetWonLabel));
+      // ★ 시트에서 고친 금액도 다른 모델과 같은 "몇만" 표기로 고정 (만원 단위 올림, 0원은 0원)
+      if (sheetWonLabel !== null) return fmtPriceWon(sheetWonLabel);
       const won = dbPrice(item, carrier, planId, kind, type);
       if (won === null) return "상담 문의";
       const store = dbStore(item, carrier, planId, kind, type);
@@ -4070,7 +4071,9 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       if (sheetModalWon !== null) {
         // ★ 시트에서 지정한 금액 — 부가서비스 미가입 가산만 더하고 상한(출고가−공시지원금)에서 자른다
         const sheetCap = (msrp || 0) - (subWon || 0);
-        finalWon = Math.max(0, Math.min(sheetModalWon + extraManwon * 10000, sheetCap > 0 ? sheetCap : (msrp || 0)));
+        const sheetRaw = Math.max(0, Math.min(sheetModalWon + extraManwon * 10000, sheetCap > 0 ? sheetCap : (msrp || 0)));
+        // ★ 표시 방식 고정: 일반 모델(dbDisplayPrice)과 동일하게 만원 단위 올림 → "몇만원" (0원은 0원)
+        finalWon = sheetRaw <= 0 ? 0 : Math.ceil(sheetRaw / 10000) * 10000;
         priceText = wonToManText(finalWon);
       } else if (msrp && storeWon !== null && (isChoice || subWon !== null)) {
         const shown = dbDisplayPrice(msrp, subWon, storeWon, extraManwon * 10000);
