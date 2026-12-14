@@ -10514,8 +10514,7 @@ function listSales_(params) {
           if (mvnoCurrentSheet() === '유피 마루나') bits.push('총 ' + Math.round(margin / 100));
           if (usimDeduct) bits.push('유심 대납 -6,600 반영');
           if (pbWon) bits.push('P/B ' + Math.round(pbWon / 100) + ' 차감');
-          bits.push('(100원 단위)');
-          hintEl.textContent = bits.join(' · ');
+          hintEl.textContent = bits.join(' · ') + ' (100원 단위)';
         }
         var dispEl = document.getElementById('mvno-margin-display');
         if (dispEl) {
