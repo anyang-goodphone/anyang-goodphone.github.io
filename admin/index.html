@@ -10416,7 +10416,10 @@ function listSales_(params) {
           if (!dt.value || dt.dataset.manual !== '1') dt.value = getDefaultPbDate(mvnoCurrentSheet());
           // 가입자명을 예금주 기본값으로 제안한다(직접 고칠 수 있다)
           var nameEl = document.getElementById('mvno-name');
-          if (holder && !holder.value.trim() && nameEl && nameEl.value.trim()) holder.value = nameEl.value.trim();
+          if (holder && (!holder.value.trim() || holder.dataset.auto === '1') && nameEl && nameEl.value.trim()) {
+            holder.value = nameEl.value.trim();
+            holder.dataset.auto = '1';
+          }
           if (holder) holder.required = true;
           if (bank) bank.required = true;
           if (dt) dt.required = true;
@@ -10873,6 +10876,7 @@ function listSales_(params) {
         var pbBankVal = (rec && rec.form && rec.form.pbBank) ? rec.form.pbBank : parsedPb.bank;
         var pbDateVal = (rec && rec.form && rec.form.pbDate) ? rec.form.pbDate : parsedPb.date;
         document.getElementById('mvno-pb-holder').value = pbHolderVal || '';
+        document.getElementById('mvno-pb-holder').dataset.auto = '';
         document.getElementById('mvno-pb-bank').value = pbBankVal || '';
         var mPbDt = document.getElementById('mvno-pb-date');
         mPbDt.value = pbDateVal || '';
@@ -11105,8 +11109,15 @@ function listSales_(params) {
         var mNameEl = document.getElementById('mvno-name');
         if (mNameEl) mNameEl.addEventListener('input', function () {
           var holderEl = document.getElementById('mvno-pb-holder');
-          if (holderEl && !holderEl.value.trim()) holderEl.value = mNameEl.value.trim();
+          if (!holderEl) return;
+          // 예금주를 직접 고친 적이 없으면 가입자명을 그대로 따라가게 한다
+          if (!holderEl.value.trim() || holderEl.dataset.auto === '1') {
+            holderEl.value = mNameEl.value.trim();
+            holderEl.dataset.auto = '1';
+          }
         });
+        var mPbHolderEl = document.getElementById('mvno-pb-holder');
+        if (mPbHolderEl) mPbHolderEl.addEventListener('input', function () { mPbHolderEl.dataset.auto = ''; });
         // 엠모바일 부가서비스(캐치콜 플러스) 체크 → 생년월일·해지 안내 예정일 칸
         var mAddonChk = document.getElementById('mvno-addon-catchcall');
         if (mAddonChk) mAddonChk.addEventListener('change', function () {
