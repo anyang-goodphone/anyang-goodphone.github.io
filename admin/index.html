@@ -10725,6 +10725,10 @@ function listSales_(params) {
         var dtEl = document.getElementById('mvno-addon-cancel-date');
         var avail = isKtMmobileTarget();
         if (wrap) wrap.classList.toggle('hidden', !avail);
+        // 새 등록에서 엠모바일을 고르면 기본으로 체크 — 캐치콜 플러스가 엠모바일의 기본 부가서비스다
+        //  (사용자가 직접 손댄 적이 없을 때만. 수정 모드·명시적 해제는 그대로 둔다)
+        var editingMvno = (state.editingMvnoIndex >= 0) || !!state.editingPastRecord;
+        if (avail && chk && !editingMvno && chk.dataset.touched !== '1' && !chk.checked) chk.checked = true;
         var on = avail && !!chk && chk.checked;
         if (dtWrap) dtWrap.classList.toggle('hidden', !on);
         if (dtEl) {
@@ -10747,7 +10751,7 @@ function listSales_(params) {
         var on = isKtMmobileTarget()
           ? (rec ? (!!(rec.addonCancelDate || rec.customerBirth) || !!birthNow) : true)   // 새 등록: 엠모바일이면 기본 체크(캐치콜 플러스가 유일한 부가서비스)
           : false;
-        if (chk) chk.checked = !!on;
+        if (chk) { chk.checked = !!on; chk.dataset.touched = ''; }
         if (dtEl) {
           dtEl.value = (rec && rec.addonCancelDate) ? rec.addonCancelDate : '';
           dtEl.dataset.manual = (rec && rec.addonCancelDate) ? '1' : '';
@@ -11121,6 +11125,7 @@ function listSales_(params) {
         // 엠모바일 부가서비스(캐치콜 플러스) 체크 → 생년월일·해지 안내 예정일 칸
         var mAddonChk = document.getElementById('mvno-addon-catchcall');
         if (mAddonChk) mAddonChk.addEventListener('change', function () {
+          mAddonChk.dataset.touched = '1';
           var dtEl = document.getElementById('mvno-addon-cancel-date');
           if (mAddonChk.checked && dtEl) { dtEl.dataset.manual = ''; dtEl.value = mvnoCatchcallCancelDefault(); }
           toggleMvnoAddonWrap();
