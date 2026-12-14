@@ -388,8 +388,8 @@
             계산 기준 (다옴 시트 '전체 정산' 수식 동일) · <strong>총 매출</strong> = 시트 총 열 합계 + P/B /
             <strong>부가세</strong> = 총 매출 ÷ 11 (부가세 포함 정산금 역산) /
             <strong>실 매출</strong> = 총 매출 − 부가세 − P/B.
-            유선(인터넷·TV)은 3사 시트의 <strong>총 + P/B</strong>에 그대로 포함되고,
-            알뜰폰(모빙·유피 마루나)은 <strong>정책 합계가 곧 총 매출</strong>입니다(P/B 없음).
+            유선(인터넷·TV)은 3사 시트의 <strong>총 + P/B</strong>에 그대로 반영되고,
+            알뜰폰은 <strong>총 열(=정책 − 추가지원금 − P/B)</strong>이 그대로 반영됩니다(페이백은 유피 마루나 I열·특이사항에 기록).
             시트를 불러오면 시트 값 기준, 아니면 오프라인 판매기록 기준 추정입니다.
           </p>
         </section>
@@ -1239,6 +1239,61 @@
           <div class="flex items-center justify-between rounded-lg bg-slate-900 text-white px-3 py-2">
             <span class="text-[11px] text-slate-300">총 마진 (시트 G열 기록 · <span id="mvno-policy-hint" class="text-slate-400"></span>)</span>
             <span id="mvno-margin-display" class="text-sm font-extrabold text-emerald-400 tabular-nums">0원</span>
+          </div>
+        </div>
+
+        <!-- 알뜰폰 페이백(P/B) — 금액을 넣으면 고객 이름·계좌번호·입금날짜 칸이 열린다 -->
+        <div id="mvno-pb-wrap" class="bg-amber-50/60 border border-amber-200 rounded-xl p-3 space-y-2">
+          <div class="flex items-end justify-between gap-2">
+            <div class="flex-1">
+              <label for="mvno-pb" class="block text-[11px] font-bold text-amber-900 mb-1">페이백 (P/B)</label>
+              <input id="mvno-pb" type="number" step="100" min="0" value="0"
+                class="w-full px-2.5 py-2 rounded-lg border border-amber-300 bg-white text-xs font-bold tabular-nums text-right focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div class="shrink-0 text-right">
+              <div class="text-[10px] font-semibold text-amber-800">최종 마진 (페이백 차감)</div>
+              <div id="mvno-pb-margin" class="text-sm font-extrabold tabular-nums text-amber-900">0원</div>
+            </div>
+          </div>
+          <p id="mvno-pb-hint" class="text-[10px] text-amber-800 leading-relaxed">금액을 넣으면 예금주·계좌번호·입금 예정일 입력란이 열립니다. 최종 마진에서 페이백만큼 차감됩니다.</p>
+
+          <!-- Conditional Payback (P/B) Bank & Date Box -->
+          <div id="mvno-pb-details-box" class="hidden pt-1 space-y-2">
+            <div class="text-[11px] font-bold text-amber-900">페이백(P/B) 입금 계좌 및 날짜 입력</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div>
+                <label for="mvno-pb-holder" class="block text-[10px] font-semibold text-amber-800 mb-0.5">명의자(예금주) *</label>
+                <input id="mvno-pb-holder" type="text" placeholder="홍길동"
+                  class="w-full px-2 py-1.5 rounded-lg border border-amber-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div>
+                <label for="mvno-pb-bank" class="block text-[10px] font-semibold text-amber-800 mb-0.5">은행 · 계좌번호 *</label>
+                <input id="mvno-pb-bank" type="text" placeholder="국민 603102-94-101024"
+                  class="w-full px-2 py-1.5 rounded-lg border border-amber-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div>
+                <label for="mvno-pb-date" class="block text-[10px] font-semibold text-amber-800 mb-0.5">입금날짜 *</label>
+                <input id="mvno-pb-date" type="date"
+                  class="w-full px-2 py-1.5 rounded-lg border border-amber-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 엠모바일 부가서비스: 캐치콜 플러스 (월 880원 · 유지 M+3개월) — 이때만 생년월일·해지 안내가 열린다 -->
+        <div id="mvno-addon-wrap" class="hidden bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 space-y-2">
+          <label class="flex items-start gap-2 cursor-pointer">
+            <input id="mvno-addon-catchcall" type="checkbox" class="mt-0.5 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
+            <span class="text-xs leading-relaxed">
+              <span class="font-bold text-indigo-900">부가서비스: 캐치콜 플러스 가입·유지</span>
+              <span class="text-slate-600"> — 월 880원 · 유지 M+3개월 <span class="text-indigo-800">(엠모바일만 해당)</span>. 체크하면 생년월일과 해지 안내 예정일이 함께 관리됩니다.</span>
+            </span>
+          </label>
+          <div id="mvno-addon-date-wrap" class="hidden">
+            <label for="mvno-addon-cancel-date" class="block text-[10px] font-semibold text-indigo-800 mb-0.5">부가서비스 해지 안내 예정일</label>
+            <input id="mvno-addon-cancel-date" type="date"
+              class="w-full px-2.5 py-1.5 rounded-lg border border-indigo-300 bg-white text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <p id="mvno-addon-date-hint" class="mt-1 text-[10px] text-indigo-800 leading-relaxed"></p>
           </div>
         </div>
 
@@ -2181,13 +2236,14 @@ function listSales_(params) {
       // ===== 기본 내장 시트 URL =====
       // 기기에 저장된 URL이 없으면(새 휴대폰·직원용·PC 첫 로그인) 이 주소로 바로 연결한다.
       // [시트 연동·설정]에서 다른 URL을 저장하면 그 값이 우선한다.
-      // 2026-12-12 사용자가 Code.gs(유피 마루나 10열·오류 JSON 응답)를 새로 배포한 주소로 교체.
-      var DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbyhsFiA4crsm3AsO8sSyBJ6HJpbJJ94E6QX1yvF4IHv1XEsCiAb4FUjUgS9H1mi6Rwm/exec';
+      // 2026-12-14 사용자가 Code.gs(코드 버전 2026-12-14-1)를 새 URL로 재배포 — 알뜰폰 '추가지원금'·'P/B' 헤더 기준 기록본.
+      var DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzOEUxV8E30f4fE_8pBk60-sYt3S3qCBeNe-4Vala9fLkVRhJCv51BG_p4lDI5_Y6OW/exec';
       // 배포된 Code.gs의 CODE_VERSION과 같아야 최신. 연결 테스트가 이 값과 비교해 구버전 배포를 알려 준다.
       var EXPECTED_CODE_VERSION = '2026-12-14-1';
       // 예전 기본 주소(구 배포판)를 기기에 저장해 둔 경우, 새 배포판 주소로 자동 전환한다.
       // (010 연락처·유피 마루나 10열을 고친 Code.gs는 새 배포판에만 들어 있어서 구 주소를 계속 쓰면 안 된다)
       var LEGACY_SHEET_URLS = [
+        'https://script.google.com/macros/s/AKfycbyhsFiA4crsm3AsO8sSyBJ6HJpbJJ94E6QX1yvF4IHv1XEsCiAb4FUjUgS9H1mi6Rwm/exec',
         'https://script.google.com/macros/s/AKfycbxqUBqqUT-86hYgPWsEDNLjcrDVYyE5vqzubM8K2CZsTuewj6gao3y_WHUsacu4-FOI/exec',
         'https://script.google.com/macros/s/AKfycbzVWfUBgb1S84SNMiThyO4oyXYu6wLQ_KlnSz0SAJv0kYmpPcFzQwhjj57MdSjTL4Mo/exec'
       ];
@@ -10294,13 +10350,18 @@ function listSales_(params) {
       function extractPbFromMemo(memo) {
         var s = String(memo || '');
         var m = s.match(/\[P\/B\s+([^\/\]]+?)\s*\/\s*([^\(\]]+?)\s*\(([^\)]+)\)\s*\]\s*/);
-        if (!m) return { holder: '', bank: '', date: '', cleanMemo: s };
+        if (!m) return { holder: '', bank: '', date: '', amount: 0, cleanMemo: s };
         var dtText = m[1].trim();
         var dtYmd = '';
         var nowY = new Date().getFullYear();
+        // 알뜰폰 메모 날짜 형식('2026-12-15')도 읽는다. 예전 알뜰폰 메모에 금액이 있으면 함께 걷어낸다
+        var amWon = dtText.match(/([\d,]+)\s*원/);
+        var mIso = dtText.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);   // 알뜰폰 메모 형식: '2026-12-14'
         var mEnd = dtText.match(/(\d{1,2})\s*월\s*말/);
         var mDay = dtText.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일?/);
-        if (mEnd) {
+        if (mIso) {
+          dtYmd = mIso[1] + '-' + String(parseInt(mIso[2], 10)).padStart(2, '0') + '-' + String(parseInt(mIso[3], 10)).padStart(2, '0');
+        } else if (mEnd) {
           var mmEnd = parseInt(mEnd[1], 10);
           var lastD = new Date(nowY, mmEnd, 0).getDate();
           dtYmd = nowY + '-' + String(mmEnd).padStart(2, '0') + '-' + String(lastD).padStart(2, '0');
@@ -10311,6 +10372,7 @@ function listSales_(params) {
           holder: m[3].trim(),
           bank: m[2].trim(),
           date: dtYmd,
+          amount: amWon ? (Number(String(amWon[1]).replace(/,/g, '')) || 0) : 0,
           cleanMemo: s.replace(m[0], '').trim()
         };
       }
@@ -10320,6 +10382,65 @@ function listSales_(params) {
         var pb = Number(document.getElementById('wired-pb').value) || 0;
         document.getElementById('wired-margin').textContent = formatWon(p - pb);
         toggleWiredPbDetailsBox();
+      }
+
+      // ===== 알뜰폰 페이백(P/B) =====
+      //  · 유피 마루나 시트: G 정책 · H 추가지원금 · I P/B · J 총(=G−H−I) 수식.
+      //    → G에는 페이백을 빼지 않은 값(정책−유심대납)을 쓰고, I열에 페이백을 써서 시트 수식이 차감하게 둔다.
+      //  · 모빙 시트: P/B·총 열이 없어 정책(G)이 곧 순마진이므로, 제출 때 G에서 페이백을 직접 빼서 보낸다.
+      function mvnoPbWon() {
+        var el = document.getElementById('mvno-pb');
+        return Math.max(0, Math.round((Number(el && el.value) || 0) / 100) * 100);
+      }
+
+      // 화면 상태의 마진 (페이백 반영 전) — 단말 판매·일반 판매 각각의 계산식을 그대로 쓴다
+      function mvnoMarginBeforePb() {
+        if (mvnoDeviceModeOn()) {
+          var n = readMvnoDeviceNumbers();
+          return n.policy - n.extra - n.deductTotal;
+        }
+        var rebate = Math.max(0, Math.round((Number(document.getElementById('mvno-policy').value) || 0) / 100) * 100);
+        var usimDeduct = (mvnoCurrentSheet() === '유피 마루나' && mvnoUsimType() === 'store') ? 6600 : 0;
+        return rebate - usimDeduct;
+      }
+
+      function toggleMvnoPbDetailsBox() {
+        var box = document.getElementById('mvno-pb-details-box');
+        var holder = document.getElementById('mvno-pb-holder');
+        var bank = document.getElementById('mvno-pb-bank');
+        var dt = document.getElementById('mvno-pb-date');
+        if (!box) return;
+        var pbWon = mvnoPbWon();
+        if (pbWon > 0) {
+          box.classList.remove('hidden');
+          if (!dt.value || dt.dataset.manual !== '1') dt.value = getDefaultPbDate(mvnoCurrentSheet());
+          // 가입자명을 예금주 기본값으로 제안한다(직접 고칠 수 있다)
+          var nameEl = document.getElementById('mvno-name');
+          if (holder && !holder.value.trim() && nameEl && nameEl.value.trim()) holder.value = nameEl.value.trim();
+          if (holder) holder.required = true;
+          if (bank) bank.required = true;
+          if (dt) dt.required = true;
+        } else {
+          box.classList.add('hidden');
+          if (holder) holder.required = false;
+          if (bank) bank.required = false;
+          if (dt) dt.required = false;
+        }
+        var hint = document.getElementById('mvno-pb-hint');
+        if (hint) {
+          hint.textContent = (mvnoCurrentSheet() === '유피 마루나')
+            ? '금액을 넣으면 예금주·계좌번호·입금 예정일 입력란이 열립니다. 시트 P/B 열에 금액, 특이사항에 계좌·날짜가 함께 기록되고 총(=정책−추가지원금−P/B)에서 차감됩니다.'
+            : '모빙 시트에는 P/B 열이 없어 페이백이 특이사항에 기록되고 정책(마진)에서 차감됩니다.';
+        }
+      }
+
+      function updateMvnoPbMargin() {
+        toggleMvnoPbDetailsBox();
+        var el = document.getElementById('mvno-pb-margin');
+        if (!el) return;
+        var margin = mvnoMarginBeforePb() - mvnoPbWon();
+        el.textContent = formatWon(margin);
+        el.className = 'text-sm font-extrabold tabular-nums ' + (margin < 0 ? 'text-rose-600' : 'text-amber-900');
       }
 
       function mvnoCurrentSheet() {
@@ -10380,14 +10501,22 @@ function listSales_(params) {
       function updateMvnoPolicyHint() {
         var rebate = Math.max(0, Math.round((Number(document.getElementById('mvno-policy').value) || 0) / 100) * 100);
         var usimDeduct = (mvnoCurrentSheet() === '유피 마루나' && mvnoUsimType() === 'store') ? 6600 : 0;
-        var margin = rebate - usimDeduct;
+        var pbWon = mvnoPbWon();
+        var marginBeforePb = rebate - usimDeduct;
+        var margin = marginBeforePb - pbWon;
         var hintEl = document.getElementById('mvno-policy-hint');
-        if (hintEl) hintEl.textContent = 'G열 ' + Math.round(margin / 100) + ' (100원 단위)';
+        if (hintEl) {
+          hintEl.textContent = (mvnoCurrentSheet() === '유피 마루나')
+            ? ('G열 ' + Math.round(marginBeforePb / 100) + ' · 총(G−P/B) ' + Math.round(margin / 100) + ' (100원 단위)')
+            : ('G열 ' + Math.round(margin / 100) + ' (100원 단위)');
+        }
         var dispEl = document.getElementById('mvno-margin-display');
         if (dispEl) {
-          dispEl.textContent = formatWon(margin) + (usimDeduct ? ' (유심 대납 -6,600원 적용)' : '');
+          dispEl.textContent = formatWon(margin) + (usimDeduct ? ' (유심 대납 -6,600원 적용)' : '')
+            + (pbWon ? ' (P/B ' + formatWon(pbWon) + ' 차감)' : '');
           dispEl.className = 'text-sm font-extrabold tabular-nums ' + (margin < 0 ? 'text-rose-400' : 'text-emerald-400');
         }
+        updateMvnoPbMargin();
       }
 
       function renderMvnoPlanOptions(subCarrier, currentPlan) {
@@ -10559,12 +10688,68 @@ function listSales_(params) {
         return sheetSel === '유피 마루나' && (sub.indexOf('kt엠모바일') >= 0 || sub.indexOf('엠모바일') >= 0);
       }
 
+      // 생년월일은 엠모바일 캐치콜 플러스(유일한 알뜰폰 부가서비스) 해지용 — 체크했거나 값이 있을 때만 보인다
       function toggleMvnoBirthField() {
         var wrap = document.getElementById('mvno-birth-wrap');
         if (!wrap) return;
+        var chk = document.getElementById('mvno-addon-catchcall');
         var birthVal = ((document.getElementById('mvno-birth') && document.getElementById('mvno-birth').value) || '').trim();
-        if (isKtMmobileTarget() || birthVal) wrap.classList.remove('hidden');
+        var open = !!birthVal || !!(chk && chk.checked);
+        if (isKtMmobileTarget() && open) wrap.classList.remove('hidden');
         else wrap.classList.add('hidden');
+      }
+
+      // 알뜰폰 개통일(가입일 입력칸) — 캐치콜 플러스 해지 가능일 계산 기준
+      function mvnoBaseOpenDate() {
+        var now = new Date();
+        var dayEl = document.getElementById('mvno-day');
+        var dayNum = parseInt(String((dayEl && dayEl.value) || '').replace(/[^0-9]/g, ''), 10);
+        if (dayNum >= 1 && dayNum <= 31) return new Date(now.getFullYear(), now.getMonth(), dayNum);
+        return now;
+      }
+
+      // 캐치콜 플러스 유지기간 M+3개월 → 해지 안내 기본일
+      function mvnoCatchcallCancelDefault() {
+        var base = mvnoBaseOpenDate();
+        return ymdLocal(new Date(base.getFullYear(), base.getMonth() + 3, base.getDate()));
+      }
+
+      // 캐치콜 플러스 체크 상태에 맞춰 부가서비스 칸·생년월일 칸을 열고 닫는다 (엠모바일만)
+      function toggleMvnoAddonWrap() {
+        var wrap = document.getElementById('mvno-addon-wrap');
+        var chk = document.getElementById('mvno-addon-catchcall');
+        var dtWrap = document.getElementById('mvno-addon-date-wrap');
+        var dtEl = document.getElementById('mvno-addon-cancel-date');
+        var avail = isKtMmobileTarget();
+        if (wrap) wrap.classList.toggle('hidden', !avail);
+        var on = avail && !!chk && chk.checked;
+        if (dtWrap) dtWrap.classList.toggle('hidden', !on);
+        if (dtEl) {
+          dtEl.required = false;
+          if (on && !dtEl.value) dtEl.value = mvnoCatchcallCancelDefault();
+        }
+        var hint = document.getElementById('mvno-addon-date-hint');
+        if (hint) {
+          hint.textContent = !on ? ''
+            : ('유지 M+3개월 — 이 날짜부터 ' + (dtEl && dtEl.value ? dtEl.value : '') + ' 해지 안내를 고객과의 약속에 띄웁니다.');
+        }
+        toggleMvnoBirthField();
+      }
+
+      // 수정·시트 불러오기 때 캐치콜 플러스 체크·해지 예정일 되살리기
+      function restoreMvnoAddonFields(rec) {
+        var chk = document.getElementById('mvno-addon-catchcall');
+        var dtEl = document.getElementById('mvno-addon-cancel-date');
+        var birthNow = ((document.getElementById('mvno-birth') || {}).value || '').trim();
+        var on = isKtMmobileTarget()
+          ? (rec ? (!!(rec.addonCancelDate || rec.customerBirth) || !!birthNow) : true)   // 새 등록: 엠모바일이면 기본 체크(캐치콜 플러스가 유일한 부가서비스)
+          : false;
+        if (chk) chk.checked = !!on;
+        if (dtEl) {
+          dtEl.value = (rec && rec.addonCancelDate) ? rec.addonCancelDate : '';
+          dtEl.dataset.manual = (rec && rec.addonCancelDate) ? '1' : '';
+        }
+        toggleMvnoAddonWrap();
       }
 
       function extractBirthFromMemo(memo) {
@@ -10617,8 +10802,14 @@ function listSales_(params) {
         var um = memo.match(/유심비[^\d\-]*(-?[\d,]+)/);
         if (um) out.deds.usim = Math.abs(Number(String(um[1]).replace(/,/g, ''))) || 6600;
         var mi = memo.indexOf('순마진');
-        var cut = mi >= 0 ? memo.indexOf(' / ', mi) : -1;
-        out.userMemo = cut >= 0 ? memo.slice(cut + 3).trim() : '';
+        if (memo.indexOf('[단말]') >= 0 && mi >= 0) {
+          // 예전 형식 메모('... 순마진 219,000원 / 사용자 메모') — 순마진 뒤쪽만 사용자 메모다
+          var cut = mi >= 0 ? memo.indexOf(' / ', mi) : -1;
+          out.userMemo = cut >= 0 ? memo.slice(cut + 3).trim() : '';
+        } else {
+          // 2026-12-14부터 비고란에는 [P/B 계좌] · 생년월일 · 직접 메모만 적는다 — 둘을 걷어낸 나머지가 사용자 메모
+          out.userMemo = extractBirthFromMemo(extractPbFromMemo(memo).cleanMemo).cleanMemo.trim();
+        }
         var bm = memo.match(/생년월일\s*:?\s*([0-9.\-]+)/);
         if (bm) out.birth = bm[1];
         return out;
@@ -10632,6 +10823,24 @@ function listSales_(params) {
         if (typeof p.installment === 'number') return p.installment;
         if (typeof p.retail === 'number' && typeof p.pub === 'number' && typeof p.extra === 'number') return p.retail - p.pub - p.extra;
         return null;
+      }
+
+      // 시트에서 불러온 알뜰폰 단말 판매 건 — 비고에 출고가·공시를 적지 않게 되면서
+      //  기종·요금제(F열)와 추가지원금(H열)으로 할부원금을 다시 계산해 둔다.
+      function applyMvnoSheetDeviceInfo(rec) {
+        if (!rec || !isMvnoDeviceRecord(rec)) return;
+        var parts = String(rec.plan || '').split(' · ');
+        var dev = mvnoDeviceByName(parts[0]) || (parts.length > 1 ? mvnoDeviceByName(parts[1]) : null);
+        if (!dev) return;
+        var plan = mvnoDevicePlanOf(dev, parts.slice(1).join(' · '));
+        rec.deviceId = rec.deviceId || dev.id;
+        rec.deviceName = rec.deviceName || dev.name;
+        rec.deviceModel = rec.deviceModel || dev.model;
+        if (typeof rec.retailPrice !== 'number') rec.retailPrice = dev.retail;
+        if (typeof rec.pubSubsidy !== 'number') rec.pubSubsidy = plan ? plan.pub : 0;
+        if (typeof rec.installment !== 'number') {
+          rec.installment = rec.retailPrice - (Number(rec.pubSubsidy) || 0) - (Number(rec.extraSubsidy) || 0);
+        }
       }
 
       function openMvnoModal(idx, pastRec) {
@@ -10655,16 +10864,42 @@ function listSales_(params) {
         document.getElementById('mvno-name').value = rec ? (rec.customerName || '') : '';
         document.getElementById('mvno-phone').value = rec ? (rec.customerPhone || '') : '';
 
+        // ===== 페이백(P/B) 되살리기 =====
+        //  금액은 저장값(rec.pb) → 메모에 금액이 있던 예전 형식 순서로, 계좌·날짜는 form 저장값 → 메모 순서로 찾는다.
+        var parsedPb = extractPbFromMemo(rec ? (rec.memo || '') : '');
+        var pbRestoreWon = (rec && Number(rec.pb)) || parsedPb.amount || 0;
+        document.getElementById('mvno-pb').value = String(pbRestoreWon);
+        var pbHolderVal = (rec && rec.form && rec.form.pbHolder) ? rec.form.pbHolder : parsedPb.holder;
+        var pbBankVal = (rec && rec.form && rec.form.pbBank) ? rec.form.pbBank : parsedPb.bank;
+        var pbDateVal = (rec && rec.form && rec.form.pbDate) ? rec.form.pbDate : parsedPb.date;
+        document.getElementById('mvno-pb-holder').value = pbHolderVal || '';
+        document.getElementById('mvno-pb-bank').value = pbBankVal || '';
+        var mPbDt = document.getElementById('mvno-pb-date');
+        mPbDt.value = pbDateVal || '';
+        mPbDt.dataset.manual = pbDateVal ? '1' : '';
+
         if (onDevice) {
           // ===== 단말기 판매: 기종·요금제 목록을 그 기종 것으로 바꾸고 저장값을 되살린다 =====
           var dv = parseMvnoDeviceRecord(rec);
           renderMvnoDevModels(dv.deviceId);
           renderMvnoDevPlanOptions(dv.planName);
           updateMvnoDevSpec();
-          if (dv.retail !== null) document.getElementById('mvno-dev-retail').value = String(dv.retail);
-          if (dv.pub !== null) document.getElementById('mvno-dev-pub').value = String(dv.pub);
-          document.getElementById('mvno-dev-extra').value = String(dv.extra !== null ? dv.extra : 0);
-          var dPolicy = (typeof rec.mvnoRebate === 'number') ? rec.mvnoRebate : (dv.policy !== null ? dv.policy : mvnoNum(document.getElementById('mvno-policy').value));
+          // 새 비고 형식(2026-12-14~)은 출고가·공시를 적지 않으므로 기종·요금제 표에서 채우고,
+          //  추가지원금은 시트 H열에서 불러온 rec.extraSubsidy를 쓴다(예전 형식 메모는 그대로 우선).
+          var dvDevSel = mvnoDevSelected();
+          var dvPlanSel = mvnoDevSelectedPlan();
+          var dvRetail = (dv.retail !== null) ? dv.retail : (dvDevSel ? dvDevSel.retail : 0);
+          var dvPub = (dv.pub !== null) ? dv.pub : (dvPlanSel ? dvPlanSel.pub : 0);
+          var dvExtraVal = (dv.extra !== null) ? dv.extra : ((rec && typeof rec.extraSubsidy === 'number') ? rec.extraSubsidy : 0);
+          document.getElementById('mvno-dev-retail').value = String(dvRetail);
+          document.getElementById('mvno-dev-pub').value = String(dvPub);
+          document.getElementById('mvno-dev-extra').value = String(dvExtraVal);
+          var dedsSum = ((dv.deds && dv.deds.smart) ? 30000 : 0)
+            + ((dv.deds && dv.deds.catchroll) ? 20000 : 0)
+            + ((dv.deds && dv.deds.xkeeper) ? 20000 : 0)
+            + ((dv.deds && dv.deds.usim) ? (dv.deds.usim === 8800 ? 8800 : 6600) : 0);
+          var dPolicy = (rec && typeof rec.mvnoRebate === 'number') ? rec.mvnoRebate
+            : (dv.policy !== null ? dv.policy : ((Number(rec.policy) || 0) + dedsSum));
           document.getElementById('mvno-policy').value = String(dPolicy);
           var srcDev = document.getElementById('mvno-rebate-source');
           if (srcDev) srcDev.textContent = rec ? '저장된 정책금액 불러옴 (수정 가능)' : '단말 정책서 자동 입력 (수정 가능)';
@@ -10678,13 +10913,14 @@ function listSales_(params) {
           if (usimType && dv.deds && dv.deds.usim) usimType.value = String(dv.deds.usim === 8800 ? 8800 : 6600);
           document.getElementById('mvno-memo').value = dv.userMemo || '';
           document.getElementById('mvno-birth').value = (rec && rec.customerBirth) ? rec.customerBirth : (dv.birth || '');
+          restoreMvnoAddonFields(rec);
           toggleMvnoBirthField();
           toggleMvnoUsimWrap();
           updateMvnoDeviceMargin();
         } else {
           renderMvnoPlanOptions(mvnoCurrentSubCarrier(), rec ? (rec.plan || '') : '');
 
-          var parsedUsim = extractUsimFromMemo(rec ? (rec.memo || '') : '');
+          var parsedUsim = extractUsimFromMemo(rec ? parsedPb.cleanMemo : '');
           var isStoreUsim = rec ? ((rec.mvnoUsimType === 'store') || parsedUsim.isStore) : false;
           var usimRadio = document.querySelector('input[name="mvno-usim-type"][value="' + (isStoreUsim ? 'store' : 'customer') + '"]');
           if (usimRadio) usimRadio.checked = true;
@@ -10704,6 +10940,7 @@ function listSales_(params) {
           var parsedMemo = extractBirthFromMemo(parsedUsim.cleanMemo);
           document.getElementById('mvno-birth').value = (rec && rec.customerBirth) ? rec.customerBirth : parsedMemo.birth;
           document.getElementById('mvno-memo').value = parsedMemo.cleanMemo;
+          restoreMvnoAddonFields(rec);
           toggleMvnoBirthField();
           updateMvnoPolicyHint();
         }
@@ -10717,6 +10954,8 @@ function listSales_(params) {
         }
         document.getElementById('btn-submit-mvno-label').textContent = rec ? '알뜰폰 수정 내용 저장' : '알뜰폰 판매 시트로 전송 & 저장';
         document.getElementById('mvno-modal').classList.remove('hidden');
+        toggleMvnoPbDetailsBox();
+        updateMvnoPbMargin();
         if (window.lucide) window.lucide.createIcons();
       }
 
@@ -10858,6 +11097,36 @@ function listSales_(params) {
         if (wPbDate) wPbDate.addEventListener('change', function () { wPbDate.dataset.manual = '1'; });
         var mp = document.getElementById('mvno-policy');
         if (mp) mp.addEventListener('input', updateMvnoPolicyHint);
+        // 알뜰폰 페이백(P/B) — 금액을 넣으면 예금주·계좌·입금일 칸이 열리고 최종 마진이 바로 바뀐다
+        var mPbInput = document.getElementById('mvno-pb');
+        if (mPbInput) mPbInput.addEventListener('input', updateMvnoPbMargin);
+        var mPbDateEl = document.getElementById('mvno-pb-date');
+        if (mPbDateEl) mPbDateEl.addEventListener('change', function () { mPbDateEl.dataset.manual = '1'; });
+        var mNameEl = document.getElementById('mvno-name');
+        if (mNameEl) mNameEl.addEventListener('input', function () {
+          var holderEl = document.getElementById('mvno-pb-holder');
+          if (holderEl && !holderEl.value.trim()) holderEl.value = mNameEl.value.trim();
+        });
+        // 엠모바일 부가서비스(캐치콜 플러스) 체크 → 생년월일·해지 안내 예정일 칸
+        var mAddonChk = document.getElementById('mvno-addon-catchcall');
+        if (mAddonChk) mAddonChk.addEventListener('change', function () {
+          var dtEl = document.getElementById('mvno-addon-cancel-date');
+          if (mAddonChk.checked && dtEl) { dtEl.dataset.manual = ''; dtEl.value = mvnoCatchcallCancelDefault(); }
+          toggleMvnoAddonWrap();
+        });
+        var mAddonDate = document.getElementById('mvno-addon-cancel-date');
+        if (mAddonDate) mAddonDate.addEventListener('change', function () {
+          mAddonDate.dataset.manual = '1';
+          toggleMvnoAddonWrap();
+        });
+        var mDayEl = document.getElementById('mvno-day');
+        if (mDayEl) mDayEl.addEventListener('change', function () {
+          var dtEl = document.getElementById('mvno-addon-cancel-date');
+          if (dtEl && dtEl.dataset.manual !== '1') dtEl.value = mvnoCatchcallCancelDefault();
+          toggleMvnoAddonWrap();
+        });
+        var mBirthEl = document.getElementById('mvno-birth');
+        if (mBirthEl) mBirthEl.addEventListener('input', toggleMvnoBirthField);
         document.querySelectorAll('input[name="mvno-usim-type"]').forEach(function (r) {
           r.addEventListener('change', updateMvnoPolicyHint);
         });
@@ -10876,6 +11145,7 @@ function listSales_(params) {
           var editingMvno = (state.editingMvnoIndex >= 0) || !!state.editingPastRecord;
           applyMvnoDefaultRebate(!editingMvno && sheetVal !== '유피 마루나');
           updateMvnoPolicyHint();
+          updateMvnoPbMargin();          // 시트별 P/B 안내 문구·최종 마진 다시 계산
         });
         // 단말기 판매 체크 — 엠모바일일 때만 나타나고, 체크하면 기종·단말 요금제·정책·차감 칸이 열린다
         var mDevChk = document.getElementById('mvno-device-mode');
@@ -11008,6 +11278,12 @@ function listSales_(params) {
           var prev = editingIdx >= 0 ? state.sales[editingIdx] : null;
           var birthVal = (document.getElementById('mvno-birth') ? document.getElementById('mvno-birth').value : '').trim();
           var rawMemo = document.getElementById('mvno-memo').value.trim();
+          // 부가서비스는 엠모바일 '캐치콜 플러스'(월 880원 · M+3개월) 하나뿐 — 체크했을 때만 생년월일·해지 안내가 따라간다
+          var catchcallOn = isKtMmobileTarget() && !!(document.getElementById('mvno-addon-catchcall') || {}).checked;
+          var addonCancelDateVal = catchcallOn ? (((document.getElementById('mvno-addon-cancel-date') || {}).value) || '') : '';
+          if (catchcallOn && !addonCancelDateVal) { showToast('부가서비스 해지 안내 예정일을 확인해 주세요.', 'warn'); return; }
+          if (!catchcallOn) birthVal = '';
+          var prevAddonNotified = (prev && addonCancelDateVal && prev.addonCancelDate === addonCancelDateVal) ? !!prev.addonNotified : false;
 
           // ===== 단말기 판매 (엠모바일): 정책 자동 + 추가지원금 + 차감 → 최종 순마진 =====
           if (mvnoDeviceModeOn()) {
@@ -11023,23 +11299,24 @@ function listSales_(params) {
               return;
             }
             var sheetPolicy = dn.policy - dn.deductTotal;   // 시트 정책 = 수수료(리베이트) − 정책서 차감
-            var finalMarginDev = sheetPolicy - dn.extra;    // 최종 순마진 = 정책 − 추가지원금
-            var fmt = function (v) { return Number(v || 0).toLocaleString('ko-KR'); };
-            var devMemoParts = [
-              '[단말] 출고가 ' + fmt(dn.retail),
-              '공시 ' + fmt(dn.pub),
-              '추가지원금 ' + fmt(dn.extra),
-              '할부원금 ' + fmt(dn.installment),
-              '정책 ' + fmt(dn.policy)
-            ];
-            if (dn.deds.length) {
-              devMemoParts.push('차감 ' + dn.deds.map(function (d) { return d.label + ' -' + fmt(d.amount); }).join(', ')
-                + ' (실정책 ' + fmt(sheetPolicy) + ')');
+            var finalMarginDev = sheetPolicy - dn.extra;    // 최종 순마진 = 정책 − 추가지원금 (페이백 반영 전)
+            var devPbWon = mvnoPbWon();
+            var devPbHolder = devPbWon ? document.getElementById('mvno-pb-holder').value.trim() : '';
+            var devPbBank = devPbWon ? document.getElementById('mvno-pb-bank').value.trim() : '';
+            var devPbDate = devPbWon ? document.getElementById('mvno-pb-date').value : '';
+            if (devPbWon && (!devPbHolder || !devPbBank || !devPbDate)) {
+              showToast('페이백 계좌 정보(예금주 · 은행/계좌번호 · 입금날짜)를 입력해 주세요.', 'warn');
+              return;
             }
-            if (birthVal && isKtMmobileTarget()) devMemoParts.push('생년월일: ' + birthVal);
-            devMemoParts.push('순마진 ' + fmt(finalMarginDev) + '원');
-            var devMemo = devMemoParts.join(' · ');
-            if (rawMemo) devMemo += ' / ' + rawMemo;
+            var devPbText = devPbWon
+              ? ('[P/B ' + (devPbDate || '입금일미정') + ' / ' + devPbBank + ' (' + devPbHolder + ')] ')
+              : '';
+            // 2026-12-14 사용자 지정: 알뜰폰 비고란에는 페이백 계좌 · 생년월일 · 직접 메모만 남긴다.
+            //  (출고가·공시·할부원금·정책·순마진·차감 상세는 시트 정책/추가지원금/P/B 열에 이미 있다)
+            var devMemoParts = [];
+            if (birthVal) devMemoParts.push('생년월일: ' + birthVal);
+            if (rawMemo) devMemoParts.push(rawMemo);
+            var devMemo = (devPbText + devMemoParts.join(' / ')).trim();
 
             var devRecord = {
               productType: 'mvno',
@@ -11066,15 +11343,25 @@ function listSales_(params) {
               deductTotal: dn.deductTotal,
               deducts: dn.deds.map(function (d) { return d.key; }),
               policy: sheetPolicy,
-              pb: 0,
-              total: finalMarginDev,
-              margin: finalMarginDev,
-              customerBirth: isKtMmobileTarget() ? birthVal : '',
+              pb: devPbWon,
+              total: finalMarginDev - devPbWon,
+              margin: finalMarginDev - devPbWon,
+              customerBirth: birthVal,
+              addonCancelDate: addonCancelDateVal,
+              addonService: catchcallOn ? '캐치콜 플러스' : '',
+              addonNotified: prevAddonNotified,
+              addonNotifiedAt: prevAddonNotified ? (prev.addonNotifiedAt || '') : '',
               memo: devMemo,
               customerName: document.getElementById('mvno-name').value.trim(),
               customerPhone: document.getElementById('mvno-phone').value.trim(),
               synced: false,
-              updatedBy: isOwner() ? 'owner' : 'staff'
+              updatedBy: isOwner() ? 'owner' : 'staff',
+              form: {
+                pbHolder: devPbHolder,
+                pbBank: devPbBank,
+                pbDate: devPbDate,
+                memoText: rawMemo
+              }
             };
             await submitNonPhoneSale(devRecord, editingIdx, prev, 'mvno-modal');
             return;
@@ -11086,12 +11373,24 @@ function listSales_(params) {
           var usimType = mvnoUsimType();
           var usimDeduct = (sheetSel === '유피 마루나' && usimType === 'store') ? 6600 : 0;
           var rebateWon = Math.max(0, Math.round((Number(document.getElementById('mvno-policy').value) || 0) / 100) * 100);
-          var finalMargin = rebateWon - usimDeduct;
+          var finalMargin = rebateWon - usimDeduct;   // 페이백 반영 전 순마진
+          // ===== 페이백(P/B) =====
+          var pbWon = mvnoPbWon();
+          var pbHolder = pbWon ? document.getElementById('mvno-pb-holder').value.trim() : '';
+          var pbBank = pbWon ? document.getElementById('mvno-pb-bank').value.trim() : '';
+          var pbDate = pbWon ? document.getElementById('mvno-pb-date').value : '';
+          if (pbWon && (!pbHolder || !pbBank || !pbDate)) {
+            showToast('페이백 계좌 정보(예금주 · 은행/계좌번호 · 입금날짜)를 입력해 주세요.', 'warn');
+            return;
+          }
+          var pbText = pbWon
+            ? ('[P/B ' + (pbDate || '입금일미정') + ' / ' + pbBank + ' (' + pbHolder + ')] ')
+            : '';
+          // 2026-12-14 사용자 지정: 비고란에는 페이백 계좌 · 생년월일 · 직접 메모만 남긴다(유심 대납 문구도 쓰지 않음)
           var memoParts = [];
-          if (usimDeduct > 0) memoParts.push('유심 대납(-6,600원)');
-          if (birthVal && isKtMmobileTarget()) memoParts.push('생년월일: ' + birthVal);
+          if (birthVal) memoParts.push('생년월일: ' + birthVal);
           if (rawMemo) memoParts.push(rawMemo);
-          var finalMemo = memoParts.join(' / ');
+          var finalMemo = (pbText + memoParts.join(' / ')).trim();
           var record = {
             productType: 'mvno',
             targetFileName: '다옴 모바일 ' + yy + '년 ' + mm + '월' + (state.testMode ? ' 자동입력' : ''),
@@ -11105,14 +11404,26 @@ function listSales_(params) {
             plan: planVal,
             mvnoRebate: rebateWon,
             mvnoUsimType: usimType,
-            policy: finalMargin,
-            pb: 0,
-            customerBirth: isKtMmobileTarget() ? birthVal : '',
+            // 유피 마루나: G열=정책(페이백 전) + I열=P/B → 시트 총(=G−H−I)이 차감한다.
+            // 모빙: P/B 열이 없어 G열(정책=순마진)에서 직접 뺀다.
+            policy: (sheetSel === '유피 마루나') ? finalMargin : (finalMargin - pbWon),
+            pb: pbWon,
+            customerBirth: birthVal,
+            addonCancelDate: addonCancelDateVal,
+            addonService: catchcallOn ? '캐치콜 플러스' : '',
+            addonNotified: prevAddonNotified,
+            addonNotifiedAt: prevAddonNotified ? (prev.addonNotifiedAt || '') : '',
             memo: finalMemo,
             customerName: document.getElementById('mvno-name').value.trim(),
             customerPhone: document.getElementById('mvno-phone').value.trim(),
             synced: false,
-            updatedBy: isOwner() ? 'owner' : 'staff'
+            updatedBy: isOwner() ? 'owner' : 'staff',
+            form: {
+              pbHolder: pbHolder,
+              pbBank: pbBank,
+              pbDate: pbDate,
+              memoText: rawMemo
+            }
           };
           await submitNonPhoneSale(record, editingIdx, prev, 'mvno-modal');
         });
@@ -11306,9 +11617,11 @@ function listSales_(params) {
         var sumEl = document.getElementById('mvno-dev-deduct-sum');
         if (sumEl) sumEl.textContent = '-' + mvnoThousands(n.deductTotal) + '원';
         var mEl = document.getElementById('mvno-dev-margin');
+        var pbWon = mvnoPbWon();
+        var finalMargin = n.margin - pbWon;
         if (mEl) {
-          mEl.textContent = formatWon(n.margin);
-          mEl.className = 'text-sm font-extrabold tabular-nums ' + (n.margin < 0 ? 'text-rose-400' : 'text-emerald-400');
+          mEl.textContent = formatWon(finalMargin);
+          mEl.className = 'text-sm font-extrabold tabular-nums ' + (finalMargin < 0 ? 'text-rose-400' : 'text-emerald-400');
         }
         var detEl = document.getElementById('mvno-dev-margin-detail');
         if (detEl) {
@@ -11316,7 +11629,9 @@ function listSales_(params) {
           var policyText = n.deductTotal
             ? ('정책 ' + mvnoThousands(sheetPolicy) + ' (수수료 ' + mvnoThousands(n.policy) + ' − 차감 ' + mvnoThousands(n.deductTotal) + ')')
             : ('정책 ' + mvnoThousands(sheetPolicy));
-          detEl.textContent = policyText + ' − 추가지원금 ' + mvnoThousands(n.extra) + ' = ' + formatWon(n.margin)
+          detEl.textContent = policyText + ' − 추가지원금 ' + mvnoThousands(n.extra)
+            + (pbWon ? ' − P/B ' + mvnoThousands(pbWon) : '')
+            + ' = ' + formatWon(finalMargin)
             + ' · 할부원금 ' + formatWon(n.installment)
             + ' (출고가 ' + mvnoThousands(n.retail) + ' − 공시 ' + mvnoThousands(n.pub) + ' − 추가지원금 ' + mvnoThousands(n.extra) + ')';
         }
@@ -11346,6 +11661,7 @@ function listSales_(params) {
         var usimType = document.getElementById('mvno-ded-usim-type');
         var usimChk = document.getElementById('mvno-ded-usim');
         if (usimType) usimType.disabled = !(usimChk && usimChk.checked);
+        updateMvnoPbMargin();
       }
 
       // 기종·요금제·가입유형에 맞춰 정책서 금액 자동 입력 (force=true면 저장된 정책도 새로 채운다)
@@ -11388,6 +11704,7 @@ function listSales_(params) {
         var plabel = document.getElementById('mvno-policy-label');
         if (plabel) plabel.textContent = on ? '정책금액 (수수료·리베이트)' : '총 리베이트';
         renderMvnoJoinOptions(opts.joinType);
+        toggleMvnoAddonWrap();          // 엠모바일일 때만 캐치콜 플러스·생년월일 칸이 보인다
         return on;
       }
 
@@ -12917,7 +13234,9 @@ function listSales_(params) {
           if (!rec.plan) rec.plan = r.plan || r.model || '';
         } else if (type === 'mvno') {
           rec.policy = Number(r.policy) || 0;
-          rec.pb = 0;
+          rec.pb = Number(r.pb) || 0;   // 유피 마루나 시트 I열(P/B) — 모빙은 열이 없어 0
+          rec.extraSubsidy = Number(r.extraSubsidy) || 0;
+          applyMvnoSheetDeviceInfo(rec);
           if (r.subCarrier) rec.subCarrier = r.subCarrier;
           if (r.joinType) { rec.mvnoJoinType = r.joinType; }
           if (!rec.plan) rec.plan = r.plan || '';
@@ -12999,6 +13318,8 @@ function listSales_(params) {
           rec.plan = r.plan || '';
           rec.modelName = '';
           rec.storage = '';
+          rec.extraSubsidy = Number(r.extraSubsidy) || 0;   // 유피 마루나 H열(단말 추가지원금)
+          applyMvnoSheetDeviceInfo(rec);
         } else {
           var mm = resolveSheetModelDisplay(r.model, rec.carrier || SHEET_TO_CARRIER[r.sheet] || '');
           rec.joinCode = r.joinType || '';
@@ -14518,7 +14839,8 @@ function listSales_(params) {
             modelCell = '<div class="font-semibold text-slate-800">' + prodBadge
               + (mvDev ? '<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold mr-1">단말</span>' : '')
               + escapeHtml(s.plan || '') + '</div>'
-              + '<div class="text-[11px] text-slate-500">' + escapeHtml(s.subCarrier || '') + '</div>';
+              + '<div class="text-[11px] text-slate-500">' + escapeHtml(s.subCarrier || '')
+              + (Number(s.pb) ? ' · P/B ' + formatWon(s.pb) : '') + '</div>';
             carrierCell = '<span class="font-semibold">' + escapeHtml(s.carrier || s.sheetName || '') + '</span> · ' + escapeHtml(s.mvnoJoinType || '') ;
             subCell = '<span class="text-slate-300">—</span>';
             finalCell = (mvSalePrice === null || mvSalePrice === undefined)
