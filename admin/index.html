@@ -1237,9 +1237,10 @@
             </div>
           </div>
           <div class="flex items-center justify-between rounded-lg bg-slate-900 text-white px-3 py-2">
-            <span class="text-[11px] text-slate-300">총 마진 (시트 G열 기록 · <span id="mvno-policy-hint" class="text-slate-400"></span>)</span>
+            <span class="text-[11px] text-slate-300">총 마진 (시트 G열 기록)</span>
             <span id="mvno-margin-display" class="text-sm font-extrabold text-emerald-400 tabular-nums">0원</span>
           </div>
+          <p id="mvno-policy-hint" class="text-[10px] text-slate-500 leading-relaxed"></p>
         </div>
 
         <!-- 알뜰폰 페이백(P/B) — 금액을 넣으면 고객 이름·계좌번호·입금날짜 칸이 열린다 -->
@@ -10509,14 +10510,16 @@ function listSales_(params) {
         var margin = marginBeforePb - pbWon;
         var hintEl = document.getElementById('mvno-policy-hint');
         if (hintEl) {
-          hintEl.textContent = (mvnoCurrentSheet() === '유피 마루나')
-            ? ('G열 ' + Math.round(marginBeforePb / 100) + ' · 총(G−P/B) ' + Math.round(margin / 100) + ' (100원 단위)')
-            : ('G열 ' + Math.round(margin / 100) + ' (100원 단위)');
+          var bits = ['G열 ' + Math.round(marginBeforePb / 100)];
+          if (mvnoCurrentSheet() === '유피 마루나') bits.push('총 ' + Math.round(margin / 100));
+          if (usimDeduct) bits.push('유심 대납 -6,600 반영');
+          if (pbWon) bits.push('P/B ' + Math.round(pbWon / 100) + ' 차감');
+          bits.push('(100원 단위)');
+          hintEl.textContent = bits.join(' · ');
         }
         var dispEl = document.getElementById('mvno-margin-display');
         if (dispEl) {
-          dispEl.textContent = formatWon(margin) + (usimDeduct ? ' (유심 대납 -6,600원 적용)' : '')
-            + (pbWon ? ' (P/B ' + formatWon(pbWon) + ' 차감)' : '');
+          dispEl.textContent = formatWon(margin);
           dispEl.className = 'text-sm font-extrabold tabular-nums ' + (margin < 0 ? 'text-rose-400' : 'text-emerald-400');
         }
         updateMvnoPbMargin();
