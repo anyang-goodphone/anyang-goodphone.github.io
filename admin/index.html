@@ -11107,7 +11107,11 @@ function listSales_(params) {
         if (mp) mp.addEventListener('input', updateMvnoPolicyHint);
         // 알뜰폰 페이백(P/B) — 금액을 넣으면 예금주·계좌·입금일 칸이 열리고 최종 마진이 바로 바뀐다
         var mPbInput = document.getElementById('mvno-pb');
-        if (mPbInput) mPbInput.addEventListener('input', updateMvnoPbMargin);
+        if (mPbInput) mPbInput.addEventListener('input', function () {
+          // 단말 판매면 단말 마진 박스, 아니면 총 마진 박스를 다시 계산(둘 다 P/B 차감을 반영한다)
+          if (mvnoDeviceModeOn()) updateMvnoDeviceMargin();
+          else updateMvnoPolicyHint();
+        });
         var mPbDateEl = document.getElementById('mvno-pb-date');
         if (mPbDateEl) mPbDateEl.addEventListener('change', function () { mPbDateEl.dataset.manual = '1'; });
         var mNameEl = document.getElementById('mvno-name');
