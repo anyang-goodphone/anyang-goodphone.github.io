@@ -1042,7 +1042,7 @@
             <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-violet-500/20 text-violet-300">📱 알뜰폰</span>
             <h3 class="text-base font-bold">알뜰폰 판매 등록</h3>
           </div>
-          <p class="text-xs text-slate-300 mt-0.5">모빙 · 유피 마루나 시트에 한 줄 기록됩니다 · 엔모바일은 <strong>단말기 판매</strong>도 함께 등록</p>
+          <p class="text-xs text-slate-300 mt-0.5">모빙 · 유피 마루나 시트에 한 줄 기록됩니다 · 엠모바일은 <strong>단말기 판매</strong>도 함께 등록</p>
         </div>
         <button id="btn-close-mvno" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -1138,7 +1138,7 @@
               <span class="text-[11px] font-bold text-slate-700">단말 금액 (정책서 자동 입력 · 직접 수정 가능)</span>
               <span id="mvno-dev-policy-source" class="text-[10px] text-slate-400">KT M모바일 정책서 12/8~</span>
             </div>
-            <div class="grid grid-cols-3 gap-2">
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
               <div>
                 <label for="mvno-dev-retail" class="block text-[10px] font-semibold text-slate-500 mb-0.5">출고가</label>
                 <input id="mvno-dev-retail" type="number" step="100" min="0" value="0" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold tabular-nums text-right focus:outline-none focus:ring-2 focus:ring-violet-500" />
@@ -1246,7 +1246,7 @@
           <label for="mvno-birth" class="block text-[11px] font-bold text-amber-900 mb-1">고객 생년월일 (KT엠모바일 부가서비스 해지용)</label>
           <input id="mvno-birth" type="text" inputmode="numeric" maxlength="12" placeholder="예: 19860421 또는 860421"
             class="w-full px-2.5 py-2 rounded-xl border border-amber-300 bg-white text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          <p class="mt-1 text-[10px] text-amber-800">저장 시 스프레드시트 특이사항(H열)에 <strong>생년월일</strong>이 함께 기록됩니다.</p>
+          <p class="mt-1 text-[10px] text-amber-800">저장 시 시트 <strong>특이사항</strong>란에 <strong>생년월일</strong>이 함께 기록됩니다.</p>
         </div>
 
         <div>
@@ -10891,6 +10891,7 @@ function listSales_(params) {
         var mDevModel = document.getElementById('mvno-dev-model');
         if (mDevModel) mDevModel.addEventListener('change', function () {
           renderMvnoDevPlanOptions('');
+          document.getElementById('mvno-dev-extra').value = '0';   // 기종을 바꾸면 추가지원금은 다시 입력
           applyMvnoDevicePolicy(true);
           updateMvnoDeviceMargin();
         });
@@ -10925,11 +10926,16 @@ function listSales_(params) {
           mvnoDeviceUiVisibility();      // 엠모바일일 때만 '단말기 판매' 체크가 보인다
           renderMvnoPlanOptions(mvnoCurrentSubCarrier(), '');
           toggleMvnoBirthField();
-          applyMvnoDefaultRebate(false);
+          // 통신사를 바꿨으니 앞 통신사에서 남은 리베이트를 그대로 두지 않는다(수정 중에는 보존)
+          applyMvnoDefaultRebate(!((state.editingMvnoIndex >= 0) || !!state.editingPastRecord));
         });
         if (mSubCustom) {
           mSubCustom.addEventListener('input', function () { mvnoDeviceUiVisibility(); toggleMvnoBirthField(); });
-          mSubCustom.addEventListener('change', function () { mvnoDeviceUiVisibility(); toggleMvnoBirthField(); });
+          mSubCustom.addEventListener('change', function () {
+            mvnoDeviceUiVisibility();
+            toggleMvnoBirthField();
+            applyMvnoDefaultRebate(!((state.editingMvnoIndex >= 0) || !!state.editingPastRecord));
+          });
         }
         var mPlanSel = document.getElementById('mvno-plan-select');
         var mPlanCustom = document.getElementById('mvno-plan');
@@ -11011,6 +11017,11 @@ function listSales_(params) {
             var dn = readMvnoDeviceNumbers();
             if (dn.retail <= 0) { showToast('출고가를 확인해 주세요.', 'warn'); return; }
             if (dn.installment < 0) { showToast('추가지원금이 출고가−공시지원금보다 큽니다. 금액을 확인해 주세요.', 'warn'); return; }
+            var devVer = await fetchSheetCodeVersion();
+            if (devVer && devVer !== 'error' && devVer !== 'no-url' && devVer !== DEVICE_CODE_VERSION) {
+              showToast('배포된 Apps Script 코드가 ' + (devVer === 'unknown' ? '구버전' : devVer) + '입니다. 단말 판매의 정책·추가지원금을 시트에 정확히 넣으려면 [설정] → [코드 복사]로 새 Code.gs를 넣고 "배포 관리 → 새 버전 → 배포"를 한 번 해 주세요. (지금은 저장하지 않았습니다)', 'warn');
+              return;
+            }
             var sheetPolicy = dn.policy - dn.deductTotal;   // 시트 정책 = 수수료(리베이트) − 정책서 차감
             var finalMarginDev = sheetPolicy - dn.extra;    // 최종 순마진 = 정책 − 추가지원금
             var fmt = function (v) { return Number(v || 0).toLocaleString('ko-KR'); };
@@ -11387,6 +11398,13 @@ function listSales_(params) {
         if (on) {
           renderMvnoDevModels(opts.deviceId);
           renderMvnoDevPlanOptions(opts.planName);
+          var editingDev = (state.editingMvnoIndex >= 0) || !!state.editingPastRecord;
+          if (opts.resetDeds !== false && !editingDev) {
+            ['mvno-ded-smart', 'mvno-ded-catchroll', 'mvno-ded-xkeeper', 'mvno-ded-usim'].forEach(function (id) {
+              var el = document.getElementById(id);
+              if (el) el.checked = false;
+            });
+          }
           if (opts.skipPolicy) { updateMvnoDevSpec(); updateMvnoDeviceMargin(); }
           else {
             if (opts.resetExtra !== false) document.getElementById('mvno-dev-extra').value = '0';
@@ -14186,6 +14204,23 @@ function listSales_(params) {
       }
 
       // Send to Google Sheets via Apps Script (verifies real response)
+      // 단말 판매는 정책/추가지원금을 헤더 기준으로 쓰는 새 Code.gs(2026-12-14-1)가 필요하다.
+      //  구버전 배포면 엉뚝한 열에 저장되므로 저장 전에 버전을 확인한다(한 세션에 한 번만 조회).
+      var DEVICE_CODE_VERSION = '2026-12-14-1';
+      async function fetchSheetCodeVersion() {
+        if (state.sheetCodeVersion) return state.sheetCodeVersion;
+        if (!state.sheetUrl || state.sheetUrl.indexOf('https://') !== 0) { state.sheetCodeVersion = 'no-url'; return state.sheetCodeVersion; }
+        try {
+          var res = await fetch(state.sheetUrl, { method: 'GET', redirect: 'follow' });
+          var txt = await res.text();
+          var m = String(txt || '').match(/코드 버전:\s*([^\s\/]+)/);
+          state.sheetCodeVersion = m ? m[1] : 'unknown';
+        } catch (e) {
+          state.sheetCodeVersion = 'error';
+        }
+        return state.sheetCodeVersion;
+      }
+
       async function sendToGoogleSheet(record) {
         if (!state.sheetUrl || state.sheetUrl.indexOf('https://') !== 0) {
           return { ok: false, msg: '시트 URL이 설정되지 않았습니다.' };
@@ -15356,6 +15391,7 @@ function listSales_(params) {
           if (!val) {   // 빈 값 = 매장 기본 URL로 되돌림
             document.getElementById('input-sheet-url').value = DEFAULT_SHEET_URL;
             state.sheetUrl = DEFAULT_SHEET_URL;
+            state.sheetCodeVersion = '';   // 주소를 바꿨으니 배포 버전을 다시 본다
             lsSet(STORAGE_KEYS.SHEET_URL, '');
             updateSheetStatusBadge();
             showToast('기본 시트 URL로 되돌렸습니다.', 'success');
@@ -15363,6 +15399,7 @@ function listSales_(params) {
           }
           document.getElementById('input-sheet-url').value = val;
           state.sheetUrl = val;
+          state.sheetCodeVersion = '';   // 주소를 바꿨으니 배포 버전을 다시 본다
           lsSet(STORAGE_KEYS.SHEET_URL, val);
           updateSheetStatusBadge();
           showToast('구글 시트 웹 앱 URL이 저장되었습니다.');
@@ -15383,6 +15420,7 @@ function listSales_(params) {
             if (txt.indexOf('OK') === 0) {
               // Code.gs가 '코드 버전: ...'을 같이 보낸다. 다르면 알뜰폰 전송이 실패할 수 있는 구버전 배포다.
               var verMatch = String(txt).match(/코드 버전:\s*([^\s\/]+)/);
+              state.sheetCodeVersion = verMatch ? verMatch[1] : 'unknown';
               if (verMatch && verMatch[1] === EXPECTED_CODE_VERSION) {
                 showToast('연결 성공: ' + txt, 'success');
               } else if (verMatch) {
