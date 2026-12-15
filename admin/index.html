@@ -10636,6 +10636,9 @@ function listSales_(params) {
 
       function openWiredModal(idx, pastRec) {
         var rec = pastRec || ((typeof idx === 'number' && idx >= 0) ? state.sales[idx] : null);
+        // ★ 지난 달 시트 내역을 열었다가 다른 모달을 새로 열면 이전 수정 대상은 반드시 버린다
+        //   (남아 있으면 새 등록이 그 건의 시트 행을 지우고 덮어쓴다 — 2026-12-15)
+        state.editingPastRecord = pastRec || null;
         state.editingWiredIndex = (!pastRec && rec) ? idx : -1;
         var d = rec ? (rec.carrier === 'LG' ? 'LG U+' : (rec.carrier || 'SKT')) : 'SKT';
         var sel = document.getElementById('wired-carrier');
@@ -10879,6 +10882,8 @@ function listSales_(params) {
 
       function openMvnoModal(idx, pastRec) {
         var rec = pastRec || ((typeof idx === 'number' && idx >= 0) ? state.sales[idx] : null);
+        // ★ 지난 달 시트 내역을 열었다가 다른 모달을 새로 열면 이전 수정 대상은 반드시 버린다 (2026-12-15)
+        state.editingPastRecord = pastRec || null;
         state.editingMvnoIndex = (!pastRec && rec) ? idx : -1;
         var sheetSel = rec ? (rec.sheetName || rec.carrier || '유피 마루나') : '유피 마루나';
         if (MVNO_SHEET_NAMES.indexOf(sheetSel) < 0) sheetSel = '유피 마루나';
@@ -11031,6 +11036,9 @@ function listSales_(params) {
             } else {
               showToast('기존 시트 행 삭제 실패(중복 방지): ' + (dResPast.msg || '확인 필요'), 'warn');
             }
+            // ★ 지난 달 시트 내역 수정은 여기서 끝낸다. 아래로 흘러내리면 신규 등록까지 실행되어
+            //    시트 맨 아래에 같은 내역이 한 줄 더 생긴다 (2026-12-15 수정).
+            return;
           } else if (editingIdx >= 0 && prev) {
             record.soldAt = prev.soldAt || record.soldAt;
             record.updatedAt = record.soldAt;
@@ -11116,11 +11124,11 @@ function listSales_(params) {
         });
         ['btn-close-wired', 'btn-close-wired-2'].forEach(function (id) {
           var el = document.getElementById(id);
-          if (el) el.addEventListener('click', function () { state.editingWiredIndex = -1; document.getElementById('wired-modal').classList.add('hidden'); });
+          if (el) el.addEventListener('click', function () { state.editingWiredIndex = -1; state.editingPastRecord = null; document.getElementById('wired-modal').classList.add('hidden'); });
         });
         ['btn-close-mvno', 'btn-close-mvno-2'].forEach(function (id) {
           var el = document.getElementById(id);
-          if (el) el.addEventListener('click', function () { state.editingMvnoIndex = -1; document.getElementById('mvno-modal').classList.add('hidden'); });
+          if (el) el.addEventListener('click', function () { state.editingMvnoIndex = -1; state.editingPastRecord = null; document.getElementById('mvno-modal').classList.add('hidden'); });
         });
         ['wired-policy', 'wired-pb'].forEach(function (id) {
           var el = document.getElementById(id);
@@ -12774,6 +12782,22 @@ function listSales_(params) {
 
       function unitToWon(v) { return Math.round((Number(v) || 0) * 100); }
 
+      // ★ Code.gs 의 listSales_ 는 시트에 적힌 금액을 100원 단위 그대로 내려준다(예: 1500 = 15만 원).
+      //   이 기기의 판매 레코드·모달·정산 화면은 모두 '원' 단위를 쓰므로, 시트 응답을 받는 모든 경로에서
+      //   금액 필드를 한 번만 원으로 바꿔 둔다. (지난 달 시트에서 불러오는 경로가 이 변환을 빠뜨려
+      //   정책·P/B·추가지원금이 1/100로 줄던 버그 수정 — 2026-12-15)
+      var SHEET_MONEY_FIELDS = ['policy', 'addon1', 'addon2', 'addon3', 'card', 'hidden', 'spot', 'usim',
+        'extraSubsidy', 'extraPlus', 'pb', 'cash', 'total'];
+
+      function sheetRowsToWon(rows) {
+        return (rows || []).map(function (r) {
+          var o = {};
+          Object.keys(r || {}).forEach(function (k) { o[k] = r[k]; });
+          SHEET_MONEY_FIELDS.forEach(function (k) { o[k] = unitToWon(o[k]); });
+          return o;
+        });
+      }
+
       function localSettlementRows(month) {
         return state.sales.filter(function (s) { return String(s.soldAt || '').slice(0, 7) === month; }).map(function (s) {
           var type = recordProductType(s);
@@ -13509,13 +13533,7 @@ function listSales_(params) {
           if (!json) throw new Error('시트 응답이 JSON이 아닙니다. Code.gs를 새 버전으로 배포했는지 확인해 주세요.');
           if (json.result !== 'ok') throw new Error(json.msg || '시트 조회 오류');
 
-          var rows = (json.rows || []).map(function (r) {
-            var o = {};
-            Object.keys(r).forEach(function (k) { o[k] = r[k]; });
-            ['policy', 'addon1', 'addon2', 'addon3', 'card', 'hidden', 'spot', 'usim', 'extraSubsidy', 'extraPlus', 'pb', 'cash', 'total']
-              .forEach(function (k) { o[k] = unitToWon(o[k]); });
-            return o;
-          });
+          var rows = sheetRowsToWon(json.rows);
           var meta = { file: json.file || '', month: json.month || month };
           var result = mergeSheetRowsIntoSales(rows, meta);
           // 지난 달 시트에서 들어온 예전 기록은 이 기기 목록에서 정리한다
@@ -13761,13 +13779,7 @@ function listSales_(params) {
           if (!json) throw new Error('시트 응답이 JSON이 아닙니다. Code.gs를 새 버전으로 다시 배포했는지 확인해 주세요.');
           if (json.result !== 'ok') throw new Error(json.msg || '시트 조회 오류');
 
-          var rows = (json.rows || []).map(function (r) {
-            var o = {};
-            Object.keys(r).forEach(function (k) { o[k] = r[k]; });
-            ['policy', 'addon1', 'addon2', 'addon3', 'card', 'hidden', 'spot', 'usim', 'extraSubsidy', 'extraPlus', 'pb', 'cash', 'total']
-              .forEach(function (k) { o[k] = unitToWon(o[k]); });
-            return o;
-          });
+          var rows = sheetRowsToWon(json.rows);
           state.settleRows = rows;
           state.settleMonth = json.month || month;
           renderSettlement(rows, { note: json.file || '' });
@@ -14813,7 +14825,7 @@ function listSales_(params) {
             var parts = ym.split('-');
             var label = parts[0].slice(-2) + '년 ' + Number(parts[1]) + '월';
             var meta = { month: ym, file: json.file || ('다옴 모바일 ' + label) };
-            state.salesMonthCache[ym] = json.rows.map(function (r) {
+            state.salesMonthCache[ym] = sheetRowsToWon(json.rows).map(function (r) {
               var rec = saleFromSheetRow(r, meta);
               if (rec) rec._pastMonthLabel = label;
               return rec;
@@ -14858,7 +14870,7 @@ function listSales_(params) {
             var parts = ym.split('-');
             var label = parts[0].slice(-2) + '년 ' + Number(parts[1]) + '월';
             var meta = { month: ym, file: json.file || ('다옴 모바일 ' + label) };
-            json.rows.forEach(function (r) {
+            sheetRowsToWon(json.rows).forEach(function (r) {
               var rec = saleFromSheetRow(r, meta);
               if (rec) {
                 rec._pastMonthLabel = label;
@@ -15086,6 +15098,7 @@ function listSales_(params) {
         document.getElementById('btn-close-quote').addEventListener('click', function () {
           document.getElementById('quote-modal').classList.add('hidden');
           state.editingIndex = -1;
+          state.editingPastRecord = null;   // 지난 달 내역을 열었다가 닫은 뒤 새 등록이 그 건을 덮어쓰지 않도록 초기화
         });
 
         // 모달 상단 모델명 드롭다운 → 기종 변경
@@ -15349,6 +15362,13 @@ function listSales_(params) {
 
           var fpInputEl = document.getElementById('input-final-price');
           if (fpInputEl) finalPrice = Math.max(0, Number(fpInputEl.value) || 0);
+          // ★ 수정 모드: 저장 당시 할부원금이 없던 건(시트에서 불러온 건)은 지금 단가표로 계산한 추정값을
+          //   새로 저장하지 않고 빈 값으로 둔다 — 저장 당시 값 그대로 유지 (2026-12-15)
+          var fpPrevRec = state.editingPastRecord || prev;
+          if (fpPrevRec && !(fpInputEl && fpInputEl.dataset.manual === '1')
+            && (fpPrevRec.finalPrice === null || fpPrevRec.finalPrice === undefined)) {
+            finalPrice = null;
+          }
           var hasAddonGuide = document.getElementById('chk-cancel-addon-guide').checked;
           var hasPlanGuide = document.getElementById('chk-plan-change-guide').checked;
           var noticeAddonDate = hasAddonGuide ? (document.getElementById('sale-addon-cancel-date').value || '') : '';
@@ -15496,6 +15516,8 @@ function listSales_(params) {
               } else {
                 showToast('기존 시트 행 삭제 실패(중복 방지): ' + (dResPastM.msg || '확인 필요'), 'warn');
               }
+              // ★ 지난 달 시트 내역 수정은 여기서 끝낸다 (아래 신규 등록으로 흘러내리면 시트 맨 아래 중복 행 — 2026-12-15 수정)
+              return;
             } else if (editingIdx >= 0 && prev) {
               record.soldAt = prev.soldAt || soldAt;
               record.updatedAt = soldAt;
