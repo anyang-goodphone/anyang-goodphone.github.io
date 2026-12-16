@@ -8543,7 +8543,9 @@ function listSales_(params) {
           defaultExtraSubsidy: 0,
           extraSubsidy: 0,
           vip: false,           // 지인몰 VIP 단가 사용 여부 (가격·정책 계산에만 영향 · 시트 열은 그대로)
-          appliedAddonFee: 0   // 매장 추가지원금에 이미 반영해 둔 부가서비스 미가입 가산금 (2026-12-12)
+          appliedAddonFee: 0,  // 매장 추가지원금에 이미 반영해 둔 부가서비스 미가입 가산금 (2026-12-12)
+          hiddenAuto: false,    // sale-hidden 에 KT 100K↑ 번이·기변 7만(700)을 자동으로 넣은 상태인지 (2026-12-16)
+          hiddenUserEdited: false // 사용자가 sale-hidden 을 직접 고친 경우 자동 규칙이 덮어쓰지 않도록
         }
       };
 
@@ -10211,6 +10213,8 @@ function listSales_(params) {
         state.modal.joinType = wantJoin || '번호이동';
         state.modal.supportType = '공시지원금';
         state.modal.vip = false;   // 새 판매는 공식몰 단가로 시작 (기존 내역을 열면 applySaleFields 가 VIP 표시를 보고 다시 켠다)
+        state.modal.hiddenAuto = false;
+        state.modal.hiddenUserEdited = false;
         var vipChkInit = document.getElementById('chk-vip');
         if (vipChkInit) vipChkInit.checked = false;
         state.modal.addon1 = true;
@@ -10287,6 +10291,12 @@ function listSales_(params) {
             fpElInit.value = String(rec.finalPrice);
             fpElInit.dataset.manual = '1';
           }
+          // 수정 모달: 저장된 히든 값을 덮어쓰지 않는다. 이전에 자동으로 넣은 700 이었다면
+          // 그 사실만 복원해 두어, 요금제·통신사·가입유형을 바꿀 때 자동값을 해제할 수 있게 한다.
+          state.modal.hiddenAuto = !!(rec.form && rec.form.hiddenAuto === true);
+        } else {
+          // 새 판매 등록: 기본 선택 상태가 KT 번이·기변 + 100K 이상 요금제면 히든 700을 바로 채운다
+          syncKtHiddenAuto();
         }
 
         syncGuidePreviews();
@@ -14419,6 +14429,68 @@ function listSales_(params) {
         return pick;
       }
 
+      // ===== KT 100K 이상 번호이동·기기변경 → 히든 700 자동 입력 (2026-12-16) =====
+      //  KT는 월 100,000원 이상 요금제 번이·기변에 7만 원 추가정책이 있다.
+      //  홈페이지 homeTotalRb(homeKtAddon)는 총리베에 +7만을 더하지만, sale-policy(정책) 칸에는
+      //  기본 R/B(rbp)만 들어간다. 그 차액 7만 원을 sale-hidden(100원 단위 700)에 따로 넣어
+      //  정책 + 히든 = 홈페이지 총리베가 되게 맞춘다 (sale-policy 에는 7만이 들어 있지 않아 이중 계산 없음).
+      function saleSelectedPlanMonthlyWon(carrierKey, selText) {
+        var text = String(selText == null ? '' : selText).trim();
+        if (!text) return 0;
+        var list = DB_PLANS[carrierKey] || [];
+        var i;
+        for (i = 0; i < list.length; i++) { if (list[i].name === text) return Number(list[i].fee) || 0; }
+        var norm = normPlanLabel(text);
+        if (norm) {
+          for (i = 0; i < list.length; i++) {
+            if (normPlanLabel(list[i].name) === norm) return Number(list[i].fee) || 0;
+          }
+        }
+        // DB_PLANS 에 없는 이름(예전에 직접 입력한 요금제)은 시세표 planDetail 에서 찾은 요금제 ID 로
+        var m = state.modal.model;
+        var pd = (m && m.planDetail) ? m.planDetail[carrierKey] : null;
+        if (pd && pd.plans) {
+          var pick = resolvePlanDetailKey(pd, text, carrierKey);
+          if (pick && pick.matched) return homePlanMonthly(pick.key);
+        }
+        return 0;
+      }
+
+      // 지금 모달 상태가 'KT + 번호이동/기기변경 + 월 100,000원 이상 요금제' 인지
+      function isKtHighPlanHiddenEligible() {
+        var m = state.modal.model;
+        if (!m) return false;
+        var c = getCarrierKey(normalizeCarrierKey(state.modal.carrier));
+        if (c !== 'KT') return false;
+        var jt = state.modal.joinType;
+        if (jt !== '번호이동' && jt !== '기기변경') return false;
+        var selEl = document.getElementById('sel-base-plan');
+        var selText = (selEl && selEl.value) ? String(selEl.value) : (state.modal.basePlan || '');
+        return saleSelectedPlanMonthlyWon('KT', selText) >= 100000;
+      }
+
+      // sale-hidden 자동 입력/해제.
+      //  · 통신사·가입유형·요금제를 바꿀 때와 새 판매 모달을 열 때만 부른다.
+      //  · 판매내역 수정 모달을 '열 때'는 부르지 않는다 → 저장된 히든 값을 그대로 유지.
+      //  · 사용자가 sale-hidden 을 직접 고치면(hiddenUserEdited) 자동 규칙이 덮어쓰지 않는다.
+      function syncKtHiddenAuto() {
+        var el = document.getElementById('sale-hidden');
+        if (!el) return;
+        var eligible = isKtHighPlanHiddenEligible();
+        if (eligible) {
+          if (state.modal.hiddenUserEdited) return;
+          var cur = String(el.value == null ? '' : el.value).trim();
+          var curNum = Number(cur);
+          if (state.modal.hiddenAuto || cur === '' || curNum === 0) {
+            el.value = '700';
+            state.modal.hiddenAuto = true;
+          }
+        } else {
+          if (state.modal.hiddenAuto && !state.modal.hiddenUserEdited) el.value = '0';
+          state.modal.hiddenAuto = false;
+        }
+      }
+
       // 판매내역 목록에 보여 줄 기종명 — 시트에 코드(M176·S942)로 적혀 있어도 시세표 이름으로 보여 준다.
       function saleModelDisplayName(s) {
         if (!s) return '';
@@ -14506,6 +14578,7 @@ function listSales_(params) {
         syncDefaultExtraSubsidy();
         // 부가서비스(마스콜3·All케어) 리베이트는 기종과 무관하다 — 통신사가 바뀔 때만 새 통신사 기준으로 다시 잡는다
         if (carrierChanged) syncAddonRebates();
+        if (carrierChanged) syncKtHiddenAuto();
         renderCardOptions(state.modal.carrier);
         renderTargetPlanOptions(state.modal.carrier);
         syncGuidePreviews();
@@ -15216,6 +15289,7 @@ function listSales_(params) {
           state.modal.carrier = btn.dataset.carrier;
           renderBasePlanOptions(state.modal.carrier, state.modal.model.plans[state.modal.carrier]);
           syncDefaultExtraSubsidy();
+          syncKtHiddenAuto();   // KT 번이·기변 + 100K 이상이면 히든 700, 아니면 자동값 해제
           syncAddonRebates();
           renderTargetPlanOptions(state.modal.carrier);
           syncGuidePreviews();
@@ -15231,6 +15305,7 @@ function listSales_(params) {
           if (!btn) return;
           state.modal.joinType = btn.dataset.join;
           syncDefaultExtraSubsidy();
+          syncKtHiddenAuto();   // 신규가입이면 자동으로 넣은 700 해제
           renderModalOptions();
           recalcModal();
         });
@@ -15305,6 +15380,17 @@ function listSales_(params) {
           el.addEventListener('input', function () { updateSaleRealMargin(); });
           el.addEventListener('change', function () { updateSaleRealMargin(); });
         });
+        // sale-hidden 을 사용자가 직접 고치면 자동 규칙이 다시 덮어쓰지 않게 표시한다
+        var hiddenManualEl = document.getElementById('sale-hidden');
+        if (hiddenManualEl) {
+          var markHiddenManual = function () {
+            state.modal.hiddenUserEdited = true;
+            state.modal.hiddenAuto = false;
+            updateSaleRealMargin();
+          };
+          hiddenManualEl.addEventListener('input', markHiddenManual);
+          hiddenManualEl.addEventListener('change', markHiddenManual);
+        }
         document.getElementById('sale-pb-date').addEventListener('change', function (e) {
           e.target.dataset.manual = '1';
         });
@@ -15345,6 +15431,7 @@ function listSales_(params) {
           state.modal.basePlan = e.target.value;
           syncDefaultExtraSubsidy();   // 선택한 요금제 기준으로 공시지원금·추가지원금·정책(R/B)을 다시 계산 (2026-12-16)
           var pickInfo = syncDefaultPolicy();
+          syncKtHiddenAuto();          // 요금제 월정액 100K 이상/미만에 따라 히든 700 자동 입력·해제 (2026-12-16)
           recalcModal();               // 할부원금·예상 실마진까지 바로 갱신
           if (pickInfo && pickInfo.matched === false) {
             var baseLbl = PLAN_LABEL_KO[pickInfo.baseKey] ? cleanHomepagePlanName(PLAN_LABEL_KO[pickInfo.baseKey]) : pickInfo.baseKey;
@@ -15556,6 +15643,7 @@ function listSales_(params) {
               addon3Unit: Number(document.getElementById('sale-addon3').value) || 0,
               policyUnit: Number(document.getElementById('sale-policy').value) || 0,
               hiddenUnit: Number(document.getElementById('sale-hidden').value) || 0,
+              hiddenAuto: !!state.modal.hiddenAuto,
               spotUnit: Number(document.getElementById('sale-spot').value) || 0,
               usimUnit: Number(document.getElementById('sale-usim').value) || 0,
               extraPlusUnit: Number(document.getElementById('sale-extra-plus').value) || 0,
