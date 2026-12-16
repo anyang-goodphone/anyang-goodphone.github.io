@@ -641,7 +641,7 @@
                 <button id="btn-reset-carrier-sub" type="button" class="px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-[10px] font-semibold text-slate-200">기본 복원</button>
               </div>
               <div class="flex items-center gap-2">
-                <input id="input-carrier-sub" type="number" step="1000" min="0"
+                <input id="input-carrier-sub" type="number" step="100" min="0"
                   class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-600 text-sky-300 font-bold text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-400" />
                 <span class="text-xs text-slate-300 shrink-0">원</span>
               </div>
@@ -658,7 +658,7 @@
               </div>
 
               <div class="flex items-center gap-2">
-                <input id="input-extra-subsidy" type="number" step="1000" min="0"
+                <input id="input-extra-subsidy" type="number" step="100" min="0"
                   class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-600 text-white font-bold text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-400" />
                 <span class="text-xs text-slate-300 shrink-0">원</span>
               </div>
@@ -688,7 +688,7 @@
               </div>
               <div class="text-right">
                 <div class="flex items-center justify-end gap-1">
-                  <input id="input-final-price" type="number" step="1000" min="0" value="0"
+                  <input id="input-final-price" type="number" step="100" min="0" value="0"
                     class="w-32 sm:w-36 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-right text-lg sm:text-xl font-extrabold text-emerald-400 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-400" />
                   <span class="text-sm font-bold text-emerald-400">원</span>
                 </div>
@@ -698,7 +698,7 @@
           </div>
 
           <!-- Offline Sale Form (다옴 모바일 매출 시트 양식 맞춤) -->
-          <form id="sale-submit-form" class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
+          <form id="sale-submit-form" novalidate class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                 <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
@@ -759,52 +759,52 @@
               <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
                 <div>
                   <label id="lbl-sale-addon1" for="sale-addon1" class="block text-[10px] font-semibold text-emerald-700 mb-0.5">마스콜3</label>
-                  <input id="sale-addon1" type="number" step="1" value="150"
+                  <input id="sale-addon1" type="number" step="100" value="150"
                     class="w-full px-2 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50/40 text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                 </div>
                 <div>
                   <label id="lbl-sale-addon2" for="sale-addon2" class="block text-[10px] font-semibold text-emerald-700 mb-0.5">All케어</label>
-                  <input id="sale-addon2" type="number" step="1" value="150"
+                  <input id="sale-addon2" type="number" step="100" value="150"
                     class="w-full px-2 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50/40 text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                 </div>
                 <div id="wrap-sale-addon3" class="hidden">
                   <label id="lbl-sale-addon3" for="sale-addon3" class="block text-[10px] font-semibold text-emerald-700 mb-0.5">VAS2</label>
-                  <input id="sale-addon3" type="number" step="1" value="0"
+                  <input id="sale-addon3" type="number" step="100" value="0"
                     class="w-full px-2 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50/40 text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                 </div>
                 <div>
                   <label for="sale-policy" class="block text-[10px] font-semibold text-slate-500 mb-0.5">정책</label>
-                  <input id="sale-policy" type="number" step="1" value="0"
+                  <input id="sale-policy" type="number" step="100" value="0"
                     class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                 </div>
                 <div>
                   <label for="sale-hidden" class="block text-[10px] font-semibold text-slate-500 mb-0.5">히든</label>
-                  <input id="sale-hidden" type="number" step="1" value="0"
+                  <input id="sale-hidden" type="number" step="100" value="0"
                     class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                 </div>
                 <div>
                   <label for="sale-spot" class="block text-[10px] font-semibold text-slate-500 mb-0.5">스팟</label>
-                  <input id="sale-spot" type="number" step="1" value="0"
+                  <input id="sale-spot" type="number" step="100" value="0"
                     class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                 </div>
                 <div>
                   <label for="sale-usim" class="block text-[10px] font-semibold text-slate-500 mb-0.5">유심</label>
-                  <input id="sale-usim" type="number" step="1" value="0"
+                  <input id="sale-usim" type="number" step="100" value="0"
                     class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                 </div>
                 <div>
                   <label for="sale-extra-plus" class="block text-[10px] font-semibold text-slate-500 mb-0.5">추가지원 플러스</label>
-                  <input id="sale-extra-plus" type="number" step="1" value="0"
+                  <input id="sale-extra-plus" type="number" step="100" value="0"
                     class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                 </div>
                 <div>
                   <label for="sale-pb" class="block text-[10px] font-semibold text-slate-500 mb-0.5">P/B</label>
-                  <input id="sale-pb" type="number" step="1" value="0"
+                  <input id="sale-pb" type="number" step="100" value="0"
                     class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                 </div>
                 <div>
                   <label for="sale-cash" class="block text-[10px] font-semibold text-slate-500 mb-0.5">현금수납</label>
-                  <input id="sale-cash" type="number" step="1" value="0"
+                  <input id="sale-cash" type="number" step="100" value="0"
                     class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                 </div>
                 <div>
@@ -8486,7 +8486,10 @@ function listSales_(params) {
         return {
           id: m.id, cat: m.cat, name: m.name, badge: m.badge,
           storages: m.storages, carriers: m.carriers.slice(),
-          plans: m.plans, carrierSub: m.carrierSub, prices: m.prices
+          plans: m.plans, carrierSub: m.carrierSub, prices: m.prices,
+          // ★ 내장 모델에도 요금제별 정책(planDetail)·가입유형별 공시지원금을 그대로 넘긴다 (2026-12-16)
+          //   (홈페이지 동기화가 끝나기 전이나 실패했을 때 정책금액이 0으로 남아 바뀌지 않던 문제)
+          planDetail: m.planDetail, carrierSubByType: m.carrierSubByType
         };
       });
       // App State
@@ -9176,8 +9179,10 @@ function listSales_(params) {
         pureMarginWon: { SKT: { 25: 190000, 15: 90000 }, KT: { 25: 200000, 15: 100000 }, LG: { 25: 150000, 15: 50000 } },
         planMonthlyWon: { '109': 109000, '99': 99000, '89': 89000, 't_save': 33000, 'light39': 39000, 'zem_smart': 19800, 'zem_best': 26000, 'kt_care': 110000, 'kt_yt': 110000, 'kt_basic100': 100000, 'kt_basic50': 61000, 'kt_basic4': 37000, 'kt_kids28': 28000, 'kt_kids38': 38000, 'lg_115_tving': 115000, 'lg_115_daily': 115000, 'lg_105_tving': 105000, 'lg_105_daily': 105000, 'lg_95': 95000, 'lg_85': 85000, 'lg_ess1': 33000, 'lg_ess2': 47000, 'lg_val1': 61000, 'lg_kids22': 22000, 'lg_kids300': 28000 },
         lgSpotModels: ['갤럭시 Z 폴드8', '갤럭시 Z 폴드8 울트라', '갤럭시 Z 플립8', '갤럭시 S26', '갤럭시 S26+', '갤럭시 S26 울트라', '갤럭시 S25 엣지', '아이폰 18 프로', '아이폰 18 프로 맥스', '아이폰 Duo', '아이폰 17'],
-        rbOverride: { '무너키즈폰2|LG|NEW': 440000 }
+        rbOverride: { '무너키즈폰2|LG|NEW': 440000 },
+        vipSiteMargin: DEFAULT_VIP_SITE_MARGIN
       };
+      var HOMEPAGE_PLAN_LABELS = null;   // 홈페이지 PLAN_LABEL_BY_ID (요금제 ID → 표시 이름) — 동기화 때 읽어 온다
       var JOIN_TYPE_CODE = { '신규가입': 'NEW', '번호이동': 'MNP', '기기변경': 'CHG' };
 
       // 홈페이지 소스에서 정책 상수(PURE_MARGIN_WON · PLAN_MONTHLY_WON · LG_SPOT_MODELS · RB_OVERRIDE)를 그대로 읽어온다
@@ -9190,6 +9195,8 @@ function listSales_(params) {
         if (Array.isArray(spot) && spot.length) HOMEPAGE_PRICING.lgSpotModels = spot.map(function (s) { return String(s); });
         var ovs = evalDataBlock(extractJsBlock(source, 'RB_OVERRIDE'), null);
         if (ovs && typeof ovs === 'object') HOMEPAGE_PRICING.rbOverride = ovs;
+        var hl = evalDataBlock(extractJsBlock(source, 'PLAN_LABEL_BY_ID'), null);
+        if (hl && typeof hl === 'object' && Object.keys(hl).length) HOMEPAGE_PLAN_LABELS = hl;
         HOMEPAGE_PRICING.siteMargin = (typeof siteMargin === 'number' && siteMargin > 0) ? siteMargin : DEFAULT_SITE_MARGIN;
       }
 
@@ -9260,6 +9267,7 @@ function listSales_(params) {
         if (typeof siteMargin === 'number' && siteMargin > 0) HOMEPAGE_PRICING.siteMargin = siteMargin;
         // ★ VIP(지인몰) 마진 — vip/index.html 의 SITE_MARGIN_MAN (기본 15만)
         var vipSiteMargin = (typeof vipMargin === 'number' && vipMargin > 0) ? vipMargin : DEFAULT_VIP_SITE_MARGIN;
+        HOMEPAGE_PRICING.vipSiteMargin = vipSiteMargin;
         var byBase = {}, order = [];
         Object.keys(priceDb || {}).forEach(function (key) {
           var e = priceDb[key];
@@ -10252,9 +10260,9 @@ function listSales_(params) {
         document.getElementById('modal-model-name').textContent = m.name;
         renderModalModelSelect(m);
 
+        renderBasePlanOptions(state.modal.carrier, m.plans[state.modal.carrier]);
         syncDefaultExtraSubsidy();
         syncAddonRebates();
-        renderBasePlanOptions(state.modal.carrier, m.plans[state.modal.carrier]);
         syncDefaultPolicy();
         renderTargetPlanOptions(state.modal.carrier);
         refreshNoticeDates(true);
@@ -11956,9 +11964,16 @@ function listSales_(params) {
         var list = DB_PLANS[key] || DB_PLANS.SKT;
         var sel = document.getElementById('sel-base-plan');
         var defClean = cleanHomepagePlanName(defaultRaw);
+        var defNorm = normPlanLabel(defClean);
         var matchedName = '';
         for (var i = 0; i < list.length; i++) {
           if (list[i].name === defClean) { matchedName = list[i].name; break; }
+        }
+        // 공백·괄호·대소문자 차이만 있는 이름도 같은 요금제로 본다 (예: '베이직50GB' ↔ '베이직 50GB', '베이직4GB' ↔ '베이직 4GB') — 2026-12-16
+        if (!matchedName && defNorm) {
+          for (var n = 0; n < list.length; n++) {
+            if (normPlanLabel(list[n].name) === defNorm) { matchedName = list[n].name; break; }
+          }
         }
         if (!matchedName && defClean) {
           for (var j = 0; j < list.length; j++) {
@@ -14230,6 +14245,58 @@ function listSales_(params) {
         return { memo: out.trim(), memoText: memoText };
       }
 
+      // 요금제 라벨 정규화 — 괄호(혜택·월 요금)와 공백을 빼고 소문자로 (예: '베스트109 (T우주)' → '베스트109')
+      function normPlanLabel(s) {
+        return String(s || '').replace(/\([^)]*\)/g, '').replace(/\s+/g, '').toLowerCase();
+      }
+
+      // 선택한 요금제(select 라벨) → model.planDetail[carrier].plans 의 요금제 ID 찾기
+      //  · 예전에는 이름 속 숫자만 비교해서 '초이스110 폰케어'·'초이스90 …' 같은 요금제가 모두 기준 요금제로 떨어졌다 (2026-12-16 수정)
+      //  · 요금제 ID → 라벨(PLAN_LABEL_KO·홈페이지 PLAN_LABEL_BY_ID) → 월 요금(DB_PLANS 와 PLAN_MONTHLY_WON) → 숫자 비교 순서
+      function resolvePlanDetailKey(pd, selText, carrierKey) {
+        if (!pd || !pd.plans) return null;
+        var plans = pd.plans;
+        var keys = Object.keys(plans);
+        if (!keys.length) return null;
+        var baseKey = (pd.base && plans[pd.base]) ? pd.base : keys[0];
+        var text = String(selText == null ? '' : selText).trim();
+        if (!text) return { key: baseKey, matched: false, baseKey: baseKey };
+        if (plans[text]) return { key: text, matched: true, baseKey: baseKey };
+        var norm = normPlanLabel(text);
+        var i, k, li, lbls;
+        for (i = 0; i < keys.length; i++) {
+          k = keys[i];
+          lbls = [k];
+          if (PLAN_LABEL_KO[k]) lbls.push(PLAN_LABEL_KO[k]);
+          if (HOMEPAGE_PLAN_LABELS && HOMEPAGE_PLAN_LABELS[k]) lbls.push(HOMEPAGE_PLAN_LABELS[k]);
+          for (li = 0; li < lbls.length; li++) {
+            if (norm && normPlanLabel(lbls[li]) === norm) return { key: k, matched: true, baseKey: baseKey };
+          }
+        }
+        // DB_PLANS 의 월 요금과 PLAN_MONTHLY_WON 이 같은 요금제 ID 가 하나뿐이면 그 ID
+        var fee = null;
+        var dbList = DB_PLANS[carrierKey] || DB_PLANS.SKT || [];
+        for (i = 0; i < dbList.length; i++) {
+          if (dbList[i].name === text) { fee = dbList[i].fee; break; }
+        }
+        if (fee) {
+          var byFee = [];
+          for (i = 0; i < keys.length; i++) {
+            var mon = Number((HOMEPAGE_PRICING.planMonthlyWon || {})[keys[i]]) || 0;
+            if (mon === fee) byFee.push(keys[i]);
+          }
+          if (byFee.length === 1) return { key: byFee[0], matched: true, baseKey: baseKey };
+        }
+        // 옛 방식(숫자 일치) — 라벨 매칭이 안 되는 경우의 마지막 보루
+        var digits = text.replace(/[^0-9]/g, '');
+        if (digits) {
+          for (i = 0; i < keys.length; i++) {
+            if (keys[i].replace(/[^0-9]/g, '') === digits) return { key: keys[i], matched: true, baseKey: baseKey };
+          }
+        }
+        return { key: baseKey, matched: false, baseKey: baseKey };
+      }
+
       function syncDefaultExtraSubsidy() {
         var m = state.modal.model;
         if (!m) return;
@@ -14240,6 +14307,8 @@ function listSales_(params) {
 
         var c = state.modal.carrier;
         var j = state.modal.joinType;
+        var typeIdx = JOIN_TYPE_INDEX[j];
+        if (typeIdx === undefined) typeIdx = 1;
         // ★ 용량별 시세도 홈페이지 단가표 그대로 쓴다 (512GB·1TB는 R/B 자체가 다름) — 2026-12-12
         // ★ VIP 체크 시에는 지인몰(vip/index.html · 마진 15만) 기준 시세를 쓴다. 없는 칸만 공식몰 값으로 대체
         var vipOn = !!state.modal.vip;
@@ -14261,6 +14330,31 @@ function listSales_(params) {
         var carrierSubBase = (m.carrierSubByType && m.carrierSubByType[c] && typeof m.carrierSubByType[c][j] === 'number')
           ? m.carrierSubByType[c][j]
           : (m.carrierSub[c] || 0);
+
+        // ★ 기준 요금제가 아닌 요금제를 골랐으면 그 요금제 기준으로 공시지원금·추가지원금을 다시 계산한다 (2026-12-16)
+        //   홈페이지 dbSub/dbStore 와 같은 식: 총리베(rbp + KT 100K↑ 7만 등) − 마진 → 매장 추가지원금, 할부원금은 만원 단위 올림.
+        var pd = m.planDetail ? m.planDetail[c] : null;
+        if (pd && pd.plans) {
+          var planSelEl = document.getElementById('sel-base-plan');
+          var planSelText = (planSelEl && planSelEl.value) ? String(planSelEl.value) : (state.modal.basePlan || '');
+          var planPick = resolvePlanDetailKey(pd, planSelText, getCarrierKey(c));
+          if (planPick && planPick.matched && planPick.key !== pd.base && pd.plans[planPick.key]) {
+            var planObj = pd.plans[planPick.key];
+            var planSub = planObj.sub;
+            if (Array.isArray(planSub)) {
+              if (typeof planSub[typeIdx] === 'number') carrierSubBase = planSub[typeIdx];
+            } else if (typeof planSub === 'number') {
+              carrierSubBase = planSub;
+            }
+            var planTotalRb = homeTotalRb(planObj, m.name, c, planPick.key, j, typeIdx);
+            if (typeof planTotalRb === 'number' && isFinite(planTotalRb) && retail) {
+              var planMargin = homeMarginWon(c, vipOn ? (HOMEPAGE_PRICING.vipSiteMargin || DEFAULT_VIP_SITE_MARGIN) : undefined);
+              var planStore = Math.max(0, planTotalRb - planMargin);
+              targetPrice = homeDisplayWon(retail, carrierSubBase, planStore);
+            }
+          }
+        }
+
         var carrierSub = state.modal.supportType === '공시지원금' ? carrierSubBase : 0;
         var defaultExtra = Math.max(0, retail - carrierSub - targetPrice);
 
@@ -14288,45 +14382,41 @@ function listSales_(params) {
       // VIP 체크 상태에 따라 읽을 시세 맵을 고른다 (모델에 두 벌로 계산해 둠)
       function vipModeKey(isVip, vipKey, officialKey) { return isVip ? vipKey : officialKey; }
 
+      // 선택한 요금제 기준으로 '정책'(R/B) 입력칸을 다시 채운다. 결과({matched,key,baseKey})를 돌려준다.
+      //  · 2026-12-16: 수정 모드(기존 내역 편집)에서도 요금제를 바꾸면 정책이 따라 바뀌도록 막던 가드를 없앴다.
+      //    (모달을 열 때 저장값은 applySalePlanAndExtra 가 마지막에 그대로 되돌려 놓는다)
       function syncDefaultPolicy() {
-        if (state.editingIndex >= 0 || state.editingPastRecord) return;
         var policyEl = document.getElementById('sale-policy');
-        if (!policyEl) return;
+        if (!policyEl) return null;
         var m = state.modal.model;
-        if (!m || !m.planDetail) return;
+        if (!m || !m.planDetail) return null;
         var c = state.modal.carrier;
         var pd = m.planDetail[c];
-        if (!pd || !pd.plans) return;
+        if (!pd || !pd.plans) return null;
         var plans = pd.plans;
         var planKeys = Object.keys(plans);
-        if (!planKeys.length) return;
+        if (!planKeys.length) return null;
 
         var selEl = document.getElementById('sel-base-plan');
         var selText = (selEl && selEl.value) ? String(selEl.value) : (state.modal.basePlan || '');
-        var matchedKey = pd.base && plans[pd.base] ? pd.base : planKeys[0];
-        if (selText) {
-          var digits = selText.replace(/[^0-9]/g, '');
-          for (var i = 0; i < planKeys.length; i++) {
-            var k = planKeys[i];
-            if (selText.indexOf(k) >= 0 || (digits && k.replace(/[^0-9]/g, '') === digits)) {
-              matchedKey = k;
-              break;
-            }
-          }
-        }
-        var pObj = plans[matchedKey] || plans[pd.base] || plans[planKeys[0]];
-        if (!pObj) return;
+        var pick = resolvePlanDetailKey(pd, selText, getCarrierKey(c));
+        if (!pick) return null;
+        var pObj = plans[pick.key] || plans[pd.base] || plans[planKeys[0]];
+        if (!pObj) return null;
         var j = state.modal.joinType;
         var typeIdx = (j === '신규가입') ? 0 : (j === '기기변경' ? 2 : 1);
         var arr = (state.modal.supportType === '공시지원금') ? pObj.rbp : pObj.rbs;
         var rawWon = Number(arr && arr[typeIdx]) || 0;
         // ★ VIP 체크 시에는 지인용 시트의 R/B(참고) 값을 그대로 정책 입력칸에 쓴다 (2026-12-12)
-        if (state.modal.vip && m.vipPolicy) {
+        //   단, 기준 요금제가 아닌 요금제(예: 베이직100)를 고른 경우에는 그 요금제의 요금제별 R/B(planDetail)를 쓴다 (2026-12-16)
+        var isBasePick = !pick.matched || !pd.base || pick.key === pd.base;
+        if (state.modal.vip && m.vipPolicy && isBasePick) {
           var vp = m.vipPolicy[c];
           var vType = (j === '신규가입') ? 'NEW' : (j === '기기변경' ? 'CHG' : 'MNP');
           if (vp && typeof vp[vType] === 'number') rawWon = vp[vType];
         }
         policyEl.value = String(Math.round(rawWon / 100));
+        return pick;
       }
 
       // 판매내역 목록에 보여 줄 기종명 — 시트에 코드(M176·S942)로 적혀 있어도 시세표 이름으로 보여 준다.
@@ -15124,9 +15214,9 @@ function listSales_(params) {
           var btn = e.target.closest('.carrier-opt-btn');
           if (!btn) return;
           state.modal.carrier = btn.dataset.carrier;
+          renderBasePlanOptions(state.modal.carrier, state.modal.model.plans[state.modal.carrier]);
           syncDefaultExtraSubsidy();
           syncAddonRebates();
-          renderBasePlanOptions(state.modal.carrier, state.modal.model.plans[state.modal.carrier]);
           renderTargetPlanOptions(state.modal.carrier);
           syncGuidePreviews();
           togglePbDetailsBox();
@@ -15253,8 +15343,13 @@ function listSales_(params) {
         // Base plan select & guide checkboxes
         document.getElementById('sel-base-plan').addEventListener('change', function (e) {
           state.modal.basePlan = e.target.value;
-          syncDefaultPolicy();
-          updateSaleRealMargin();   // 정책(R/B)이 바뀌면 실마진도 바로 갱신
+          syncDefaultExtraSubsidy();   // 선택한 요금제 기준으로 공시지원금·추가지원금·정책(R/B)을 다시 계산 (2026-12-16)
+          var pickInfo = syncDefaultPolicy();
+          recalcModal();               // 할부원금·예상 실마진까지 바로 갱신
+          if (pickInfo && pickInfo.matched === false) {
+            var baseLbl = PLAN_LABEL_KO[pickInfo.baseKey] ? cleanHomepagePlanName(PLAN_LABEL_KO[pickInfo.baseKey]) : pickInfo.baseKey;
+            showToast(e.target.value + ' 요금제는 시세표에 정책 데이터가 없어 기준 요금제(' + baseLbl + ') 기준으로 계산했습니다.', 'warn');
+          }
         });
         document.getElementById('sale-day').addEventListener('input', function () {
           syncGuidePreviews();
@@ -15299,6 +15394,21 @@ function listSales_(params) {
         // Submit Sale (신규 등록 / 수정 저장)
         document.getElementById('sale-submit-form').addEventListener('submit', async function (e) {
           e.preventDefault();
+          // ★ step="100" 입력칸(리베이트 등)에는 150(=1.5만)처럼 100 단위가 아닌 값이 정상적으로 들어 있어
+          //   브라우저 기본 검증(stepMismatch)에 걸려 전송이 막힌다. 그래서 form 에 novalidate 를 걸고
+          //   필수(required) 입력칸만 여기서 직접 확인한다 (2026-12-16).
+          var reqForm = (e && e.target && e.target.querySelectorAll) ? e.target : document.getElementById('sale-submit-form');
+          var reqEls = reqForm.querySelectorAll('[required]');
+          for (var rq = 0; rq < reqEls.length; rq++) {
+            var rqEl = reqEls[rq];
+            if (rqEl.disabled) continue;
+            if (!String(rqEl.value || '').trim()) {
+              var rqLabel = (rqEl.labels && rqEl.labels[0]) ? String(rqEl.labels[0].textContent || '').replace(/\*/g, '').replace(/\s+/g, ' ').trim() : '';
+              if (rqEl.focus) rqEl.focus();
+              showToast('필수 입력칸을 채워 주세요' + (rqLabel ? ': ' + rqLabel : '') + '.', 'warn');
+              return;
+            }
+          }
           var m = state.modal.model;
           if (!m) return;
 
