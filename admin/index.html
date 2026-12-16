@@ -1100,7 +1100,7 @@
             <input id="mvno-device-mode" type="checkbox" class="mt-0.5 w-4 h-4 rounded text-violet-600 focus:ring-violet-500" />
             <span class="text-xs leading-relaxed">
               <span class="font-bold text-violet-900">단말기 판매</span>
-              <span class="text-slate-600"> — 체크하면 기종을 고르고, 그 기종의 <strong>단말 전용 요금제</strong>로 목록이 바뀝니다. <span class="text-violet-800">(KT M모바일 정책서 12/8~)</span></span>
+              <span class="text-slate-600"> — 체크하면 기종을 고르고, 그 기종의 <strong>단말 전용 요금제</strong>로 목록이 바뀝니다. <span class="text-violet-800">(KT M모바일 정책서 12/16~)</span></span>
             </span>
           </label>
         </div>
@@ -1149,7 +1149,7 @@
           <div class="bg-white rounded-xl p-3 border border-slate-200 space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-bold text-slate-700">단말 금액 (정책서 자동 입력 · 직접 수정 가능)</span>
-              <span id="mvno-dev-policy-source" class="text-[10px] text-slate-400">KT M모바일 정책서 12/8~</span>
+              <span id="mvno-dev-policy-source" class="text-[10px] text-slate-400">KT M모바일 정책서 12/16~</span>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
               <div>
@@ -11484,7 +11484,7 @@ function listSales_(params) {
         });
       }
 
-      // ===== 알뜰폰 단말(휴대폰) 판매 — KT M모바일 정책서 2026-12-08~ =====
+      // ===== 알뜰폰 단말(휴대폰) 판매 — KT M모바일 정책서 2026-12-16~ =====
       //  실제 정책서(attachments/2026-12-14 정책서 이미지)의 요금제별 기본료·출고가·공시지원금·
       //  수수료(리베이트: 신규/MNP/우수기변)·'0원 판매시 실마진(MNP)' 숫자를 그대로 옮겼다.
       //  · zero = 정책서 우측 '0원 판매시 실마진(MNP)' 표기값. 정책서는 (출고가 − 공시) − 리베이트로
@@ -11492,40 +11492,40 @@ function listSales_(params) {
       //  · 매장 순마진 = 정책금액(리베이트) − 추가지원금 − 정책서 차감
       //    (추가지원금 = 출고가 − 공시지원금 − 고객 할부원금)
       var MVNO_DEVICE_POLICY = {
-        from: '2026-12-08',
-        label: 'KT M모바일 정책서 12/8~',
+        from: '2026-12-16',
+        label: 'KT M모바일 정책서 12/16~',
         devices: [
           {
             id: 'a17', name: '갤럭시 A17', model: 'SM-A175NK', retail: 319000,
             plans: [
-              { n: 'LTE 스마트 안심 2.5GB', fee: 18900, voice: '무제한', sms: '무제한', data: '2.5GB+400Kbps', pub: 105000, rbNew: 200000, rbMnp: 320000, rbChg: 100000, zero: -106000 },
-              { n: 'LTE 스마트 안심 4.5GB', fee: 26900, voice: '무제한', sms: '무제한', data: '4.5GB+400Kbps', pub: 170000, rbNew: 270000, rbMnp: 390000, rbChg: 140000, zero: -241000 },
-              { n: 'LTE 스마트 안심 7GB', fee: 29900, voice: '무제한', sms: '무제한', data: '7GB+400Kbps', pub: 200000, rbNew: 300000, rbMnp: 400000, rbChg: 180000, zero: -281000 },
-              { n: 'LTE 스마트 안심 10GB', fee: 34900, voice: '무제한', sms: '무제한', data: '10GB+400Kbps', pub: 239000, rbNew: 310000, rbMnp: 430000, rbChg: 230000, zero: -350000 }
+              { n: 'LTE 스마트 안심 2.5GB', fee: 18900, voice: '무제한', sms: '무제한', data: '2.5GB+400Kbps', pub: 105000, rbNew: 190000, rbMnp: 310000, rbChg: 100000, zero: -96000 },
+              { n: 'LTE 스마트 안심 4.5GB', fee: 26900, voice: '무제한', sms: '무제한', data: '4.5GB+400Kbps', pub: 170000, rbNew: 260000, rbMnp: 380000, rbChg: 140000, zero: -231000 },
+              { n: 'LTE 스마트 안심 7GB', fee: 29900, voice: '무제한', sms: '무제한', data: '7GB+400Kbps', pub: 200000, rbNew: 290000, rbMnp: 390000, rbChg: 180000, zero: -271000 },
+              { n: 'LTE 스마트 안심 10GB', fee: 34900, voice: '무제한', sms: '무제한', data: '10GB+400Kbps', pub: 239000, rbNew: 300000, rbMnp: 420000, rbChg: 230000, zero: -340000 }
             ]
           },
           {
             id: 'gongshin4', name: '공신폰4', model: 'SM-A175_OMD', retail: 319000,
             plans: [
-              { n: 'M 알뜰 단말 30분 30MB', fee: 9000, voice: '30분', sms: '30건', data: '30MB', pub: 0, rbNew: 180000, rbMnp: 180000, rbChg: 110000, zero: 139000 },
-              { n: 'M 알뜰 단말 100분 30MB', fee: 11900, voice: '100분', sms: '100건', data: '30MB', pub: 30000, rbNew: 240000, rbMnp: 240000, rbChg: 150000, zero: 49000 },
-              { n: 'M 알뜰 단말 200분 30MB', fee: 14000, voice: '200분', sms: '100건', data: '30MB', pub: 80000, rbNew: 250000, rbMnp: 240000, rbChg: 170000, zero: -1000 },
-              { n: 'M 알뜰 단말 300분 30MB', fee: 16000, voice: '300분', sms: '100건', data: '30MB', pub: 80000, rbNew: 210000, rbMnp: 210000, rbChg: 140000, zero: 29000 },
-              { n: 'M 알뜰 단말 통화맘껏 30MB', fee: 22000, voice: '무제한', sms: '무제한', data: '30MB', pub: 90000, rbNew: 270000, rbMnp: 260000, rbChg: 190000, zero: -31000 },
-              { n: 'M 알뜰 단말 통화맘껏 2GB', fee: 25000, voice: '무제한', sms: '무제한', data: '2GB', pub: 180000, rbNew: 220000, rbMnp: 220000, rbChg: 140000, zero: -81000 },
-              { n: 'M 알뜰 안심 단말 통화맘껏 2GB', fee: 28000, voice: '무제한', sms: '무제한', data: '2GB+400Kbps', pub: 210000, rbNew: 220000, rbMnp: 220000, rbChg: 140000, zero: -111000 }
+              { n: 'M 알뜰 단말 30분 30MB', fee: 9000, voice: '30분', sms: '30건', data: '30MB', pub: 0, rbNew: 170000, rbMnp: 170000, rbChg: 110000, zero: 149000 },
+              { n: 'M 알뜰 단말 100분 30MB', fee: 11900, voice: '100분', sms: '100건', data: '30MB', pub: 30000, rbNew: 230000, rbMnp: 230000, rbChg: 150000, zero: 59000 },
+              { n: 'M 알뜰 단말 200분 30MB', fee: 14000, voice: '200분', sms: '100건', data: '30MB', pub: 80000, rbNew: 240000, rbMnp: 230000, rbChg: 170000, zero: 9000 },
+              { n: 'M 알뜰 단말 300분 30MB', fee: 16000, voice: '300분', sms: '100건', data: '30MB', pub: 80000, rbNew: 200000, rbMnp: 200000, rbChg: 140000, zero: 39000 },
+              { n: 'M 알뜰 단말 통화맘껏 30MB', fee: 22000, voice: '무제한', sms: '무제한', data: '30MB', pub: 90000, rbNew: 260000, rbMnp: 250000, rbChg: 190000, zero: -21000 },
+              { n: 'M 알뜰 단말 통화맘껏 2GB', fee: 25000, voice: '무제한', sms: '무제한', data: '2GB', pub: 180000, rbNew: 210000, rbMnp: 210000, rbChg: 140000, zero: -71000 },
+              { n: 'M 알뜰 안심 단말 통화맘껏 2GB', fee: 28000, voice: '무제한', sms: '무제한', data: '2GB+400Kbps', pub: 210000, rbNew: 210000, rbMnp: 210000, rbChg: 140000, zero: -101000 }
             ]
           },
           {
             id: 'foldera1', name: '에이루트 폴더A1 PRO', model: 'AM-F2000N_OMD', retail: 237600,
             plans: [
-              { n: 'M 알뜰 단말 30분 30MB', fee: 9000, voice: '30분', sms: '30건', data: '30MB', pub: 25000, rbNew: 210000, rbMnp: 210000, rbChg: 170000, zero: 2600 },
-              { n: 'M 알뜰 단말 100분 30MB', fee: 11900, voice: '100분', sms: '100건', data: '30MB', pub: 85000, rbNew: 250000, rbMnp: 260000, rbChg: 200000, zero: -107400 },
-              { n: 'M 알뜰 단말 200분 30MB', fee: 14000, voice: '200분', sms: '100건', data: '30MB', pub: 100000, rbNew: 270000, rbMnp: 310000, rbChg: 220000, zero: -172400 },
-              { n: 'M 알뜰 단말 300분 30MB', fee: 16000, voice: '300분', sms: '100건', data: '30MB', pub: 100000, rbNew: 280000, rbMnp: 290000, rbChg: 220000, zero: -152400 },
-              { n: 'M 알뜰 단말 통화맘껏 30MB', fee: 22000, voice: '무제한', sms: '무제한', data: '30MB', pub: 130000, rbNew: 280000, rbMnp: 330000, rbChg: 230000, zero: -222400 },
-              { n: 'M 알뜰 단말 통화맘껏 2GB', fee: 25000, voice: '무제한', sms: '무제한', data: '2GB', pub: 180000, rbNew: 280000, rbMnp: 330000, rbChg: 230000, zero: -272400 },
-              { n: 'M 알뜰 안심 단말 통화맘껏 2GB', fee: 28000, voice: '무제한', sms: '무제한', data: '2GB+400Kbps', pub: 210000, rbNew: 300000, rbMnp: 340000, rbChg: 230000, zero: -312400 }
+              { n: 'M 알뜰 단말 30분 30MB', fee: 9000, voice: '30분', sms: '30건', data: '30MB', pub: 25000, rbNew: 230000, rbMnp: 230000, rbChg: 170000, zero: -17400 },
+              { n: 'M 알뜰 단말 100분 30MB', fee: 11900, voice: '100분', sms: '100건', data: '30MB', pub: 85000, rbNew: 260000, rbMnp: 270000, rbChg: 200000, zero: -117400 },
+              { n: 'M 알뜰 단말 200분 30MB', fee: 14000, voice: '200분', sms: '100건', data: '30MB', pub: 100000, rbNew: 280000, rbMnp: 320000, rbChg: 220000, zero: -182400 },
+              { n: 'M 알뜰 단말 300분 30MB', fee: 16000, voice: '300분', sms: '100건', data: '30MB', pub: 100000, rbNew: 290000, rbMnp: 290000, rbChg: 220000, zero: -152400 },
+              { n: 'M 알뜰 단말 통화맘껏 30MB', fee: 22000, voice: '무제한', sms: '무제한', data: '30MB', pub: 130000, rbNew: 290000, rbMnp: 340000, rbChg: 230000, zero: -232400 },
+              { n: 'M 알뜰 단말 통화맘껏 2GB', fee: 25000, voice: '무제한', sms: '무제한', data: '2GB', pub: 180000, rbNew: 290000, rbMnp: 340000, rbChg: 230000, zero: -282400 },
+              { n: 'M 알뜰 안심 단말 통화맘껏 2GB', fee: 28000, voice: '무제한', sms: '무제한', data: '2GB+400Kbps', pub: 210000, rbNew: 310000, rbMnp: 350000, rbChg: 230000, zero: -322400 }
             ]
           }
         ]
