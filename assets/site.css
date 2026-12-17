@@ -1174,8 +1174,8 @@ body.vip #used-search:focus{ border-color:#8A6A20; box-shadow:0 0 0 3px rgba(138
    → 자식은 flex:0 0 auto 로 고정하고, 박스에 실제 스크롤 속성을 준다. */
 /* 끝까지 내려간 뒤에는 페이지/모달 스크롤로 자연히 이어지도록 overscroll-behavior 는 contain 을 쓰지 않는다 */
 .used-series-list{ display:flex; flex-direction:column; gap:.4rem; max-height:520px; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; touch-action:pan-y; padding-right:2px; scrollbar-width:thin; }
-/* 모바일은 모달/화면 높이에 맞춰 박스를 낮춰 한 번에 10~12줄이 보이게 */
-@media (max-width:767px){ .used-series-list{ max-height:400px; } }
+/* 모바일은 화면 높이에 맞춰 박스를 낮춰 한 번에 10~12줄이 보이게 */
+@media (max-width:767px){ .used-series-list{ max-height:min(460px,58vh); } }
 .used-series{ flex:0 0 auto; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#FBFCFE; }
 .used-series-btn{ width:100%; display:flex; align-items:center; gap:.5rem; border:0; background:#F4F7FC; padding:.62rem .75rem; cursor:pointer; font-size:.86rem; font-weight:850; color:var(--ink); text-align:left; }
 body.vip .used-series-btn{ background:#F7F2E6; }
