@@ -67,25 +67,7 @@
 
     .rec-filter-row{ display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
     .rec-filter-row .rec-pills{ flex:1 1 auto; }
-    .rec-subrow{ align-items:flex-start; }
     .rec-subrow .rec-subpills{ flex:1 1 auto; }
-
-    /* 모바일(360~430px): 고정 바가 화면을 너무 차지하지 않도록 한 줄 가로 스크롤로 접는다 */
-    @media (max-width:767px){
-      .rec-filterbar{ gap:.5rem; padding:.55rem .85rem .6rem; }
-      .rec-search input{ padding:.56rem .8rem .56rem 2.2rem; font-size:.84rem; border-radius:10px; }
-      .rec-search .rs-ico{ left:.72rem; width:.92rem; height:.92rem; }
-      .rec-filter-row{ gap:.4rem; }
-      .rec-pills, .rec-subpills{
-        flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch;
-        scrollbar-width:none; padding-bottom:.1rem;
-      }
-      .rec-pills::-webkit-scrollbar, .rec-subpills::-webkit-scrollbar{ display:none; }
-      .rec-pill, .rec-subpill{ flex:0 0 auto; }
-      .rec-pill{ padding:.38rem .6rem; font-size:.75rem; }
-      .rec-subrow{ gap:.35rem .45rem; padding-top:.5rem; }
-      .rec-subpill{ padding:.32rem .58rem; font-size:.72rem; }
-    }
     .rec-filter-label{ flex:0 0 auto; font-size:.6875rem; font-weight:900; letter-spacing:.04em; color:var(--muted-2); padding-right:.25rem; }
     .rec-pills{ display:flex; flex-wrap:wrap; gap:.375rem; min-width:0; }
     .rec-pill{
@@ -121,6 +103,24 @@
       box-shadow:0 10px 20px -16px rgba(240,168,0,.9);
     }
     .rec-subpill.is-active .cnt{ opacity:.85; color:#6B4E00; }
+
+    /* 모바일(360~430px): 고정 바가 화면을 너무 차지하지 않도록 분류는 한 줄 가로 스크롤로 접는다 */
+    @media (max-width:767px){
+      .rec-filterbar{ gap:.5rem; padding:.55rem .85rem .6rem; }
+      .rec-search input{ padding:.56rem .8rem .56rem 2.2rem; font-size:.84rem; border-radius:10px; }
+      .rec-search .rs-ico{ left:.72rem; width:.92rem; height:.92rem; }
+      .rec-filter-row{ gap:.4rem; }
+      .rec-pills, .rec-subpills{
+        flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch;
+        scrollbar-width:none; padding-bottom:.1rem;
+      }
+      .rec-pills::-webkit-scrollbar, .rec-subpills::-webkit-scrollbar{ display:none; }
+      .rec-pill, .rec-subpill{ flex:0 0 auto; }
+      .rec-pill{ padding:.38rem .6rem; font-size:.75rem; }
+      .rec-subrow{ flex-wrap:nowrap; align-items:center; gap:.35rem .45rem; padding-top:.5rem; }
+      .rec-sublabel{ font-size:.625rem; padding:.26rem .45rem; }
+      .rec-subpill{ padding:.32rem .58rem; font-size:.72rem; }
+    }
 
     .rec-empty{
       display:none; margin-bottom:1rem; text-align:center; padding:2rem 1rem; color:var(--muted);
