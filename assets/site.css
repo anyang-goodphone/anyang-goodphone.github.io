@@ -221,10 +221,11 @@ body.vip .main-nav .tab-nav-btn[class*="text-blue-600"]{
   .brand-text small{ font-size:.5625rem; }
   .brand-mark{ width:34px; height:34px; border-radius:10px; }
   .head-actions .btn-green{ padding:.45rem .6rem; font-size:.75rem; }
-  .head-actions .btn-ghost, .head-actions .btn-gold{ display:none; }
+  .head-actions .btn-ghost, .head-actions .btn-gold, .head-actions .btn-green{ display:none; }
 }
+/* 모바일 헤더는 로고+메뉴만 — 상담·예약은 하단 고정바(.mobile-bar)가 담당 */
 @media (max-width:767px){
-  .head-actions .btn-ghost, .head-actions .btn-gold{ display:none; }
+  .head-actions .btn-ghost, .head-actions .btn-gold, .head-actions .btn-green{ display:none; }
 }
 
 /* ---------- 히어로 ---------- */
