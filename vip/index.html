@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <!-- 디자인 시스템 (2026.12 리뉴얼) -->
-  <link rel="stylesheet" href="../assets/site.css?v=20261217f" />
+  <link rel="stylesheet" href="../assets/site.css?v=20261217g" />
   <style>
     html { scroll-behavior: smooth; }
     /* 커스텀 체크박스 스타일 */
@@ -92,10 +92,12 @@
       </a>
       <nav class="main-nav" aria-label="주요 메뉴">
         <a href="#price" data-tab="price" onclick="switchTab(event, 'price')" class="tab-nav-btn border-b-2 border-blue-600 text-blue-600 font-extrabold transition">스마트폰</a>
+        <a href="#used" data-tab="used" onclick="switchTab(event, 'used')" class="tab-nav-btn border-b-2 border-transparent transition">중고 시세·보상</a>
         <a href="#internet" data-tab="internet" onclick="switchTab(event, 'internet')" class="tab-nav-btn border-b-2 border-transparent transition">인터넷·TV</a>
         <a href="#mvno" data-tab="mvno" onclick="switchTab(event, 'mvno')" class="tab-nav-btn border-b-2 border-transparent transition">알뜰폰</a>
         <a href="../recommend/" class="tab-nav-btn border-b-2 border-transparent transition">추천 인기 악세사리</a>
         <a href="#tips" data-tab="tips" onclick="switchTab(event, 'tips')" class="tab-nav-btn border-b-2 border-transparent transition">휴대폰 꿀팁</a>
+        <a href="#reviews" data-tab="reviews" onclick="switchTab(event, 'reviews')" class="tab-nav-btn border-b-2 border-transparent transition">실제 개통 후기</a>
         <a href="#guide" data-tab="guide" onclick="switchTab(event, 'guide')" class="tab-nav-btn border-b-2 border-transparent transition">개통·오시는 길</a>
       </nav>
       <div class="head-actions">
@@ -110,10 +112,12 @@
     <!-- 모바일용 상단 서브 메뉴바 -->
     <div class="mobile-nav">
       <a href="#price" data-tab="price" onclick="switchTab(event, 'price')" class="tab-nav-btn border-b-2 border-blue-600 text-blue-600 font-extrabold">스마트폰</a>
+      <a href="#used" data-tab="used" onclick="switchTab(event, 'used')" class="tab-nav-btn border-b-2 border-transparent">중고 시세·보상</a>
       <a href="#internet" data-tab="internet" onclick="switchTab(event, 'internet')" class="tab-nav-btn border-b-2 border-transparent">인터넷·TV</a>
       <a href="#mvno" data-tab="mvno" onclick="switchTab(event, 'mvno')" class="tab-nav-btn border-b-2 border-transparent">알뜰폰</a>
       <a href="../recommend/" class="tab-nav-btn border-b-2 border-transparent">추천 인기 악세사리</a>
       <a href="#tips" data-tab="tips" onclick="switchTab(event, 'tips')" class="tab-nav-btn border-b-2 border-transparent">휴대폰 꿀팁</a>
+      <a href="#reviews" data-tab="reviews" onclick="switchTab(event, 'reviews')" class="tab-nav-btn border-b-2 border-transparent">실제 개통 후기</a>
       <a href="#guide" data-tab="guide" onclick="switchTab(event, 'guide')" class="tab-nav-btn border-b-2 border-transparent">개통·오시는 길</a>
     </div>
   </header>
@@ -399,7 +403,7 @@
               <figcaption>넓은 상담 테이블</figcaption>
             </figure>
           </div>
-          <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">실제 매장 사진입니다. 방문 전 네이버 플레이스에서 영업시간·재고를 확인하실 수 있습니다.</p>
+          <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">실제 매장 사진입니다. 방문 전 네이버 지도에서 영업시간·재고를 확인하실 수 있습니다.</p>
         </div>
       </div>
     </div>
@@ -851,6 +855,102 @@
 
   <!-- 3. 사장님이 직접 알려주는 휴대폰 사용 꿀팁 게시판 -->
   <!-- 3-1. 인터넷·TV 가입 혜택 섹션 -->
+  <!-- 중고 시세·보상판매 계산기 -->
+  <section id="used" data-tab-panel="used" class="hidden sec">
+    <div class="wrap">
+      <div class="used-head">
+        <span class="kicker">Used Phone Trade-in</span>
+        <h2 class="sec-title">중고 시세·보상판매 계산기</h2>
+        <p class="sec-sub">갖고 계신 중고폰의 예상 매입가를 확인하고, 새 폰 구매 시 보상 적용 예상 실구매가까지 바로 계산해 보세요.</p>
+      </div>
+
+      <div class="used-layout">
+        <div class="used-card">
+          <div class="used-step"><span class="us-num">1</span> 내 중고폰 선택</div>
+          <div class="used-maker-tabs" id="used-maker-tabs" role="tablist" aria-label="제조사 선택">
+            <button type="button" class="used-maker-btn is-active" data-used-maker="samsung">삼성</button>
+            <button type="button" class="used-maker-btn" data-used-maker="apple">애플</button>
+            <button type="button" class="used-maker-btn" data-used-maker="lg">LG</button>
+          </div>
+          <div class="used-search-box">
+            <input type="search" id="used-search" placeholder="기종명·모델코드 검색 (예: 갤럭시 S26, S942, SM-S942)" autocomplete="off" aria-label="중고폰 검색" />
+            <div id="used-search-results" class="used-search-results hidden"></div>
+          </div>
+          <div id="used-series-list" class="used-series-list"></div>
+          <div id="used-picked" class="used-picked">제조사 → 시리즈를 눌러 모델을 선택하세요.</div>
+        </div>
+
+        <div class="used-card">
+          <div class="used-step"><span class="us-num">2</span> 등급 선택 · 예상 매입가</div>
+          <div id="used-model-head" class="used-model-head"></div>
+          <div class="used-grades" id="used-grades" role="group" aria-label="등급 선택">
+            <button type="button" class="used-grade-btn is-active" data-used-grade="A">A급</button>
+            <button type="button" class="used-grade-btn" data-used-grade="B">B급</button>
+            <button type="button" class="used-grade-btn" data-used-grade="C">C급</button>
+            <button type="button" class="used-grade-btn" data-used-grade="D">D급</button>
+          </div>
+          <div class="used-price-hero">
+            <span class="used-price-label" id="used-price-label">A급 예상 매입가</span>
+            <b class="used-price-value" id="used-price-value">-</b>
+          </div>
+          <div class="used-compare" id="used-compare"></div>
+          <p class="used-notice">※ 참고용 예상 매입가이며, 매장 실물 검수 후 최종 확정됩니다.</p>
+          <p class="used-note">조회 시세는 매주 월요일에 변경될 수 있으며, 최신 휴대폰은 출시 3개월 이후부터 판매가 가능할 수 있습니다.</p>
+        </div>
+      </div>
+
+      <div class="used-card used-criteria-card">
+        <div class="used-step"><span class="us-num">i</span> A~D급 상태 기준 안내 <small>휴대폰 상태를 육안으로 판단할 때 참고하세요.</small></div>
+        <div id="used-grade-criteria" class="used-criteria-grid"></div>
+        <details class="used-criteria-details">
+          <summary>항목별 상세 기준표 보기</summary>
+          <div class="used-criteria-table-wrap">
+            <table class="used-criteria-table" id="used-grade-table"></table>
+          </div>
+        </details>
+      </div>
+
+      <div class="used-card used-newphone-card">
+        <div class="used-step"><span class="us-num">3</span> 새 폰 보상 적용 예상 실구매가</div>
+        <div class="used-new-grid">
+          <div class="used-field used-field-wide">
+            <label for="used-new-model">새 폰 기종</label>
+            <select id="used-new-model"></select>
+          </div>
+          <div class="used-field">
+            <span class="used-field-label">통신사</span>
+            <div class="used-chip-row" id="used-new-carriers">
+              <button type="button" class="used-chip is-active" data-used-carrier="SKT">SKT</button>
+              <button type="button" class="used-chip" data-used-carrier="KT">KT</button>
+              <button type="button" class="used-chip" data-used-carrier="LG">LG U+</button>
+            </div>
+          </div>
+          <div class="used-field">
+            <span class="used-field-label">가입유형</span>
+            <div class="used-chip-row" id="used-new-types">
+              <button type="button" class="used-chip is-active" data-used-type="MNP">번호이동</button>
+              <button type="button" class="used-chip" data-used-type="CHG">기기변경</button>
+            </div>
+          </div>
+          <div class="used-field used-field-wide">
+            <label for="used-new-plan">요금제</label>
+            <select id="used-new-plan"></select>
+          </div>
+        </div>
+        <div class="used-summary" id="used-summary">
+          <div class="used-sum-row"><span>새 폰 할부원금</span><b id="used-new-price">-</b></div>
+          <div class="used-sum-row used-sum-tradein"><span>중고폰 예상 매입가 (<span id="used-sum-tradein-label">A급</span>)</span><b id="used-new-tradein">-</b></div>
+          <div class="used-sum-row used-sum-total"><span>보상 적용 시 예상 실구매가</span><b id="used-new-final">-</b></div>
+        </div>
+        <p class="used-notice" id="used-new-disclaimer">※ 참고용 예상 매입가이며, 매장 실물 검수 후 최종 확정됩니다. 새 폰 할부원금은 기준 요금제 183일 유지·제휴카드 미적용 조건입니다.</p>
+        <div class="used-cta">
+          <button type="button" class="btn-gold used-cta-btn" onclick="usedCopyAndOpen('kakao')"><svg class="icon" style="width:15px;height:15px"><use href="#i-chat"></use></svg> 이 조건으로 카톡 상담</button>
+          <button type="button" class="btn-green used-cta-btn" onclick="usedCopyAndOpen('naver')"><svg class="icon" style="width:15px;height:15px"><use href="#i-calendar"></use></svg> 네이버 예약</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="internet" data-tab-panel="internet" class="hidden sec">
     <div class="wrap">
     <div class="inet-hero md:flex md:items-center md:justify-between md:gap-6">
@@ -1493,6 +1593,68 @@
   </div>
 
   <!-- 4. 개통 진행 절차 -->
+  <!-- 실제 개통 후기 -->
+  <section id="reviews" data-tab-panel="reviews" class="hidden sec sec--paper">
+    <div class="wrap">
+      <div class="used-head">
+        <span class="kicker">Real Customer Reviews</span>
+        <h2 class="sec-title">실제 개통 후기</h2>
+        <p class="sec-sub">우리동네 착한휴대폰에서 실제로 상담·개통하신 방문 고객님들의 후기입니다. 방문자 리뷰 5건 · 평균 별점 5.0</p>
+      </div>
+      <div class="rv-grid">
+<article class="rv-card"><div class="rv-top"><div class="rv-who"><b class="rv-author">썬콩</b><span class="rv-date">12.15.화</span></div><div class="rv-stars" aria-label="별점 5점">★★★★★ <b>5.0</b></div></div><div class="rv-meta"><span class="rv-badge">예약</span><span class="rv-meta-t">휴대폰 구매상담</span><span class="rv-photo">사진 1장</span></div><div class="rv-body">네이버로 미리 예약하고 방문해서 대기 없이 바로 상담받았어요!
+SKT로 갤럭시 Z 상담받고 개통했는데, 닥터핏 투명 케이스랑 25W 고속 충전기까지 사은품으로 꼼꼼하게 챙겨 주셔서 기분 좋게 받아왔습니다 😊
+질문드리는 부분도 친절하고 알기 쉽게 설명해 주셔서 편하게 상담받고 왔어요. 근처에서 휴대폰 상담받으실 분들께 추천합니다!</div><div class="rv-kws"> <span class="rv-kw">친절해요</span> <span class="rv-kw">설명이 자세해요</span> <span class="rv-kw">분위기가 편안해요</span> <span class="rv-kw">서비스가 좋아요</span> <span class="rv-kw">가격이 합리적이에요</span></div><div class="rv-reply"><div class="rv-reply-head"><b>사장님 답글</b><span>우리동네 착한휴대폰 · 12.15.화</span></div><div class="rv-reply-body">네이버 예약 후 편하게 방문해 주시고 이렇게 예쁜 사진 리뷰까지 남겨주셔서 감사합니다! 😊
+
+SKT 갤럭시 Z폴드8 개통하시면서 궁금하셨던 부분들도 알기 쉽게 안내해 드리고 싶었는데, 대기 없이 편하게 상담받고 가셨다니 저도 기분이 좋네요. 바로 실사용하시기 좋게 투명 케이스와 25W 고속 충전기까지 챙겨드렸는데 유용하게 잘 쓰셨으면 합니다!
+
+사용하시면서 기능 설정이나 추후 부가서비스·요금제 관련해서 궁금한 점이 생기면 언제든 편하게 연락 주세요. 앞으로도 동네에서 가장 편하게 들를 수 있는 우리동네 착한휴대폰이 되겠습니다. 감사합니다!</div></div></article>
+<article class="rv-card"><div class="rv-top"><div class="rv-who"><b class="rv-author">rla****</b><span class="rv-date">12.15.화</span></div><div class="rv-stars" aria-label="별점 5점">★★★★★ <b>5.0</b></div></div><div class="rv-meta"><span class="rv-badge">예약</span><span class="rv-meta-t">휴대폰 구매상담</span><span class="rv-photo">사진 1장</span></div><div class="rv-body">홈페이지에 가격이 공개되어 있어 금액 확인 후 연락드리고 예약해서 방문함.
+ 여러 곳을 알아봤는데 S26 기준으로 제가 확인한 곳 중 가장 조건이 좋고 가격도 가장 만족스러움.
+매장도 깔끔하게 운영되고 있었고, 사장님께서 하나하나 자세하게 설명해 주셔서 이해하기 쉬웠습니다. 단순히 판매만 하시는 것이 아니라 조건별 혜택과 저에게 맞는 선택 방향까지 꼼꼼하게 안내해 주셔서 믿고 구매함.
+원래는 저만 휴대폰을 변경할 생각이었는데, 상담을 받아보니 조건이 너무 좋아서 가족들까지 함께 S26으로 변경하게 됐네요. 명함도 받아두었으니 다음에 휴대폰 바꿀 때 또 방문하겠습니다.
+서비스로 챙겨주신 것들도 감사히 잘 사용하겠습니다~^^</div><div class="rv-kws"> <span class="rv-kw">친절해요</span> <span class="rv-kw">설명이 자세해요</span> <span class="rv-kw">분위기가 편안해요</span> <span class="rv-kw">가격이 합리적이에요</span> <span class="rv-kw">시설이 깔끔해요</span></div><div class="rv-reply"><div class="rv-reply-head"><b>사장님 답글</b><span>우리동네 착한휴대폰 · 12.15.화</span></div><div class="rv-reply-body">홈페이지 시세표 확인 후 직접 예약하고 방문해 주신 것도 감사한데, 이렇게 정성스러운 후기까지 남겨주셔서 진심으로 감사합니다! 😊
+
+여러 곳을 꼼꼼히 비교해 보시고 오신 만큼 조건별 차이나 가족분들께 가장 유리한 방향을 투명하게 안내해 드리고 싶었는데, 믿고 가족분들까지 함께 갤럭시 S26으로 진행해 주셔서 큰 보람을 느낍니다.
+
+챙겨드린 명함으로 사용 중 궁금한 점이나 부가서비스·요금제 안내가 필요하실 때 언제든 편하게 연락 주세요. 앞으로도 가족분들 모두 믿고 다시 찾으실 수 있는 우리동네 착한휴대폰이 되겠습니다. 감사합니다!</div></div></article>
+<article class="rv-card"><div class="rv-top"><div class="rv-who"><b class="rv-author">kgs5****</b><span class="rv-date">12.14.월</span></div><div class="rv-stars" aria-label="별점 5점">★★★★★ <b>5.0</b></div></div><div class="rv-meta"><span class="rv-badge">예약</span><span class="rv-meta-t">휴대폰 구매상담</span><span class="rv-photo">사진 1장</span></div><div class="rv-body">친절하고 저렴하게 잘구매했어요</div><div class="rv-kws"> <span class="rv-kw">친절해요</span> <span class="rv-kw">설명이 자세해요</span> <span class="rv-kw">분위기가 편안해요</span> <span class="rv-kw">서비스가 좋아요</span> <span class="rv-kw">가격이 합리적이에요</span></div><div class="rv-reply"><div class="rv-reply-head"><b>사장님 답글</b><span>우리동네 착한휴대폰 · 12.14.월</span></div><div class="rv-reply-body">소중한 예약 방문과 기분 좋은 리뷰 남겨주셔서 진심으로 감사합니다! 😊
+친절한 설명과 만족스러운 가격에 기분 좋게 구매하셨다니 저희도 큰 보람을 느낍니다.
+
+새 휴대폰 사용하시면서 데이터 이동이나 설정, 추후 요금제 등 궁금하신 점 생기시면 언제든 편하게 매장 들러주시거나 연락 주세요.
+앞으로도 동네에서 가장 믿고 찾으실 수 있는 우리동네 착한휴대폰이 되겠습니다. 항상 건강하시고 행복하세요! ✨</div></div></article>
+<article class="rv-card"><div class="rv-top"><div class="rv-who"><b class="rv-author">doh****</b><span class="rv-date">12.11.금</span></div><div class="rv-stars" aria-label="별점 5점">★★★★★ <b>5.0</b></div></div><div class="rv-meta"><span class="rv-badge">예약</span><span class="rv-meta-t">휴대폰 구매상담</span><span class="rv-photo">사진 1장</span></div><div class="rv-body">아이폰 16프로 사용하다가 이번에 18프로로 바꾸려고 방문했어요! 😊
+
+새로 오픈한 매장이라 그런지 내부도 정말 깔끔하고 쾌적해서 첫인상부터 너무 좋았어요. 무엇보다 직원분들이 너무 친절하게 응대해 주셔서 기분 좋게 상담받고 구매까지 할 수 있었어요 🤍
+
+궁금한 점도 하나하나 친절하게 설명해 주시고 처음부터 끝까지 세심하게 챙겨주셔서 정말 만족스러웠습니다!
+
+매장도 깨끗하고 서비스까지 좋아서 앞으로도 휴대폰 바꿀 일 있으면 여기로 방문할 것 같아요. 새로 오픈한 매장인 만큼 더더욱 번창하셨으면 좋겠어요! ✨
+
+기분 좋은 구매 도와주셔서 감사합니다 💕</div><div class="rv-kws"> <span class="rv-kw">친절해요</span> <span class="rv-kw">설명이 자세해요</span> <span class="rv-kw">분위기가 편안해요</span> <span class="rv-kw">서비스가 좋아요</span> <span class="rv-kw">시설이 깔끔해요</span></div><div class="rv-reply"><div class="rv-reply-head"><b>사장님 답글</b><span>우리동네 착한휴대폰 · 12.11.금</span></div><div class="rv-reply-body">소중한 방문과 멋진 사진 리뷰 남겨주셔서 진심으로 감사합니다! 😊
+
+아이폰 16 프로에서 아이폰 18 프로로 바꾸시는 중요한 자리였던 만큼, 궁금하신 부분들 하나하나 편하게 이해하실 수 있도록 안내해 드리고 싶었는데 기분 좋게 개통까지 마치셨다니 정말 뿌듯합니다. 새로 오픈한 매장 분위기와 응대까지 좋게 봐주셔서 큰 힘이 되네요!
+
+새 아이폰 사용하시면서 데이터 옮긴 부분이나 설정, 앞으로 요금제·약정 관련해서 궁금한 점이 생기면 언제든 편하게 들러주시거나 연락 주세요. 말씀해 주신 응원처럼 오래오래 믿고 찾으실 수 있는 우리동네 착한휴대폰이 되겠습니다. 감사합니다!</div></div></article>
+<article class="rv-card"><div class="rv-top"><div class="rv-who"><b class="rv-author">ai****</b><span class="rv-date">12.11.금</span></div><div class="rv-stars" aria-label="별점 5점">★★★★★ <b>5.0</b></div></div><div class="rv-meta"><span class="rv-badge">예약</span><span class="rv-meta-t">휴대폰 구매상담</span><span class="rv-photo">사진 1장</span></div><div class="rv-body">핸드폰을 자주 바꾸진 않지만 동네에 새로 생겨서 
+어차피 바꿀때가 된 핸드폰 상담을 해봤네요ㅎ
+생각보다 사장님이 젊은데 엄청 친절하시고 디테일하시네요
+제가 사용하고 있는 요금제에 대해 분석도 해주시고
+앞으로의 사용량이랑 결합할인도 챙겨주셨어요 ㅋ
+모르고 있던 부분인데 뭔가 와서 바꾸길 잘했다 라는 생각이 막 드는 하루였습니다. 예약하고 가는건 처음이였지만 굉장히 친절하고 좋았습니다 갈때 이렇게 사은품까지 ㅋㅋ 두둑하게 챙겨주셨네요~ 감사합니다. 앞으로 핸드폰 바꾸는건 걱정 안해도 될거 같아요 ㅋㅋ 강추 드립니다.
+기기값도 생각보다 저렴해서 좋았습니다.
+번창하세요~~</div><div class="rv-kws"> <span class="rv-kw">친절해요</span> <span class="rv-kw">설명이 자세해요</span> <span class="rv-kw">분위기가 편안해요</span> <span class="rv-kw">가격이 합리적이에요</span> <span class="rv-kw">시설이 깔끔해요</span></div><div class="rv-reply"><div class="rv-reply-head"><b>사장님 답글</b><span>우리동네 착한휴대폰 · 12.11.금</span></div><div class="rv-reply-body">방문 예약까지 하시고 이렇게 정성스러운 사진 리뷰까지 남겨주셔서 정말 감사합니다! 😊
+
+평소 쓰시는 요금제와 사용 패턴, 결합할인까지 하나라도 더 유리한 조건으로 맞춰드리고 싶어 꼼꼼히 봐드렸는데, &quot;와서 바꾸길 잘했다&quot;고 말씀해 주시니 저도 큰 보람을 느낍니다.
+
+새로 바꾸신 휴대폰 사용하시면서 데이터나 설정, 추후 요금제 변경 등 궁금하신 점이 생기면 언제든 편하게 들르시거나 연락 주세요. 앞으로도 동네에서 가장 믿고 찾을 수 있는 우리동네 착한휴대폰이 되겠습니다. 다시 한번 진심으로 감사드립니다!</div></div></article>
+      </div>
+      <div class="rv-more">
+        <a href="https://m.place.naver.com/place/2092559756/review/visitor" target="_blank" rel="noopener noreferrer" class="mvn-linkband-btn">방문자 리뷰 전체 보기 →</a>
+      </div>
+    </div>
+  </section>
+
   <section id="process" data-tab-panel="guide" class="hidden sec">
     <div class="wrap">
       <div class="text-center mb-8">
@@ -1613,9 +1775,11 @@
         <h4>바로가기</h4>
         <ul>
           <li><a href="#price" onclick="switchTab(event, 'price')">실시간 시세표</a></li>
+          <li><a href="#used" onclick="switchTab(event, 'used')">중고 시세·보상판매</a></li>
           <li><a href="#internet" onclick="switchTab(event, 'internet')">인터넷·TV 가입 혜택</a></li>
           <li><a href="#mvno" onclick="switchTab(event, 'mvno')">알뜰폰 요금제·단말기</a></li>
           <li><a href="#tips" onclick="switchTab(event, 'tips')">휴대폰 사용 꿀팁</a></li>
+          <li><a href="#reviews" onclick="switchTab(event, 'reviews')">실제 개통 후기</a></li>
           <li><a href="#guide" onclick="switchTab(event, 'guide')">개통 절차·오시는 길</a></li>
         </ul>
       </div>
@@ -2157,6 +2321,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
           if (applied > 0) {
             SHEET_PRICE_OVERRIDE = map;
             SHEET_PRICE_LOADED = true;
+            if (window.usedRefresh) window.usedRefresh();
             renderPriceList();
             if (window.__refreshSmartWidgets) window.__refreshSmartWidgets();   // ★ 0원 배너·상담 데이터 갱신
             const modal = document.getElementById("price-modal");
@@ -2974,7 +3139,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
 
     function switchTab(e, tabName, updateHash = true) {
       if (e) e.preventDefault();
-      const validTabs = ["price", "internet", "mvno", "tips", "guide"];
+      const validTabs = ["price", "used", "internet", "mvno", "tips", "reviews", "guide"];
       const target = validTabs.includes(tabName) ? tabName : "price";
 
       document.querySelectorAll("[data-tab-panel]").forEach((el) => {
@@ -3003,7 +3168,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       const h = (window.location.hash || "").replace("#", "");
       if (h === "process" || h === "location" || h === "guide") {
         switchTab(null, "guide", false);
-      } else if (h === "internet" || h === "mvno" || h === "tips" || h === "price") {
+      } else if (h === "used" || h === "reviews" || h === "internet" || h === "mvno" || h === "tips" || h === "price") {
         switchTab(null, h, false);
       } else {
         switchTab(null, "price", false);
@@ -7325,5 +7490,386 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
 })();
 
 </script>
+  <script>
+const USED_TRADEIN_MODELS = [{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S26","cap":"256G","code":"SM-S942-256G","prices":{"A":635000,"B":565000,"C":485000,"D":305000},"release":1254000,"uniform":false,"id":"u1"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S26","cap":"512G","code":"SM-S942-512G","prices":{"A":640000,"B":570000,"C":485000,"D":305000},"release":1507000,"uniform":false,"id":"u2"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S26 플러스","cap":"256G","code":"SM-S947-256G","prices":{"A":735000,"B":640000,"C":545000,"D":310000},"release":1452000,"uniform":false,"id":"u3"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S26 플러스","cap":"512G","code":"SM-S947-512G","prices":{"A":740000,"B":640000,"C":545000,"D":310000},"release":1705000,"uniform":false,"id":"u4"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S26 울트라","cap":"256G","code":"SM-S948-256G","prices":{"A":915000,"B":830000,"C":750000,"D":310000},"release":1797400,"uniform":false,"id":"u5"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S26 울트라","cap":"512G","code":"SM-S948-512G","prices":{"A":920000,"B":835000,"C":760000,"D":485000},"release":2050400,"uniform":false,"id":"u6"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S26 울트라","cap":"1T","code":"SM-S948-1T","prices":{"A":935000,"B":845000,"C":760000,"D":485000},"release":2545400,"uniform":false,"id":"u7"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S25 FE","cap":"","code":"SM-S731","prices":{"A":350000,"B":305000,"C":260000,"D":50000},"release":946000,"uniform":false,"id":"u8"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S25 엣지","cap":"256G","code":"SM-S937-256G","prices":{"A":480000,"B":430000,"C":275000,"D":210000},"release":1496000,"uniform":false,"id":"u9"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S25 엣지","cap":"512G","code":"SM-S937-512G","prices":{"A":490000,"B":435000,"C":275000,"D":210000},"release":1639000,"uniform":false,"id":"u10"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S25","cap":"256G","code":"SM-S931-256G","prices":{"A":420000,"B":365000,"C":220000,"D":155000},"release":1155000,"uniform":false,"id":"u11"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S25","cap":"512G","code":"SM-S931-512G","prices":{"A":420000,"B":365000,"C":230000,"D":160000},"release":1298000,"uniform":false,"id":"u12"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S25 플러스","cap":"256G","code":"SM-S936-256G","prices":{"A":440000,"B":380000,"C":225000,"D":160000},"release":1353000,"uniform":false,"id":"u13"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S25 플러스","cap":"512G","code":"SM-S936-512G","prices":{"A":440000,"B":380000,"C":230000,"D":165000},"release":1496000,"uniform":false,"id":"u14"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S25 울트라","cap":"256G","code":"SM-S938-256G","prices":{"A":685000,"B":610000,"C":480000,"D":345000},"release":1698400,"uniform":false,"id":"u15"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S25 울트라","cap":"512G","code":"SM-S938-512G","prices":{"A":685000,"B":610000,"C":485000,"D":350000},"release":1841400,"uniform":false,"id":"u16"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S25 울트라","cap":"1T","code":"SM-S938-1T","prices":{"A":700000,"B":615000,"C":485000,"D":355000},"release":2127400,"uniform":false,"id":"u17"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S24 FE","cap":"","code":"SM-S721","prices":{"A":250000,"B":220000,"C":155000,"D":80000},"release":946000,"uniform":false,"id":"u18"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S24 플러스","cap":"256G","code":"SM-S926-256G","prices":{"A":370000,"B":290000,"C":235000,"D":140000},"release":1353000,"uniform":false,"id":"u19"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S24 플러스","cap":"512G","code":"SM-S926-512G","prices":{"A":370000,"B":290000,"C":235000,"D":140000},"release":1496000,"uniform":false,"id":"u20"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S24 울트라","cap":"256G","code":"SM-S928-256G","prices":{"A":565000,"B":510000,"C":420000,"D":245000},"release":1698400,"uniform":false,"id":"u21"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S24 울트라","cap":"512G","code":"SM-S928-512G","prices":{"A":565000,"B":510000,"C":430000,"D":255000},"release":1841400,"uniform":false,"id":"u22"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S24 울트라","cap":"1T","code":"SM-S928-1T","prices":{"A":575000,"B":515000,"C":430000,"D":255000},"release":2127400,"uniform":false,"id":"u23"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S24","cap":"256G","code":"SM-S921-256G","prices":{"A":340000,"B":280000,"C":185000,"D":115000},"release":1155000,"uniform":false,"id":"u24"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S24","cap":"512G","code":"SM-S921-512G","prices":{"A":340000,"B":280000,"C":185000,"D":120000},"release":1298000,"uniform":false,"id":"u25"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S23 FE","cap":"256G","code":"SM-S711-256G","prices":{"A":200000,"B":160000,"C":100000,"D":60000},"release":847000,"uniform":false,"id":"u26"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S23+","cap":"256G","code":"SM-S916-256G","prices":{"A":275000,"B":235000,"C":145000,"D":95000},"release":1353000,"uniform":false,"id":"u27"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S23+","cap":"512G","code":"SM-S916-512G","prices":{"A":275000,"B":235000,"C":145000,"D":95000},"release":1474000,"uniform":false,"id":"u28"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S23 울트라","cap":"256G","code":"SM-S918-256G","prices":{"A":470000,"B":425000,"C":275000,"D":185000},"release":1599400,"uniform":false,"id":"u29"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S23 울트라","cap":"512G","code":"SM-S918-512G","prices":{"A":470000,"B":425000,"C":275000,"D":185000},"release":1720400,"uniform":false,"id":"u30"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S23 울트라","cap":"1T","code":"SM-S918-1T","prices":{"A":475000,"B":430000,"C":275000,"D":185000},"release":1962400,"uniform":false,"id":"u31"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S23","cap":"256G","code":"SM-S911-256G","prices":{"A":250000,"B":220000,"C":130000,"D":65000},"release":1155000,"uniform":false,"id":"u32"},{"maker":"samsung","series":"갤럭시 S 시리즈","name":"갤럭시 S23","cap":"512G","code":"SM-S911-512G","prices":{"A":250000,"B":220000,"C":130000,"D":65000},"release":1276000,"uniform":false,"id":"u33"},{"maker":"samsung","series":"갤럭시 Z 플립","name":"갤럭시 Z 플립7 FE","cap":"","code":"SM-F761","prices":{"A":255000,"B":155000,"C":145000,"D":25000},"release":1199000,"uniform":false,"id":"u34"},{"maker":"samsung","series":"갤럭시 Z 플립","name":"갤럭시 Z 플립7","cap":"256G","code":"SM-F766-256G","prices":{"A":405000,"B":315000,"C":250000,"D":85000},"release":1485000,"uniform":false,"id":"u35"},{"maker":"samsung","series":"갤럭시 Z 플립","name":"갤럭시 Z 플립7","cap":"512G","code":"SM-F766-512G","prices":{"A":405000,"B":315000,"C":250000,"D":85000},"release":1643400,"uniform":false,"id":"u36"},{"maker":"samsung","series":"갤럭시 Z 플립","name":"갤럭시 Z 플립6","cap":"256G","code":"SM-F741-256G","prices":{"A":285000,"B":180000,"C":135000,"D":35000},"release":1485000,"uniform":false,"id":"u37"},{"maker":"samsung","series":"갤럭시 Z 플립","name":"갤럭시 Z 플립6","cap":"512G","code":"SM-F741-512G","prices":{"A":285000,"B":180000,"C":135000,"D":35000},"release":1643400,"uniform":false,"id":"u38"},{"maker":"samsung","series":"갤럭시 Z 플립","name":"갤럭시 Z 플립5","cap":"256G","code":"SM-F731-256G","prices":{"A":170000,"B":115000,"C":85000,"D":35000},"release":1399200,"uniform":false,"id":"u39"},{"maker":"samsung","series":"갤럭시 Z 플립","name":"갤럭시 Z 플립5","cap":"512G","code":"SM-F731-512G","prices":{"A":170000,"B":115000,"C":90000,"D":35000},"release":1520200,"uniform":false,"id":"u40"},{"maker":"samsung","series":"갤럭시 Z 플립","name":"갤럭시 Z 플립4","cap":"256G","code":"SM-F721-256G","prices":{"A":125000,"B":100000,"C":90000,"D":30000},"release":1353000,"uniform":false,"id":"u41"},{"maker":"samsung","series":"갤럭시 Z 플립","name":"갤럭시 Z 플립4","cap":"512G","code":"SM-F721-512G","prices":{"A":125000,"B":100000,"C":90000,"D":30000},"release":1474000,"uniform":false,"id":"u42"},{"maker":"samsung","series":"갤럭시 Z 플립","name":"갤럭시 Z 플립3","cap":"","code":"SM-F711","prices":{"A":120000,"B":85000,"C":75000,"D":30000},"release":1254000,"uniform":false,"id":"u43"},{"maker":"samsung","series":"갤럭시 Z 플립","name":"갤럭시 Z 플립 5G","cap":"","code":"SM-F707","prices":{"A":95000,"B":65000,"C":55000,"D":30000},"release":1650000,"uniform":false,"id":"u44"},{"maker":"samsung","series":"갤럭시 Z 플립","name":"갤럭시 Z 플립","cap":"","code":"SM-F700","prices":{"A":95000,"B":65000,"C":55000,"D":30000},"release":1650000,"uniform":false,"id":"u45"},{"maker":"samsung","series":"갤럭시 Z 폴드","name":"갤럭시 Z 폴드7","cap":"256G","code":"SM-F966-256G","prices":{"A":840000,"B":715000,"C":650000,"D":320000},"release":2379300,"uniform":false,"id":"u46"},{"maker":"samsung","series":"갤럭시 Z 폴드","name":"갤럭시 Z 폴드7","cap":"512G","code":"SM-F966-512G","prices":{"A":845000,"B":715000,"C":650000,"D":320000},"release":2537700,"uniform":false,"id":"u47"},{"maker":"samsung","series":"갤럭시 Z 폴드","name":"갤럭시 Z 폴드7","cap":"1T","code":"SM-F966-1T","prices":{"A":850000,"B":725000,"C":650000,"D":320000},"release":2933700,"uniform":false,"id":"u48"},{"maker":"samsung","series":"갤럭시 Z 폴드","name":"갤럭시 Z 폴드 SE","cap":"","code":"SM-F958","prices":{"A":565000,"B":525000,"C":475000,"D":150000},"release":2789600,"uniform":false,"id":"u49"},{"maker":"samsung","series":"갤럭시 Z 폴드","name":"갤럭시 Z 폴드6","cap":"256G","code":"SM-F956-256G","prices":{"A":660000,"B":485000,"C":430000,"D":130000},"release":2229700,"uniform":false,"id":"u50"},{"maker":"samsung","series":"갤럭시 Z 폴드","name":"갤럭시 Z 폴드6","cap":"512G","code":"SM-F956-512G","prices":{"A":660000,"B":485000,"C":430000,"D":130000},"release":2388100,"uniform":false,"id":"u51"},{"maker":"samsung","series":"갤럭시 Z 폴드","name":"갤럭시 Z 폴드6","cap":"1T","code":"SM-F956-1T","prices":{"A":670000,"B":495000,"C":430000,"D":130000},"release":2704900,"uniform":false,"id":"u52"},{"maker":"samsung","series":"갤럭시 Z 폴드","name":"갤럭시 Z 폴드5","cap":"256G","code":"SM-F946-256G","prices":{"A":430000,"B":365000,"C":310000,"D":115000},"release":2097700,"uniform":false,"id":"u53"},{"maker":"samsung","series":"갤럭시 Z 폴드","name":"갤럭시 Z 폴드5","cap":"512G","code":"SM-F946-512G","prices":{"A":430000,"B":365000,"C":310000,"D":115000},"release":2218700,"uniform":false,"id":"u54"},{"maker":"samsung","series":"갤럭시 Z 폴드","name":"갤럭시 Z 폴드5","cap":"1T","code":"SM-F946-1T","prices":{"A":435000,"B":375000,"C":315000,"D":115000},"release":2460700,"uniform":false,"id":"u55"},{"maker":"samsung","series":"갤럭시 Z 폴드","name":"갤럭시 Z 폴드4","cap":"256G","code":"SM-F936-256G","prices":{"A":355000,"B":280000,"C":240000,"D":80000},"release":1998700,"uniform":false,"id":"u56"},{"maker":"samsung","series":"갤럭시 Z 폴드","name":"갤럭시 Z 폴드4","cap":"512G","code":"SM-F936-512G","prices":{"A":355000,"B":280000,"C":240000,"D":80000},"release":2119700,"uniform":false,"id":"u57"},{"maker":"samsung","series":"갤럭시 Z 폴드","name":"갤럭시 Z 폴드4","cap":"1T","code":"SM-F936-1T","prices":{"A":355000,"B":280000,"C":240000,"D":85000},"release":2361700,"uniform":false,"id":"u58"},{"maker":"samsung","series":"갤럭시 Z 폴드","name":"갤럭시 Z 폴드3","cap":"256G","code":"SM-F926-256G","prices":{"A":270000,"B":190000,"C":160000,"D":45000},"release":1998700,"uniform":false,"id":"u59"},{"maker":"samsung","series":"갤럭시 Z 폴드","name":"갤럭시 Z 폴드3","cap":"512G","code":"SM-F926-512G","prices":{"A":270000,"B":190000,"C":160000,"D":45000},"release":2097700,"uniform":false,"id":"u60"},{"maker":"samsung","series":"갤럭시 Z 폴드","name":"갤럭시 Z 폴드2 5G","cap":"","code":"SM-F916","prices":{"A":265000,"B":190000,"C":155000,"D":55000},"release":2398000,"uniform":false,"id":"u61"},{"maker":"samsung","series":"갤럭시 Z 폴드","name":"갤럭시 Z 폴드","cap":"","code":"SM-F907","prices":{"A":180000,"B":115000,"C":105000,"D":30000},"release":2398000,"uniform":false,"id":"u62"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A33 5G","cap":"","code":"SM-A336","prices":{"A":111000,"B":91000,"C":76000,"D":30000},"release":499400,"uniform":false,"id":"u63"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A23","cap":"","code":"SM-A235","prices":{"A":76000,"B":65000,"C":27000,"D":17000},"release":374000,"uniform":false,"id":"u64"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 점프4","cap":"","code":"SM-M366","prices":{"A":63000,"B":51000,"C":31000,"D":13000},"release":449900,"uniform":false,"id":"u65"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 퀀텀5","cap":"","code":"SM-A556","prices":{"A":160000,"B":135000,"C":100000,"D":30000},"release":618200,"uniform":false,"id":"u66"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A36","cap":"","code":"SM-A366","prices":{"A":135000,"B":110000,"C":75000,"D":30000},"release":499400,"uniform":false,"id":"u67"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A35","cap":"","code":"SM-A356","prices":{"A":140000,"B":110000,"C":80000,"D":30000},"release":499400,"uniform":false,"id":"u68"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A15","cap":"","code":"SM-A155","prices":{"A":70000,"B":50000,"C":30000,"D":10000},"release":319000,"uniform":false,"id":"u69"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A25","cap":"","code":"SM-A256","prices":{"A":95000,"B":86000,"C":76000,"D":43000},"release":449900,"uniform":false,"id":"u70"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 점프3","cap":"","code":"SM-M446","prices":{"A":69000,"B":42000,"C":25000,"D":7000},"release":438900,"uniform":false,"id":"u71"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 퀀텀4","cap":"","code":"SM-A546","prices":{"A":126000,"B":111000,"C":96000,"D":47000},"release":618200,"uniform":false,"id":"u72"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A24","cap":"","code":"SM-A245","prices":{"A":65000,"B":55000,"C":46000,"D":13000},"release":396000,"uniform":false,"id":"u73"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A34","cap":"","code":"SM-A346","prices":{"A":106000,"B":74000,"C":60000,"D":28000},"release":499400,"uniform":false,"id":"u74"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 와이드6","cap":"","code":"SM-A136","prices":{"A":46000,"B":34000,"C":22000,"D":11000},"release":349800,"uniform":false,"id":"u75"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A13","cap":"","code":"SM-A135 ","prices":{"A":49000,"B":38000,"C":24000,"D":18000},"release":297000,"uniform":false,"id":"u76"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 버디2","cap":"","code":"SM-M236","prices":{"A":52000,"B":29000,"C":22000,"D":16000},"release":399300,"uniform":false,"id":"u77"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 퀀텀3","cap":"","code":"SM-M536","prices":{"A":74000,"B":46000,"C":24000,"D":15000},"release":618200,"uniform":false,"id":"u78"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 점프2","cap":"","code":"SM-M336","prices":{"A":65000,"B":46000,"C":32000,"D":17000},"release":419000,"uniform":false,"id":"u79"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A52s","cap":"","code":"SM-A528","prices":{"A":99000,"B":87000,"C":77000,"D":35000},"release":599500,"uniform":false,"id":"u80"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 와이드5","cap":"","code":"SM-E426","prices":{"A":60000,"B":43000,"C":38000,"D":17000},"release":449900,"uniform":false,"id":"u81"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A22 버디","cap":"","code":"SM-A226","prices":{"A":58000,"B":49000,"C":38000,"D":12000},"release":399300,"uniform":false,"id":"u82"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A32 5G","cap":"","code":"SM-A326","prices":{"A":67000,"B":53000,"C":31000,"D":18000},"release":399300,"uniform":false,"id":"u83"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 퀀텀2","cap":"","code":"SM-A826","prices":{"A":75000,"B":75000,"C":58000,"D":19000},"release":699600,"uniform":false,"id":"u84"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 M12","cap":"","code":"SM-M127","prices":{"A":40000,"B":21000,"C":11000,"D":6000},"release":198000,"uniform":false,"id":"u85"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A42 5G","cap":"","code":"SM-A426","prices":{"A":75000,"B":58000,"C":39000,"D":7000},"release":449900,"uniform":false,"id":"u86"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A32","cap":"","code":"SM-A325","prices":{"A":76000,"B":61000,"C":45000,"D":17000},"release":374000,"uniform":false,"id":"u87"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A12","cap":"","code":"SM-A125","prices":{"A":48000,"B":38000,"C":23000,"D":7000},"release":275000,"uniform":false,"id":"u88"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A21s","cap":"","code":"SM-A217","prices":{"A":49000,"B":38000,"C":24000,"D":7000},"release":297000,"uniform":false,"id":"u89"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시A퀀텀","cap":"","code":"SM-A716","prices":{"A":86000,"B":67000,"C":41000,"D":9000},"release":649000,"uniform":false,"id":"u90"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A51","cap":"","code":"SM-A516","prices":{"A":83000,"B":63000,"C":36000,"D":10000},"release":572000,"uniform":false,"id":"u91"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A31","cap":"","code":"SM-A315","prices":{"A":62000,"B":47000,"C":38000,"D":8000},"release":374000,"uniform":false,"id":"u92"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A10e","cap":"","code":"SM-A102","prices":{"A":25000,"B":11000,"C":6000,"D":5000},"release":209000,"uniform":false,"id":"u93"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A90 5G","cap":"","code":"SM-A908","prices":{"A":69000,"B":57000,"C":48000,"D":6000},"release":799700,"uniform":false,"id":"u94"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A40","cap":"","code":"SM-A405","prices":{"A":43000,"B":30000,"C":15000,"D":5000},"release":399300,"uniform":false,"id":"u95"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A50","cap":"","code":"SM-A505","prices":{"A":51000,"B":36000,"C":21000,"D":5000},"release":473000,"uniform":false,"id":"u96"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 와이드4","cap":"","code":"SM-A205","prices":{"A":23000,"B":11000,"C":6000,"D":5000},"release":286000,"uniform":false,"id":"u97"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시A10","cap":"","code":"SM-A105","prices":{"A":32000,"B":18000,"C":5000,"D":5000},"release":209000,"uniform":false,"id":"u98"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A80","cap":"","code":"SM-A805","prices":{"A":99000,"B":73000,"C":44000,"D":7000},"release":599500,"uniform":false,"id":"u99"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A30","cap":"","code":"SM-A305","prices":{"A":43000,"B":33000,"C":19000,"D":5000},"release":349800,"uniform":false,"id":"u100"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A70","cap":"","code":"SM-A705","prices":{"A":50000,"B":36000,"C":24000,"D":7000},"release":539000,"uniform":false,"id":"u101"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A9 PRO","cap":"","code":"SM-G887","prices":{"A":31000,"B":21000,"C":10000,"D":6000},"release":599500,"uniform":false,"id":"u102"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A53","cap":"","code":"SM-A536","prices":{"A":121000,"B":101000,"C":77000,"D":27000},"release":599500,"uniform":false,"id":"u103"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A9(2018)","cap":"","code":"SM-A920","prices":{"A":43000,"B":22000,"C":10000,"D":5000},"release":599500,"uniform":false,"id":"u104"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A7(2018)","cap":"","code":"SM-A750","prices":{"A":45000,"B":27000,"C":18000,"D":5000},"release":499400,"uniform":false,"id":"u105"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A8 STAR","cap":"","code":"SM-G885","prices":{"A":30000,"B":18000,"C":7000,"D":5000},"release":649000,"uniform":false,"id":"u106"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A6(2018)","cap":"","code":"SM-A600","prices":{"A":20000,"B":8000,"C":7000,"D":5000},"release":396000,"uniform":false,"id":"u107"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A8(2018)","cap":"","code":"SM-A530","prices":{"A":21000,"B":8000,"C":7000,"D":5000},"release":599500,"uniform":false,"id":"u108"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A8+","cap":"","code":"SM-A730","prices":{"A":50000,"B":24000,"C":16000,"D":7000},"release":599500,"uniform":false,"id":"u109"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A7(2017)","cap":"","code":"SM-A720","prices":{"A":21000,"B":9000,"C":7000,"D":5000},"release":499400,"uniform":false,"id":"u110"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A3(2017)","cap":"","code":"SM-A320","prices":{"A":19000,"B":9000,"C":7000,"D":7000},"release":352000,"uniform":false,"id":"u111"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A5(2017)","cap":"","code":"SM-A520","prices":{"A":21000,"B":9000,"C":6000,"D":5000},"release":548900,"uniform":false,"id":"u112"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A8(2016)","cap":"","code":"SM-A810","prices":{"A":11000,"B":6000,"C":5000,"D":5000},"release":649000,"uniform":false,"id":"u113"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A3(2016)","cap":"","code":"SM-A310","prices":{"A":9000,"B":7000,"C":6000,"D":5000},"release":352000,"uniform":false,"id":"u114"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A5(2016)","cap":"","code":"SM-A510","prices":{"A":10000,"B":7000,"C":6000,"D":5000},"release":528000,"uniform":false,"id":"u115"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A7(2016)","cap":"","code":"SM-A710","prices":{"A":11000,"B":7000,"C":6000,"D":5000},"release":599500,"uniform":false,"id":"u116"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A9","cap":"","code":"SM-A9000","prices":{"A":7000,"B":7000,"C":7000,"D":7000},"release":599500,"uniform":false,"id":"u117"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A8","cap":"","code":"SM-A800","prices":{"A":6000,"B":5000,"C":5000,"D":5000},"release":649000,"uniform":false,"id":"u118"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A7","cap":"","code":"SM-A700","prices":{"A":39000,"B":23000,"C":15000,"D":5000},"release":583000,"uniform":false,"id":"u119"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A3","cap":"","code":"SM-A300","prices":{"A":7000,"B":7000,"C":7000,"D":7000},"release":484000,"uniform":false,"id":"u120"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A5","cap":"","code":"SM-A500","prices":{"A":6000,"B":5000,"C":5000,"D":5000},"release":399300,"uniform":false,"id":"u121"},{"maker":"samsung","series":"갤럭시 A 시리즈","name":"갤럭시 A","cap":"","code":"SHW-M100","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":748000,"uniform":false,"id":"u122"},{"maker":"apple","series":"아이폰 17","name":"아이폰17e","cap":"256G","code":"AIP17 e-256G","prices":{"A":560000,"B":430000,"C":300000,"D":40000},"release":1150000,"uniform":false,"id":"u123"},{"maker":"apple","series":"아이폰 17","name":"아이폰17e","cap":"512G","code":"AIP17 e-512G","prices":{"A":700000,"B":550000,"C":400000,"D":140000},"release":1450000,"uniform":false,"id":"u124"},{"maker":"apple","series":"아이폰 17","name":"아이폰17 Pro","cap":"256G","code":"AIP17 PRO-256G","prices":{"A":1070000,"B":925000,"C":715000,"D":420000},"release":1790000,"uniform":false,"id":"u125"},{"maker":"apple","series":"아이폰 17","name":"아이폰17 Pro","cap":"512G","code":"AIP17 PRO-512G","prices":{"A":1170000,"B":1020000,"C":810000,"D":515000},"release":2090000,"uniform":false,"id":"u126"},{"maker":"apple","series":"아이폰 17","name":"아이폰17 Pro","cap":"1T","code":"AIP17 PRO-1T","prices":{"A":1275000,"B":1040000,"C":860000,"D":560000},"release":2390000,"uniform":false,"id":"u127"},{"maker":"apple","series":"아이폰 17","name":"아이폰17 Pro Max","cap":"256G","code":"AIP17 PRO MAX-256G","prices":{"A":1220000,"B":1170000,"C":1020000,"D":655000},"release":1990000,"uniform":false,"id":"u128"},{"maker":"apple","series":"아이폰 17","name":"아이폰17 Pro Max","cap":"512G","code":"AIP17 PRO MAX-512G","prices":{"A":1395000,"B":1270000,"C":1065000,"D":750000},"release":2290000,"uniform":false,"id":"u129"},{"maker":"apple","series":"아이폰 17","name":"아이폰17 Pro Max","cap":"1T","code":"AIP17 PRO MAX-1T","prices":{"A":1510000,"B":1360000,"C":1130000,"D":800000},"release":2590000,"uniform":false,"id":"u130"},{"maker":"apple","series":"아이폰 17","name":"아이폰17 Pro Max","cap":"2T","code":"AIP17 PRO MAX-2T","prices":{"A":1520000,"B":1370000,"C":1140000,"D":810000},"release":3190000,"uniform":false,"id":"u131"},{"maker":"apple","series":"아이폰 17","name":"아이폰17","cap":"256G","code":"AIP17-256G","prices":{"A":675000,"B":585000,"C":445000,"D":250000},"release":1290000,"uniform":false,"id":"u132"},{"maker":"apple","series":"아이폰 17","name":"아이폰17","cap":"512G","code":"AIP17-512G","prices":{"A":740000,"B":665000,"C":540000,"D":345000},"release":1590000,"uniform":false,"id":"u133"},{"maker":"apple","series":"아이폰 17","name":"아이폰17 에어","cap":"256G","code":"AIP17 Air-256G","prices":{"A":680000,"B":560000,"C":410000,"D":165000},"release":1590000,"uniform":false,"id":"u134"},{"maker":"apple","series":"아이폰 17","name":"아이폰17 에어","cap":"512G","code":"AIP17 Air-512G","prices":{"A":750000,"B":655000,"C":505000,"D":260000},"release":1890000,"uniform":false,"id":"u135"},{"maker":"apple","series":"아이폰 17","name":"아이폰17 에어","cap":"1T","code":"AIP17 Air-1T","prices":{"A":800000,"B":705000,"C":535000,"D":280000},"release":2190000,"uniform":false,"id":"u136"},{"maker":"apple","series":"아이폰 16","name":"아이폰16e","cap":"128G","code":"AIP16e-128G","prices":{"A":360000,"B":290000,"C":210000,"D":45000},"release":990000,"uniform":false,"id":"u137"},{"maker":"apple","series":"아이폰 16","name":"아이폰16e","cap":"256G","code":"AIP16e-256G","prices":{"A":415000,"B":340000,"C":235000,"D":60000},"release":1140000,"uniform":false,"id":"u138"},{"maker":"apple","series":"아이폰 16","name":"아이폰16e","cap":"512G","code":"AIP16e-512G","prices":{"A":470000,"B":380000,"C":250000,"D":85000},"release":1440000,"uniform":false,"id":"u139"},{"maker":"apple","series":"아이폰 16","name":"아이폰16","cap":"128G","code":"AIP16-128G","prices":{"A":595000,"B":510000,"C":370000,"D":185000},"release":1250000,"uniform":false,"id":"u140"},{"maker":"apple","series":"아이폰 16","name":"아이폰16","cap":"256G","code":"AIP16-256G","prices":{"A":695000,"B":580000,"C":435000,"D":245000},"release":1400000,"uniform":false,"id":"u141"},{"maker":"apple","series":"아이폰 16","name":"아이폰16","cap":"512G","code":"AIP16-512G","prices":{"A":725000,"B":625000,"C":445000,"D":250000},"release":1700000,"uniform":false,"id":"u142"},{"maker":"apple","series":"아이폰 16","name":"아이폰16 Plus","cap":"128G","code":"AIP16 Plus-128G","prices":{"A":650000,"B":555000,"C":355000,"D":135000},"release":1350000,"uniform":false,"id":"u143"},{"maker":"apple","series":"아이폰 16","name":"아이폰16 Plus","cap":"256G","code":"AIP16 Plus-256G","prices":{"A":750000,"B":655000,"C":410000,"D":190000},"release":1500000,"uniform":false,"id":"u144"},{"maker":"apple","series":"아이폰 16","name":"아이폰16 Plus","cap":"512G","code":"AIP16 Plus-512G","prices":{"A":805000,"B":715000,"C":430000,"D":215000},"release":1800000,"uniform":false,"id":"u145"},{"maker":"apple","series":"아이폰 16","name":"아이폰16 Pro","cap":"128G","code":"AIP16 PRO-128G","prices":{"A":760000,"B":665000,"C":525000,"D":255000},"release":1550000,"uniform":false,"id":"u146"},{"maker":"apple","series":"아이폰 16","name":"아이폰16 Pro","cap":"256G","code":"AIP16 PRO-256G","prices":{"A":845000,"B":720000,"C":565000,"D":305000},"release":1700000,"uniform":false,"id":"u147"},{"maker":"apple","series":"아이폰 16","name":"아이폰16 Pro","cap":"512G","code":"AIP16 PRO-512G","prices":{"A":905000,"B":770000,"C":580000,"D":320000},"release":2000000,"uniform":false,"id":"u148"},{"maker":"apple","series":"아이폰 16","name":"아이폰16 Pro","cap":"1T","code":"AIP16 PRO-1T","prices":{"A":930000,"B":800000,"C":590000,"D":330000},"release":2300000,"uniform":false,"id":"u149"},{"maker":"apple","series":"아이폰 16","name":"아이폰16 Pro Max","cap":"256G","code":"AIP16 PRO MAX-256G","prices":{"A":995000,"B":860000,"C":675000,"D":345000},"release":1900000,"uniform":false,"id":"u150"},{"maker":"apple","series":"아이폰 16","name":"아이폰16 Pro Max","cap":"512G","code":"AIP16 PRO MAX-512G","prices":{"A":1090000,"B":935000,"C":745000,"D":415000},"release":2200000,"uniform":false,"id":"u151"},{"maker":"apple","series":"아이폰 16","name":"아이폰16 Pro Max","cap":"1T","code":"AIP16 PRO MAX-1T","prices":{"A":1150000,"B":1010000,"C":770000,"D":450000},"release":2500000,"uniform":false,"id":"u152"},{"maker":"apple","series":"아이폰 15","name":"아이폰15","cap":"128G","code":"AIP15-128G","prices":{"A":445000,"B":375000,"C":310000,"D":130000},"release":1250000,"uniform":false,"id":"u153"},{"maker":"apple","series":"아이폰 15","name":"아이폰15","cap":"256G","code":"AIP15-256G","prices":{"A":505000,"B":435000,"C":350000,"D":160000},"release":1400000,"uniform":false,"id":"u154"},{"maker":"apple","series":"아이폰 15","name":"아이폰15","cap":"512G","code":"AIP15-512G","prices":{"A":535000,"B":460000,"C":365000,"D":175000},"release":1700000,"uniform":false,"id":"u155"},{"maker":"apple","series":"아이폰 15","name":"아이폰15 Plus","cap":"128G","code":"AIP15 Plus-128G","prices":{"A":500000,"B":420000,"C":345000,"D":180000},"release":1350000,"uniform":false,"id":"u156"},{"maker":"apple","series":"아이폰 15","name":"아이폰15 Plus","cap":"256G","code":"AIP15 Plus-256G","prices":{"A":560000,"B":465000,"C":395000,"D":220000},"release":1500000,"uniform":false,"id":"u157"},{"maker":"apple","series":"아이폰 15","name":"아이폰15 Plus","cap":"512G","code":"AIP15 Plus-512G","prices":{"A":640000,"B":500000,"C":405000,"D":225000},"release":1800000,"uniform":false,"id":"u158"},{"maker":"apple","series":"아이폰 15","name":"아이폰15 Pro","cap":"128G","code":"AIP15 PRO-128G","prices":{"A":670000,"B":560000,"C":485000,"D":250000},"release":1550000,"uniform":false,"id":"u159"},{"maker":"apple","series":"아이폰 15","name":"아이폰15 Pro","cap":"256G","code":"AIP15 PRO-256G","prices":{"A":700000,"B":580000,"C":525000,"D":285000},"release":1700000,"uniform":false,"id":"u160"},{"maker":"apple","series":"아이폰 15","name":"아이폰15 Pro","cap":"512G","code":"AIP15 PRO-512G","prices":{"A":725000,"B":610000,"C":530000,"D":295000},"release":2000000,"uniform":false,"id":"u161"},{"maker":"apple","series":"아이폰 15","name":"아이폰15 Pro","cap":"1T","code":"AIP15 PRO-1T","prices":{"A":745000,"B":625000,"C":550000,"D":300000},"release":2300000,"uniform":false,"id":"u162"},{"maker":"apple","series":"아이폰 15","name":"아이폰15 Pro Max","cap":"256G","code":"AIP15 PRO MAX-256G","prices":{"A":810000,"B":725000,"C":635000,"D":310000},"release":1900000,"uniform":false,"id":"u163"},{"maker":"apple","series":"아이폰 15","name":"아이폰15 Pro Max","cap":"512G","code":"AIP15 PRO MAX-512G","prices":{"A":855000,"B":775000,"C":725000,"D":355000},"release":2200000,"uniform":false,"id":"u164"},{"maker":"apple","series":"아이폰 15","name":"아이폰15 Pro Max","cap":"1T","code":"AIP15 PRO MAX-1T","prices":{"A":875000,"B":795000,"C":730000,"D":360000},"release":2500000,"uniform":false,"id":"u165"},{"maker":"apple","series":"아이폰 14","name":"아이폰14 Pro","cap":"128G","code":"AIP14 PRO-128G","prices":{"A":480000,"B":450000,"C":345000,"D":170000},"release":1540000,"uniform":false,"id":"u166"},{"maker":"apple","series":"아이폰 14","name":"아이폰14 Pro","cap":"256G","code":"AIP14 PRO-256G","prices":{"A":530000,"B":495000,"C":380000,"D":205000},"release":1694000,"uniform":false,"id":"u167"},{"maker":"apple","series":"아이폰 14","name":"아이폰14 Pro","cap":"512G","code":"AIP14 PRO-512G","prices":{"A":530000,"B":510000,"C":400000,"D":220000},"release":1991000,"uniform":false,"id":"u168"},{"maker":"apple","series":"아이폰 14","name":"아이폰14 Pro","cap":"1T","code":"AIP14 PRO-1T","prices":{"A":565000,"B":545000,"C":485000,"D":280000},"release":2299000,"uniform":false,"id":"u169"},{"maker":"apple","series":"아이폰 14","name":"아이폰14","cap":"128G","code":"AIP14-128G","prices":{"A":290000,"B":260000,"C":215000,"D":100000},"release":1243000,"uniform":false,"id":"u170"},{"maker":"apple","series":"아이폰 14","name":"아이폰14","cap":"256G","code":"AIP14-256G","prices":{"A":330000,"B":290000,"C":230000,"D":120000},"release":1397000,"uniform":false,"id":"u171"},{"maker":"apple","series":"아이폰 14","name":"아이폰14","cap":"512G","code":"AIP14-512G","prices":{"A":330000,"B":295000,"C":240000,"D":130000},"release":1694000,"uniform":false,"id":"u172"},{"maker":"apple","series":"아이폰 14","name":"아이폰14 Pro Max","cap":"128G","code":"AIP14 PRO MAX-128G","prices":{"A":615000,"B":560000,"C":420000,"D":205000},"release":1749000,"uniform":false,"id":"u173"},{"maker":"apple","series":"아이폰 14","name":"아이폰14 Pro Max","cap":"256G","code":"AIP14 PRO MAX-256G","prices":{"A":665000,"B":620000,"C":470000,"D":240000},"release":1892000,"uniform":false,"id":"u174"},{"maker":"apple","series":"아이폰 14","name":"아이폰14 Pro Max","cap":"512G","code":"AIP14 PRO MAX-512G","prices":{"A":675000,"B":630000,"C":485000,"D":250000},"release":2200000,"uniform":false,"id":"u175"},{"maker":"apple","series":"아이폰 14","name":"아이폰14 Pro Max","cap":"1T","code":"AIP14 PRO MAX-1T","prices":{"A":685000,"B":650000,"C":490000,"D":270000},"release":2497000,"uniform":false,"id":"u176"},{"maker":"apple","series":"아이폰 14","name":"아이폰14 Plus","cap":"128G","code":"AIP14 Plus-128G","prices":{"A":325000,"B":305000,"C":200000,"D":125000},"release":1342000,"uniform":false,"id":"u177"},{"maker":"apple","series":"아이폰 14","name":"아이폰14 Plus","cap":"256G","code":"AIP14 Plus-256G","prices":{"A":385000,"B":365000,"C":230000,"D":145000},"release":1496000,"uniform":false,"id":"u178"},{"maker":"apple","series":"아이폰 14","name":"아이폰14 Plus","cap":"512G","code":"AIP14 Plus-512G","prices":{"A":390000,"B":370000,"C":235000,"D":150000},"release":1793000,"uniform":false,"id":"u179"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰13","cap":"128G","code":"AIP13-128G","prices":{"A":225000,"B":215000,"C":180000,"D":75000},"release":1078000,"uniform":false,"id":"u180"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰13","cap":"256G","code":"AIP13-256G","prices":{"A":265000,"B":230000,"C":205000,"D":85000},"release":1221000,"uniform":false,"id":"u181"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰13","cap":"512G","code":"AIP13-512G","prices":{"A":265000,"B":230000,"C":205000,"D":85000},"release":1485000,"uniform":false,"id":"u182"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰13 Pro Max","cap":"128G","code":"AIP13 PRO MAX-128G","prices":{"A":440000,"B":370000,"C":310000,"D":90000},"release":1474000,"uniform":false,"id":"u183"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰13 Pro Max","cap":"256G","code":"AIP13 PRO MAX-256G","prices":{"A":475000,"B":400000,"C":340000,"D":125000},"release":1606000,"uniform":false,"id":"u184"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰13 Pro Max","cap":"512G","code":"AIP13 PRO MAX-512G","prices":{"A":480000,"B":405000,"C":350000,"D":130000},"release":1870000,"uniform":false,"id":"u185"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰13 Pro Max","cap":"1T","code":"AIP13 PRO MAX-1T","prices":{"A":490000,"B":410000,"C":360000,"D":140000},"release":2145000,"uniform":false,"id":"u186"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰13 mini","cap":"128G","code":"AIP13 MINI-128G","prices":{"A":170000,"B":150000,"C":130000,"D":60000},"release":946000,"uniform":false,"id":"u187"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰13 mini","cap":"256G","code":"AIP13 MINI-256G","prices":{"A":215000,"B":180000,"C":140000,"D":60000},"release":1078000,"uniform":false,"id":"u188"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰13 mini","cap":"512G","code":"AIP13 MINI-512G","prices":{"A":215000,"B":180000,"C":140000,"D":65000},"release":1355000,"uniform":false,"id":"u189"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰13 Pro","cap":"128G","code":"AIP13 PRO-128G","prices":{"A":310000,"B":300000,"C":255000,"D":130000},"release":1342000,"uniform":false,"id":"u190"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰13 Pro","cap":"256G","code":"AIP13 PRO-256G","prices":{"A":365000,"B":350000,"C":280000,"D":160000},"release":1474000,"uniform":false,"id":"u191"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰13 Pro","cap":"512G","code":"AIP13 PRO-512G","prices":{"A":365000,"B":360000,"C":285000,"D":155000},"release":1738000,"uniform":false,"id":"u192"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰13 Pro","cap":"1T","code":"AIP13 PRO-1T","prices":{"A":375000,"B":365000,"C":280000,"D":160000},"release":1991000,"uniform":false,"id":"u193"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰12","cap":"64G","code":"AIP12-64G","prices":{"A":110000,"B":95000,"C":85000,"D":40000},"release":1078000,"uniform":false,"id":"u194"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰12","cap":"128G","code":"AIP12-128G","prices":{"A":125000,"B":120000,"C":95000,"D":55000},"release":1155000,"uniform":false,"id":"u195"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰12","cap":"256G","code":"AIP12-256G","prices":{"A":125000,"B":120000,"C":95000,"D":55000},"release":1287000,"uniform":false,"id":"u196"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰12 mini","cap":"64G","code":"AIP12 MINI-64G","prices":{"A":80000,"B":75000,"C":55000,"D":30000},"release":946000,"uniform":false,"id":"u197"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰12 mini","cap":"128G","code":"AIP12 MINI-128G","prices":{"A":100000,"B":95000,"C":60000,"D":25000},"release":1012000,"uniform":false,"id":"u198"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰12 mini","cap":"256G","code":"AIP12 MINI-256G","prices":{"A":105000,"B":95000,"C":60000,"D":25000},"release":1155000,"uniform":false,"id":"u199"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰12 Pro","cap":"128G","code":"AIP12 PRO-128G","prices":{"A":185000,"B":155000,"C":140000,"D":75000},"release":1342000,"uniform":false,"id":"u200"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰12 Pro","cap":"256G","code":"AIP12 PRO-256G","prices":{"A":215000,"B":180000,"C":160000,"D":95000},"release":1474000,"uniform":false,"id":"u201"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰12 Pro","cap":"512G","code":"AIP12 PRO-512G","prices":{"A":220000,"B":180000,"C":160000,"D":95000},"release":1738000,"uniform":false,"id":"u202"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰12 Pro Max","cap":"128G","code":"AIP12 PRO MAX-128G","prices":{"A":250000,"B":210000,"C":160000,"D":85000},"release":1474000,"uniform":false,"id":"u203"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰12 Pro Max","cap":"256G","code":"AIP12 PRO MAX-256G","prices":{"A":270000,"B":240000,"C":175000,"D":95000},"release":1606000,"uniform":false,"id":"u204"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰12 Pro Max","cap":"512G","code":"AIP12 PRO MAX-512G","prices":{"A":270000,"B":240000,"C":175000,"D":95000},"release":1870000,"uniform":false,"id":"u205"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰 XR","cap":"64G","code":"AIPXR-64G","prices":{"A":80000,"B":75000,"C":65000,"D":60000},"release":990000,"uniform":false,"id":"u206"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰 XR","cap":"128G","code":"AIPXR-128G","prices":{"A":85000,"B":80000,"C":70000,"D":65000},"release":1056000,"uniform":false,"id":"u207"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰 XR","cap":"256G","code":"AIPXR-256G","prices":{"A":100000,"B":95000,"C":80000,"D":70000},"release":1188000,"uniform":false,"id":"u208"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰 XS","cap":"64G","code":"AIPXS-64G","prices":{"A":85000,"B":75000,"C":70000,"D":45000},"release":1364000,"uniform":false,"id":"u209"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰 XS","cap":"256G","code":"AIPXS-256G","prices":{"A":95000,"B":90000,"C":75000,"D":45000},"release":1562000,"uniform":false,"id":"u210"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰 XS","cap":"512G","code":"AIPXS-512G","prices":{"A":95000,"B":90000,"C":85000,"D":60000},"release":1815000,"uniform":false,"id":"u211"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰 XS Max","cap":"64G","code":"AIPXS MAX-64G","prices":{"A":115000,"B":105000,"C":85000,"D":65000},"release":1518000,"uniform":false,"id":"u212"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰 XS Max","cap":"256G","code":"AIPXS MAX-256G","prices":{"A":110000,"B":105000,"C":95000,"D":80000},"release":1716000,"uniform":false,"id":"u213"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰 XS Max","cap":"512G","code":"AIPXS MAX-512G","prices":{"A":120000,"B":115000,"C":100000,"D":75000},"release":1969000,"uniform":false,"id":"u214"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰 X","cap":"64G","code":"AIPX-64G","prices":{"A":60000,"B":55000,"C":40000,"D":20000},"release":1360700,"uniform":false,"id":"u215"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰 X","cap":"256G","code":"AIPX-256G","prices":{"A":65000,"B":60000,"C":50000,"D":20000},"release":1557600,"uniform":false,"id":"u216"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰 SE (1세대)","cap":"16G","code":"AIPSE-16G","prices":{"A":30000,"B":15000,"C":10000,"D":5000},"release":590000,"uniform":false,"id":"u217"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰 SE (1세대)","cap":"32G","code":"AIPSE-32G","prices":{"A":30000,"B":15000,"C":10000,"D":5000},"release":590000,"uniform":false,"id":"u218"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰 SE (1세대)","cap":"64G","code":"AIPSE-64G","prices":{"A":35000,"B":25000,"C":10000,"D":5000},"release":730000,"uniform":false,"id":"u219"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰 SE (1세대)","cap":"128G","code":"AIPSE-128G","prices":{"A":35000,"B":25000,"C":10000,"D":5000},"release":730000,"uniform":false,"id":"u220"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰 SE2 (2020)","cap":"64G","code":"AIPSE (2020)-64G","prices":{"A":75000,"B":65000,"C":60000,"D":55000},"release":539000,"uniform":false,"id":"u221"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰 SE2 (2020)","cap":"128G","code":"AIPSE (2020)-128G","prices":{"A":90000,"B":80000,"C":75000,"D":65000},"release":605000,"uniform":false,"id":"u222"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰 SE2 (2020)","cap":"256G","code":"AIPSE (2020)-256G","prices":{"A":90000,"B":75000,"C":70000,"D":65000},"release":748000,"uniform":false,"id":"u223"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰 SE3","cap":"64G","code":"AIPSE3-64G","prices":{"A":65000,"B":45000,"C":35000,"D":30000},"release":589600,"uniform":false,"id":"u224"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰 SE3","cap":"128G","code":"AIPSE3-128G","prices":{"A":110000,"B":55000,"C":45000,"D":40000},"release":660000,"uniform":false,"id":"u225"},{"maker":"apple","series":"아이폰 구형 (13·12·X·SE)","name":"아이폰 SE3","cap":"256G","code":"AIPSE3-256G","prices":{"A":150000,"B":80000,"C":50000,"D":45000},"release":799700,"uniform":false,"id":"u226"},{"maker":"lg","series":"LG 주력 (V·G·Q)","name":"LG V50s ThinQ","cap":"","code":"LM-V510","prices":{"A":99000,"B":60000,"C":30000,"D":15000},"release":1199000,"uniform":false,"id":"u227"},{"maker":"lg","series":"LG 주력 (V·G·Q)","name":"LG V50","cap":"","code":"LM-V500","prices":{"A":90000,"B":51000,"C":30000,"D":15000},"release":1199000,"uniform":false,"id":"u228"},{"maker":"lg","series":"LG 주력 (V·G·Q)","name":"LG V40","cap":"","code":"LM-V409","prices":{"A":24000,"B":12000,"C":9000,"D":6000},"release":1049400,"uniform":false,"id":"u229"},{"maker":"lg","series":"LG 주력 (V·G·Q)","name":"LG V35","cap":"","code":"LM-V350","prices":{"A":24000,"B":12000,"C":9000,"D":6000},"release":1048300,"uniform":false,"id":"u230"},{"maker":"lg","series":"LG 주력 (V·G·Q)","name":"LG V30","cap":"","code":"LGM-V300","prices":{"A":24000,"B":12000,"C":9000,"D":6000},"release":998800,"uniform":false,"id":"u231"},{"maker":"lg","series":"LG 주력 (V·G·Q)","name":"LG V30S ThinQ","cap":"","code":"LGM-V300S ThinQ","prices":{"A":25000,"B":13000,"C":9000,"D":7000},"release":948200,"uniform":false,"id":"u232"},{"maker":"lg","series":"LG 주력 (V·G·Q)","name":"LG V20","cap":"","code":"LG-F800","prices":{"A":9000,"B":9000,"C":6000,"D":6000},"release":899800,"uniform":false,"id":"u233"},{"maker":"lg","series":"LG 주력 (V·G·Q)","name":"LG G8","cap":"","code":"LM-G820","prices":{"A":45000,"B":27000,"C":15000,"D":6000},"release":897600,"uniform":false,"id":"u234"},{"maker":"lg","series":"LG 주력 (V·G·Q)","name":"LG G7","cap":"","code":"LM-G710","prices":{"A":24000,"B":12000,"C":9000,"D":6000},"release":898700,"uniform":false,"id":"u235"},{"maker":"lg","series":"LG 주력 (V·G·Q)","name":"LG Q92 5G","cap":"","code":"LM-Q920","prices":{"A":60000,"B":39000,"C":9000,"D":6000},"release":499400,"uniform":false,"id":"u236"},{"maker":"lg","series":"LG 주력 (V·G·Q)","name":"LG Q70","cap":"","code":"LM-Q730","prices":{"A":24000,"B":12000,"C":6000,"D":6000},"release":548900,"uniform":false,"id":"u237"},{"maker":"lg","series":"LG 주력 (V·G·Q)","name":"LG Q61","cap":"","code":"LM-Q630","prices":{"A":24000,"B":12000,"C":6000,"D":6000},"release":369600,"uniform":false,"id":"u238"},{"maker":"lg","series":"LG 주력 (V·G·Q)","name":"LG Q52","cap":"","code":"LM-Q520","prices":{"A":21000,"B":9000,"C":6000,"D":6000},"release":330000,"uniform":false,"id":"u239"},{"maker":"lg","series":"LG 주력 (V·G·Q)","name":"LG Q51","cap":"","code":"LM-Q510","prices":{"A":30000,"B":21000,"C":9000,"D":6000},"release":319000,"uniform":false,"id":"u240"},{"maker":"lg","series":"LG 주력 (V·G·Q)","name":"LG Q31","cap":"","code":"LM-Q310","prices":{"A":9000,"B":6000,"C":3000,"D":1000},"release":209000,"uniform":false,"id":"u241"},{"maker":"lg","series":"LG 주력 (V·G·Q)","name":"LG Q9 One","cap":"","code":"LM-Q927","prices":{"A":21000,"B":9000,"C":6000,"D":6000},"release":399300,"uniform":false,"id":"u242"},{"maker":"lg","series":"LG 구형·하위","name":"AKA","cap":"","code":"LG-F520","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u243"},{"maker":"lg","series":"LG 구형·하위","name":"F70","cap":"","code":"LG-F370","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u244"},{"maker":"lg","series":"LG 구형·하위","name":"G FLAX","cap":"","code":"LG-F340","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u245"},{"maker":"lg","series":"LG 구형·하위","name":"G Flex2","cap":"","code":"LG-F510","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u246"},{"maker":"lg","series":"LG 구형·하위","name":"G PRO2","cap":"","code":"LG-F350","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u247"},{"maker":"lg","series":"LG 구형·하위","name":"G2","cap":"","code":"LG-F320","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u248"},{"maker":"lg","series":"LG 구형·하위","name":"G3","cap":"","code":"LG-F400","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u249"},{"maker":"lg","series":"LG 구형·하위","name":"G3 A","cap":"","code":"LG-F410","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u250"},{"maker":"lg","series":"LG 구형·하위","name":"G4","cap":"","code":"LG-F500","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u251"},{"maker":"lg","series":"LG 구형·하위","name":"G5","cap":"","code":"LG-F700","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u252"},{"maker":"lg","series":"LG 구형·하위","name":"G6","cap":"","code":"LGM-G600","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u253"},{"maker":"lg","series":"LG 구형·하위","name":"G6-32G","cap":"","code":"LGM-G600-32G","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u254"},{"maker":"lg","series":"LG 구형·하위","name":"G6-64G","cap":"","code":"LGM-G600-64G","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u255"},{"maker":"lg","series":"LG 구형·하위","name":"G7-128G","cap":"","code":"LM-G710 128G","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u256"},{"maker":"lg","series":"LG 구형·하위","name":"G7-64G","cap":"","code":"LM-G710 64G","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u257"},{"maker":"lg","series":"LG 구형·하위","name":"K10","cap":"","code":"LG-F670","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u258"},{"maker":"lg","series":"LG 구형·하위","name":"L70","cap":"","code":"LG-D329","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u259"},{"maker":"lg","series":"LG 구형·하위","name":"LG BTS EDITION","cap":"","code":"LM-Q727","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u260"},{"maker":"lg","series":"LG 구형·하위","name":"Q6","cap":"","code":"LGM-X600","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u261"},{"maker":"lg","series":"LG 구형·하위","name":"Q6+","cap":"","code":"LGM-X600SP","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u262"},{"maker":"lg","series":"LG 구형·하위","name":"Q7","cap":"","code":"LM-Q720","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u263"},{"maker":"lg","series":"LG 구형·하위","name":"Q7+","cap":"","code":"LM-Q725","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u264"},{"maker":"lg","series":"LG 구형·하위","name":"Q8","cap":"","code":"LGM-X800","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u265"},{"maker":"lg","series":"LG 구형·하위","name":"Q8+","cap":"","code":"LM-Q815","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u266"},{"maker":"lg","series":"LG 구형·하위","name":"Q9","cap":"","code":"LM-Q925","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u267"},{"maker":"lg","series":"LG 구형·하위","name":"U","cap":"","code":"LG-F820","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u268"},{"maker":"lg","series":"LG 구형·하위","name":"V10","cap":"","code":"LG-F600","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u269"},{"maker":"lg","series":"LG 구형·하위","name":"X POWER","cap":"","code":"LG-F750","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u270"},{"maker":"lg","series":"LG 구형·하위","name":"X Screen","cap":"","code":"LG-F650","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u271"},{"maker":"lg","series":"LG 구형·하위","name":"X2","cap":"","code":"LM-X210","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u272"},{"maker":"lg","series":"LG 구형·하위","name":"X2 2019","cap":"","code":"LM-X220","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u273"},{"maker":"lg","series":"LG 구형·하위","name":"X300","cap":"","code":"LGM-K120","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u274"},{"maker":"lg","series":"LG 구형·하위","name":"X4","cap":"","code":"LM-X410","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u275"},{"maker":"lg","series":"LG 구형·하위","name":"X4 2019","cap":"","code":"LM-X420","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u276"},{"maker":"lg","series":"LG 구형·하위","name":"X4+","cap":"","code":"LM-X415","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u277"},{"maker":"lg","series":"LG 구형·하위","name":"X400","cap":"","code":"LGM-K121","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u278"},{"maker":"lg","series":"LG 구형·하위","name":"X401","cap":"","code":"LGM-X401","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u279"},{"maker":"lg","series":"LG 구형·하위","name":"X5","cap":"","code":"LM-X510","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u280"},{"maker":"lg","series":"LG 구형·하위","name":"X500","cap":"","code":"LGM-X320","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u281"},{"maker":"lg","series":"LG 구형·하위","name":"X6 2019","cap":"","code":"LM-X625","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u282"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 J2 (2015)","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u283"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 J2 Prime","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u284"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 J2 Pro (2018)","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u285"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 J3 (2015)","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u286"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 J3 (2016)","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u287"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 J3 (2017)","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u288"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 J4+","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u289"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 J4 (2018)","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u290"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 J5 (2015)","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u291"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 J5 (2016)","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u292"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 J5 (2017)","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u293"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 J5 Prime","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u294"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 J6","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u295"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 J6+","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u296"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 J7 (2015)","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u297"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 J7 (2016)","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u298"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 J7 (2017)","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u299"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 J7 Prime","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u300"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 J7 Prime 2","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u301"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 J7+ (2017)","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u302"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 J7 Max (2017)","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u303"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 J8","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u304"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 On5","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u305"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 On7","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u306"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 그랜드 맥스","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u307"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 그랜드 프라임","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u308"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 와이드 (2016)","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u309"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 와이드2","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u310"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 와이드3","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u311"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 코어","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u312"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 윈","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u313"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 영","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u314"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 센스","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u315"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 트렌드","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u316"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 에이스","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u317"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 스타","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u318"},{"maker":"samsung","series":"갤럭시 J·구형","name":"갤럭시 알파","cap":"","code":"","prices":{"A":1000,"B":1000,"C":1000,"D":1000},"release":0,"uniform":true,"id":"u319"}];
+const USED_GRADE_CRITERIA = {"A":{"summary":"기기 정상 작동 및 외관 흠집이 없는 상태","items":{"액정":"정상","뒷판(측면)":"정상","잔상":"정상","힌지":"정상","LCD":"정상","전원":"정상","카메라":"정상","생체인식":"정상","기능":"정상","옵션":"노트펜 포함"}},"B":{"summary":"기능 문제없고 외관 흠집, 액정 흠집/잔상이 있는 상태 (생활기스, 잔기스 등)","items":{"액정":"흠집","뒷판(측면)":"흠집","잔상":"약잔상 ~ 중잔상","힌지":"정상","LCD":"정상","전원":"정상","카메라":"정상","생체인식":"정상","기능":"정상","옵션":"노트펜 미포함"}},"C":{"summary":"기능 문제없고, 외관 파손이 있는 상태 (깨짐, 뜸, 심한 흠집 등)","items":{"액정":"심한 흠집, 파손, 전면 뜸","뒷판(측면)":"심한 흠집, 파손, 후면 뜸","잔상":"강잔상, 백화 1~2개","힌지":"펼침 불량 또는 맞물림이 원활하지 않은 경우","LCD":"정상","전원":"정상","카메라":"흑점 3개 이상, 불량, 카메라 유리파손","생체인식":"홈버튼, 홍체인식, 안면인식","기능":"센서, 진동, 블루투스 등 기능적 불량","옵션":"-"}},"D":{"summary":"기능 불량 또는 외관 심한 파손이 있는 상태 (심한 깨짐, 몸체 휨 등)","items":{"액정":"심각한 파손","뒷판(측면)":"몸체 휨","잔상":"심한 잔상, 백화 3개이상","힌지":"-","LCD":"불량, 멍, 얼룩, 줄감","전원":"정상","카메라":"-","생체인식":"-","기능":"충전불량","옵션":"-"}}};
+const USED_GRADE_ORDER = ['A','B','C','D'];
+const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전원','카메라','생체인식','기능','옵션'];
+  <!-- 중고 시세·보상판매 계산기 로직 (MINTIT 공개 시세 데이터 포함) -->
+  (function () {
+    var MAKER_LABEL = { samsung: '삼성', apple: '애플', lg: 'LG' };
+    var usedState = { maker: 'samsung', modelId: null, grade: 'A', openSeries: {}, newModel: '', carrier: 'SKT', type: 'MNP', planId: '' };
+    var usedNewPhoneItems = [];
+
+    function usedEl(id) { return document.getElementById(id); }
+    function usedEsc(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function usedWon(n) { return (Number(n) || 0).toLocaleString('ko-KR') + '원'; }
+    function usedNorm(s) {
+      return String(s || '').toUpperCase()
+        .replace(/아이폰/g, 'IPHONE')
+        .replace(/갤럭시/g, 'GALAXY')
+        .replace(/플러스/g, 'PLUS')
+        .replace(/프로\s*맥스/g, 'PROMAX')
+        .replace(/프로/g, 'PRO')
+        .replace(/맥스/g, 'MAX')
+        .replace(/울트라/g, 'ULTRA')
+        .replace(/에어/g, 'AIR')
+        .replace(/미니/g, 'MINI')
+        .replace(/[^0-9A-Z가-힣]/g, '');
+    }
+    function usedModel(id) {
+      for (var i = 0; i < USED_TRADEIN_MODELS.length; i++) if (USED_TRADEIN_MODELS[i].id === id) return USED_TRADEIN_MODELS[i];
+      return null;
+    }
+
+    function renderUsedMakerTabs() {
+      document.querySelectorAll('#used-maker-tabs .used-maker-btn').forEach(function (btn) {
+        var on = btn.getAttribute('data-used-maker') === usedState.maker;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    }
+
+    function renderUsedSeries() {
+      var list = usedEl('used-series-list');
+      if (!list) return;
+      var bySeries = {}, order = [];
+      USED_TRADEIN_MODELS.forEach(function (m) {
+        if (m.maker !== usedState.maker) return;
+        if (!bySeries[m.series]) { bySeries[m.series] = []; order.push(m.series); }
+        bySeries[m.series].push(m);
+      });
+      list.innerHTML = order.map(function (series) {
+        var open = !!usedState.openSeries[usedState.maker + '|' + series];
+        var items = bySeries[series];
+        var rows = items.map(function (m) {
+          var active = m.id === usedState.modelId;
+          var priceText = m.uniform ? '1,000원' : ('A급 ' + usedWon(m.prices.A));
+          return '<button type="button" class="used-model-row' + (active ? ' is-active' : '') + '" onclick="usedSelectModel(\'' + m.id + '\')">' +
+            '<span class="umr-name">' + usedEsc(m.name) + (m.cap ? ' <small>' + usedEsc(m.cap) + '</small>' : '') + '</span>' +
+            '<span class="umr-price' + (m.uniform ? ' is-uniform' : '') + '">' + priceText + '</span>' +
+            '</button>';
+        }).join('');
+        return '<div class="used-series' + (open ? ' is-open' : '') + '">' +
+          '<button type="button" class="used-series-btn" aria-expanded="' + (open ? 'true' : 'false') + '" data-series="' + usedEsc(series) + '" onclick="usedToggleSeries(this)">' +
+          '<span class="usb-name">' + usedEsc(series) + '</span><small>' + items.length + '개</small><i aria-hidden="true">▾</i>' +
+          '</button>' +
+          '<div class="used-series-models">' + rows + '</div>' +
+          '</div>';
+      }).join('');
+    }
+
+    window.usedToggleSeries = function (btn) {
+      var series = btn.getAttribute('data-series');
+      var key = usedState.maker + '|' + series;
+      usedState.openSeries[key] = !usedState.openSeries[key];
+      renderUsedSeries();
+    };
+
+    window.usedSetMaker = function (maker) {
+      if (usedState.maker === maker) return;
+      usedState.maker = maker;
+      usedState.modelId = null;
+      var box = usedEl('used-search-results');
+      if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
+      var input = usedEl('used-search');
+      if (input) input.value = '';
+      renderUsedMakerTabs();
+      renderUsedSeries();
+      renderUsedResult();
+    };
+
+    window.usedSelectModel = function (id, fromSearch) {
+      var m = usedModel(id);
+      if (!m) return;
+      usedState.maker = m.maker;
+      usedState.modelId = m.id;
+      usedState.openSeries[m.maker + '|' + m.series] = true;
+      var box = usedEl('used-search-results');
+      if (box) { box.classList.add('hidden'); }
+      renderUsedMakerTabs();
+      renderUsedSeries();
+      renderUsedResult();
+      var picked = usedEl('used-picked');
+      if (picked) picked.textContent = '선택한 중고폰: ' + m.name + (m.cap ? ' ' + m.cap : '') + (m.code ? ' (' + m.code + ')' : '');
+      if (fromSearch) {
+        var input = usedEl('used-search');
+        if (input) input.value = '';
+      }
+    };
+
+    window.usedSetGrade = function (g) {
+      if (USED_GRADE_ORDER.indexOf(g) < 0) return;
+      usedState.grade = g;
+      renderUsedResult();
+    };
+
+    function renderUsedResult() {
+      var head = usedEl('used-model-head'), val = usedEl('used-price-value'), lbl = usedEl('used-price-label'), cmp = usedEl('used-compare');
+      var m = usedState.modelId ? usedModel(usedState.modelId) : null;
+      document.querySelectorAll('#used-grades .used-grade-btn').forEach(function (btn) {
+        var on = btn.getAttribute('data-used-grade') === usedState.grade;
+        btn.classList.toggle('is-active', on);
+        btn.disabled = !m;
+      });
+      if (!m) {
+        if (head) head.innerHTML = '<span class="used-model-name">아직 선택된 중고폰이 없습니다</span><span class="used-model-sub">왼쪽에서 제조사 → 시리즈 → 모델을 선택해 주세요.</span>';
+        if (lbl) lbl.textContent = '예상 매입가';
+        if (val) val.textContent = '-';
+        if (cmp) cmp.innerHTML = '';
+        renderNewPhoneSummary();
+        return;
+      }
+      if (head) {
+        head.innerHTML = '<span class="used-model-name">' + usedEsc(m.name) + (m.cap ? ' ' + usedEsc(m.cap) : '') + '</span>' +
+          '<span class="used-model-sub">' + MAKER_LABEL[m.maker] + ' · ' + usedEsc(m.series) + (m.code ? ' · 모델코드 ' + usedEsc(m.code) : '') + (m.uniform ? ' · 구형·하위 모델 통일가' : '') + '</span>';
+      }
+      var activeGrade = usedState.grade || 'A';
+      if (lbl) lbl.textContent = activeGrade + '급 예상 매입가' + (m.uniform ? ' (구형·하위 통일가)' : '');
+      if (val) val.textContent = usedWon(m.prices[activeGrade] || 0);
+      if (cmp) {
+        cmp.innerHTML = USED_GRADE_ORDER.map(function (g) {
+          var on = g === activeGrade;
+          return '<button type="button" class="used-cmp-item' + (on ? ' is-active' : '') + '" onclick="usedSetGrade(\'' + g + '\')">' +
+            '<span class="ucm-g">' + g + '급</span><b class="ucm-p">' + usedWon(m.prices[g]) + '</b></button>';
+        }).join('');
+      }
+      renderNewPhoneSummary();
+    }
+
+    function renderUsedCriteria() {
+      var grid = usedEl('used-grade-criteria'), table = usedEl('used-grade-table');
+      if (grid) {
+        grid.innerHTML = USED_GRADE_ORDER.map(function (g) {
+          var c = USED_GRADE_CRITERIA[g];
+          var keys = ['액정', '뒷판(측면)', '잔상', '기능', '옵션'];
+          var rows = keys.map(function (k) {
+            return '<li><span>' + usedEsc(k) + '</span><b>' + usedEsc(c.items[k] || '-') + '</b></li>';
+          }).join('');
+          return '<div class="used-crit-card used-crit-' + g + '">' +
+            '<div class="ucc-head"><span class="ucc-grade">' + g + '급</span><p>' + usedEsc(c.summary) + '</p></div>' +
+            '<ul>' + rows + '</ul>' +
+            '</div>';
+        }).join('');
+      }
+      if (table) {
+        table.innerHTML = '<thead><tr><th>항목</th>' + USED_GRADE_ORDER.map(function (g) { return '<th>' + g + '급</th>'; }).join('') + '</tr></thead><tbody>' +
+          '<tr class="ucr-sum"><th>요약</th>' + USED_GRADE_ORDER.map(function (g) { return '<td>' + usedEsc(USED_GRADE_CRITERIA[g].summary) + '</td>'; }).join('') + '</tr>' +
+          USED_ITEM_ORDER.map(function (it) {
+            return '<tr><th>' + usedEsc(it) + '</th>' + USED_GRADE_ORDER.map(function (g) {
+              return '<td>' + usedEsc(USED_GRADE_CRITERIA[g].items[it] || '-') + '</td>';
+            }).join('') + '</tr>';
+          }).join('') + '</tbody>';
+      }
+    }
+
+    function usedNewPhoneItem() {
+      for (var i = 0; i < usedNewPhoneItems.length; i++) if (usedNewPhoneItems[i].model === usedState.newModel) return usedNewPhoneItems[i].item;
+      return null;
+    }
+    function usedCarrierList(item) {
+      if (typeof itemSupportsCarrier !== 'function') return ['SKT', 'KT', 'LG'];
+      var arr = [];
+      ['SKT', 'KT', 'LG'].forEach(function (c) { if (itemSupportsCarrier(item, c)) arr.push(c); });
+      return arr.length ? arr : ['SKT', 'KT', 'LG'];
+    }
+
+    function initUsedNewPhone() {
+      var sel = usedEl('used-new-model');
+      if (!sel || typeof phoneData === 'undefined') return;
+      var seen = {};
+      usedNewPhoneItems = [];
+      phoneData.forEach(function (item) {
+        if (typeof isExcludedModel === 'function' && isExcludedModel(item.model)) return;
+        if (String(item.category || '').indexOf('010') >= 0) return;
+        if (seen[item.model]) return;
+        seen[item.model] = true;
+        usedNewPhoneItems.push({ model: item.model, item: item });
+      });
+      var cats = [];
+      usedNewPhoneItems.forEach(function (x) { var c = x.item.category || '기타'; if (cats.indexOf(c) < 0) cats.push(c); });
+      sel.innerHTML = cats.map(function (cat) {
+        return '<optgroup label="' + usedEsc(cat) + '">' + usedNewPhoneItems.filter(function (x) { return (x.item.category || '기타') === cat; }).map(function (x) {
+          return '<option value="' + usedEsc(x.model) + '">' + usedEsc(x.model) + '</option>';
+        }).join('') + '</optgroup>';
+      }).join('');
+      usedState.newModel = usedNewPhoneItems.length ? usedNewPhoneItems[0].model : '';
+      sel.value = usedState.newModel;
+      usedState.planId = '';
+      usedState.carrier = '';
+      usedSyncNewPhone();
+    }
+
+    function usedSyncNewPhone() {
+      var item = usedNewPhoneItem();
+      if (!item) { renderNewPhoneSummary(); return; }
+      var avail = usedCarrierList(item);
+      if (!usedState.carrier || avail.indexOf(usedState.carrier) < 0) usedState.carrier = avail[0];
+      document.querySelectorAll('#used-new-carriers .used-chip').forEach(function (btn) {
+        var c = btn.getAttribute('data-used-carrier');
+        var ok = avail.indexOf(c) >= 0;
+        btn.disabled = !ok;
+        btn.classList.toggle('is-active', c === usedState.carrier);
+        btn.classList.toggle('is-disabled', !ok);
+      });
+      document.querySelectorAll('#used-new-types .used-chip').forEach(function (btn) {
+        btn.classList.toggle('is-active', btn.getAttribute('data-used-type') === usedState.type);
+      });
+      var options = (typeof getPlanOptions === 'function') ? (getPlanOptions(item, usedState.carrier, usedState.type) || []) : [];
+      var planSel = usedEl('used-new-plan');
+      if (planSel) {
+        planSel.innerHTML = options.map(function (o) {
+          return '<option value="' + usedEsc(o.id) + '">' + usedEsc(o.label) + ' · ' + usedEsc(o.price) + '</option>';
+        }).join('');
+        var pid = usedState.planId;
+        if (!pid || !options.some(function (o) { return o.id === pid; })) pid = (typeof getDefaultPlanId === 'function') ? getDefaultPlanId(item, options, usedState.carrier) : (options[0] ? options[0].id : '');
+        usedState.planId = pid || '';
+        planSel.value = usedState.planId;
+      }
+      renderNewPhoneSummary();
+    }
+
+    function usedNewPhoneWon() {
+      var item = usedNewPhoneItem();
+      if (!item || typeof dbPrice !== 'function') return null;
+      try {
+        var v = dbPrice(item, usedState.carrier, usedState.planId, 'pub', usedState.type);
+        return (typeof v === 'number' && isFinite(v)) ? v : null;
+      } catch (e) { return null; }
+    }
+
+    function renderNewPhoneSummary() {
+      var m = usedState.modelId ? usedModel(usedState.modelId) : null;
+      var oldPrice = m ? (m.prices[usedState.grade] || 0) : 0;
+      var newWon = usedNewPhoneWon();
+      var labelEl = usedEl('used-sum-tradein-label');
+      var tradeEl = usedEl('used-new-tradein');
+      var priceEl = usedEl('used-new-price');
+      var finalEl = usedEl('used-new-final');
+      if (labelEl) labelEl.textContent = (usedState.grade || 'A') + '급';
+      if (tradeEl) tradeEl.textContent = m ? usedWon(oldPrice) : '중고폰 미선택';
+      if (priceEl) priceEl.textContent = (newWon === null || newWon === undefined) ? '상담 문의' : usedWon(newWon);
+      if (finalEl) {
+        if (!m) finalEl.textContent = '중고폰을 선택하면 계산됩니다';
+        else if (newWon === null || newWon === undefined) finalEl.textContent = '상담 문의';
+        else {
+          var fin = newWon - oldPrice;
+          finalEl.textContent = fin < 0 ? '0원 (매입가가 할부원금보다 높음)' : usedWon(fin);
+        }
+      }
+    }
+    window.usedRefresh = renderNewPhoneSummary;
+
+    function usedQuoteText() {
+      var m = usedState.modelId ? usedModel(usedState.modelId) : null;
+      var item = usedNewPhoneItem();
+      var newWon = usedNewPhoneWon();
+      var lines = ['[중고 보상판매 상담]'];
+      if (m) lines.push('중고폰: ' + m.name + (m.cap ? ' ' + m.cap : '') + ' · ' + usedState.grade + '급 예상 매입가 ' + usedWon(m.prices[usedState.grade] || 0));
+      else lines.push('중고폰: 미선택');
+      if (item) {
+        var planSel = usedEl('used-new-plan');
+        var planLabel = (planSel && planSel.options[planSel.selectedIndex]) ? planSel.options[planSel.selectedIndex].textContent : usedState.planId;
+        lines.push('새 폰: ' + item.model + ' · ' + usedState.carrier + ' · ' + (usedState.type === 'MNP' ? '번호이동' : '기기변경') + ' · ' + planLabel);
+        lines.push('새 폰 할부원금: ' + (newWon === null || newWon === undefined ? '상담 문의' : usedWon(newWon)));
+        if (m && typeof newWon === 'number') lines.push('보상 적용 예상 실구매가: ' + usedWon(Math.max(0, newWon - (m.prices[usedState.grade] || 0))));
+      }
+      lines.push('※ 참고용 예상 매입가이며, 매장 실물 검수 후 최종 확정됩니다.');
+      return lines.join('\n');
+    }
+
+    window.usedCopyAndOpen = function (kind) {
+      var text = usedQuoteText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(function () {});
+      }
+      var url = kind === 'naver'
+        ? 'https://pcmap.place.naver.com/place/2092559756/booking?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202611171051&locale=ko&svcName=map_pcv5&entry=bmp'
+        : 'https://open.kakao.com/o/sYeCrVYi';
+      window.open(url, '_blank', 'noopener');
+      if (typeof showPriceToast === 'function') showPriceToast(kind === 'naver' ? '선택 조건이 복사되었습니다. 예약 요청사항에 붙여넣어 주세요.' : '선택 조건이 복사되었습니다. 카톡 상담에 붙여넣어 주세요.');
+    };
+
+    function usedSearchRender(q) {
+      var box = usedEl('used-search-results');
+      if (!box) return;
+      var raw = String(q || '').trim();
+      if (!raw) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+      var nq = usedNorm(raw);
+      if (!nq) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+      var hits = [];
+      for (var i = 0; i < USED_TRADEIN_MODELS.length; i++) {
+        var m = USED_TRADEIN_MODELS[i];
+        var hay = usedNorm(m.name + ' ' + (m.cap || '') + ' ' + (m.code || '') + ' ' + m.series);
+        if (hay.indexOf(nq) >= 0) hits.push(m);
+        if (hits.length >= 40) break;
+      }
+      if (!hits.length) {
+        box.innerHTML = '<div class="used-search-empty">검색 결과가 없습니다. 다른 기종명이나 모델코드로 검색해 보세요.</div>';
+        box.classList.remove('hidden');
+        return;
+      }
+      box.innerHTML = hits.map(function (m) {
+        return '<button type="button" class="used-search-hit" onclick="usedSelectModel(\'' + m.id + '\', true)">' +
+          '<span class="ush-name">' + usedEsc(m.name) + (m.cap ? ' ' + usedEsc(m.cap) : '') + '</span>' +
+          '<span class="ush-code">' + usedEsc(m.code || MAKER_LABEL[m.maker]) + '</span>' +
+          '<span class="ush-price">' + (m.uniform ? '1,000원' : 'A급 ' + usedWon(m.prices.A)) + '</span>' +
+          '</button>';
+      }).join('');
+      box.classList.remove('hidden');
+    }
+
+    function usedInit() {
+      if (!usedEl('used')) return;
+      renderUsedCriteria();
+      renderUsedMakerTabs();
+      renderUsedSeries();
+      renderUsedResult();
+      initUsedNewPhone();
+      document.querySelectorAll('#used-maker-tabs .used-maker-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { window.usedSetMaker(btn.getAttribute('data-used-maker')); });
+      });
+      var search = usedEl('used-search');
+      if (search) search.addEventListener('input', function () { usedSearchRender(search.value); });
+      document.addEventListener('click', function (e) {
+        var box = usedEl('used-search-results'), input = usedEl('used-search');
+        if (!box || !input) return;
+        if (!box.contains(e.target) && e.target !== input) box.classList.add('hidden');
+      });
+      document.querySelectorAll('#used-grades .used-grade-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { window.usedSetGrade(btn.getAttribute('data-used-grade')); });
+      });
+      var newSel = usedEl('used-new-model');
+      if (newSel) newSel.addEventListener('change', function () {
+        usedState.newModel = newSel.value; usedState.planId = ''; usedState.carrier = ''; usedSyncNewPhone();
+      });
+      var planSel = usedEl('used-new-plan');
+      if (planSel) planSel.addEventListener('change', function () {
+        usedState.planId = planSel.value; renderNewPhoneSummary();
+      });
+      document.querySelectorAll('#used-new-carriers .used-chip').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (btn.disabled) return;
+          usedState.carrier = btn.getAttribute('data-used-carrier');
+          usedState.planId = '';
+          usedSyncNewPhone();
+        });
+      });
+      document.querySelectorAll('#used-new-types .used-chip').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          usedState.type = btn.getAttribute('data-used-type');
+          usedState.planId = '';
+          usedSyncNewPhone();
+        });
+      });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', usedInit);
+    else usedInit();
+  })();
+
+  </script>
+
 </body>
 </html>
