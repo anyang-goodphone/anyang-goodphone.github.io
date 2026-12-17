@@ -167,7 +167,7 @@ body.vip .main-nav .tab-nav-btn[class*="text-blue-600"]{
 }
 
 .head-actions{ display:flex; align-items:center; gap:.4rem; }
-.head-actions .btn-ghost, .head-actions .btn-gold, .head-actions .btn-green{ font-size:.8125rem; padding:.5rem .85rem; border-radius:10px; }
+.head-actions .btn-ghost, .head-actions .btn-gold, .head-actions .btn-green{ font-size:.8125rem; padding:.5rem .85rem; border-radius:10px; white-space:nowrap; }
 .btn-ghost{
   display:inline-flex; align-items:center; gap:.35rem;
   background:#F2F5FC; color:#25314C; font-weight:800; text-decoration:none;
@@ -226,6 +226,17 @@ body.vip .main-nav .tab-nav-btn[class*="text-blue-600"]{
 /* 모바일 헤더는 로고+메뉴만 — 상담·예약은 하단 고정바(.mobile-bar)가 담당 */
 @media (max-width:767px){
   .head-actions .btn-ghost, .head-actions .btn-gold, .head-actions .btn-green{ display:none; }
+}
+
+/* 태블릿 폭(768~1023px) — 로고·내비·상담버튼이 겹치거나 눌리지 않게 압축 */
+@media (min-width:768px) and (max-width:1023px){
+  .brand{ flex:0 0 auto; }
+  .brand-text small{ display:none; }
+  .head-actions{ flex:0 0 auto; }
+  .main-nav{ min-width:0; overflow-x:auto; scrollbar-width:none; }
+  .main-nav::-webkit-scrollbar{ display:none; }
+  .main-nav .tab-nav-btn{ padding:.42rem .6rem; font-size:.8125rem; }
+  .head-actions .btn-gold, .head-actions .btn-green{ padding:.45rem .62rem; font-size:.75rem; }
 }
 
 /* ---------- 히어로 ---------- */
