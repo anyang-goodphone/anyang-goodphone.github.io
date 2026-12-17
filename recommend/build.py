@@ -14,11 +14,14 @@
     3) python3 recommend/build.py 실행 → 커밋/푸시
     ※ 개수가 0인 대분류·소분류 버튼은 만들어지지 않고, 상품이 들어오면 자동으로 나타난다.
 """
-import json, pathlib, sys, html
+import json, pathlib, re, sys, html
 
 ROOT = pathlib.Path(__file__).resolve().parent
 DATA = ROOT / "products.json"
 PAGE = ROOT / "index.html"
+
+TOTAL_START = "<!-- AUTO:TOTAL:START -->"
+TOTAL_END = "<!-- AUTO:TOTAL:END -->"
 
 MARKERS = {
     "pills": ("<!-- AUTO:PILLS:START -->", "<!-- AUTO:PILLS:END -->"),
@@ -142,6 +145,10 @@ def build():
         i, j = out.index(start), out.index(end)
         assert i < j, key
         out = out[:i + len(start)] + "\n" + blocks[key] + "\n" + out[j:]
+
+    # 총 개수는 문장 안에 들어가므로 줄바꿈 없이 여러 곳을 한꺼번에 치환한다
+    total_re = re.compile(re.escape(TOTAL_START) + r".*?" + re.escape(TOTAL_END), re.S)
+    out = total_re.sub(TOTAL_START + str(total) + TOTAL_END, out)
 
     summary = " | ".join(
         "%s %d" % (g["label"], gcount[g["key"]]) +
