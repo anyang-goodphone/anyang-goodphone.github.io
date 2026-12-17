@@ -1198,7 +1198,7 @@ body.vip .used-grade-btn.is-active{ background:linear-gradient(180deg,#4B3A15,#2
 body.vip .used-price-hero{ background:linear-gradient(160deg,#1A1305,#4B3A15); }
 .used-price-label{ font-size:.76rem; font-weight:800; color:rgba(255,255,255,.78); }
 .used-price-value{ font-size:clamp(1.5rem,3.2vw,2rem); font-weight:900; letter-spacing:-.02em; line-height:1.15; }
-.used-compare{ display:grid; grid-template-columns:repeat(4,1fr); gap:.35rem; margin-bottom:.7rem; }
+.used-compare{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.35rem; margin-bottom:.7rem; }
 .used-cmp-item{ display:flex; flex-direction:column; align-items:center; gap:.15rem; border:1px solid var(--line); background:#FAFBFE; border-radius:10px; padding:.45rem .2rem; cursor:pointer; }
 .used-cmp-item.is-active{ border-color:var(--brand); background:#EEF3FF; }
 body.vip .used-cmp-item.is-active{ border-color:#A98836; background:#FBF5E6; }
@@ -1276,6 +1276,15 @@ body.vip .used-model-group.is-active{ background:#FBF5E6; }
 .used-cap-inline{ display:flex; align-items:center; gap:.4rem; flex-wrap:wrap; margin:.05rem .35rem .4rem; padding:.5rem .55rem; border:1px solid var(--line-strong); border-radius:10px; background:#F7F9FD; }
 body.vip .used-cap-inline{ background:#F7F2E6; }
 .used-cap-inline small{ margin-left:auto; font-size:.68rem; font-weight:700; color:var(--muted-2); }
+
+
+.used-layout > .used-card{ min-width:0; }
+.used-cmp-item{ min-width:0; }
+.ucm-p{ white-space:nowrap; font-size:clamp(.7rem,2.2vw,.8rem); }
+@media (max-width:420px){
+  .used-compare{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ucm-p{ font-size:.86rem; }
+}
 
 /* ---------- 실제 개통 후기 (2026-12-17) ---------- */
 .rv-grid{ display:grid; grid-template-columns:1fr; gap:.9rem; }
