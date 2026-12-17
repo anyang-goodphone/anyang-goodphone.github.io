@@ -1322,3 +1322,40 @@ body.vip .rv-reply{ border-left-color:#C79B3E; }
 .rv-reply-body{ font-size:.74rem; line-height:1.55; color:#3B4761; white-space:pre-line; word-break:break-word; }
 .rv-more{ margin-top:1.2rem; text-align:center; }
 .rv-more a{ display:inline-flex; align-items:center; justify-content:center; padding:.75rem 1.3rem; border-radius:12px; font-size:.88rem; }
+
+
+/* ---------- 개통 후기 작성 (2026-12-17) ---------- */
+.rv-write{ background:linear-gradient(180deg,#fff 0%,#F6F9FF 100%); border:1px solid var(--line); border-radius:18px; padding:1.05rem 1.1rem; margin-bottom:1.25rem; box-shadow:var(--shadow-sm); }
+body.vip .rv-write{ background:linear-gradient(180deg,#fff 0%,#FFFCF3 100%); }
+.rv-write-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:.8rem; flex-wrap:wrap; }
+.rv-write-copy{ min-width:0; flex:1 1 260px; }
+.rv-write-k{ display:inline-block; font-size:.63rem; font-weight:900; letter-spacing:.16em; color:#3157A4; }
+body.vip .rv-write-k{ color:#7A5A14; }
+.rv-write h3{ font-size:1rem; font-weight:900; color:var(--ink); margin:.15rem 0 .3rem; line-height:1.35; }
+.rv-write p{ font-size:.78rem; color:var(--muted); line-height:1.6; }
+.rv-write p b{ color:#9A6700; font-weight:900; }
+.rv-naver-btn{ flex:none; display:inline-flex; align-items:center; gap:.35rem; padding:.6rem .9rem; border-radius:12px; background:#03C75A; color:#fff; font-size:.8rem; font-weight:900; text-decoration:none; box-shadow:0 4px 10px rgba(3,199,90,.22); }
+.rv-naver-btn b{ font-size:.82rem; }
+.rv-naver-btn:hover{ filter:brightness(.96); }
+.rv-form{ margin-top:.85rem; display:flex; flex-direction:column; gap:.55rem; }
+.rv-form-row{ display:grid; grid-template-columns:1fr; gap:.55rem; }
+@media (min-width:640px){ .rv-form-row{ grid-template-columns:1fr 1fr; } }
+.rv-form label{ display:flex; flex-direction:column; gap:.28rem; font-size:.72rem; font-weight:850; color:#334155; }
+.rv-form label em{ font-style:normal; font-weight:700; color:#94A3B8; }
+.rv-form input,.rv-form textarea{ border:1px solid var(--line); border-radius:10px; padding:.6rem .7rem; font-size:.85rem; font-family:inherit; background:#fff; color:var(--ink); width:100%; }
+.rv-form input:focus,.rv-form textarea:focus{ outline:none; border-color:#93B4FF; box-shadow:0 0 0 3px rgba(147,180,255,.22); }
+.rv-form textarea{ resize:vertical; min-height:76px; line-height:1.55; }
+.rv-form-foot{ display:flex; align-items:center; justify-content:space-between; gap:.6rem; flex-wrap:wrap; }
+.rv-form-note{ font-size:.72rem; font-weight:850; color:#8A6100; background:#FFF8E1; border:1px solid #F7E3A6; border-radius:999px; padding:.34rem .6rem; line-height:1.35; }
+.rv-form button[type=submit]{ border:none; border-radius:12px; padding:.66rem 1.15rem; background:#2563EB; color:#fff; font-weight:900; font-size:.85rem; cursor:pointer; font-family:inherit; }
+body.vip .rv-form button[type=submit]{ background:#B8862B; }
+.rv-form button[type=submit]:disabled{ opacity:.55; cursor:default; }
+.rv-status{ font-size:.78rem; font-weight:850; border-radius:10px; padding:.6rem .75rem; line-height:1.5; }
+.rv-status.ok{ background:#ECFDF5; color:#065F46; border:1px solid #A7F3D0; }
+.rv-status.warn{ background:#FFFBEB; color:#92400E; border:1px solid #FDE68A; }
+.rv-card--shop{ border-color:#D8E6FF; }
+body.vip .rv-card--shop{ border-color:#F0E2C2; }
+.rv-card--shop .rv-tag{ background:#ECFDF5; color:#047857; }
+body.vip .rv-card--shop .rv-tag{ background:#F3F8EE; color:#3F6B2A; }
+.rv-stars--shop{ color:#3157A4; font-size:.7rem; }
+body.vip .rv-stars--shop{ color:#7A5A14; }

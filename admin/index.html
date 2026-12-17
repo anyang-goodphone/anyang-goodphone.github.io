@@ -143,6 +143,12 @@
           <span>고객과의 약속</span>
           <span id="notice-count-badge" class="ml-1 px-1.5 py-0.5 rounded-full text-[11px] bg-slate-200 text-slate-700 tabular-nums">0</span>
         </button>
+        <button id="nav-tab-reviews" type="button"
+          class="px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
+          <i data-lucide="messages-square" class="w-4 h-4"></i>
+          <span>고객 후기</span>
+          <span id="reviews-count-badge" class="ml-1 px-1.5 py-0.5 rounded-full text-[11px] bg-slate-200 text-slate-700 tabular-nums">0</span>
+        </button>
       </div>
     </header>
 
@@ -506,6 +512,46 @@
 
         <div id="empty-notice-msg" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm py-12 text-center text-sm text-slate-500">
           지금 안내할 고객이 없습니다. 판매 등록 시 입력한 약속일이 되면 이곳에 표시됩니다.
+        </div>
+      </section>
+
+      <!-- VIEW 5: 고객 후기 관리 (2026-12-17) -->
+      <section id="view-reviews" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-1.5">
+              <i data-lucide="messages-square" class="w-4 h-4 text-emerald-600"></i>
+              <span>고객 후기 관리 · 홈페이지 노출</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">손님이 매장 QR·홈페이지에서 남긴 실제 개통 후기입니다. <b>숨김</b>은 홈페이지에서만 감추고 기록은 남기며, <b>삭제</b>는 시트에서 완전히 지웁니다.</p>
+            <p id="review-admin-status" class="text-[11px] mt-1 text-slate-400"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-[11px]">
+            <button id="btn-review-refresh" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>새로고침</span>
+            </button>
+            <button id="btn-review-key" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold transition">
+              <i data-lucide="key-round" class="w-3.5 h-3.5"></i><span>관리자 키</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="review-key-box" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4">
+          <p class="text-xs font-bold text-amber-900">후기 관리자 키를 입력해 주세요.</p>
+          <p class="text-[11px] text-amber-800 mt-0.5">구글 시트 <b>우리동네 착한휴대폰_개통후기</b> → <b>설정</b> 탭 <b>B1</b> 칸에 있습니다. 한 번 입력하면 이 기기에 저장됩니다.</p>
+          <div class="mt-2 flex gap-2">
+            <input id="review-key-input" type="text" autocomplete="off"
+              class="flex-1 text-sm border border-amber-300 rounded-xl px-3 py-2 bg-white" placeholder="관리자 키">
+            <button id="btn-review-key-save" type="button"
+              class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">저장</button>
+          </div>
+        </div>
+
+        <div id="review-admin-list" class="space-y-2"></div>
+        <div id="review-admin-empty" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm py-12 text-center text-sm text-slate-500">
+          아직 등록된 후기가 없습니다. 매장 QR로 손님이 후기를 남기면 여기에 표시됩니다.
         </div>
       </section>
 
@@ -8938,7 +8984,7 @@ function listSales_(params) {
           return;
         }
         state.activeNav = name;
-        ['prices', 'sales', 'notice', 'settle'].forEach(function (v) {
+        ['prices', 'sales', 'notice', 'settle', 'reviews'].forEach(function (v) {
           var el = document.getElementById('view-' + v);
           if (el) el.classList.toggle('hidden', v !== name);
           var tab = document.getElementById('nav-tab-' + v);
@@ -8952,6 +8998,7 @@ function listSales_(params) {
           }
         });
         if (name === 'notice') { autoLoadPastNotices(); renderNoticeView(); }
+        if (name === 'reviews' && typeof window.loadReviewAdmin === 'function') window.loadReviewAdmin();
         if (name === 'settle') loadSettlement();
         if (name === 'sales') autoImportSalesFromSheet();   // 다른 기기(PC)에서 등록한 내역을 시트에서 가져온다
       }
@@ -12127,6 +12174,8 @@ function listSales_(params) {
       // ===== 고객 안내 (부가서비스 해지 / 요금제 변경) =====
       var CARRIER_APP_NAME = { SKT: 'T월드', KT: '마이케이티(My KT)', LG: 'U+one(유플러스원)' };
       var STORE_PHONE = '0507-1355-8088';
+      // 개통 후기 작성 페이지 (QR·안내문자 공통) — VIP 주소는 절대 쓰지 않는다 (2026-12-17)
+      var REVIEW_PAGE_URL = 'https://anyang-goodphone.github.io/#reviews';
 
       function todayStr() { return ymdLocal(new Date()); }
 
@@ -12644,6 +12693,10 @@ function listSales_(params) {
         lines.push('');
         lines.push('어려우시면 매장(' + STORE_PHONE + ')으로 편하게 연락 주세요.');
         lines.push('친절하게 도와드리겠습니다. 감사합니다!');
+        // 개통 후 실제 후기 작성 안내 (2026-12-17)
+        lines.push('');
+        lines.push('▷ 매장에서 개통하신 후기를 남겨주시면 보호필름·케이블 등 소정의 사은품을 드립니다.');
+        lines.push('   후기 작성: ' + REVIEW_PAGE_URL);
         return lines.join('\n');
       }
 
@@ -15199,6 +15252,7 @@ function listSales_(params) {
         document.getElementById('nav-tab-prices').addEventListener('click', function () { switchView('prices'); });
         document.getElementById('nav-tab-sales').addEventListener('click', function () { switchView('sales'); });
         document.getElementById('nav-tab-notice').addEventListener('click', function () { switchView('notice'); });
+        document.getElementById('nav-tab-reviews').addEventListener('click', function () { switchView('reviews'); });
         document.getElementById('nav-tab-settle').addEventListener('click', function () { switchView('settle'); });
 
         // Category tabs
@@ -16201,6 +16255,143 @@ function listSales_(params) {
       checkSession();
       if (window.lucide) window.lucide.createIcons();
     })();
+  </script>
+  <!-- ===== 고객 후기 관리 (2026-12-17) ===== -->
+  <script>
+  (function () {
+    var REVIEW_API_URL = "";
+    var KEY_STORAGE = "goodphone_review_admin_key_v1";
+    function $(id) { return document.getElementById(id); }
+    function esc(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+    function getKey() { try { return localStorage.getItem(KEY_STORAGE) || ""; } catch (e) { return ""; } }
+    function saveKey(v) { try { localStorage.setItem(KEY_STORAGE, v || ""); } catch (e) {} }
+    function setStatus(msg) {
+      var el = $("review-admin-status");
+      if (el) el.textContent = msg || "";
+    }
+    function api(payload) {
+      if (!REVIEW_API_URL) return Promise.resolve({ ok: false, error: "no_url" });
+      return fetch(REVIEW_API_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      })
+        .then(function (res) { return res.text(); })
+        .then(function (t) { try { return JSON.parse(t); } catch (e) { return { ok: false, error: "parse" }; } })
+        .catch(function () { return { ok: false, error: "network" }; });
+    }
+
+    function rowHtml(r) {
+      var hidden = r.state === "숨김";
+      var nextState = hidden ? "공개" : "숨김";
+      return '<div class="bg-white rounded-2xl border ' + (hidden ? "border-slate-300 bg-slate-50" : "border-slate-200") + ' p-3.5 shadow-sm">' +
+        '<div class="flex items-start justify-between gap-2 flex-wrap">' +
+          '<div class="min-w-0">' +
+            '<div class="flex items-center gap-1.5 flex-wrap">' +
+              '<b class="text-sm text-slate-900">' + esc(r.nick) + "</b>" +
+              '<span class="text-[11px] text-slate-400">' + esc(r.date) + "</span>" +
+              (r.model ? '<span class="px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-sky-50 text-sky-700">' + esc(r.model) + "</span>" : "") +
+              '<span class="px-1.5 py-0.5 rounded-md text-[11px] font-bold ' + (hidden ? "bg-slate-200 text-slate-600" : "bg-emerald-50 text-emerald-700") + '">' + esc(r.state) + "</span>" +
+            "</div>" +
+            '<p class="text-xs text-slate-700 mt-1.5 whitespace-pre-line break-words">' + esc(r.body) + "</p>" +
+          "</div>" +
+          '<div class="flex items-center gap-1.5 shrink-0">' +
+            '<button type="button" data-review-act="' + (hidden ? "show" : "hide") + '" data-review-id="' + esc(r.id) + '"' +
+              ' class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold ' + (hidden ? "bg-emerald-600 hover:bg-emerald-700 text-white" : "bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200") + '">' +
+              (hidden ? "복원" : "숨김") + "</button>" +
+            '<button type="button" data-review-act="delete" data-review-id="' + esc(r.id) + '"' +
+              ' class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">삭제</button>' +
+          "</div>" +
+        "</div>" +
+      "</div>";
+    }
+
+    function render(list) {
+      var box = $("review-admin-list");
+      var empty = $("review-admin-empty");
+      var badge = $("reviews-count-badge");
+      if (!box) return;
+      if (!list || !list.length) {
+        box.innerHTML = "";
+        if (empty) empty.classList.remove("hidden");
+        if (badge) badge.textContent = "0";
+        return;
+      }
+      if (empty) empty.classList.add("hidden");
+      if (badge) badge.textContent = String(list.length);
+      box.innerHTML = list.map(rowHtml).join("");
+    }
+
+    function loadAdmin() {
+      var key = getKey();
+      if (!key) {
+        setStatus("관리자 키를 입력하면 후기 목록을 불러옵니다.");
+        var kb = $("review-key-box");
+        if (kb) kb.classList.remove("hidden");
+        return;
+      }
+      setStatus("불러오는 중...");
+      api({ action: "admin_list", key: key }).then(function (json) {
+        if (!json || !json.ok) {
+          if (json && json.error === "auth") setStatus("관리자 키가 올바르지 않습니다. [관리자 키]에서 다시 입력해 주세요.");
+          else setStatus("후기를 불러오지 못했습니다.");
+          return;
+        }
+        setStatus("총 " + (json.count || 0) + "건 · 숨김은 홈페이지에 나오지 않습니다.");
+        render(json.reviews || []);
+      });
+    }
+    window.loadReviewAdmin = loadAdmin;
+
+    document.addEventListener("click", function (ev) {
+      var btn = ev.target.closest ? ev.target.closest("[data-review-act]") : null;
+      if (btn) {
+        var act = btn.getAttribute("data-review-act");
+        var id = btn.getAttribute("data-review-id");
+        var key = getKey();
+        if (!key) { loadAdmin(); return; }
+        if (act === "delete" && !window.confirm("이 후기를 완전히 삭제할까요? 시트에서도 지워집니다.")) return;
+        btn.disabled = true;
+        if (act === "delete") {
+          api({ action: "delete", key: key, id: id }).then(function (json) {
+            setStatus(json && json.ok ? "후기를 삭제했습니다." : "삭제하지 못했습니다.");
+            loadAdmin();
+          });
+        } else {
+          api({ action: "set_state", key: key, id: id, state: act === "hide" ? "숨김" : "공개" }).then(function (json) {
+            setStatus(json && json.ok ? (act === "hide" ? "홈페이지에서 숨겼습니다." : "다시 홈페이지에 표시합니다.") : "상태를 바꾸지 못했습니다.");
+            loadAdmin();
+          });
+        }
+        return;
+      }
+      var keyBtn = ev.target.closest ? ev.target.closest("#btn-review-key") : null;
+      if (keyBtn) {
+        var box = $("review-key-box");
+        if (box) box.classList.toggle("hidden");
+        var input = $("review-key-input");
+        if (input && !input.value) input.value = getKey();
+        return;
+      }
+      var saveBtn = ev.target.closest ? ev.target.closest("#btn-review-key-save") : null;
+      if (saveBtn) {
+        var v = ($("review-key-input") || {}).value || "";
+        saveKey(v.trim());
+        setStatus("관리자 키를 저장했습니다.");
+        var kb2 = $("review-key-box");
+        if (kb2) kb2.classList.add("hidden");
+        loadAdmin();
+        return;
+      }
+      var refreshBtn = ev.target.closest ? ev.target.closest("#btn-review-refresh") : null;
+      if (refreshBtn) loadAdmin();
+    });
+  })();
   </script>
 </body>
 </html>

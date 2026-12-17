@@ -178,7 +178,7 @@ function addReview_(body) {
         }
       }
     }
-    var id = 'R' + now.toString(36).toUpperCase();
+    var id = 'R' + now.toString(36).toUpperCase() + Math.floor(Math.random() * 46656).toString(36).toUpperCase();
     var dateText = nowText_();
     sheet_().appendRow([id, dateText, nick, text, model, '공개', '']);
     return { ok: true, id: id, date: dateText, shortDate: shortDate_(dateText), nick: nick, body: text, model: model };
