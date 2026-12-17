@@ -1269,6 +1269,14 @@ body.vip .ucb-title{ color:#7A5A14; }
 .used-cap-btn.is-active{ background:linear-gradient(180deg,#172A5C,#0B1633); color:#fff; border-color:transparent; box-shadow:0 6px 14px -10px rgba(11,22,51,.9); }
 body.vip .used-cap-btn.is-active{ background:linear-gradient(180deg,#4B3A15,#241B08); }
 
+
+.used-model-group{ display:flex; flex-direction:column; }
+.used-model-group.is-active{ background:#F4F8FF; border-radius:11px; }
+body.vip .used-model-group.is-active{ background:#FBF5E6; }
+.used-cap-inline{ display:flex; align-items:center; gap:.4rem; flex-wrap:wrap; margin:.05rem .35rem .4rem; padding:.5rem .55rem; border:1px solid var(--line-strong); border-radius:10px; background:#F7F9FD; }
+body.vip .used-cap-inline{ background:#F7F2E6; }
+.used-cap-inline small{ margin-left:auto; font-size:.68rem; font-weight:700; color:var(--muted-2); }
+
 /* ---------- 실제 개통 후기 (2026-12-17) ---------- */
 .rv-grid{ display:grid; grid-template-columns:1fr; gap:.9rem; }
 @media (min-width:760px){ .rv-grid{ grid-template-columns:repeat(2,1fr); } }
