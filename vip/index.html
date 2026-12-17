@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <!-- 디자인 시스템 (2026.12 리뉴얼) -->
-  <link rel="stylesheet" href="../assets/site.css?v=20261217m" />
+  <link rel="stylesheet" href="../assets/site.css?v=20261217n" />
   <style>
     html { scroll-behavior: smooth; }
     /* 커스텀 체크박스 스타일 */
@@ -548,7 +548,7 @@
     #pm-used-search:focus{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
     /* 목록 박스 스크롤: max-height 는 site.css .used-series-list(PC 520px / 모바일 400px) 를 따른다.
        ★ 자식 .used-series 가 flex-shrink 로 납작해지면 scrollHeight==clientHeight 가 되어 스크롤이 죽었다 → site.css 에서 flex:0 0 auto 고정 */
-    #pm-used-list{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-right:2px}
+    #pm-used-list{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-right:2px}
     /* STEP 5 를 펼치면 상단 가격 패널은 고정을 풀어 목록이 가려지지 않게 (2026-12-17) */
     #price-modal.pm-used-open .pm-hero{position:static}
     #pm-used-list .used-series-btn{font-size:.8rem;padding:.5rem .6rem}

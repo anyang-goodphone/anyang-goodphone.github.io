@@ -1172,7 +1172,8 @@ body.vip #used-search:focus{ border-color:#8A6A20; box-shadow:0 0 0 3px rgba(138
    자식 .used-series가 flex-shrink:1 로 납작하게 줄어들어(높이 7px) scrollHeight == clientHeight 가 되고
    .used-series{overflow:hidden} 이 모델 줄을 잘라내 스크롤 자체가 불가능했다.
    → 자식은 flex:0 0 auto 로 고정하고, 박스에 실제 스크롤 속성을 준다. */
-.used-series-list{ display:flex; flex-direction:column; gap:.4rem; max-height:520px; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y; padding-right:2px; scrollbar-width:thin; }
+/* 끝까지 내려간 뒤에는 페이지/모달 스크롤로 자연히 이어지도록 overscroll-behavior 는 contain 을 쓰지 않는다 */
+.used-series-list{ display:flex; flex-direction:column; gap:.4rem; max-height:520px; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; touch-action:pan-y; padding-right:2px; scrollbar-width:thin; }
 /* 모바일은 모달/화면 높이에 맞춰 박스를 낮춰 한 번에 10~12줄이 보이게 */
 @media (max-width:767px){ .used-series-list{ max-height:400px; } }
 .used-series{ flex:0 0 auto; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#FBFCFE; }
