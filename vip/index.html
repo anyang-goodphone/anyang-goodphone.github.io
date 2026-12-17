@@ -7682,6 +7682,8 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
       if (fromSearch) {
         var input = usedEl('used-search');
         if (input) input.value = '';
+        var sbox = usedEl('used-search-results');
+        if (sbox) { sbox.classList.add('hidden'); sbox.innerHTML = ''; }
       }
       usedAfterSelect();
     };
