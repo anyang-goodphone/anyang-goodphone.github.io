@@ -1013,6 +1013,16 @@
           <button type="button" class="btn-green used-cta-btn" onclick="usedCopyAndOpen('naver')"><svg class="icon" style="width:15px;height:15px"><use href="#i-calendar"></use></svg> 네이버 예약</button>
         </div>
       </div>
+
+      <!-- 중고 시세·보상판매 → 휴대폰 꿀팁 이동 배너 -->
+      <div class="mvn-linkband mt-8">
+        <div>
+          <span class="mvn-linkband-k">TIPS</span>
+          <h3>보상 조건 확인하셨다면 꿀팁도 챙겨 가세요</h3>
+          <p>요금제·약정·중고 거래에서 손해 보지 않는 방법을 사장님이 직접 정리해 올려 드립니다.</p>
+        </div>
+        <a href="#tips" onclick="switchTab(event, 'tips')" class="mvn-linkband-btn">휴대폰 꿀팁 보기 →</a>
+      </div>
     </div>
   </section>
 
@@ -1318,14 +1328,14 @@
         <p class="mvn-foot">※ 선불 요금제는 매장 방문 개통 또는 유심 배송으로 진행됩니다. 요금제·행사 조건은 통신사 정책에 따라 변경될 수 있습니다.</p>
       </div>
 
-      <!-- 알뜰폰 → 추천 인기 악세사리 이동 배너 -->
+      <!-- 알뜰폰 → 중고 시세·보상판매 이동 배너 -->
       <div class="mvn-linkband mt-8">
         <div>
-          <span class="mvn-linkband-k">ACCESSORY PICKS</span>
-          <h3>개통한 폰에 쓸 인기 악세사리도 함께 챙기세요</h3>
-          <p>실사용 후기가 좋은 케이스·충전기·보조배터리만 모았습니다. 쿠팡에서 바로 확인하실 수 있습니다.</p>
+          <span class="mvn-linkband-k">USED · TRADE-IN</span>
+          <h3>새 폰 개통 전에 쓰던 폰 시세도 확인해 보세요</h3>
+          <p>기종·용량·등급별 중고 시세와 보상판매 금액을 매장 기준으로 바로 계산해 드립니다.</p>
         </div>
-        <a href="../recommend/" class="mvn-linkband-btn">추천 인기 악세사리 보러 가기 →</a>
+        <a href="#used" onclick="switchTab(event, 'used')" class="mvn-linkband-btn">중고 시세·보상판매 보기 →</a>
       </div>
     </div>
   <div id="mvn-plan-modal" class="mvn-modal" aria-hidden="true">
@@ -1621,14 +1631,14 @@
         </button>
       </div>
 
-      <!-- 꿀팁 → 스마트폰 가격 이동 배너 -->
+      <!-- 꿀팁 → 실제 개통 후기 이동 배너 -->
       <div class="mvn-linkband mt-10">
         <div>
-          <span class="mvn-linkband-k">PRICE</span>
-          <h3>꿀팁 보셨으면 오늘 시세도 확인해 보세요</h3>
-          <p>통신사·가입유형별 할인과 할부원금을 매일 갱신해 올려 드립니다.</p>
+          <span class="mvn-linkband-k">REVIEWS</span>
+          <h3>꿀팁 확인하셨다면 실제 개통 후기도 보세요</h3>
+          <p>매장에서 개통하신 고객님이 직접 남긴 후기와 사장님 답글을 모았습니다.</p>
         </div>
-        <a href="#price" onclick="switchTab(event, 'price')" class="mvn-linkband-btn">스마트폰 가격 보기 →</a>
+        <a href="#reviews" onclick="switchTab(event, 'reviews')" class="mvn-linkband-btn">실제 개통 후기 보기 →</a>
       </div>
     </div>
   </section>
@@ -1716,6 +1726,16 @@ SKT 갤럭시 Z폴드8 개통하시면서 궁금하셨던 부분들도 알기 �
       </div>
       <div class="rv-more">
         <a href="https://m.place.naver.com/place/2092559756/review/visitor" target="_blank" rel="noopener noreferrer" class="mvn-linkband-btn">방문자 리뷰 전체 보기 →</a>
+      </div>
+
+      <!-- 실제 개통 후기 → 개통·오시는 길 이동 배너 -->
+      <div class="mvn-linkband mt-8">
+        <div>
+          <span class="mvn-linkband-k">VISIT</span>
+          <h3>후기 보셨다면 방문 절차도 확인해 보세요</h3>
+          <p>예약부터 개통·데이터 이전까지 매장에서 한 번에 끝납니다. 오시는 길과 영업시간도 함께 안내해 드립니다.</p>
+        </div>
+        <a href="#guide" onclick="switchTab(event, 'guide')" class="mvn-linkband-btn">개통·오시는 길 보기 →</a>
       </div>
     </div>
   </section>
@@ -1810,6 +1830,16 @@ SKT 갤럭시 Z폴드8 개통하시면서 궁금하셨던 부분들도 알기 �
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- 개통·오시는 길 → 스마트폰 시세표 이동 배너 -->
+      <div class="mvn-linkband mt-8">
+        <div>
+          <span class="mvn-linkband-k">PRICE</span>
+          <h3>방문 전에 오늘 시세부터 확인해 보세요</h3>
+          <p>통신사·가입유형별 할인과 할부원금을 매일 갱신해 올려 드립니다.</p>
+        </div>
+        <a href="#price" onclick="switchTab(event, 'price')" class="mvn-linkband-btn">스마트폰 시세표 보기 →</a>
       </div>
     </div>
   </section>
