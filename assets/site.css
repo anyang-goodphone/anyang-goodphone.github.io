@@ -1254,6 +1254,21 @@ body.vip .used-sum-total b{ color:#3B2B06; }
 .used-cta{ display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.75rem; }
 .used-cta-btn{ flex:1 1 180px; justify-content:center; border:0; cursor:pointer; padding:.75rem .8rem; border-radius:12px; font-size:.86rem; }
 
+
+/* ---------- 중고폰 용량 선택 (2026-12-17 추가) ---------- */
+.used-capacity-box{ margin-top:.65rem; padding:.7rem .75rem; border:1px solid var(--line-strong); border-radius:12px; background:#F7F9FD; }
+body.vip .used-capacity-box{ background:#F7F2E6; }
+.ucb-head{ display:flex; align-items:center; gap:.4rem; flex-wrap:wrap; margin-bottom:.5rem; }
+.ucb-title{ font-size:.72rem; font-weight:850; color:var(--brand); background:#fff; border:1px solid var(--line); border-radius:6px; padding:.14rem .42rem; }
+body.vip .ucb-title{ color:#7A5A14; }
+.ucb-head b{ font-size:.86rem; font-weight:900; color:var(--ink); }
+.ucb-head small{ margin-left:auto; font-size:.68rem; font-weight:700; color:var(--muted-2); }
+.used-cap-row{ display:flex; flex-wrap:wrap; gap:.35rem; }
+.used-cap-btn{ border:1px solid var(--line-strong); background:#fff; color:#34405B; border-radius:10px; padding:.48rem .7rem; font-size:.78rem; font-weight:850; cursor:pointer; white-space:nowrap; }
+.used-cap-btn:hover{ background:#EEF3FF; }
+.used-cap-btn.is-active{ background:linear-gradient(180deg,#172A5C,#0B1633); color:#fff; border-color:transparent; box-shadow:0 6px 14px -10px rgba(11,22,51,.9); }
+body.vip .used-cap-btn.is-active{ background:linear-gradient(180deg,#4B3A15,#241B08); }
+
 /* ---------- 실제 개통 후기 (2026-12-17) ---------- */
 .rv-grid{ display:grid; grid-template-columns:1fr; gap:.9rem; }
 @media (min-width:760px){ .rv-grid{ grid-template-columns:repeat(2,1fr); } }

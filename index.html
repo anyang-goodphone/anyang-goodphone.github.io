@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <!-- 디자인 시스템 (2026.12 리뉴얼) -->
-  <link rel="stylesheet" href="assets/site.css?v=20261217h" />
+  <link rel="stylesheet" href="assets/site.css?v=20261217i" />
   <style>
     html { scroll-behavior: smooth; }
     /* 커스텀 체크박스 스타일 */
@@ -919,6 +919,7 @@
             <div id="used-search-results" class="used-search-results hidden"></div>
           </div>
           <div id="used-series-list" class="used-series-list"></div>
+          <div id="used-capacity-box" class="used-capacity-box hidden"></div>
           <div id="used-picked" class="used-picked">제조사 → 시리즈를 눌러 모델을 선택하세요.</div>
         </div>
 
@@ -7426,14 +7427,21 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
   <!-- 중고 시세·보상판매 계산기 로직 (MINTIT 공개 시세 데이터 포함) -->
   (function () {
     var MAKER_LABEL = { samsung: '삼성', apple: '애플', lg: 'LG' };
-    var usedState = { maker: 'samsung', modelId: null, grade: 'A', openSeries: {}, newModel: '', carrier: 'SKT', type: 'MNP', planId: '' };
+    var usedState = { maker: 'samsung', groupId: null, modelId: null, grade: 'A', openSeries: {}, newModel: '', carrier: 'SKT', type: 'MNP', planId: '' };
     var usedNewPhoneItems = [];
+    var usedGroups = [];
 
     function usedEl(id) { return document.getElementById(id); }
     function usedEsc(s) {
       return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
     function usedWon(n) { return (Number(n) || 0).toLocaleString('ko-KR') + '원'; }
+    function usedCapLabel(cap) {
+      var c = String(cap || '').trim();
+      if (!c) return '';
+      return c.replace(/^(\d+)\s*G$/i, '$1GB').replace(/^(\d+)\s*T$/i, '$1TB');
+    }
+    function usedVariantLabel(m) { return m ? (m.name + (m.cap ? ' ' + usedCapLabel(m.cap) : '')) : ''; }
     function usedNorm(s) {
       return String(s || '').toUpperCase()
         .replace(/아이폰/g, 'IPHONE')
@@ -7451,6 +7459,30 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
       for (var i = 0; i < USED_TRADEIN_MODELS.length; i++) if (USED_TRADEIN_MODELS[i].id === id) return USED_TRADEIN_MODELS[i];
       return null;
     }
+    function usedFindGroup(groupId) {
+      for (var i = 0; i < usedGroups.length; i++) if (usedGroups[i].id === groupId) return usedGroups[i];
+      return null;
+    }
+    function usedGroupOfModel(id) {
+      var m = usedModel(id);
+      if (!m) return null;
+      for (var i = 0; i < usedGroups.length; i++) {
+        if (usedGroups[i].key === (m.maker + '|' + m.series + '|' + m.name)) return usedGroups[i];
+      }
+      return null;
+    }
+    (function buildUsedGroups() {
+      var map = {};
+      USED_TRADEIN_MODELS.forEach(function (m) {
+        var key = m.maker + '|' + m.series + '|' + m.name;
+        if (!map[key]) { map[key] = { id: 'g' + (usedGroups.length + 1), key: key, maker: m.maker, series: m.series, name: m.name, variants: [] }; usedGroups.push(map[key]); }
+        map[key].variants.push(m);
+      });
+      usedGroups.forEach(function (g) {
+        g.minA = Math.min.apply(null, g.variants.map(function (v) { return v.prices.A || 0; }));
+        g.uniform = g.variants.every(function (v) { return v.uniform; });
+      });
+    })();
 
     function renderUsedMakerTabs() {
       document.querySelectorAll('#used-maker-tabs .used-maker-btn').forEach(function (btn) {
@@ -7464,20 +7496,21 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
       var list = usedEl('used-series-list');
       if (!list) return;
       var bySeries = {}, order = [];
-      USED_TRADEIN_MODELS.forEach(function (m) {
-        if (m.maker !== usedState.maker) return;
-        if (!bySeries[m.series]) { bySeries[m.series] = []; order.push(m.series); }
-        bySeries[m.series].push(m);
+      usedGroups.forEach(function (g) {
+        if (g.maker !== usedState.maker) return;
+        if (!bySeries[g.series]) { bySeries[g.series] = []; order.push(g.series); }
+        bySeries[g.series].push(g);
       });
       list.innerHTML = order.map(function (series) {
         var open = !!usedState.openSeries[usedState.maker + '|' + series];
         var items = bySeries[series];
-        var rows = items.map(function (m) {
-          var active = m.id === usedState.modelId;
-          var priceText = m.uniform ? '1,000원' : ('A급 ' + usedWon(m.prices.A));
-          return '<button type="button" class="used-model-row' + (active ? ' is-active' : '') + '" onclick="usedSelectModel(\'' + m.id + '\')">' +
-            '<span class="umr-name">' + usedEsc(m.name) + (m.cap ? ' <small>' + usedEsc(m.cap) + '</small>' : '') + '</span>' +
-            '<span class="umr-price' + (m.uniform ? ' is-uniform' : '') + '">' + priceText + '</span>' +
+        var rows = items.map(function (g) {
+          var active = g.id === usedState.groupId;
+          var priceText = g.uniform ? '1,000원' : ('A급 ' + usedWon(g.minA) + (g.variants.length > 1 ? '~' : ''));
+          var capCount = g.variants.some(function (v) { return v.cap; }) ? (' <small>용량 ' + g.variants.length + '종</small>') : '';
+          return '<button type="button" class="used-model-row' + (active ? ' is-active' : '') + '" onclick="usedSelectGroup(\'' + g.id + '\')">' +
+            '<span class="umr-name">' + usedEsc(g.name) + capCount + '</span>' +
+            '<span class="umr-price' + (g.uniform ? ' is-uniform' : '') + '">' + priceText + '</span>' +
             '</button>';
         }).join('');
         return '<div class="used-series' + (open ? ' is-open' : '') + '">' +
@@ -7499,6 +7532,7 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
     window.usedSetMaker = function (maker) {
       if (usedState.maker === maker) return;
       usedState.maker = maker;
+      usedState.groupId = null;
       usedState.modelId = null;
       var picked = usedEl('used-picked');
       if (picked) picked.textContent = '제조사 → 시리즈를 눌러 모델을 선택하세요.';
@@ -7508,26 +7542,76 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
       if (input) input.value = '';
       renderUsedMakerTabs();
       renderUsedSeries();
+      renderUsedCapacityBox();
       renderUsedResult();
     };
+
+    function renderUsedCapacityBox() {
+      var box = usedEl('used-capacity-box');
+      if (!box) return;
+      var g = usedFindGroup(usedState.groupId);
+      if (!g) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+      var hasCap = g.variants.some(function (v) { return !!v.cap; });
+      if (!hasCap) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+      var btns = g.variants.map(function (v) {
+        var active = v.id === usedState.modelId;
+        var label = usedCapLabel(v.cap) || '기본';
+        return '<button type="button" class="used-cap-btn' + (active ? ' is-active' : '') + '" onclick="usedSelectVariant(\'' + v.id + '\')">' + usedEsc(label) + '</button>';
+      }).join('');
+      box.innerHTML = '<div class="ucb-head"><span class="ucb-title">용량 선택</span><b>' + usedEsc(g.name) + '</b>' +
+        (g.variants.length === 1 ? '<small>단일 용량 · 자동 선택</small>' : '') + '</div>' +
+        '<div class="used-cap-row">' + btns + '</div>';
+      box.classList.remove('hidden');
+    }
+
+    window.usedSelectGroup = function (groupId) {
+      var g = usedFindGroup(groupId);
+      if (!g) return;
+      usedState.maker = g.maker;
+      usedState.groupId = g.id;
+      usedState.modelId = g.variants[0].id;
+      usedState.openSeries[g.maker + '|' + g.series] = true;
+      var box = usedEl('used-search-results');
+      if (box) box.classList.add('hidden');
+      var input = usedEl('used-search');
+      if (input) input.value = '';
+      usedAfterSelect();
+    };
+
+    window.usedSelectVariant = function (variantId) {
+      var m = usedModel(variantId);
+      if (!m) return;
+      var g = usedGroupOfModel(variantId);
+      usedState.maker = m.maker;
+      usedState.groupId = g ? g.id : null;
+      usedState.modelId = m.id;
+      if (g) usedState.openSeries[g.maker + '|' + g.series] = true;
+      usedAfterSelect();
+    };
+
+    function usedAfterSelect() {
+      renderUsedMakerTabs();
+      renderUsedSeries();
+      renderUsedCapacityBox();
+      renderUsedResult();
+      var m = usedModel(usedState.modelId);
+      var picked = usedEl('used-picked');
+      if (picked) picked.textContent = m ? ('선택한 중고폰: ' + usedVariantLabel(m) + (m.code ? ' (' + m.code + ')' : '')) : '제조사 → 시리즈를 눌러 모델을 선택하세요.';
+    }
 
     window.usedSelectModel = function (id, fromSearch) {
       var m = usedModel(id);
       if (!m) return;
+      var g = usedGroupOfModel(id);
       usedState.maker = m.maker;
+      usedState.groupId = g ? g.id : null;
       usedState.modelId = m.id;
-      usedState.openSeries[m.maker + '|' + m.series] = true;
-      var box = usedEl('used-search-results');
-      if (box) { box.classList.add('hidden'); }
-      renderUsedMakerTabs();
-      renderUsedSeries();
-      renderUsedResult();
-      var picked = usedEl('used-picked');
-      if (picked) picked.textContent = '선택한 중고폰: ' + m.name + (m.cap ? ' ' + m.cap : '') + (m.code ? ' (' + m.code + ')' : '');
+      if (g) usedState.openSeries[g.maker + '|' + g.series] = true;
       if (fromSearch) {
         var input = usedEl('used-search');
         if (input) input.value = '';
       }
+      usedAfterSelect();
     };
 
     window.usedSetGrade = function (g) {
@@ -7545,7 +7629,7 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
         btn.disabled = !m;
       });
       if (!m) {
-        if (head) head.innerHTML = '<span class="used-model-name">아직 선택된 중고폰이 없습니다</span><span class="used-model-sub">왼쪽에서 제조사 → 시리즈 → 모델을 선택해 주세요.</span>';
+        if (head) head.innerHTML = '<span class="used-model-name">아직 선택된 중고폰이 없습니다</span><span class="used-model-sub">왼쪽에서 제조사 → 시리즈 → 모델 → 용량을 선택해 주세요.</span>';
         if (lbl) lbl.textContent = '예상 매입가';
         if (val) val.textContent = '-';
         if (cmp) cmp.innerHTML = '';
@@ -7553,7 +7637,7 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
         return;
       }
       if (head) {
-        head.innerHTML = '<span class="used-model-name">' + usedEsc(m.name) + (m.cap ? ' ' + usedEsc(m.cap) : '') + '</span>' +
+        head.innerHTML = '<span class="used-model-name">' + usedEsc(usedVariantLabel(m)) + '</span>' +
           '<span class="used-model-sub">' + MAKER_LABEL[m.maker] + ' · ' + usedEsc(m.series) + (m.code ? ' · 모델코드 ' + usedEsc(m.code) : '') + (m.uniform ? ' · 구형·하위 모델 통일가' : '') + '</span>';
       }
       var activeGrade = usedState.grade || 'A';
@@ -7683,7 +7767,7 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
       var tradeEl = usedEl('used-new-tradein');
       var priceEl = usedEl('used-new-price');
       var finalEl = usedEl('used-new-final');
-      if (labelEl) labelEl.textContent = (usedState.grade || 'A') + '급';
+      if (labelEl) labelEl.textContent = (usedState.grade || 'A') + '급' + (m && m.cap ? ' · ' + usedCapLabel(m.cap) : '');
       if (tradeEl) tradeEl.textContent = m ? usedWon(oldPrice) : '중고폰 미선택';
       if (priceEl) priceEl.textContent = (newWon === null || newWon === undefined) ? '상담 문의' : usedWon(newWon);
       if (finalEl) {
@@ -7702,7 +7786,7 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
       var item = usedNewPhoneItem();
       var newWon = usedNewPhoneWon();
       var lines = ['[중고 보상판매 상담]'];
-      if (m) lines.push('중고폰: ' + m.name + (m.cap ? ' ' + m.cap : '') + ' · ' + usedState.grade + '급 예상 매입가 ' + usedWon(m.prices[usedState.grade] || 0));
+      if (m) lines.push('중고폰: ' + usedVariantLabel(m) + ' · ' + usedState.grade + '급 예상 매입가 ' + usedWon(m.prices[usedState.grade] || 0));
       else lines.push('중고폰: 미선택');
       if (item) {
         var planSel = usedEl('used-new-plan');
@@ -7748,7 +7832,7 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
       }
       box.innerHTML = hits.map(function (m) {
         return '<button type="button" class="used-search-hit" onclick="usedSelectModel(\'' + m.id + '\', true)">' +
-          '<span class="ush-name">' + usedEsc(m.name) + (m.cap ? ' ' + usedEsc(m.cap) : '') + '</span>' +
+          '<span class="ush-name">' + usedEsc(usedVariantLabel(m)) + '</span>' +
           '<span class="ush-code">' + usedEsc(m.code || MAKER_LABEL[m.maker]) + '</span>' +
           '<span class="ush-price">' + (m.uniform ? '1,000원' : 'A급 ' + usedWon(m.prices.A)) + '</span>' +
           '</button>';
@@ -7761,6 +7845,7 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
       renderUsedCriteria();
       renderUsedMakerTabs();
       renderUsedSeries();
+      renderUsedCapacityBox();
       renderUsedResult();
       initUsedNewPhone();
       document.querySelectorAll('#used-maker-tabs .used-maker-btn').forEach(function (btn) {
