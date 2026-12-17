@@ -1167,7 +1167,7 @@ body.vip #used-search:focus{ border-color:#8A6A20; box-shadow:0 0 0 3px rgba(138
 .ush-code{ font-size:.7rem; font-weight:700; color:#6B7488; background:#F2F5FC; border-radius:6px; padding:.1rem .35rem; }
 .ush-price{ margin-left:auto; font-weight:850; color:var(--brand); font-size:.78rem; white-space:nowrap; }
 .used-search-empty{ padding:.7rem; font-size:.8rem; font-weight:700; color:var(--muted); text-align:center; }
-/* 2026-12-17: 목록은 박스 안에서 스크롤(PC 520px / 모바일 400px — 한 번에 10~12줄).
+/* 2026-12-17: 목록은 박스 안에서 스크롤(PC 520px / 모바일 min(460px,58vh) — 한 번에 10~12줄).
    ★ 스크롤이 죽던 실제 원인: 이 목록이 display:flex(column)인데 max-height로 높이가 잘리면
    자식 .used-series가 flex-shrink:1 로 납작하게 줄어들어(높이 7px) scrollHeight == clientHeight 가 되고
    .used-series{overflow:hidden} 이 모델 줄을 잘라내 스크롤 자체가 불가능했다.
