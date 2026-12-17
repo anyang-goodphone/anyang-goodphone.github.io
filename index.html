@@ -584,6 +584,19 @@
       #price-modal .pm-card-monthly,#price-modal .pm-monthly-detail{font-size:9px}
       #price-modal .pm-monthly-note{font-size:8px}
     }
+
+    /* ★ STEP 5. 내 폰 중고보상 적용 (2026-12-17) — #used 계산기와 같은 클래스·데이터 재사용 */
+    #pm-used-search{width:100%;border:1px solid #CBD5E1;border-radius:12px;padding:.6rem .85rem;font-size:.82rem;font-weight:700;color:#1C2436;background:#fff;outline:none}
+    #pm-used-search:focus{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+    #pm-used-list{max-height:264px;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+    #pm-used-list .used-series-btn{font-size:.8rem;padding:.5rem .6rem}
+    #pm-used-list .used-model-row{font-size:.78rem;padding:.45rem .5rem}
+    #pm-used-list .umr-price{font-size:.7rem}
+    #pm-used-body .used-notice{font-size:.72rem;margin-top:.6rem}
+    #pm-used-result .used-grades{margin-bottom:.5rem}
+    #pm-used-result .used-grade-btn{font-size:.78rem;padding:.45rem .2rem}
+    #pm-used-result .used-sum-row{padding:.5rem .65rem;font-size:.78rem}
+    #pm-used-result .used-sum-total b{font-size:1rem}
   </style>
 
   <!-- ★ 기종별 상세 가격 & 부가서비스 체크 시뮬레이터 모달 ★ -->
@@ -634,6 +647,7 @@
                     <div id="pm-common-row" class="pm-line"><span>통신사 공통지원금</span><span id="pm-common">-</span></div>
                     <div id="pm-store-row" class="pm-line"><span>매장 추가지원금</span><span id="pm-store">-</span></div>
                     <div id="pm-card-row" class="pm-line" style="display:none"><span>제휴카드 할인</span><span id="pm-card-discount">-</span></div>
+                    <div id="pm-used-row" class="pm-line" style="display:none"><span>중고폰 보상</span><span id="pm-used-discount">-</span></div>
                   </div>
                   <div class="pm-final">
                     <div id="pm-final-label" class="pm-final-label">최종 할부원금</div>
@@ -757,6 +771,53 @@
             <p id="pm-card-notice" class="text-[10px] sm:text-[11px] leading-snug font-bold text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2">카드 신규 발급 조건(최근 6개월 이내 해당 카드사 이용 이력이 없는 최초 신규 대상, 개통일 포함 14일 이내 등록 필수)</p>
             <p id="pm-card-savedream" class="hidden mt-1.5 text-[10px] sm:text-[11px] leading-snug font-extrabold text-blue-800 bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-2">KT 제휴카드는 <a href="https://savedream.co.kr" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2">아껴드림(https://savedream.co.kr)</a>을 통해 신청해 주세요</p>
             <div id="pm-card-list" class="mt-2 space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- 5. 내 폰 중고보상 적용 (접힘 아코디언 · 2026-12-17) -->
+        <div id="pm-used-section" class="rounded-2xl border-2 border-slate-200 bg-white overflow-hidden">
+          <button type="button" id="pm-used-toggle" aria-expanded="false" onclick="togglePmUsedAccordion()"
+                  class="w-full text-left flex items-center justify-between gap-2 px-3 sm:px-3.5 py-3 bg-slate-50 hover:bg-slate-100 transition cursor-pointer">
+            <div class="min-w-0">
+              <h4 class="text-xs sm:text-sm font-extrabold text-slate-800">5. 내 폰 중고보상 적용 (선택)</h4>
+              <p id="pm-used-subtitle" class="text-[10px] sm:text-[11px] font-bold text-slate-500 mt-0.5">갖고 계신 중고폰을 고르면 예상 매입가만큼 최종 금액에서 차감됩니다</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="pm-used-badge" class="hidden bg-emerald-100 text-emerald-700 text-[10px] font-extrabold px-2 py-0.5 rounded whitespace-nowrap">적용됨</span>
+              <span id="pm-used-chevron" class="text-slate-500 text-xs font-extrabold transition-transform duration-200 inline-block">▼</span>
+            </div>
+          </button>
+          <div id="pm-used-body" class="hidden px-3 sm:px-3.5 py-2.5 border-t border-slate-200">
+            <p class="text-[10px] sm:text-[11px] leading-snug font-bold text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2">
+              쓰시던 중고폰을 반납하실 때만 골라 주세요. 고르지 않으셔도 시세표 금액 그대로 개통됩니다.
+            </p>
+            <div class="used-maker-tabs mt-2.5" id="pm-used-maker" role="tablist" aria-label="중고폰 제조사 선택">
+              <button type="button" class="used-maker-btn is-active" data-used-maker="samsung" onclick="pmUsedSetMaker('samsung')">삼성</button>
+              <button type="button" class="used-maker-btn" data-used-maker="apple" onclick="pmUsedSetMaker('apple')">애플</button>
+              <button type="button" class="used-maker-btn" data-used-maker="lg" onclick="pmUsedSetMaker('lg')">LG</button>
+            </div>
+            <div class="used-search-box">
+              <input type="search" id="pm-used-search" placeholder="기종명·모델코드 검색 (예: 갤럭시 S26, S942)" autocomplete="off" aria-label="중고폰 검색" />
+              <div id="pm-used-search-results" class="used-search-results hidden"></div>
+            </div>
+            <div id="pm-used-list" class="used-series-list"></div>
+            <div id="pm-used-picked" class="used-picked">제조사 → 시리즈를 눌러 중고폰을 선택하세요.</div>
+            <div id="pm-used-result" class="mt-2.5 hidden">
+              <div id="pm-used-grades" class="used-grades" role="group" aria-label="중고폰 등급 선택">
+                <button type="button" class="used-grade-btn is-active" data-used-grade="A" onclick="pmUsedSetGrade('A')">A급</button>
+                <button type="button" class="used-grade-btn" data-used-grade="B" onclick="pmUsedSetGrade('B')">B급</button>
+                <button type="button" class="used-grade-btn" data-used-grade="C" onclick="pmUsedSetGrade('C')">C급</button>
+                <button type="button" class="used-grade-btn" data-used-grade="D" onclick="pmUsedSetGrade('D')">D급</button>
+              </div>
+              <div class="used-summary">
+                <div class="used-sum-row"><span>새 폰 할부원금 (제휴카드 전)</span><b id="pm-used-base">-</b></div>
+                <div class="used-sum-row"><span>제휴카드 할인</span><b id="pm-used-card">미적용</b></div>
+                <div class="used-sum-row used-sum-tradein"><span>중고폰 예상 매입가 (<span id="pm-used-grade-label">A급</span>)</span><b id="pm-used-price">-</b></div>
+                <div class="used-sum-row used-sum-total"><span>보상 적용 예상 실구매가</span><b id="pm-used-final">-</b></div>
+              </div>
+              <button type="button" onclick="pmUsedClear()" class="mt-2 text-[10px] sm:text-[11px] font-extrabold text-slate-500 underline underline-offset-2">보상 적용 해제</button>
+            </div>
+            <p class="used-notice">※ 참고용 예상 매입가이며, 매장 실물 검수 후 최종 확정됩니다.</p>
           </div>
         </div>
       </div>
@@ -4007,6 +4068,8 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       const scrollEl = document.getElementById("pm-scroll-area");
       if (scrollEl) scrollEl.scrollTop = 0;
       setPartnerCardAccordion(false);
+      pmUsedResetState();
+      setPmUsedAccordion(false);
 
       document.getElementById("pm-category").innerText = item.category;
       document.getElementById("pm-note").innerText = item.note || item.carrier;
@@ -4115,6 +4178,267 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       if (activePayMethod !== "INSTALL") activePayMethod = "INSTALL";
       activeInstallMonths = m;
       renderPriceModalUI();
+    }
+
+    // ===== STEP 5. 내 폰 중고보상 적용 (2026-12-17) =====
+    //  #used 계산기와 같은 중고 시세 데이터(USED_TRADEIN_MODELS)를 그대로 재사용한다.
+    //  제조사 → 시리즈 → 모델명 묶기 → 용량 → A~D급, 검색·모델코드 검색, 구형·하위 1,000원 통일 지원
+    const PM_USED_MAKER_LABEL = { samsung: "삼성", apple: "애플", lg: "LG" };
+    let pmUsedState = { maker: "samsung", groupId: null, modelId: null, grade: "A", openSeries: {} };
+    let pmUsedGroupsCache = null;
+
+    function pmUsedEsc(s) {
+      return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function pmUsedWon(n) { return (Number(n) || 0).toLocaleString("ko-KR") + "원"; }
+    function pmUsedCapLabel(cap) {
+      const c = String(cap || "").trim();
+      if (!c) return "";
+      return c.replace(/^(\d+)\s*G$/i, "$1GB").replace(/^(\d+)\s*T$/i, "$1TB");
+    }
+    function pmUsedVariantLabel(m) { return m ? (m.name + (m.cap ? " " + pmUsedCapLabel(m.cap) : "")) : ""; }
+    function pmUsedNorm(s) {
+      return String(s || "").toUpperCase()
+        .replace(/아이폰/g, "IPHONE")
+        .replace(/갤럭시/g, "GALAXY")
+        .replace(/플러스/g, "PLUS")
+        .replace(/프로\s*맥스/g, "PROMAX")
+        .replace(/프로/g, "PRO")
+        .replace(/맥스/g, "MAX")
+        .replace(/울트라/g, "ULTRA")
+        .replace(/에어/g, "AIR")
+        .replace(/미니/g, "MINI")
+        .replace(/[^0-9A-Z가-힣]/g, "");
+    }
+    function pmUsedGroups() {
+      if (pmUsedGroupsCache) return pmUsedGroupsCache;
+      if (typeof USED_TRADEIN_MODELS === "undefined") return [];
+      const map = {}, list = [];
+      USED_TRADEIN_MODELS.forEach(function (m) {
+        const key = m.maker + "|" + m.series + "|" + m.name;
+        if (!map[key]) { map[key] = { id: "pg" + (list.length + 1), key: key, maker: m.maker, series: m.series, name: m.name, variants: [] }; list.push(map[key]); }
+        map[key].variants.push(m);
+      });
+      list.forEach(function (g) {
+        g.minA = Math.min.apply(null, g.variants.map(function (v) { return v.prices.A || 0; }));
+        g.uniform = g.variants.every(function (v) { return v.uniform; });
+      });
+      pmUsedGroupsCache = list;
+      return list;
+    }
+    function pmUsedModel(id) {
+      if (typeof USED_TRADEIN_MODELS === "undefined") return null;
+      for (let i = 0; i < USED_TRADEIN_MODELS.length; i++) if (USED_TRADEIN_MODELS[i].id === id) return USED_TRADEIN_MODELS[i];
+      return null;
+    }
+    function pmUsedGroupOfModel(id) {
+      const m = pmUsedModel(id);
+      if (!m) return null;
+      const key = m.maker + "|" + m.series + "|" + m.name;
+      return pmUsedGroups().filter(function (g) { return g.key === key; })[0] || null;
+    }
+    function pmUsedSelectedModel() { return pmUsedState.modelId ? pmUsedModel(pmUsedState.modelId) : null; }
+    function pmUsedSelectedValue() {
+      const m = pmUsedSelectedModel();
+      if (!m) return 0;
+      return Number(m.prices[pmUsedState.grade] || 0);
+    }
+    function pmUsedResetState() {
+      pmUsedState = { maker: "samsung", groupId: null, modelId: null, grade: "A", openSeries: {} };
+      const input = document.getElementById("pm-used-search");
+      if (input) input.value = "";
+      const box = document.getElementById("pm-used-search-results");
+      if (box) { box.classList.add("hidden"); box.innerHTML = ""; }
+    }
+    function setPmUsedAccordion(open) {
+      const body = document.getElementById("pm-used-body");
+      const btn = document.getElementById("pm-used-toggle");
+      const chev = document.getElementById("pm-used-chevron");
+      if (body) body.classList.toggle("hidden", !open);
+      if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (chev) chev.style.transform = open ? "rotate(180deg)" : "";
+    }
+    function togglePmUsedAccordion() {
+      const body = document.getElementById("pm-used-body");
+      if (!body) return;
+      setPmUsedAccordion(body.classList.contains("hidden"));
+    }
+    function pmUsedCapRowHtml(g) {
+      const hasCap = g.variants.some(function (v) { return !!v.cap; });
+      if (!hasCap) return "";
+      const btns = g.variants.map(function (v) {
+        const active = v.id === pmUsedState.modelId;
+        return '<button type="button" class="used-cap-btn' + (active ? " is-active" : "") + '" onclick="pmUsedSelectVariant(\'' + v.id + '\')">' + pmUsedEsc(pmUsedCapLabel(v.cap) || "기본") + '</button>';
+      }).join("");
+      return '<div class="used-cap-inline"><span class="ucb-title">용량 선택</span><div class="used-cap-row">' + btns + '</div>' +
+        (g.variants.length === 1 ? '<small>단일 용량 · 자동 선택</small>' : '') + '</div>';
+    }
+    function renderPmUsedList() {
+      const list = document.getElementById("pm-used-list");
+      if (!list) return;
+      const prevScrollTop = list.scrollTop;   // 등급·용량 변경 시 목록 스크롤 위치 유지
+      const bySeries = {}, order = [];
+      pmUsedGroups().forEach(function (g) {
+        if (g.maker !== pmUsedState.maker) return;
+        if (!bySeries[g.series]) { bySeries[g.series] = []; order.push(g.series); }
+        bySeries[g.series].push(g);
+      });
+      if (!order.length) {
+        list.innerHTML = '<div class="used-search-empty">등록된 시세가 없습니다.</div>';
+        return;
+      }
+      list.innerHTML = order.map(function (series) {
+        const open = !!pmUsedState.openSeries[pmUsedState.maker + "|" + series];
+        const items = bySeries[series];
+        const rows = items.map(function (g) {
+          const active = g.id === pmUsedState.groupId;
+          const priceText = g.uniform ? "1,000원" : ("A급 " + pmUsedWon(g.minA) + (g.variants.length > 1 ? "~" : ""));
+          const capCount = g.variants.some(function (v) { return v.cap; }) ? ' <small>용량 ' + g.variants.length + '종</small>' : "";
+          return '<div class="used-model-group' + (active ? " is-active" : "") + '">' +
+            '<button type="button" class="used-model-row' + (active ? " is-active" : "") + '" onclick="pmUsedSelectGroup(\'' + g.id + '\')">' +
+            '<span class="umr-name">' + pmUsedEsc(g.name) + capCount + '</span>' +
+            '<span class="umr-price' + (g.uniform ? " is-uniform" : "") + '">' + priceText + '</span>' +
+            '</button>' + (active ? pmUsedCapRowHtml(g) : '') + '</div>';
+        }).join("");
+        return '<div class="used-series' + (open ? " is-open" : "") + '">' +
+          '<button type="button" class="used-series-btn" aria-expanded="' + (open ? "true" : "false") + '" data-series="' + pmUsedEsc(series) + '" onclick="pmUsedToggleSeries(this)">' +
+          '<span class="usb-name">' + pmUsedEsc(series) + '</span><small>' + items.length + '개</small><i aria-hidden="true">▾</i>' +
+          '</button><div class="used-series-models">' + rows + '</div></div>';
+      }).join("");
+      list.scrollTop = prevScrollTop;
+    }
+    function pmUsedToggleSeries(btn) {
+      const key = pmUsedState.maker + "|" + btn.getAttribute("data-series");
+      pmUsedState.openSeries[key] = !pmUsedState.openSeries[key];
+      renderPmUsedList();
+    }
+    function pmUsedSetMaker(maker) {
+      if (pmUsedState.maker === maker) return;
+      pmUsedState.maker = maker;
+      pmUsedState.groupId = null;
+      pmUsedState.modelId = null;
+      const input = document.getElementById("pm-used-search");
+      if (input) input.value = "";
+      const box = document.getElementById("pm-used-search-results");
+      if (box) { box.classList.add("hidden"); box.innerHTML = ""; }
+      renderPriceModalUI();
+    }
+    function pmUsedSelectGroup(groupId) {
+      const g = pmUsedGroups().filter(function (x) { return x.id === groupId; })[0];
+      if (!g) return;
+      pmUsedState.maker = g.maker;
+      pmUsedState.groupId = g.id;
+      pmUsedState.modelId = g.variants[0].id;
+      pmUsedState.openSeries[g.maker + "|" + g.series] = true;
+      renderPriceModalUI();
+    }
+    function pmUsedSelectVariant(variantId) {
+      const m = pmUsedModel(variantId);
+      if (!m) return;
+      const g = pmUsedGroupOfModel(variantId);
+      pmUsedState.maker = m.maker;
+      pmUsedState.groupId = g ? g.id : null;
+      pmUsedState.modelId = m.id;
+      if (g) pmUsedState.openSeries[g.maker + "|" + g.series] = true;
+      renderPriceModalUI();
+    }
+    function pmUsedSelectModel(id, fromSearch) {
+      const m = pmUsedModel(id);
+      if (!m) return;
+      const g = pmUsedGroupOfModel(id);
+      pmUsedState.maker = m.maker;
+      pmUsedState.groupId = g ? g.id : null;
+      pmUsedState.modelId = m.id;
+      if (g) pmUsedState.openSeries[g.maker + "|" + g.series] = true;
+      if (fromSearch) {
+        const input = document.getElementById("pm-used-search");
+        if (input) input.value = "";
+        const box = document.getElementById("pm-used-search-results");
+        if (box) { box.classList.add("hidden"); box.innerHTML = ""; }
+      }
+      renderPriceModalUI();
+    }
+    function pmUsedSetGrade(g) {
+      if (["A", "B", "C", "D"].indexOf(g) < 0) return;
+      pmUsedState.grade = g;
+      renderPriceModalUI();
+    }
+    function pmUsedClear() {
+      pmUsedState.groupId = null;
+      pmUsedState.modelId = null;
+      renderPriceModalUI();
+    }
+    function pmUsedSearchRender(q) {
+      const box = document.getElementById("pm-used-search-results");
+      if (!box) return;
+      const raw = String(q || "").trim();
+      if (!raw) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+      const nq = pmUsedNorm(raw);
+      if (!nq) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+      const hits = [];
+      const all = (typeof USED_TRADEIN_MODELS !== "undefined") ? USED_TRADEIN_MODELS : [];
+      for (let i = 0; i < all.length; i++) {
+        const m = all[i];
+        if (pmUsedNorm(m.name + " " + (m.cap || "") + " " + (m.code || "") + " " + m.series).indexOf(nq) >= 0) hits.push(m);
+        if (hits.length >= 40) break;
+      }
+      if (!hits.length) {
+        box.innerHTML = '<div class="used-search-empty">검색 결과가 없습니다. 다른 기종명이나 모델코드로 검색해 보세요.</div>';
+        box.classList.remove("hidden");
+        return;
+      }
+      box.innerHTML = hits.map(function (m) {
+        return '<button type="button" class="used-search-hit" onclick="pmUsedSelectModel(\'' + m.id + '\', true)">' +
+          '<span class="ush-name">' + pmUsedEsc(pmUsedVariantLabel(m)) + '</span>' +
+          '<span class="ush-code">' + pmUsedEsc(m.code || PM_USED_MAKER_LABEL[m.maker]) + '</span>' +
+          '<span class="ush-price">' + (m.uniform ? "1,000원" : "A급 " + pmUsedWon(m.prices.A)) + '</span>' +
+          '</button>';
+      }).join("");
+      box.classList.remove("hidden");
+    }
+    function renderPmUsed() {
+      const section = document.getElementById("pm-used-section");
+      if (!section) return;
+      const m = pmUsedSelectedModel();
+      const value = pmUsedSelectedValue();
+      document.querySelectorAll("#pm-used-maker .used-maker-btn").forEach(function (btn) {
+        const on = btn.getAttribute("data-used-maker") === pmUsedState.maker;
+        btn.classList.toggle("is-active", on);
+        btn.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      renderPmUsedList();
+      const picked = document.getElementById("pm-used-picked");
+      if (picked) picked.textContent = m
+        ? ("선택한 중고폰: " + pmUsedVariantLabel(m) + (m.code ? " (" + m.code + ")" : ""))
+        : "제조사 → 시리즈를 눌러 중고폰을 선택하세요.";
+      const resultEl = document.getElementById("pm-used-result");
+      if (resultEl) resultEl.classList.toggle("hidden", !m);
+      document.querySelectorAll("#pm-used-grades .used-grade-btn").forEach(function (btn) {
+        const on = btn.getAttribute("data-used-grade") === pmUsedState.grade;
+        btn.classList.toggle("is-active", on);
+        btn.disabled = !m;
+      });
+      const badge = document.getElementById("pm-used-badge");
+      if (badge) badge.classList.toggle("hidden", !(m && value > 0));
+      const sub = document.getElementById("pm-used-subtitle");
+      if (sub) sub.textContent = (m && value > 0)
+        ? (pmUsedVariantLabel(m) + " " + pmUsedState.grade + "급 · 예상 매입가 " + pmUsedWon(value) + " 차감")
+        : "갖고 계신 중고폰을 고르면 예상 매입가만큼 최종 금액에서 차감됩니다";
+      const gradeLabel = document.getElementById("pm-used-grade-label");
+      if (gradeLabel) gradeLabel.textContent = pmUsedState.grade + "급" + (m && m.cap ? " · " + pmUsedCapLabel(m.cap) : "");
+      const priceEl = document.getElementById("pm-used-price");
+      if (priceEl) priceEl.textContent = m ? pmUsedWon(value) : "-";
+    }
+    function initPmUsed() {
+      if (!document.getElementById("pm-used-section")) return;
+      renderPmUsed();
+      const input = document.getElementById("pm-used-search");
+      if (input) input.addEventListener("input", function () { pmUsedSearchRender(input.value); });
+      document.addEventListener("click", function (e) {
+        const box = document.getElementById("pm-used-search-results"), inp = document.getElementById("pm-used-search");
+        if (!box || !inp) return;
+        if (!box.contains(e.target) && e.target !== inp) box.classList.add("hidden");
+      });
     }
 
     function renderPriceModalUI() {
@@ -4338,7 +4662,9 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
         else activePartnerCardId = null;                   // 조건 변경으로 선택 불가 → 자동 해제
       }
       const cardDiscountWon = selectedCard ? selectedCard.total : 0;
-      const displayFinalWon = baseFinalWon === null ? null : Math.max(0, baseFinalWon - cardDiscountWon);
+      // ★ STEP 5. 내 폰 중고보상 적용 — 고른 중고폰 예상 매입가를 최종 할부원금에서 추가 차감 (2026-12-17)
+      const tradeinWon = baseFinalWon === null ? 0 : pmUsedSelectedValue();
+      const displayFinalWon = baseFinalWon === null ? null : Math.max(0, baseFinalWon - cardDiscountWon - tradeinWon);
       const displayFinalText = displayFinalWon === null ? priceText : wonToManText(displayFinalWon);
       function animateWonText(el, targetWon, prefix, finalText) {
         if (!el) return;
@@ -4413,6 +4739,13 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
         if (selectedCard) animateWonText(cardDiscountEl, cardDiscountWon, "-", "-" + formatWon(cardDiscountWon));
         else cardDiscountEl.innerText = "-";
       }
+      const usedRowEl = document.getElementById("pm-used-row");
+      const usedDiscountEl = document.getElementById("pm-used-discount");
+      if (usedRowEl) usedRowEl.style.display = tradeinWon > 0 ? "flex" : "none";
+      if (usedDiscountEl) {
+        if (tradeinWon > 0) animateWonText(usedDiscountEl, tradeinWon, "-", "-" + formatWon(tradeinWon));
+        else usedDiscountEl.innerText = "-";
+      }
       if (finalWon === null && commonShowWon !== null && msrp && storeWon !== null) {
         // 금액을 만들 수 없을 때도 최종 줄은 '상담 문의'로 남긴다
         if (document.getElementById("pm-final-price")) document.getElementById("pm-final-price").innerText = "상담 문의";
@@ -4457,7 +4790,9 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
 
       const isZeroDevice = (displayFinalWon === 0 || displayFinalWon === null);
       const finalLabelEl = document.getElementById("pm-final-label");
-      if (finalLabelEl) finalLabelEl.innerText = (isLumpPay && !isZeroDevice) ? "일시불 결제금액" : "최종 할부원금";
+      if (finalLabelEl) finalLabelEl.innerText = tradeinWon > 0
+        ? (isLumpPay ? "일시불 예상 실구매가" : "보상 적용 실구매가")
+        : ((isLumpPay && !isZeroDevice) ? "일시불 결제금액" : "최종 할부원금");
       const payHeadEl = document.querySelector("#pm-pay .pm-pay-head");
       if (payHeadEl) payHeadEl.style.display = isZeroDevice ? "none" : "";
       const payInstallBtn = document.getElementById("pm-pay-install");
@@ -4528,12 +4863,22 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
         plan: quotePlanLabel,
         addons: addonSummary,
         card: selectedCard ? selectedCard.name + " (" + (Number(selectedCard.months) === 36 ? "36개월" : "24개월") + " -" + wonToManText(selectedCard.total) + ")" : "미선택",
+        tradein: tradeinWon > 0 ? (pmUsedSelectedModel() ? (pmUsedVariantLabel(pmUsedSelectedModel()) + " " + pmUsedState.grade + "급 -" + formatWon(tradeinWon)) : ("-" + formatWon(tradeinWon))) : "미선택",
         finalPrice: displayFinalText,
         finalWon: displayFinalWon,
         payment: payMethodLabel,
         monthly: monthlyQuoteText,
         monthlyWon: monthlyTotalWon
       };
+
+      // ★ STEP 5. 내 폰 중고보상 적용 영역 갱신 (2026-12-17)
+      renderPmUsed();
+      const pmUsedBaseEl = document.getElementById("pm-used-base");
+      if (pmUsedBaseEl) pmUsedBaseEl.textContent = baseFinalWon === null ? "상담 문의" : formatWon(baseFinalWon);
+      const pmUsedCardEl = document.getElementById("pm-used-card");
+      if (pmUsedCardEl) pmUsedCardEl.textContent = cardDiscountWon > 0 ? "-" + formatWon(cardDiscountWon) : "미적용";
+      const pmUsedFinalEl = document.getElementById("pm-used-final");
+      if (pmUsedFinalEl) pmUsedFinalEl.textContent = displayFinalWon === null ? "상담 문의" : formatWon(displayFinalWon);
     }
 
     // ★ 제휴카드 단말기 구분: 갤럭시 → samsung / 아이폰 → iphone / 그 외 → other
@@ -4822,8 +5167,9 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
         "· 제휴카드: " + q.card,
         "· 최종 할부원금: " + q.finalPrice,
         "· 결제 방식: " + (q.payment || "24개월 할부"),
-        "· 예상 월 요금: " + (q.monthly || "상담 문의") + " (가족결합·복지할인 등 미반영)"
-      ].join("\n");
+        "· 예상 월 요금: " + (q.monthly || "상담 문의") + " (가족결합·복지할인 등 미반영)",
+        (q.tradein && q.tradein !== "미선택") ? "· 중고폰 보상: " + q.tradein + " (참고용 예상 매입가 · 실물 검수 후 확정)" : ""
+      ].filter(Boolean).join("\n");
     }
 
     function fallbackCopyText(text) {
@@ -4905,7 +5251,8 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
           SITE_LABEL + " · " + lastQuote.model,
           lastQuote.carrier + " · " + lastQuote.type + " · " + lastQuote.subsidy,
           "요금제 " + lastQuote.plan,
-          "부가서비스 " + lastQuote.addons + " · 제휴카드 " + lastQuote.card,
+          "부가서비스 " + lastQuote.addons + " · 제휴카드 " + lastQuote.card
+            + (lastQuote.tradein && lastQuote.tradein !== "미선택" ? " · 중고폰 보상 " + lastQuote.tradein : ""),
           "최종 할부원금 " + lastQuote.finalPrice,
           "결제 " + (lastQuote.payment || "24개월 할부") + " · 예상 월 " + (lastQuote.monthly || "상담 문의")
         ].join("\n");
@@ -4962,6 +5309,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
         plan: q.plan || "",
         addons: q.addons || "",
         card: q.card || "",
+        tradein: q.tradein || "",
         finalPrice: q.finalPrice || "",
         payment: q.payment || "",
         monthly: q.monthly || ""
@@ -7903,6 +8251,8 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
     else usedInit();
   })();
 
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initPmUsed);
+    else initPmUsed();
   </script>
 
 </body>
