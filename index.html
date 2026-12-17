@@ -7648,6 +7648,11 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
         btn.classList.toggle('is-active', btn.getAttribute('data-used-type') === usedState.type);
       });
       var options = (typeof getPlanOptions === 'function') ? (getPlanOptions(item, usedState.carrier, usedState.type) || []) : [];
+      if (!options.length) {
+        var basePid = (typeof dbBasePlan === 'function') ? dbBasePlan(item, usedState.carrier) : '';
+        var basePlan = (typeof CARRIER_BASE_PLANS !== 'undefined' && CARRIER_BASE_PLANS[usedState.carrier]) ? CARRIER_BASE_PLANS[usedState.carrier] : null;
+        options = [{ id: basePid || '', label: basePlan ? String(basePlan.name).replace(/\s*요금제\s*$/, '') : (basePid || '기본 요금제'), price: basePlan ? basePlan.price : '' }];
+      }
       var planSel = usedEl('used-new-plan');
       if (planSel) {
         planSel.innerHTML = options.map(function (o) {
