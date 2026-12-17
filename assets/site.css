@@ -1167,8 +1167,15 @@ body.vip #used-search:focus{ border-color:#8A6A20; box-shadow:0 0 0 3px rgba(138
 .ush-code{ font-size:.7rem; font-weight:700; color:#6B7488; background:#F2F5FC; border-radius:6px; padding:.1rem .35rem; }
 .ush-price{ margin-left:auto; font-weight:850; color:var(--brand); font-size:.78rem; white-space:nowrap; }
 .used-search-empty{ padding:.7rem; font-size:.8rem; font-weight:700; color:var(--muted); text-align:center; }
-.used-series-list{ display:flex; flex-direction:column; gap:.4rem; } /* 2026-12-17: 내부 스크롤 제거 — 펼친 모델 전체가 페이지 스크롤로 끝까지 보이게 */
-.used-series{ border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#FBFCFE; }
+/* 2026-12-17: 목록은 박스 안에서 스크롤(PC 520px / 모바일 400px — 한 번에 10~12줄).
+   ★ 스크롤이 죽던 실제 원인: 이 목록이 display:flex(column)인데 max-height로 높이가 잘리면
+   자식 .used-series가 flex-shrink:1 로 납작하게 줄어들어(높이 7px) scrollHeight == clientHeight 가 되고
+   .used-series{overflow:hidden} 이 모델 줄을 잘라내 스크롤 자체가 불가능했다.
+   → 자식은 flex:0 0 auto 로 고정하고, 박스에 실제 스크롤 속성을 준다. */
+.used-series-list{ display:flex; flex-direction:column; gap:.4rem; max-height:520px; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y; padding-right:2px; scrollbar-width:thin; }
+/* 모바일은 모달/화면 높이에 맞춰 박스를 낮춰 한 번에 10~12줄이 보이게 */
+@media (max-width:767px){ .used-series-list{ max-height:400px; } }
+.used-series{ flex:0 0 auto; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#FBFCFE; }
 .used-series-btn{ width:100%; display:flex; align-items:center; gap:.5rem; border:0; background:#F4F7FC; padding:.62rem .75rem; cursor:pointer; font-size:.86rem; font-weight:850; color:var(--ink); text-align:left; }
 body.vip .used-series-btn{ background:#F7F2E6; }
 .used-series-btn small{ font-size:.7rem; font-weight:800; color:var(--muted-2); margin-left:auto; }
@@ -1176,6 +1183,7 @@ body.vip .used-series-btn{ background:#F7F2E6; }
 .used-series.is-open .used-series-btn i{ transform:rotate(180deg); }
 .used-series-models{ display:none; padding:.3rem; background:#fff; }
 .used-series.is-open .used-series-models{ display:flex; flex-direction:column; gap:.2rem; }
+.used-series-models > *{ flex:0 0 auto; }
 .used-model-row{ width:100%; display:flex; align-items:center; justify-content:space-between; gap:.5rem; text-align:left; border:1px solid transparent; background:#fff; border-radius:9px; padding:.5rem .55rem; cursor:pointer; font-size:.8rem; color:#26324C; }
 .used-model-row:hover{ background:#F5F8FE; }
 .used-model-row.is-active{ border-color:var(--brand); background:#EEF3FF; }

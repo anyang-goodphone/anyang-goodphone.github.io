@@ -588,7 +588,11 @@
     /* ★ STEP 5. 내 폰 중고보상 적용 (2026-12-17) — #used 계산기와 같은 클래스·데이터 재사용 */
     #pm-used-search{width:100%;border:1px solid #CBD5E1;border-radius:12px;padding:.6rem .85rem;font-size:.82rem;font-weight:700;color:#1C2436;background:#fff;outline:none}
     #pm-used-search:focus{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
-    #pm-used-list{max-height:264px;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+    /* 목록 박스 스크롤: max-height 는 site.css .used-series-list(PC 520px / 모바일 400px) 를 따른다.
+       ★ 자식 .used-series 가 flex-shrink 로 납작해지면 scrollHeight==clientHeight 가 되어 스크롤이 죽었다 → site.css 에서 flex:0 0 auto 고정 */
+    #pm-used-list{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-right:2px}
+    /* STEP 5 를 펼치면 상단 가격 패널은 고정을 풀어 목록이 가려지지 않게 (2026-12-17) */
+    #price-modal.pm-used-open .pm-hero{position:static}
     #pm-used-list .used-series-btn{font-size:.8rem;padding:.5rem .6rem}
     #pm-used-list .used-model-row{font-size:.78rem;padding:.45rem .5rem}
     #pm-used-list .umr-price{font-size:.7rem}
@@ -4254,9 +4258,12 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       const body = document.getElementById("pm-used-body");
       const btn = document.getElementById("pm-used-toggle");
       const chev = document.getElementById("pm-used-chevron");
+      const modal = document.getElementById("price-modal");
       if (body) body.classList.toggle("hidden", !open);
       if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
       if (chev) chev.style.transform = open ? "rotate(180deg)" : "";
+      // 펼친 동안에는 상단 가격 패널 sticky 해제 — 펼친 목록이 패널에 가려지거나 클릭이 막히지 않게
+      if (modal) modal.classList.toggle("pm-used-open", !!open);
     }
     function togglePmUsedAccordion() {
       const body = document.getElementById("pm-used-body");
@@ -4309,8 +4316,19 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
     }
     function pmUsedToggleSeries(btn) {
       const key = pmUsedState.maker + "|" + btn.getAttribute("data-series");
-      pmUsedState.openSeries[key] = !pmUsedState.openSeries[key];
+      const wasOpen = !!pmUsedState.openSeries[key];
+      const list = document.getElementById("pm-used-list");
+      const idx = list ? Array.prototype.indexOf.call(list.querySelectorAll(".used-series-btn"), btn) : -1;
+      pmUsedState.openSeries[key] = !wasOpen;
       renderPmUsedList();
+      // 펼친 시리즈가 스크롤 박스 밖에 있으면 그 시리즈 머리를 박스 위쪽에 맞춰 모델이 바로 보이게
+      if (!wasOpen && list && idx >= 0) pmUsedScrollSeriesIntoView(list, idx);
+    }
+    function pmUsedScrollSeriesIntoView(list, idx) {
+      const el = list.children[idx];
+      if (!el) return;
+      const relTop = el.getBoundingClientRect().top - list.getBoundingClientRect().top;
+      if (relTop < 0 || relTop > 4) list.scrollTop = Math.max(0, list.scrollTop + relTop - 2);
     }
     function pmUsedSetMaker(maker) {
       if (pmUsedState.maker === maker) return;
@@ -7853,6 +7871,7 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
     function renderUsedSeries() {
       var list = usedEl('used-series-list');
       if (!list) return;
+      var prevScrollTop = list.scrollTop;   // 목록 박스가 스크롤되므로 재렌더 시 보던 위치 유지
       var bySeries = {}, order = [];
       usedGroups.forEach(function (g) {
         if (g.maker !== usedState.maker) return;
@@ -7880,13 +7899,25 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
           '<div class="used-series-models">' + rows + '</div>' +
           '</div>';
       }).join('');
+      list.scrollTop = prevScrollTop;
     }
+
+    window.usedScrollSeriesIntoView = function (list, idx) {
+      var el = list.children[idx];
+      if (!el) return;
+      var relTop = el.getBoundingClientRect().top - list.getBoundingClientRect().top;
+      if (relTop < 0 || relTop > 4) list.scrollTop = Math.max(0, list.scrollTop + relTop - 2);
+    };
 
     window.usedToggleSeries = function (btn) {
       var series = btn.getAttribute('data-series');
       var key = usedState.maker + '|' + series;
-      usedState.openSeries[key] = !usedState.openSeries[key];
+      var wasOpen = !!usedState.openSeries[key];
+      var list = usedEl('used-series-list');
+      var idx = list ? Array.prototype.indexOf.call(list.querySelectorAll('.used-series-btn'), btn) : -1;
+      usedState.openSeries[key] = !wasOpen;
       renderUsedSeries();
+      if (!wasOpen && list && idx >= 0) usedScrollSeriesIntoView(list, idx);
     };
 
     window.usedSetMaker = function (maker) {
