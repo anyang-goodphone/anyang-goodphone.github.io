@@ -221,10 +221,10 @@ body.vip .main-nav .tab-nav-btn[class*="text-blue-600"]{
   .brand-text small{ font-size:.5625rem; }
   .brand-mark{ width:34px; height:34px; border-radius:10px; }
   .head-actions .btn-green{ padding:.45rem .6rem; font-size:.75rem; }
-  .head-actions .btn-ghost{ display:none; }
+  .head-actions .btn-ghost, .head-actions .btn-gold{ display:none; }
 }
 @media (max-width:767px){
-  .head-actions .btn-ghost{ display:none; }
+  .head-actions .btn-ghost, .head-actions .btn-gold{ display:none; }
 }
 
 /* ---------- 히어로 ---------- */
