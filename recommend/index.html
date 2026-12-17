@@ -12,13 +12,13 @@
     gtag('config', 'G-QJEGXBW118');
   </script>
   <title>추천 인기 악세사리 | 우리동네 착한휴대폰 안양</title>
-  <meta name="description" content="개통 후 바로 쓰는 인기 악세사리 모음 — 신지모루 맥세이프 케이스·케이블·차량용 거치대·보조배터리·3in1 충전기·65W 충전기·강화유리. 우리동네 착한휴대폰 안양 매장 추천템." />
-  <meta name="keywords" content="안양 휴대폰 악세사리, 휴대폰 추천템, 신지모루, 맥세이프 케이스, 보조배터리, 3in1 충전기, 강화유리, 우리동네 착한휴대폰" />
+  <meta name="description" content="개통 후 바로 쓰는 인기 악세사리·생활 편의템 20종 — 맥세이프 케이스·케이블·차량용 거치대·보조배터리·3in1 충전기·65W 충전기·강화유리·카메라 보호필름·방수팩·유심핀까지. 우리동네 착한휴대폰 안양 매장 추천템." />
+  <meta name="keywords" content="안양 휴대폰 악세사리, 휴대폰 추천템, 신지모루, 맥세이프 케이스, 보조배터리, 3in1 충전기, 강화유리, 카메라 보호필름, 방수팩, 유심핀, 소형 가전, 우리동네 착한휴대폰" />
   <link rel="canonical" href="https://anyang-goodphone.github.io/recommend/" />
   <meta name="robots" content="index, follow" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="추천 인기 악세사리 | 우리동네 착한휴대폰" />
-  <meta property="og:description" content="개통 후 바로 쓰는 인기 악세사리 7종을 한곳에 모았습니다. 번호를 누르면 쿠팡 상품 페이지로 바로 연결됩니다." />
+  <meta property="og:description" content="개통 후 바로 쓰는 인기 악세사리·생활 편의템 20종을 종류별로 모았습니다. 번호를 누르면 쿠팡 상품 페이지로 바로 연결됩니다." />
   <meta property="og:url" content="https://anyang-goodphone.github.io/recommend/" />
   <meta property="og:image" content="https://anyang-goodphone.github.io/assets/og-cover.jpg" />
   <meta property="og:locale" content="ko_KR" />
@@ -35,18 +35,57 @@
     [id]{ scroll-margin-top:calc(var(--head-h) + 24px); }
 
     .rec-sec-head{ display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:.75rem; margin-bottom:1.4rem; }
-    .rec-count{ font-size:.75rem; font-weight:800; color:var(--muted-2); background:#fff; border:1px solid var(--line); border-radius:999px; padding:.35rem .7rem; }
+    .rec-count{ font-size:.75rem; font-weight:800; color:var(--muted-2); background:#fff; border:1px solid var(--line); border-radius:999px; padding:.35rem .7rem; white-space:nowrap; }
+
+    /* ---- 검색 + 카테고리 필터 (홈 '기종 분류' 필터와 같은 톤) ---- */
+    .rec-filterbar{
+      background:#fff; border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow-sm);
+      padding:1rem 1.05rem 1.05rem; display:flex; flex-direction:column; gap:.85rem; margin-bottom:1.5rem;
+    }
+    .rec-search{ position:relative; }
+    .rec-search .rs-ico{ position:absolute; left:.85rem; top:50%; transform:translateY(-50%); width:1rem; height:1rem; color:var(--muted-2); pointer-events:none; }
+    .rec-search input{
+      width:100%; padding:.72rem .9rem .72rem 2.4rem; border:1px solid #DFE5F1; border-radius:12px;
+      background:#fff; color:var(--ink); font-size:.875rem; font-family:inherit; font-weight:600;
+      -webkit-appearance:none; appearance:none;
+    }
+    .rec-search input::placeholder{ color:var(--muted-2); font-weight:600; }
+    .rec-search input:focus{ outline:none; border-color:var(--brand); box-shadow:0 0 0 3px rgba(27,62,158,.12); }
+    .rec-search input::-webkit-search-cancel-button{ cursor:pointer; }
+
+    .rec-filter-row{ display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
+    .rec-filter-label{ flex:0 0 auto; font-size:.6875rem; font-weight:900; letter-spacing:.04em; color:var(--muted-2); padding-right:.25rem; }
+    .rec-pills{ display:flex; flex-wrap:wrap; gap:.375rem; min-width:0; }
+    .rec-pill{
+      display:inline-flex; align-items:center; gap:.25rem; border:1px solid #E7EBF5; background:#F2F5FC;
+      color:#4A5568; border-radius:10px; padding:.45rem .7rem; font-size:.7813rem; font-weight:800;
+      font-family:inherit; cursor:pointer; transition:background .16s ease, color .16s ease, border-color .16s ease;
+    }
+    .rec-pill:hover{ background:#E9EEFA; color:var(--brand); }
+    .rec-pill .cnt{ font-size:.6875rem; font-weight:800; opacity:.62; }
+    .rec-pill.is-active{
+      background:linear-gradient(135deg,#2350B4,#132A66); color:#fff; border-color:transparent;
+      box-shadow:0 12px 22px -16px rgba(19,42,102,.95);
+    }
+    .rec-pill.is-active .cnt{ opacity:.9; color:var(--sun); }
+
+    .rec-empty{
+      display:none; margin-bottom:1rem; text-align:center; padding:2rem 1rem; color:var(--muted);
+      background:#fff; border:1px dashed var(--line-strong); border-radius:var(--radius-sm); font-size:.875rem; font-weight:700;
+    }
+    .rec-empty b{ color:var(--ink); }
 
     .rec-grid{ display:grid; gap:1.1rem; grid-template-columns:1fr; }
     @media (min-width:620px){ .rec-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media (min-width:1000px){ .rec-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
 
     .rec-card{
-      position:relative; display:flex; flex-direction:column; overflow:hidden;
+      position:relative; display:flex; flex-direction:column; overflow:hidden; min-width:0;
       background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
       box-shadow:var(--shadow-sm); transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
     }
     .rec-card:hover{ transform:translateY(-3px); box-shadow:var(--shadow); border-color:var(--line-strong); }
+    .rec-card.is-hidden{ display:none; }
 
     .rec-thumb{ position:relative; aspect-ratio:5/4; background:var(--paper-2); overflow:hidden; }
     .rec-thumb img{ display:block; width:100%; height:100%; object-fit:cover; }
@@ -66,7 +105,8 @@
       -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
     }
 
-    .rec-body{ display:flex; flex-direction:column; gap:.5rem; flex:1; padding:1rem 1.05rem 1.1rem; }
+    .rec-body{ display:flex; flex-direction:column; gap:.45rem; flex:1; padding:1rem 1.05rem 1.1rem; }
+    .rec-brand{ font-size:.6875rem; font-weight:900; letter-spacing:.04em; color:var(--brand); opacity:.92; }
     .rec-title{ margin:0; font-size:1rem; font-weight:850; line-height:1.38; letter-spacing:-.02em; color:var(--ink); }
     .rec-desc{ margin:0; font-size:.8125rem; line-height:1.66; color:var(--muted); }
     .rec-note{
@@ -183,7 +223,6 @@
       <a href="../#guide" class="tab-nav-btn border-b-2 border-transparent">개통·오시는 길</a>
     </div>
   </header>
-
   <!-- 히어로 -->
   <section class="hero">
     <div class="hero-inner">
@@ -191,27 +230,31 @@
         <span class="hero-badge"><span class="dot"></span>개통 후 바로 쓰는 · 안양 관악대로 매장 추천</span>
         <h1>인기 악세사리<br /><span class="gold">한눈에 모아봤습니다</span></h1>
         <p class="lead">
-          매장에서 개통하신 고객님이 가장 많이 찾는 악세사리 7종입니다.<br class="hidden md:inline" />
-          번호를 누르면 쿠팡 상품 페이지로 바로 연결됩니다. 가격과 혜택은 시점에 따라 달라질 수 있어요.
+          매장에서 개통하신 고객님이 가장 많이 찾는 악세사리와 생활 편의템 20종입니다.<br class="hidden md:inline" />
+          종류 버튼으로 골라 보거나 검색창에 상품명·브랜드를 넣어 찾아보세요. 가격과 혜택은 시점에 따라 달라질 수 있어요.
         </p>
         <div class="hero-cta">
           <a href="#items" class="cta-main">
             <svg class="icon" style="width:17px;height:17px"><use href="#i-tag"></use></svg>
-            추천템 7종 보기
+            추천템 20종 보기
           </a>
           <a href="tel:0507-1355-8088" class="cta-sub">
             <svg class="icon" style="width:17px;height:17px"><use href="#i-call"></use></svg>
             매장 문의 0507-1355-8088
           </a>
         </div>
-        <div class="rec-hero-chips">
-          <span class="rec-chip">01 케이스</span>
-          <span class="rec-chip">02 케이블</span>
-          <span class="rec-chip">03 차량용 거치대</span>
-          <span class="rec-chip">04 보조배터리</span>
-          <span class="rec-chip">05 3in1 충전기</span>
-          <span class="rec-chip">06 충전기</span>
-          <span class="rec-chip">07 강화유리</span>
+        <div class="rec-hero-chips" aria-label="종류별 상품 수">
+<!-- AUTO:CHIPS:START -->
+          <span class="rec-chip">🧩 케이스·지갑 3</span>
+          <span class="rec-chip">🛡️ 보호필름 2</span>
+          <span class="rec-chip">🔌 충전기 2</span>
+          <span class="rec-chip">🔗 케이블 1</span>
+          <span class="rec-chip">🔋 보조배터리 2</span>
+          <span class="rec-chip">📐 거치대·그립 2</span>
+          <span class="rec-chip">🚗 차량용 2</span>
+          <span class="rec-chip">⌚ 워치·이어폰 2</span>
+          <span class="rec-chip">🧰 생활·관리 4</span>
+<!-- AUTO:CHIPS:END -->
         </div>
         <div class="rec-hero-note">
           <span><b>쿠팡 파트너스</b> 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</span>
@@ -228,21 +271,50 @@
         <div>
           <span class="kicker">Recommended Accessories</span>
           <h2 class="sec-title">매장 추천 인기 악세사리</h2>
-          <p class="sec-sub">인스타그램 게시물에서 소개한 번호와 같은 순서입니다. 원하는 번호의 상품을 눌러 쿠팡에서 확인하세요.</p>
+          <p class="sec-sub">번호는 인스타그램 게시물에 적힌 번호와 같은 순서입니다. 종류 버튼으로 골라 보거나, 검색창에 상품명·브랜드를 입력해 원하는 상품을 찾아보세요.</p>
         </div>
-        <span class="rec-count">전체 7종 · 로켓배송</span>
+        <span class="rec-count" id="recCount"><!-- AUTO:COUNT:START -->
+전체 20종 · 9가지 종류
+<!-- AUTO:COUNT:END --></span>
       </div>
 
-      <div class="rec-grid">
+      <div class="rec-filterbar">
+        <div class="rec-search">
+          <svg class="rs-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
+          <input type="search" id="recSearch" placeholder="상품명·브랜드로 찾기 (예: 카드지갑, 앤커, 유심핀)" aria-label="상품명이나 브랜드 검색" autocomplete="off" />
+        </div>
+        <div class="rec-filter-row">
+          <span class="rec-filter-label">종류별로 보기</span>
+          <div class="rec-pills" role="group" aria-label="카테고리 필터">
+<!-- AUTO:PILLS:START -->
+          <button type="button" class="rec-pill is-active" data-filter="all" aria-pressed="true">전체 <span class="cnt">20</span></button>
+          <button type="button" class="rec-pill" data-filter="case" aria-pressed="false">🧩 케이스·지갑 <span class="cnt">3</span></button>
+          <button type="button" class="rec-pill" data-filter="film" aria-pressed="false">🛡️ 보호필름 <span class="cnt">2</span></button>
+          <button type="button" class="rec-pill" data-filter="charger" aria-pressed="false">🔌 충전기 <span class="cnt">2</span></button>
+          <button type="button" class="rec-pill" data-filter="cable" aria-pressed="false">🔗 케이블 <span class="cnt">1</span></button>
+          <button type="button" class="rec-pill" data-filter="powerbank" aria-pressed="false">🔋 보조배터리 <span class="cnt">2</span></button>
+          <button type="button" class="rec-pill" data-filter="stand" aria-pressed="false">📐 거치대·그립 <span class="cnt">2</span></button>
+          <button type="button" class="rec-pill" data-filter="car" aria-pressed="false">🚗 차량용 <span class="cnt">2</span></button>
+          <button type="button" class="rec-pill" data-filter="audio" aria-pressed="false">⌚ 워치·이어폰 <span class="cnt">2</span></button>
+          <button type="button" class="rec-pill" data-filter="living" aria-pressed="false">🧰 생활·관리 <span class="cnt">4</span></button>
+<!-- AUTO:PILLS:END -->
+          </div>
+        </div>
+      </div>
 
-        <article class="rec-card">
+      <div class="rec-empty" id="recEmpty">조건에 맞는 상품이 없어요. 다른 종류나 단어로 다시 찾아보세요.</div>
+
+      <div class="rec-grid" id="recGrid">
+<!-- AUTO:CARDS:START -->
+        <article class="rec-card" data-num="01" data-cat="case" data-keywords="01 1 케이스 맥세이프 투명 에어클로 신지모루 신지모루 케이스 케이스·지갑 신지모루 맥세이프 M 에어클로 베이직 케이스 새 폰 개통 후 가장 많이 찾으시는 1만 원대 가성비 투명 맥세이프 케이스예요. 모서리 에어범퍼와 탄탄한 자력이 강점입니다.">
           <div class="rec-thumb">
-            <img src="img/item1.jpg" alt="신지모루 맥세이프 투명 케이스" loading="lazy" width="900" height="720" />
+            <img src="img/item1.jpg" alt="신지모루 맥세이프 M 에어클로 베이직 케이스" loading="lazy" width="900" height="720" />
             <span class="rec-num">01</span>
-            <span class="rec-cat">케이스</span>
+            <span class="rec-cat">케이스·지갑</span>
           </div>
           <div class="rec-body">
-            <h3 class="rec-title">신지모루 맥세이프 M 에어클로 베이직 케이스</h3>
+            <span class="rec-brand">신지모루</span>
+            <h3 class="rec-title">맥세이프 M 에어클로 베이직 케이스</h3>
             <p class="rec-desc">새 폰 개통 후 가장 많이 찾으시는 1만 원대 가성비 투명 맥세이프 케이스예요. 모서리 에어범퍼와 탄탄한 자력이 강점입니다.</p>
             <div class="rec-price-row">
               <span class="rec-price">13,150원</span>
@@ -254,15 +326,15 @@
             </div>
           </div>
         </article>
-
-        <article class="rec-card">
+        <article class="rec-card" data-num="02" data-cat="cable" data-keywords="02 2 케이블 100w pd 고속충전 c타입 2m 신지모루 신지모루 케이블 케이블 신지모루 단선방지 100W PD C타입 케이블 (2m · 2개) 충전이 느릴 때 케이블부터 바꿔보세요. 갤럭시 초고속충전 2.0부터 아이폰·노트북까지 넉넉한 2m 2개입 구성입니다.">
           <div class="rec-thumb">
-            <img src="img/item2.jpg" alt="신지모루 100W PD C타입 케이블 2개 세트" loading="lazy" width="900" height="720" />
+            <img src="img/item2.jpg" alt="신지모루 단선방지 100W PD C타입 케이블 (2m · 2개)" loading="lazy" width="900" height="720" />
             <span class="rec-num">02</span>
             <span class="rec-cat">케이블</span>
           </div>
           <div class="rec-body">
-            <h3 class="rec-title">신지모루 단선방지 100W PD C타입 케이블 (2m · 2개)</h3>
+            <span class="rec-brand">신지모루</span>
+            <h3 class="rec-title">단선방지 100W PD C타입 케이블 (2m · 2개)</h3>
             <p class="rec-desc">충전이 느릴 때 케이블부터 바꿔보세요. 갤럭시 초고속충전 2.0부터 아이폰·노트북까지 넉넉한 2m 2개입 구성입니다.</p>
             <div class="rec-price-row">
               <span class="rec-price">10,900원</span>
@@ -273,15 +345,15 @@
             </div>
           </div>
         </article>
-
-        <article class="rec-card">
+        <article class="rec-card" data-num="03" data-cat="car" data-keywords="03 3 차량용 거치대 맥세이프 쿨링 25w qi2 신지모루 신지모루 거치대 차량용 신지모루 25W Qi2.2 펠티어 쿨링 차량용 맥세이프 거치대 내비 켜고 충전할 때 폰 발열을 잡아주는 반도체 펠티어 냉각 방식 거치대예요. 방지턱에서도 흔들림 없이 고정됩니다.">
           <div class="rec-thumb">
-            <img src="img/item3.jpg" alt="신지모루 25W Qi2.2 차량용 맥세이프 거치대" loading="lazy" width="900" height="720" />
+            <img src="img/item3.jpg" alt="신지모루 25W Qi2.2 펠티어 쿨링 차량용 맥세이프 거치대" loading="lazy" width="900" height="720" />
             <span class="rec-num">03</span>
-            <span class="rec-cat">차량용 거치대</span>
+            <span class="rec-cat">차량용</span>
           </div>
           <div class="rec-body">
-            <h3 class="rec-title">신지모루 25W Qi2.2 펠티어 쿨링 차량용 거치대</h3>
+            <span class="rec-brand">신지모루</span>
+            <h3 class="rec-title">25W Qi2.2 펠티어 쿨링 차량용 맥세이프 거치대</h3>
             <p class="rec-desc">내비 켜고 충전할 때 폰 발열을 잡아주는 반도체 펠티어 냉각 방식 거치대예요. 방지턱에서도 흔들림 없이 고정됩니다.</p>
             <div class="rec-price-row">
               <span class="rec-price">34,900원</span>
@@ -292,15 +364,15 @@
             </div>
           </div>
         </article>
-
-        <article class="rec-card">
+        <article class="rec-card" data-num="04" data-cat="powerbank" data-keywords="04 4 보조배터리 맥세이프 5000mah 슬림팩 오반고 신지모루 신지모루 보조배터리 보조배터리 신지모루 오반고 M슬림팩 맥세이프 보조배터리 5000mAh 케이블 없이 폰 뒤에 딱 붙여 쓰는 슬림형 보조배터리예요. 발열을 줄인 반고체 셀에 PD 20W 유선 충전도 지원합니다.">
           <div class="rec-thumb">
-            <img src="img/item4.jpg" alt="신지모루 오반고 M슬림팩 맥세이프 보조배터리" loading="lazy" width="900" height="675" />
+            <img src="img/item4.jpg" alt="신지모루 오반고 M슬림팩 맥세이프 보조배터리 5000mAh" loading="lazy" width="900" height="675" />
             <span class="rec-num">04</span>
             <span class="rec-cat">보조배터리</span>
           </div>
           <div class="rec-body">
-            <h3 class="rec-title">신지모루 오반고 M슬림팩 맥세이프 보조배터리 5000mAh</h3>
+            <span class="rec-brand">신지모루</span>
+            <h3 class="rec-title">오반고 M슬림팩 맥세이프 보조배터리 5000mAh</h3>
             <p class="rec-desc">케이블 없이 폰 뒤에 딱 붙여 쓰는 슬림형 보조배터리예요. 발열을 줄인 반고체 셀에 PD 20W 유선 충전도 지원합니다.</p>
             <div class="rec-price-row">
               <span class="rec-price">29,900원</span>
@@ -312,15 +384,15 @@
             </div>
           </div>
         </article>
-
-        <article class="rec-card">
+        <article class="rec-card" data-num="05" data-cat="charger" data-keywords="05 5 3in1 무선충전 거치대 갤럭시워치 m윙터보 신지모루 신지모루 충전기 충전기 신지모루 Qi2 3in1 맥세이프 무선충전 거치대 (블랙메탈) 폰·워치·이어폰 충전기 3개를 하나로 정리하는 접이식 윙 거치대예요. 가로·세로 회전도 가능해 책상이 깔끔해집니다.">
           <div class="rec-thumb">
-            <img src="img/item5.jpg" alt="신지모루 Qi2 3in1 무선충전 거치대" loading="lazy" width="900" height="506" />
+            <img src="img/item5.jpg" alt="신지모루 Qi2 3in1 맥세이프 무선충전 거치대 (블랙메탈)" loading="lazy" width="900" height="506" />
             <span class="rec-num">05</span>
-            <span class="rec-cat">3in1 충전기</span>
+            <span class="rec-cat">충전기</span>
           </div>
           <div class="rec-body">
-            <h3 class="rec-title">신지모루 Qi2 3in1 맥세이프 무선충전 거치대 (블랙메탈)</h3>
+            <span class="rec-brand">신지모루</span>
+            <h3 class="rec-title">Qi2 3in1 맥세이프 무선충전 거치대 (블랙메탈)</h3>
             <p class="rec-desc">폰·워치·이어폰 충전기 3개를 하나로 정리하는 접이식 윙 거치대예요. 가로·세로 회전도 가능해 책상이 깔끔해집니다.</p>
             <p class="rec-note">갤럭시워치용 버전 · 고속충전 25W 이상 어댑터 별도</p>
             <div class="rec-price-row">
@@ -333,15 +405,15 @@
             </div>
           </div>
         </article>
-
-        <article class="rec-card">
+        <article class="rec-card" data-num="06" data-cat="charger" data-keywords="06 6 충전기 gan 65w pd 멀티 고속충전기 노트북 접지 신지모루 신지모루 충전기 충전기 신지모루 O PD 65W GaN 3포트 초고속 접지 충전기 USB-C 2개 + USB-A 1개, 최대 65W GaN 멀티 충전기예요. 노트북·폰·이어폰을 한 콘센트로 함께 충전할 수 있어요.">
           <div class="rec-thumb">
-            <img src="img/item6.jpg" alt="신지모루 O PD 65W GaN 3포트 접지 충전기" loading="lazy" width="900" height="675" />
+            <img src="img/item6.jpg" alt="신지모루 O PD 65W GaN 3포트 초고속 접지 충전기" loading="lazy" width="900" height="675" />
             <span class="rec-num">06</span>
             <span class="rec-cat">충전기</span>
           </div>
           <div class="rec-body">
-            <h3 class="rec-title">신지모루 O PD 65W GaN 3포트 초고속 접지 충전기</h3>
+            <span class="rec-brand">신지모루</span>
+            <h3 class="rec-title">O PD 65W GaN 3포트 초고속 접지 충전기</h3>
             <p class="rec-desc">USB-C 2개 + USB-A 1개, 최대 65W GaN 멀티 충전기예요. 노트북·폰·이어폰을 한 콘센트로 함께 충전할 수 있어요.</p>
             <p class="rec-note">케이블 미포함 · 65W 사용 시 5A E-Marker 케이블 필요</p>
             <div class="rec-price-row">
@@ -353,15 +425,15 @@
             </div>
           </div>
         </article>
-
-        <article class="rec-card">
+        <article class="rec-card" data-num="07" data-cat="film" data-keywords="07 7 강화유리 보호필름 액정보호필름 2p 2매 터치강화 0.2mm 신지모루 신지모루 보호필름 보호필름 신지모루 0.2mm 터치강화 강화유리 액정보호필름 2p 세트 0.2mm 초슬림 강화유리 2매 세트예요. 지문인식과 터치감을 살리면서 액정을 보호합니다.">
           <div class="rec-thumb">
             <img src="img/item7.jpg" alt="신지모루 0.2mm 터치강화 강화유리 액정보호필름 2p 세트" loading="lazy" width="900" height="675" />
             <span class="rec-num">07</span>
-            <span class="rec-cat">강화유리</span>
+            <span class="rec-cat">보호필름</span>
           </div>
           <div class="rec-body">
-            <h3 class="rec-title">신지모루 0.2mm 터치강화 강화유리 액정보호필름 2p 세트</h3>
+            <span class="rec-brand">신지모루</span>
+            <h3 class="rec-title">0.2mm 터치강화 강화유리 액정보호필름 2p 세트</h3>
             <p class="rec-desc">0.2mm 초슬림 강화유리 2매 세트예요. 지문인식과 터치감을 살리면서 액정을 보호합니다.</p>
             <p class="rec-note">기종 옵션 선택 필수 · 2매 세트</p>
             <div class="rec-price-row">
@@ -373,7 +445,267 @@
             </div>
           </div>
         </article>
-
+        <article class="rec-card" data-num="08" data-cat="case" data-keywords="08 8 카드지갑 맥세이프 슬롯 신지모루 신지모루 케이스 케이스·지갑 신지모루 맥세이프 M 슬림 슬롯 카드지갑 폰 뒤에 붙이면 카드 두 장이 한 번에 정리돼요. 지갑 챙기기 번거로운 날, 폰만 들고 나가기 좋습니다.">
+          <div class="rec-thumb">
+            <img src="img/item8.jpg" alt="신지모루 맥세이프 M 슬림 슬롯 카드지갑" loading="lazy" width="900" height="675" />
+            <span class="rec-num">08</span>
+            <span class="rec-cat">케이스·지갑</span>
+          </div>
+          <div class="rec-body">
+            <span class="rec-brand">신지모루</span>
+            <h3 class="rec-title">맥세이프 M 슬림 슬롯 카드지갑</h3>
+            <p class="rec-desc">폰 뒤에 붙이면 카드 두 장이 한 번에 정리돼요. 지갑 챙기기 번거로운 날, 폰만 들고 나가기 좋습니다.</p>
+            <p class="rec-note">카드 2장 권장 · 맥세이프 케이스와 함께 사용</p>
+            <div class="rec-price-row">
+              <span class="rec-price">9,900원</span>
+              <span class="rec-price-sub">★4.6 · 리뷰 2,343 · 로켓배송</span>
+            </div>
+            <div class="rec-actions">
+              <a class="rec-btn-main" href="https://link.coupang.com/a/jygCJTCNCm" target="_blank" rel="noopener sponsored">쿠팡에서 바로 보기 →</a>
+            </div>
+          </div>
+        </article>
+        <article class="rec-card" data-num="09" data-cat="car" data-keywords="09 9 시거잭 차량용 충전기 65w pd c타입 벤딕트 더볼트 벤딕트 충전기 차량용 벤딕트 65W QC4.0+PD3.0 초고속 시거잭 충전기 (더볼트 미니) 차 안에서 노트북까지 충전되는 65W PD 시거잭이에요. 매립형 초소형이라 컵홀더 옆에서도 걸리적거리지 않습니다.">
+          <div class="rec-thumb">
+            <img src="img/item9.jpg" alt="벤딕트 65W QC4.0+PD3.0 초고속 시거잭 충전기 (더볼트 미니)" loading="lazy" width="900" height="675" />
+            <span class="rec-num">09</span>
+            <span class="rec-cat">차량용</span>
+          </div>
+          <div class="rec-body">
+            <span class="rec-brand">벤딕트</span>
+            <h3 class="rec-title">65W QC4.0+PD3.0 초고속 시거잭 충전기 (더볼트 미니)</h3>
+            <p class="rec-desc">차 안에서 노트북까지 충전되는 65W PD 시거잭이에요. 매립형 초소형이라 컵홀더 옆에서도 걸리적거리지 않습니다.</p>
+            <p class="rec-note">C타입 PD 65W · USB-A QC 3.0 동시 사용</p>
+            <div class="rec-price-row">
+              <span class="rec-price">12,800원</span>
+              <span class="rec-price-sub">★4.8 · 리뷰 1,000+ · 로켓배송</span>
+            </div>
+            <div class="rec-actions">
+              <a class="rec-btn-main" href="https://link.coupang.com/a/jygDS1Sgns" target="_blank" rel="noopener sponsored">쿠팡에서 바로 보기 →</a>
+            </div>
+          </div>
+        </article>
+        <article class="rec-card" data-num="10" data-cat="film" data-keywords="10 10 카메라 렌즈 보호필름 강화유리 로랜텍 로랜텍 보호필름 보호필름 로랜텍 빛번짐 차단 풀커버 카메라 렌즈 강화유리 보호필름 세트 카메라 렌즈를 통째로 덮는 풀커버 강화유리예요. 야간 촬영에서 빛 번짐을 줄여주는 코팅이 들어갑니다.">
+          <div class="rec-thumb">
+            <img src="img/item10.jpg" alt="로랜텍 빛번짐 차단 풀커버 카메라 렌즈 강화유리 보호필름 세트" loading="lazy" width="900" height="675" />
+            <span class="rec-num">10</span>
+            <span class="rec-cat">보호필름</span>
+          </div>
+          <div class="rec-body">
+            <span class="rec-brand">로랜텍</span>
+            <h3 class="rec-title">빛번짐 차단 풀커버 카메라 렌즈 강화유리 보호필름 세트</h3>
+            <p class="rec-desc">카메라 렌즈를 통째로 덮는 풀커버 강화유리예요. 야간 촬영에서 빛 번짐을 줄여주는 코팅이 들어갑니다.</p>
+            <p class="rec-note">기종 옵션 선택 필수 · 1세트</p>
+            <div class="rec-price-row">
+              <span class="rec-price">5,730원</span>
+              <span class="rec-price-sub">리뷰 9,922 · 로켓배송</span>
+            </div>
+            <div class="rec-actions">
+              <a class="rec-btn-main" href="https://link.coupang.com/a/jygEWLtL2G" target="_blank" rel="noopener sponsored">쿠팡에서 바로 보기 →</a>
+            </div>
+          </div>
+        </article>
+        <article class="rec-card" data-num="11" data-cat="stand" data-keywords="11 11 스마트톡 그립톡 맥세이프 구스페리 리본 구스페리 거치대 거치대·그립 구스페리 디자인 맥세이프 그립 스마트톡 (실버리본) 맥세이프로 붙였다 떼는 리본 모양 그립이에요. 손에 걸어 들고 다니거나 세워서 영상 볼 때 편합니다.">
+          <div class="rec-thumb">
+            <img src="img/item11.jpg" alt="구스페리 디자인 맥세이프 그립 스마트톡 (실버리본)" loading="lazy" width="900" height="675" />
+            <span class="rec-num">11</span>
+            <span class="rec-cat">거치대·그립</span>
+          </div>
+          <div class="rec-body">
+            <span class="rec-brand">구스페리</span>
+            <h3 class="rec-title">디자인 맥세이프 그립 스마트톡 (실버리본)</h3>
+            <p class="rec-desc">맥세이프로 붙였다 떼는 리본 모양 그립이에요. 손에 걸어 들고 다니거나 세워서 영상 볼 때 편합니다.</p>
+            <p class="rec-note">맥세이프 케이스/링 필요</p>
+            <div class="rec-price-row">
+              <span class="rec-price">6,900원</span>
+              <span class="rec-price-sub">정가 26,400원 · 리뷰 2,600 · 로켓배송</span>
+            </div>
+            <div class="rec-actions">
+              <a class="rec-btn-main" href="https://link.coupang.com/a/jygF53NpGS" target="_blank" rel="noopener sponsored">쿠팡에서 바로 보기 →</a>
+            </div>
+          </div>
+        </article>
+        <article class="rec-card" data-num="12" data-cat="living" data-keywords="12 12 방수팩 물놀이 스마트폰 모모켓 모모켓 기타 생활·관리 모모켓 엠프루프 IPX8 4중잠금 스마트폰 방수팩 물놀이·수영할 때 폰을 그대로 넣고 쓰는 4중 잠금 방수팩이에요. 터치도 되고 목걸이 줄이 같이 들어 있습니다.">
+          <div class="rec-thumb">
+            <img src="img/item12.jpg" alt="모모켓 엠프루프 IPX8 4중잠금 스마트폰 방수팩" loading="lazy" width="900" height="675" />
+            <span class="rec-num">12</span>
+            <span class="rec-cat">생활·관리</span>
+          </div>
+          <div class="rec-body">
+            <span class="rec-brand">모모켓</span>
+            <h3 class="rec-title">엠프루프 IPX8 4중잠금 스마트폰 방수팩</h3>
+            <p class="rec-desc">물놀이·수영할 때 폰을 그대로 넣고 쓰는 4중 잠금 방수팩이에요. 터치도 되고 목걸이 줄이 같이 들어 있습니다.</p>
+            <p class="rec-note">IPX8 · 4중 잠금</p>
+            <div class="rec-price-row">
+              <span class="rec-price">3,780원</span>
+              <span class="rec-price-sub">리뷰 500+ · 로켓배송</span>
+            </div>
+            <div class="rec-actions">
+              <a class="rec-btn-main" href="https://link.coupang.com/a/jygGWUqM56" target="_blank" rel="noopener sponsored">쿠팡에서 바로 보기 →</a>
+            </div>
+          </div>
+        </article>
+        <article class="rec-card" data-num="13" data-cat="living" data-keywords="13 13 케이블 정리 클립 홀더 선정리 엔더 엔더 기타 생활·관리 엔더 USB 충전 케이블 선정리 홀더 클립 (20개) 책상 모서리에 붙여 케이블을 고정하는 클립이에요. 20개입이라 집·사무실·매장에 나눠 쓰기 좋습니다.">
+          <div class="rec-thumb">
+            <img src="img/item13.jpg" alt="엔더 USB 충전 케이블 선정리 홀더 클립 (20개)" loading="lazy" width="900" height="675" />
+            <span class="rec-num">13</span>
+            <span class="rec-cat">생활·관리</span>
+          </div>
+          <div class="rec-body">
+            <span class="rec-brand">엔더</span>
+            <h3 class="rec-title">USB 충전 케이블 선정리 홀더 클립 (20개)</h3>
+            <p class="rec-desc">책상 모서리에 붙여 케이블을 고정하는 클립이에요. 20개입이라 집·사무실·매장에 나눠 쓰기 좋습니다.</p>
+            <p class="rec-note">20개입 · 양면테이프 부착</p>
+            <div class="rec-price-row">
+              <span class="rec-price">5,800원</span>
+              <span class="rec-price-sub">리뷰 1,753 · 로켓배송</span>
+            </div>
+            <div class="rec-actions">
+              <a class="rec-btn-main" href="https://link.coupang.com/a/jygHVDCexp" target="_blank" rel="noopener sponsored">쿠팡에서 바로 보기 →</a>
+            </div>
+          </div>
+        </article>
+        <article class="rec-card" data-num="14" data-cat="audio" data-keywords="14 14 무선 이어폰 블루투스 앤커 사운드코어 노이즈캔슬링 앤커 사운드코어 기타 워치·이어폰 앤커 사운드코어 P30i 노이즈캔슬링 블루투스 이어폰 3만 원대에 노이즈캔슬링을 얹은 무선 이어폰이에요. 통화용으로도, 출퇴근용으로도 부담 없는 가격대입니다.">
+          <div class="rec-thumb">
+            <img src="img/item14.jpg" alt="앤커 사운드코어 P30i 노이즈캔슬링 블루투스 이어폰" loading="lazy" width="900" height="675" />
+            <span class="rec-num">14</span>
+            <span class="rec-cat">워치·이어폰</span>
+          </div>
+          <div class="rec-body">
+            <span class="rec-brand">앤커 사운드코어</span>
+            <h3 class="rec-title">P30i 노이즈캔슬링 블루투스 이어폰</h3>
+            <p class="rec-desc">3만 원대에 노이즈캔슬링을 얹은 무선 이어폰이에요. 통화용으로도, 출퇴근용으로도 부담 없는 가격대입니다.</p>
+            <p class="rec-note">ANC · 블루투스 5.4 · USB-C</p>
+            <div class="rec-price-row">
+              <span class="rec-price">32,900원</span>
+              <span class="rec-price-sub">리뷰 2,145 · 로켓배송</span>
+            </div>
+            <div class="rec-actions">
+              <a class="rec-btn-main" href="https://link.coupang.com/a/jygI7tEwnI" target="_blank" rel="noopener sponsored">쿠팡에서 바로 보기 →</a>
+            </div>
+          </div>
+        </article>
+        <article class="rec-card" data-num="15" data-cat="powerbank" data-keywords="15 15 보조배터리 대용량 20000mah pd klife KLIFE 보조배터리 보조배터리 KLIFE 고속충전 대용량 보조배터리 20000mAh PD 22.5W 하루 종일 들고 다녀도 남는 20000mAh 대용량이에요. 잔량이 숫자로 보여서 급할 때 덜 불안합니다.">
+          <div class="rec-thumb">
+            <img src="img/item15.jpg" alt="KLIFE 고속충전 대용량 보조배터리 20000mAh PD 22.5W" loading="lazy" width="900" height="675" />
+            <span class="rec-num">15</span>
+            <span class="rec-cat">보조배터리</span>
+          </div>
+          <div class="rec-body">
+            <span class="rec-brand">KLIFE</span>
+            <h3 class="rec-title">고속충전 대용량 보조배터리 20000mAh PD 22.5W</h3>
+            <p class="rec-desc">하루 종일 들고 다녀도 남는 20000mAh 대용량이에요. 잔량이 숫자로 보여서 급할 때 덜 불안합니다.</p>
+            <p class="rec-note">PD 22.5W · QC 3.0 · 잔량표시</p>
+            <div class="rec-price-row">
+              <span class="rec-price">18,800원</span>
+              <span class="rec-price-sub">리뷰 9,960 · 로켓배송</span>
+            </div>
+            <div class="rec-actions">
+              <a class="rec-btn-main" href="https://link.coupang.com/a/jygKazuiCO" target="_blank" rel="noopener sponsored">쿠팡에서 바로 보기 →</a>
+            </div>
+          </div>
+        </article>
+        <article class="rec-card" data-num="16" data-cat="stand" data-keywords="16 16 거치대 태블릿 핸드폰 접이식 모센모 모센모 거치대 거치대·그립 모센모 자유변형 접이식 핸드폰·태블릿 거치대 (티타늄 그레이) 각도를 자유롭게 접었다 펴는 탁상 거치대예요. 폰은 물론 태블릿까지 받쳐서 침대·책상에서 쓰기 좋습니다.">
+          <div class="rec-thumb">
+            <img src="img/item16.jpg" alt="모센모 자유변형 접이식 핸드폰·태블릿 거치대 (티타늄 그레이)" loading="lazy" width="900" height="675" />
+            <span class="rec-num">16</span>
+            <span class="rec-cat">거치대·그립</span>
+          </div>
+          <div class="rec-body">
+            <span class="rec-brand">모센모</span>
+            <h3 class="rec-title">자유변형 접이식 핸드폰·태블릿 거치대 (티타늄 그레이)</h3>
+            <p class="rec-desc">각도를 자유롭게 접었다 펴는 탁상 거치대예요. 폰은 물론 태블릿까지 받쳐서 침대·책상에서 쓰기 좋습니다.</p>
+            <p class="rec-note">접이식 · 각도 조절</p>
+            <div class="rec-price-row">
+              <span class="rec-price">7,720원</span>
+              <span class="rec-price-sub">리뷰 695 · 로켓배송</span>
+            </div>
+            <div class="rec-actions">
+              <a class="rec-btn-main" href="https://link.coupang.com/a/jygK4gfXXM" target="_blank" rel="noopener sponsored">쿠팡에서 바로 보기 →</a>
+            </div>
+          </div>
+        </article>
+        <article class="rec-card" data-num="17" data-cat="audio" data-keywords="17 17 워치 스트랩 밴드 갤럭시워치 실리콘 하마테 하마테 기타 워치·이어폰 하마테 갤럭시워치 호환 실리콘 스포츠 밴드 20mm 워치 줄 하나만 바꿔도 새 워치처럼 보여요. 땀에 강한 실리콘 소재에 20mm 규격입니다.">
+          <div class="rec-thumb">
+            <img src="img/item17.jpg" alt="하마테 갤럭시워치 호환 실리콘 스포츠 밴드 20mm" loading="lazy" width="900" height="675" />
+            <span class="rec-num">17</span>
+            <span class="rec-cat">워치·이어폰</span>
+          </div>
+          <div class="rec-body">
+            <span class="rec-brand">하마테</span>
+            <h3 class="rec-title">갤럭시워치 호환 실리콘 스포츠 밴드 20mm</h3>
+            <p class="rec-desc">워치 줄 하나만 바꿔도 새 워치처럼 보여요. 땀에 강한 실리콘 소재에 20mm 규격입니다.</p>
+            <p class="rec-note">20mm 규격 확인 · 갤럭시워치 호환</p>
+            <div class="rec-price-row">
+              <span class="rec-price">8,910원</span>
+              <span class="rec-price-sub">리뷰 5,302 · 로켓배송</span>
+            </div>
+            <div class="rec-actions">
+              <a class="rec-btn-main" href="https://link.coupang.com/a/jygL0Tdy6C" target="_blank" rel="noopener sponsored">쿠팡에서 바로 보기 →</a>
+            </div>
+          </div>
+        </article>
+        <article class="rec-card" data-num="18" data-cat="living" data-keywords="18 18 액정 클리너 소독 알콜티슈 빅스킷 빅스킷 기타 생활·관리 빅스킷 스마트폰 액정 클리너 일회용 알콜티슈 (100개) 기름때·지문을 한 장으로 닦아내는 일회용 클리너예요. 100개입이라 차에 몇 장씩 두고 쓰기 좋습니다.">
+          <div class="rec-thumb">
+            <img src="img/item18.jpg" alt="빅스킷 스마트폰 액정 클리너 일회용 알콜티슈 (100개)" loading="lazy" width="900" height="675" />
+            <span class="rec-num">18</span>
+            <span class="rec-cat">생활·관리</span>
+          </div>
+          <div class="rec-body">
+            <span class="rec-brand">빅스킷</span>
+            <h3 class="rec-title">스마트폰 액정 클리너 일회용 알콜티슈 (100개)</h3>
+            <p class="rec-desc">기름때·지문을 한 장으로 닦아내는 일회용 클리너예요. 100개입이라 차에 몇 장씩 두고 쓰기 좋습니다.</p>
+            <p class="rec-note">일회용 100개입</p>
+            <div class="rec-price-row">
+              <span class="rec-price">9,800원</span>
+              <span class="rec-price-sub">리뷰 643 · 로켓배송</span>
+            </div>
+            <div class="rec-actions">
+              <a class="rec-btn-main" href="https://link.coupang.com/a/jygNQZaCdM" target="_blank" rel="noopener sponsored">쿠팡에서 바로 보기 →</a>
+            </div>
+          </div>
+        </article>
+        <article class="rec-card" data-num="19" data-cat="living" data-keywords="19 19 유심핀 유심 제거핀 트레이 더블유케이스 더블유케이스 기타 생활·관리 더블유케이스 정밀 유심 트레이 제거핀 (10개) 유심 뺄 때마다 없어지는 그 핀이에요. 10개입이라 가방·차·서랍에 하나씩 넣어두면 든든합니다.">
+          <div class="rec-thumb">
+            <img src="img/item19.jpg" alt="더블유케이스 정밀 유심 트레이 제거핀 (10개)" loading="lazy" width="900" height="675" />
+            <span class="rec-num">19</span>
+            <span class="rec-cat">생활·관리</span>
+          </div>
+          <div class="rec-body">
+            <span class="rec-brand">더블유케이스</span>
+            <h3 class="rec-title">정밀 유심 트레이 제거핀 (10개)</h3>
+            <p class="rec-desc">유심 뺄 때마다 없어지는 그 핀이에요. 10개입이라 가방·차·서랍에 하나씩 넣어두면 든든합니다.</p>
+            <p class="rec-note">10개입 · 정밀 가공</p>
+            <div class="rec-price-row">
+              <span class="rec-price">3,000원</span>
+              <span class="rec-price-sub">리뷰 302 · 로켓배송</span>
+            </div>
+            <div class="rec-actions">
+              <a class="rec-btn-main" href="https://link.coupang.com/a/jygOOVIzdc" target="_blank" rel="noopener sponsored">쿠팡에서 바로 보기 →</a>
+            </div>
+          </div>
+        </article>
+        <article class="rec-card" data-num="20" data-cat="case" data-keywords="20 20 케이스 슈피겐 리퀴드에어 슈피겐 케이스 케이스·지갑 슈피겐 리퀴드에어 휴대폰 케이스 말랑한 소재로 충격을 흡수하는 스테디셀러 케이스예요. 두껍지 않아서 오래 들어도 손이 편합니다.">
+          <div class="rec-thumb">
+            <img src="img/item20.jpg" alt="슈피겐 리퀴드에어 휴대폰 케이스" loading="lazy" width="900" height="675" />
+            <span class="rec-num">20</span>
+            <span class="rec-cat">케이스·지갑</span>
+          </div>
+          <div class="rec-body">
+            <span class="rec-brand">슈피겐</span>
+            <h3 class="rec-title">리퀴드에어 휴대폰 케이스</h3>
+            <p class="rec-desc">말랑한 소재로 충격을 흡수하는 스테디셀러 케이스예요. 두껍지 않아서 오래 들어도 손이 편합니다.</p>
+            <p class="rec-note">기종 옵션 선택 필수</p>
+            <div class="rec-price-row">
+              <span class="rec-price">19,040원</span>
+              <span class="rec-price-sub">리뷰 13,234 · 로켓배송</span>
+            </div>
+            <div class="rec-actions">
+              <a class="rec-btn-main" href="https://link.coupang.com/a/jygRel2DAa" target="_blank" rel="noopener sponsored">쿠팡에서 바로 보기 →</a>
+            </div>
+          </div>
+        </article>
+<!-- AUTO:CARDS:END -->
       </div>
     </div>
   </section>
@@ -394,7 +726,7 @@
       <div class="rec-guide" style="margin-top:1rem">
         <div class="rec-guide-item">
           <b><span class="rec-step">1</span>번호 확인</b>
-          <span>인스타그램 게시물에 적힌 번호와 이 페이지의 01~07번이 같은 상품입니다.</span>
+          <span>인스타그램 게시물에 적힌 번호와 이 페이지의 01~20번이 같은 상품입니다.</span>
         </div>
         <div class="rec-guide-item">
           <b><span class="rec-step">2</span>쿠팡에서 확인</b>
@@ -408,7 +740,7 @@
     </div>
   </section>
 
-  <!-- 매장 안내 CTA -->
+<!-- 매장 안내 CTA -->
   <section class="sec sec--tight">
     <div class="wrap">
       <div class="cta-band">
@@ -479,5 +811,57 @@
       <svg><use href="#i-calendar"></use></svg> 네이버 예약
     </a>
   </div>
+
+  <!-- 카테고리 필터 · 검색 -->
+  <script>
+    (function () {
+      var activeCat = "all";
+      var grid = document.getElementById("recGrid");
+      var cards = Array.prototype.slice.call(grid.querySelectorAll(".rec-card"));
+      var TOTAL = cards.length;
+      var pills = Array.prototype.slice.call(document.querySelectorAll(".rec-pill"));
+      var input = document.getElementById("recSearch");
+      var empty = document.getElementById("recEmpty");
+      var countEl = document.getElementById("recCount");
+
+      function norm(s) {
+        return (s || "").toLowerCase().replace(/\s+/g, " ").trim();
+      }
+
+      function applyFilter() {
+        var q = norm(input.value);
+        var visible = 0;
+
+        cards.forEach(function (card) {
+          var cat = card.getAttribute("data-cat");
+          var kw = norm(card.getAttribute("data-keywords"));
+          var ok = (activeCat === "all" || cat === activeCat) && (!q || kw.indexOf(q) !== -1);
+          card.classList.toggle("is-hidden", !ok);
+          if (ok) visible += 1;
+        });
+
+        empty.style.display = visible === 0 ? "block" : "none";
+        countEl.textContent = (visible === TOTAL && !q && activeCat === "all")
+          ? "전체 " + TOTAL + "종 · 로켓배송"
+          : visible + "종 보기 / 전체 " + TOTAL + "종";
+      }
+
+      pills.forEach(function (pill) {
+        pill.addEventListener("click", function () {
+          activeCat = pill.getAttribute("data-filter");
+          pills.forEach(function (p) {
+            var on = p === pill;
+            p.classList.toggle("is-active", on);
+            p.setAttribute("aria-pressed", on ? "true" : "false");
+          });
+          applyFilter();
+        });
+      });
+
+      input.addEventListener("input", applyFilter);
+      input.addEventListener("search", applyFilter);
+      applyFilter();
+    })();
+  </script>
 </body>
 </html>
