@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Google tag (gtag.js) - GA4 : 우리동네 착한휴대폰 공식 홈페이지 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-QJEGXBW118"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-QJEGXBW118');
+  </script>
+  <title>추천 인기 악세사리 | 우리동네 착한휴대폰 안양</title>
+  <meta name="description" content="개통 후 바로 쓰는 인기 악세사리 모음 — 신지모루 맥세이프 케이스·케이블·차량용 거치대·보조배터리·3in1 충전기·65W 충전기·강화유리. 우리동네 착한휴대폰 안양 매장 추천템." />
+  <meta name="keywords" content="안양 휴대폰 악세사리, 휴대폰 추천템, 신지모루, 맥세이프 케이스, 보조배터리, 3in1 충전기, 강화유리, 우리동네 착한휴대폰" />
+  <link rel="canonical" href="https://anyang-goodphone.github.io/recommend/" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="추천 인기 악세사리 | 우리동네 착한휴대폰" />
+  <meta property="og:description" content="개통 후 바로 쓰는 인기 악세사리 7종을 한곳에 모았습니다. 번호를 누르면 쿠팡 상품 페이지로 바로 연결됩니다." />
+  <meta property="og:url" content="https://anyang-goodphone.github.io/recommend/" />
+  <meta property="og:image" content="https://anyang-goodphone.github.io/assets/og-cover.jpg" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:site_name" content="우리동네 착한휴대폰" />
+  <meta name="theme-color" content="#0B1633" />
+  <meta name="format-detection" content="telephone=yes" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <!-- 디자인 시스템 (2026.12 리뉴얼) -->
+  <link rel="stylesheet" href="../assets/site.css?v=20261212c" />
+  <style>
+    /* 추천 인기 악세사리 — 매장 디자인 시스템(site.css) 위에 얹는 페이지 전용 스타일 */
+    [id]{ scroll-margin-top:calc(var(--head-h) + 24px); }
+
+    .rec-sec-head{ display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:.75rem; margin-bottom:1.4rem; }
+    .rec-count{ font-size:.75rem; font-weight:800; color:var(--muted-2); background:#fff; border:1px solid var(--line); border-radius:999px; padding:.35rem .7rem; }
+
+    .rec-grid{ display:grid; gap:1.1rem; grid-template-columns:1fr; }
+    @media (min-width:620px){ .rec-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (min-width:1000px){ .rec-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+
+    .rec-card{
+      position:relative; display:flex; flex-direction:column; overflow:hidden;
+      background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+      box-shadow:var(--shadow-sm); transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+    .rec-card:hover{ transform:translateY(-3px); box-shadow:var(--shadow); border-color:var(--line-strong); }
+
+    .rec-thumb{ position:relative; aspect-ratio:5/4; background:var(--paper-2); overflow:hidden; }
+    .rec-thumb img{ display:block; width:100%; height:100%; object-fit:cover; }
+    .rec-num{
+      position:absolute; top:.6rem; left:.6rem; z-index:2;
+      display:inline-flex; align-items:center; justify-content:center; min-width:2rem; height:2rem;
+      padding:0 .45rem; border-radius:10px;
+      background:linear-gradient(180deg,#172A5C,#0B1633); color:var(--sun);
+      font-size:.8125rem; font-weight:900; letter-spacing:.02em;
+      box-shadow:0 10px 20px -14px rgba(11,22,51,.9), 0 0 0 1px rgba(255,255,255,.14) inset;
+    }
+    .rec-cat{
+      position:absolute; top:.72rem; right:.6rem; z-index:2;
+      background:rgba(255,255,255,.94); border:1px solid var(--line);
+      color:var(--brand); font-size:.6875rem; font-weight:900; letter-spacing:.01em;
+      padding:.24rem .55rem; border-radius:999px;
+      -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+    }
+
+    .rec-body{ display:flex; flex-direction:column; gap:.5rem; flex:1; padding:1rem 1.05rem 1.1rem; }
+    .rec-title{ margin:0; font-size:1rem; font-weight:850; line-height:1.38; letter-spacing:-.02em; color:var(--ink); }
+    .rec-desc{ margin:0; font-size:.8125rem; line-height:1.66; color:var(--muted); }
+    .rec-note{
+      margin:0; font-size:.7188rem; font-weight:700; line-height:1.5; color:#8A5A00;
+      background:#FFF8E4; border:1px solid #FFE7A8; border-radius:9px; padding:.38rem .55rem;
+    }
+    .rec-price-row{ display:flex; flex-wrap:wrap; align-items:baseline; gap:.4rem; margin-top:auto; padding-top:.4rem; }
+    .rec-price{ font-size:1.1875rem; font-weight:900; letter-spacing:-.03em; color:var(--ink); font-variant-numeric:tabular-nums; }
+    .rec-price-sub{ font-size:.7188rem; font-weight:700; color:var(--muted-2); }
+
+    .rec-actions{ display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.5rem; }
+    .rec-btn-main{
+      flex:1 1 9rem; display:inline-flex; align-items:center; justify-content:center; gap:.35rem;
+      padding:.72rem .9rem; border-radius:12px; text-decoration:none;
+      font-size:.8125rem; font-weight:900; color:#2A2100;
+      background:linear-gradient(135deg,#FFD451,#FFBE1A);
+      box-shadow:0 14px 26px -18px rgba(255,198,41,.95), 0 0 0 1px rgba(255,255,255,.25) inset;
+      transition:transform .18s ease, filter .18s ease;
+    }
+    .rec-btn-main:hover{ transform:translateY(-1px); filter:brightness(1.03); }
+    .rec-btn-sub{
+      flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center;
+      padding:.72rem .85rem; border-radius:12px; text-decoration:none;
+      font-size:.8125rem; font-weight:800; color:#25314C;
+      background:#F2F5FC; border:1px solid rgba(11,22,51,.08);
+      transition:background .18s ease, transform .18s ease;
+    }
+    .rec-btn-sub:hover{ background:#E9EEFA; transform:translateY(-1px); }
+
+    .rec-hero-note{
+      display:flex; flex-wrap:wrap; gap:.4rem .9rem; align-items:center;
+      margin-top:1.25rem; padding:.75rem .9rem; border-radius:14px;
+      background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16);
+      font-size:.75rem; font-weight:700; color:#CBD5EA; line-height:1.6;
+    }
+    .rec-hero-note b{ color:var(--sun); }
+    .rec-hero-chips{ display:flex; flex-wrap:wrap; gap:.4rem; margin-top:1rem; }
+    .rec-chip{
+      display:inline-flex; align-items:center; gap:.3rem;
+      font-size:.7188rem; font-weight:800; color:#DCE5F7;
+      background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16);
+      padding:.3rem .6rem; border-radius:999px;
+    }
+
+    .rec-disclosure{
+      display:flex; gap:.7rem; align-items:flex-start;
+      background:#fff; border:1px solid var(--line); border-left:4px solid var(--sun);
+      border-radius:14px; padding:.95rem 1.05rem; box-shadow:var(--shadow-sm);
+      font-size:.7813rem; line-height:1.7; color:var(--muted);
+    }
+    .rec-disclosure b{ color:var(--ink); font-weight:850; }
+    .rec-disclosure .rec-disclosure-ico{ flex:0 0 auto; font-size:1rem; line-height:1.4; }
+
+    .rec-guide{ display:grid; gap:.6rem; grid-template-columns:1fr; }
+    @media (min-width:760px){ .rec-guide{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    .rec-guide-item{
+      background:#fff; border:1px solid var(--line); border-radius:16px; padding:.95rem 1.05rem;
+      box-shadow:var(--shadow-sm);
+    }
+    .rec-guide-item b{ display:block; font-size:.875rem; font-weight:850; color:var(--ink); letter-spacing:-.01em; }
+    .rec-guide-item span{ display:block; margin-top:.3rem; font-size:.7813rem; line-height:1.65; color:var(--muted); }
+    .rec-step{
+      display:inline-flex; align-items:center; justify-content:center; width:1.5rem; height:1.5rem;
+      border-radius:999px; margin-right:.4rem;
+      background:var(--brand-soft); color:var(--brand); font-size:.6875rem; font-weight:900;
+    }
+  </style>
+</head>
+<body class="tx bg-slate-50 text-slate-800 pb-24 md:pb-0">
+
+  <!-- 아이콘 스프라이트 -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-call" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3.8l2.6.6 1 3.2-1.9 1.5a11 11 0 005.9 5.9l1.5-1.9 3.2 1 .6 2.6a1.6 1.6 0 01-1.7 1.9C10.3 18.4 5.6 13.7 4.3 5.5a1.6 1.6 0 011.9-1.7z"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12.2c0 4-3.8 7.2-8.5 7.2-1 0-2-.16-2.9-.44L4.5 20.5l1.2-3.4A6.9 6.9 0 013.5 12.2C3.5 8.2 7.3 5 12 5s8.5 3.2 8.5 7.2z"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="15" rx="2.4"/><path d="M4 10h16M9 3.5v4M15 3.5v4"/><path d="M8.5 14h2M13.5 14h2M8.5 17.2h2"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.5H5.5A2 2 0 003.5 5.5V11l9 9a2 2 0 002.8 0l5.2-5.2a2 2 0 000-2.8l-9-9z"/><circle cx="7.8" cy="7.8" r="1.3"/></symbol>
+    <symbol id="i-store" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5V20h16V9.5"/><path d="M3 9.5L5 4h14l2 5.5a3 3 0 01-5.6 1.6 3 3 0 01-5.4 0A3 3 0 013 9.5z"/><path d="M9.5 20v-5h5v5"/></symbol>
+  </svg>
+
+  <!-- 상단 네비게이션 -->
+  <header class="site-head">
+    <div class="head-inner">
+      <a href="../" class="brand" aria-label="우리동네 착한휴대폰 홈">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 5.2h3"/><path d="M11 18.6h2"/></svg></span>
+        <span class="brand-text">
+          <b>우리동네 착한휴대폰</b>
+          <small>SKT · KT · LG U+ 공식 판매점</small>
+        </span>
+      </a>
+      <nav class="main-nav" aria-label="주요 메뉴">
+        <a href="../#price" class="tab-nav-btn border-b-2 border-transparent transition">스마트폰</a>
+        <a href="../#internet" class="tab-nav-btn border-b-2 border-transparent transition">인터넷·TV</a>
+        <a href="../#mvno" class="tab-nav-btn border-b-2 border-transparent transition">알뜰폰</a>
+        <a href="./" class="tab-nav-btn border-b-2 border-blue-600 text-blue-600 font-extrabold transition" aria-current="page">추천 인기 악세사리</a>
+        <a href="../#tips" class="tab-nav-btn border-b-2 border-transparent transition">휴대폰 꿀팁</a>
+        <a href="../#guide" class="tab-nav-btn border-b-2 border-transparent transition">개통·오시는 길</a>
+      </nav>
+      <div class="head-actions">
+        <a href="https://open.kakao.com/o/sYeCrVYi" target="_blank" rel="noopener noreferrer" class="btn-ghost">
+          <svg class="icon" style="width:15px;height:15px"><use href="#i-chat"></use></svg> 카톡 상담
+        </a>
+        <a href="https://pcmap.place.naver.com/place/2092559756/booking?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202611171051&locale=ko&svcName=map_pcv5&entry=bmp" target="_blank" rel="noopener noreferrer" class="btn-green">
+          네이버 예약
+        </a>
+      </div>
+    </div>
+    <!-- 모바일용 상단 서브 메뉴바 -->
+    <div class="mobile-nav">
+      <a href="../#price" class="tab-nav-btn border-b-2 border-transparent">스마트폰</a>
+      <a href="../#internet" class="tab-nav-btn border-b-2 border-transparent">인터넷·TV</a>
+      <a href="../#mvno" class="tab-nav-btn border-b-2 border-transparent">알뜰폰</a>
+      <a href="./" class="tab-nav-btn border-b-2 border-blue-600 text-blue-600 font-extrabold" aria-current="page">추천 인기 악세사리</a>
+      <a href="../#tips" class="tab-nav-btn border-b-2 border-transparent">휴대폰 꿀팁</a>
+      <a href="../#guide" class="tab-nav-btn border-b-2 border-transparent">개통·오시는 길</a>
+    </div>
+  </header>
+
+  <!-- 히어로 -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <span class="hero-badge"><span class="dot"></span>개통 후 바로 쓰는 · 안양 관악대로 매장 추천</span>
+        <h1>인기 악세사리<br /><span class="gold">한눈에 모아봤습니다</span></h1>
+        <p class="lead">
+          매장에서 개통하신 고객님이 가장 많이 찾는 악세사리 7종입니다.<br class="hidden md:inline" />
+          번호를 누르면 쿠팡 상품 페이지로 바로 연결됩니다. 가격과 혜택은 시점에 따라 달라질 수 있어요.
+        </p>
+        <div class="hero-cta">
+          <a href="#items" class="cta-main">
+            <svg class="icon" style="width:17px;height:17px"><use href="#i-tag"></use></svg>
+            추천템 7종 보기
+          </a>
+          <a href="tel:0507-1355-8088" class="cta-sub">
+            <svg class="icon" style="width:17px;height:17px"><use href="#i-call"></use></svg>
+            매장 문의 0507-1355-8088
+          </a>
+        </div>
+        <div class="rec-hero-chips">
+          <span class="rec-chip">01 케이스</span>
+          <span class="rec-chip">02 케이블</span>
+          <span class="rec-chip">03 차량용 거치대</span>
+          <span class="rec-chip">04 보조배터리</span>
+          <span class="rec-chip">05 3in1 충전기</span>
+          <span class="rec-chip">06 충전기</span>
+          <span class="rec-chip">07 강화유리</span>
+        </div>
+        <div class="rec-hero-note">
+          <span><b>쿠팡 파트너스</b> 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</span>
+          <span>상품 정보·가격은 판매처 기준이며, 매장 판매 품목과는 별개입니다.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 추천템 목록 -->
+  <section id="items" class="sec">
+    <div class="wrap">
+      <div class="rec-sec-head">
+        <div>
+          <span class="kicker">Recommended Accessories</span>
+          <h2 class="sec-title">매장 추천 인기 악세사리</h2>
+          <p class="sec-sub">인스타그램 게시물에서 소개한 번호와 같은 순서입니다. 원하는 번호의 상품을 눌러 쿠팡에서 확인하세요.</p>
+        </div>
+        <span class="rec-count">전체 7종 · 로켓배송</span>
+      </div>
+
+      <div class="rec-grid">
+
+        <article class="rec-card">
+          <div class="rec-thumb">
+            <img src="img/item1.jpg" alt="신지모루 맥세이프 투명 케이스" loading="lazy" width="900" height="720" />
+            <span class="rec-num">01</span>
+            <span class="rec-cat">케이스</span>
+          </div>
+          <div class="rec-body">
+            <h3 class="rec-title">신지모루 맥세이프 M 에어클로 베이직 케이스</h3>
+            <p class="rec-desc">새 폰 개통 후 가장 많이 찾으시는 1만 원대 가성비 투명 맥세이프 케이스예요. 모서리 에어범퍼와 탄탄한 자력이 강점입니다.</p>
+            <div class="rec-price-row">
+              <span class="rec-price">13,150원</span>
+              <span class="rec-price-sub">로켓배송</span>
+            </div>
+            <div class="rec-actions">
+              <a class="rec-btn-main" href="https://link.coupang.com/a/jwe7EM41Bc" target="_blank" rel="noopener sponsored">쿠팡에서 바로 보기 →</a>
+              <a class="rec-btn-sub" href="https://blog.naver.com/rhkddnr5270/224518692555" target="_blank" rel="noopener">후기 글</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="rec-card">
+          <div class="rec-thumb">
+            <img src="img/item2.jpg" alt="신지모루 100W PD C타입 케이블 2개 세트" loading="lazy" width="900" height="720" />
+            <span class="rec-num">02</span>
+            <span class="rec-cat">케이블</span>
+          </div>
+          <div class="rec-body">
+            <h3 class="rec-title">신지모루 단선방지 100W PD C타입 케이블 (2m · 2개)</h3>
+            <p class="rec-desc">충전이 느릴 때 케이블부터 바꿔보세요. 갤럭시 초고속충전 2.0부터 아이폰·노트북까지 넉넉한 2m 2개입 구성입니다.</p>
+            <div class="rec-price-row">
+              <span class="rec-price">10,900원</span>
+              <span class="rec-price-sub">로켓배송</span>
+            </div>
+            <div class="rec-actions">
+              <a class="rec-btn-main" href="https://link.coupang.com/a/jwfaV1SQpM" target="_blank" rel="noopener sponsored">쿠팡에서 바로 보기 →</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="rec-card">
+          <div class="rec-thumb">
+            <img src="img/item3.jpg" alt="신지모루 25W Qi2.2 차량용 맥세이프 거치대" loading="lazy" width="900" height="720" />
+            <span class="rec-num">03</span>
+            <span class="rec-cat">차량용 거치대</span>
+          </div>
+          <div class="rec-body">
+            <h3 class="rec-title">신지모루 25W Qi2.2 펠티어 쿨링 차량용 거치대</h3>
+            <p class="rec-desc">내비 켜고 충전할 때 폰 발열을 잡아주는 반도체 펠티어 냉각 방식 거치대예요. 방지턱에서도 흔들림 없이 고정됩니다.</p>
+            <div class="rec-price-row">
+              <span class="rec-price">34,900원</span>
+              <span class="rec-price-sub">로켓배송</span>
+            </div>
+            <div class="rec-actions">
+              <a class="rec-btn-main" href="https://link.coupang.com/a/jwfhYQ713s" target="_blank" rel="noopener sponsored">쿠팡에서 바로 보기 →</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="rec-card">
+          <div class="rec-thumb">
+            <img src="img/item4.jpg" alt="신지모루 오반고 M슬림팩 맥세이프 보조배터리" loading="lazy" width="900" height="675" />
+            <span class="rec-num">04</span>
+            <span class="rec-cat">보조배터리</span>
+          </div>
+          <div class="rec-body">
+            <h3 class="rec-title">신지모루 오반고 M슬림팩 맥세이프 보조배터리 5000mAh</h3>
+            <p class="rec-desc">케이블 없이 폰 뒤에 딱 붙여 쓰는 슬림형 보조배터리예요. 발열을 줄인 반고체 셀에 PD 20W 유선 충전도 지원합니다.</p>
+            <div class="rec-price-row">
+              <span class="rec-price">29,900원</span>
+              <span class="rec-price-sub">정가 50,900원 · 로켓배송</span>
+            </div>
+            <div class="rec-actions">
+              <a class="rec-btn-main" href="https://link.coupang.com/a/jx9obemTRI" target="_blank" rel="noopener sponsored">쿠팡에서 바로 보기 →</a>
+              <a class="rec-btn-sub" href="https://blog.naver.com/rhkddnr5270/224520373462" target="_blank" rel="noopener">후기 글</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="rec-card">
+          <div class="rec-thumb">
+            <img src="img/item5.jpg" alt="신지모루 Qi2 3in1 무선충전 거치대" loading="lazy" width="900" height="506" />
+            <span class="rec-num">05</span>
+            <span class="rec-cat">3in1 충전기</span>
+          </div>
+          <div class="rec-body">
+            <h3 class="rec-title">신지모루 Qi2 3in1 맥세이프 무선충전 거치대 (블랙메탈)</h3>
+            <p class="rec-desc">폰·워치·이어폰 충전기 3개를 하나로 정리하는 접이식 윙 거치대예요. 가로·세로 회전도 가능해 책상이 깔끔해집니다.</p>
+            <p class="rec-note">갤럭시워치용 버전 · 고속충전 25W 이상 어댑터 별도</p>
+            <div class="rec-price-row">
+              <span class="rec-price">38,800원~</span>
+              <span class="rec-price-sub">와우쿠폰가 (일반 40,900원)</span>
+            </div>
+            <div class="rec-actions">
+              <a class="rec-btn-main" href="https://link.coupang.com/a/jyayl6TIgS" target="_blank" rel="noopener sponsored">쿠팡에서 바로 보기 →</a>
+              <a class="rec-btn-sub" href="https://blog.naver.com/rhkddnr5270/224520387058" target="_blank" rel="noopener">후기 글</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="rec-card">
+          <div class="rec-thumb">
+            <img src="img/item6.jpg" alt="신지모루 O PD 65W GaN 3포트 접지 충전기" loading="lazy" width="900" height="675" />
+            <span class="rec-num">06</span>
+            <span class="rec-cat">충전기</span>
+          </div>
+          <div class="rec-body">
+            <h3 class="rec-title">신지모루 O PD 65W GaN 3포트 초고속 접지 충전기</h3>
+            <p class="rec-desc">USB-C 2개 + USB-A 1개, 최대 65W GaN 멀티 충전기예요. 노트북·폰·이어폰을 한 콘센트로 함께 충전할 수 있어요.</p>
+            <p class="rec-note">케이블 미포함 · 65W 사용 시 5A E-Marker 케이블 필요</p>
+            <div class="rec-price-row">
+              <span class="rec-price">22,900원</span>
+              <span class="rec-price-sub">정가 54,900원 · 로켓배송</span>
+            </div>
+            <div class="rec-actions">
+              <a class="rec-btn-main" href="https://link.coupang.com/a/jydZTzMayW" target="_blank" rel="noopener sponsored">쿠팡에서 바로 보기 →</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="rec-card">
+          <div class="rec-thumb">
+            <img src="img/item7.jpg" alt="신지모루 0.2mm 터치강화 강화유리 액정보호필름 2p 세트" loading="lazy" width="900" height="675" />
+            <span class="rec-num">07</span>
+            <span class="rec-cat">강화유리</span>
+          </div>
+          <div class="rec-body">
+            <h3 class="rec-title">신지모루 0.2mm 터치강화 강화유리 액정보호필름 2p 세트</h3>
+            <p class="rec-desc">0.2mm 초슬림 강화유리 2매 세트예요. 지문인식과 터치감을 살리면서 액정을 보호합니다.</p>
+            <p class="rec-note">기종 옵션 선택 필수 · 2매 세트</p>
+            <div class="rec-price-row">
+              <span class="rec-price">8,730원</span>
+              <span class="rec-price-sub">로켓배송</span>
+            </div>
+            <div class="rec-actions">
+              <a class="rec-btn-main" href="https://link.coupang.com/a/jyd51nbFkW" target="_blank" rel="noopener sponsored">쿠팡에서 바로 보기 →</a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 쿠팡 파트너스 고지 + 이용 안내 -->
+  <section class="sec sec--tight sec--paper">
+    <div class="wrap">
+      <div class="rec-disclosure">
+        <span class="rec-disclosure-ico" aria-hidden="true">ℹ️</span>
+        <div>
+          <b>쿠팡 파트너스 대가성 안내</b><br />
+          이 페이지의 상품 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+          표기된 가격·배송·혜택은 쿠팡 판매처 기준이며, 시점에 따라 달라질 수 있습니다.
+          구매·배송·교환·환불은 쿠팡 및 판매처 정책을 따르며, 매장은 판매 당사자가 아닙니다.
+        </div>
+      </div>
+
+      <div class="rec-guide" style="margin-top:1rem">
+        <div class="rec-guide-item">
+          <b><span class="rec-step">1</span>번호 확인</b>
+          <span>인스타그램 게시물에 적힌 번호와 이 페이지의 01~07번이 같은 상품입니다.</span>
+        </div>
+        <div class="rec-guide-item">
+          <b><span class="rec-step">2</span>쿠팡에서 확인</b>
+          <span>원하는 상품의 <strong>쿠팡에서 바로 보기</strong>를 누르면 쿠팡 상품 페이지가 새 창으로 열립니다.</span>
+        </div>
+        <div class="rec-guide-item">
+          <b><span class="rec-step">3</span>매장에서 상담</b>
+          <span>기종별 케이스·필름·충전기 호환은 매장에서 직접 확인해 드립니다. 편하게 문의하세요.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 매장 안내 CTA -->
+  <section class="sec sec--tight">
+    <div class="wrap">
+      <div class="cta-band">
+        <div>
+          <h3>악세사리 호환, 매장에서 바로 확인하세요</h3>
+          <p>기종·색상·용량에 따라 맞는 악세사리가 다릅니다. 방문 전에 전화나 카톡으로 문의하시면 재고를 확인해 드립니다.</p>
+        </div>
+        <div class="cta-actions">
+          <a href="tel:0507-1355-8088" class="btn-ghost px-4 py-2.5 rounded-xl text-sm">
+            <svg class="icon" style="width:15px;height:15px"><use href="#i-call"></use></svg> 전화 상담
+          </a>
+          <a href="https://open.kakao.com/o/sYeCrVYi" target="_blank" rel="noopener noreferrer" class="btn-gold px-4 py-2.5 rounded-xl text-sm">
+            <svg class="icon" style="width:15px;height:15px"><use href="#i-chat"></use></svg> 카톡 상담
+          </a>
+          <a href="../" class="btn-green px-4 py-2.5 rounded-xl text-sm">
+            <svg class="icon" style="width:15px;height:15px"><use href="#i-store"></use></svg> 공식 홈페이지
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 푸터 -->
+  <footer class="site-foot">
+    <div class="foot-inner">
+      <div class="foot-brand">
+        <b>우리동네 착한휴대폰</b>
+        <p>안양시 동안구 관양동, 관악대로287번길 33 1층.<br />SKT · KT · LG U+ 공식 판매점으로 휴대폰 개통부터 인터넷·TV 결합, 알뜰폰 상담까지 함께합니다.</p>
+      </div>
+      <div class="foot-col">
+        <h4>바로가기</h4>
+        <ul>
+          <li><a href="../#price">실시간 시세표</a></li>
+          <li><a href="../#internet">인터넷·TV 가입 혜택</a></li>
+          <li><a href="../#mvno">알뜰폰 요금제·단말기</a></li>
+          <li><a href="./">추천 인기 악세사리</a></li>
+          <li><a href="../#tips">휴대폰 사용 꿀팁</a></li>
+          <li><a href="../#guide">개통 절차·오시는 길</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>매장 안내</h4>
+        <div class="foot-hours">
+          <b>평일·토요일</b> 10:00 ~ 20:00<br />
+          <b>일요일</b> 휴무 (예약 방문 우선)<br />
+          <a href="tel:0507-1355-8088" class="!text-white font-bold">T. 0507-1355-8088</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <div class="fb-row">
+        <span>상호명: 우리동네 착한휴대폰 (다옴)</span>
+        <span>주소: 경기도 안양시 동안구 관악대로287번길 33, 1층</span>
+        <span>TEL: 0507-1355-8088</span>
+      </div>
+      <p>이 페이지의 상품 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 표기 가격·혜택은 쿠팡 판매처 기준으로 시점에 따라 달라질 수 있습니다.</p>
+      <p>© 2026 우리동네 착한휴대폰. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- 모바일 하단 고정 액션바 -->
+  <div class="mobile-bar md:hidden">
+    <a href="tel:0507-1355-8088" class="mb-call">
+      <svg><use href="#i-call"></use></svg> 전화
+    </a>
+    <a href="https://open.kakao.com/o/sYeCrVYi" target="_blank" rel="noopener noreferrer" class="mb-kakao">
+      <svg><use href="#i-chat"></use></svg> 카톡 상담
+    </a>
+    <a href="https://pcmap.place.naver.com/place/2092559756/booking?from=map&fromPanelNum=1&additionalHeight=76&timestamp=202611171051&locale=ko&svcName=map_pcv5&entry=bmp" target="_blank" rel="noopener noreferrer" class="mb-book">
+      <svg><use href="#i-calendar"></use></svg> 네이버 예약
+    </a>
+  </div>
+</body>
+</html>
