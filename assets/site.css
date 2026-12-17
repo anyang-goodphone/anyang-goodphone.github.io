@@ -1167,7 +1167,7 @@ body.vip #used-search:focus{ border-color:#8A6A20; box-shadow:0 0 0 3px rgba(138
 .ush-code{ font-size:.7rem; font-weight:700; color:#6B7488; background:#F2F5FC; border-radius:6px; padding:.1rem .35rem; }
 .ush-price{ margin-left:auto; font-weight:850; color:var(--brand); font-size:.78rem; white-space:nowrap; }
 .used-search-empty{ padding:.7rem; font-size:.8rem; font-weight:700; color:var(--muted); text-align:center; }
-.used-series-list{ display:flex; flex-direction:column; gap:.4rem; max-height:360px; overflow-y:auto; padding-right:.1rem; }
+.used-series-list{ display:flex; flex-direction:column; gap:.4rem; } /* 2026-12-17: 내부 스크롤 제거 — 펼친 모델 전체가 페이지 스크롤로 끝까지 보이게 */
 .used-series{ border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#FBFCFE; }
 .used-series-btn{ width:100%; display:flex; align-items:center; gap:.5rem; border:0; background:#F4F7FC; padding:.62rem .75rem; cursor:pointer; font-size:.86rem; font-weight:850; color:var(--ink); text-align:left; }
 body.vip .used-series-btn{ background:#F7F2E6; }
