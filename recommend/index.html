@@ -32,15 +32,27 @@
   <link rel="stylesheet" href="../assets/site.css?v=20261217k" />
   <style>
     /* 추천 인기 악세사리 — 매장 디자인 시스템(site.css) 위에 얹는 페이지 전용 스타일 */
-    [id]{ scroll-margin-top:calc(var(--head-h) + 24px); }
+    [id]{ scroll-margin-top:calc(var(--rec-head-h, var(--head-h)) + 24px); }
 
     .rec-sec-head{ display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:.75rem; margin-bottom:1.4rem; }
     .rec-count{ font-size:.75rem; font-weight:800; color:var(--muted-2); background:#fff; border:1px solid var(--line); border-radius:999px; padding:.35rem .7rem; white-space:nowrap; }
 
-    /* ---- 검색 + 카테고리 필터 (홈 '기종 분류' 필터와 같은 톤) ---- */
+    /* ---- 검색 + 카테고리 필터 : 상단 헤더 바로 아래에 붙는 sticky 바 ----
+       top 값은 .site-head 의 실제 높이(--rec-head-h)를 JS 가 측정해 넣는다.
+       (PC 68px / 태블릿 2줄 내비 / 모바일 3~4열 내비로 헤더 높이가 달라진다) */
+    .rec-filterstick{
+      position:sticky; top:var(--rec-head-h, 68px); z-index:45;
+      margin:0 0 1.4rem;
+      background:rgba(248,249,253,.95);
+      -webkit-backdrop-filter:blur(14px) saturate(160%); backdrop-filter:blur(14px) saturate(160%);
+      border-top:1px solid rgba(11,22,51,.07);
+      border-bottom:1px solid rgba(11,22,51,.12);
+      box-shadow:0 14px 28px -26px rgba(11,22,51,.85);
+    }
+    .rec-filterstick.is-stuck{ box-shadow:0 16px 30px -22px rgba(11,22,51,.5); border-bottom-color:rgba(11,22,51,.16); }
     .rec-filterbar{
-      background:#fff; border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow-sm);
-      padding:1rem 1.05rem 1.05rem; display:flex; flex-direction:column; gap:.85rem; margin-bottom:1.5rem;
+      width:100%; max-width:1120px; margin:0 auto; padding:.85rem 1.25rem .9rem;
+      display:flex; flex-direction:column; gap:.7rem;
     }
     .rec-search{ position:relative; min-width:0; max-width:100%; }
     .rec-search .rs-ico{ position:absolute; left:.85rem; top:50%; transform:translateY(-50%); width:1rem; height:1rem; color:var(--muted-2); pointer-events:none; }
@@ -54,6 +66,26 @@
     .rec-search input::-webkit-search-cancel-button{ cursor:pointer; }
 
     .rec-filter-row{ display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
+    .rec-filter-row .rec-pills{ flex:1 1 auto; }
+    .rec-subrow{ align-items:flex-start; }
+    .rec-subrow .rec-subpills{ flex:1 1 auto; }
+
+    /* 모바일(360~430px): 고정 바가 화면을 너무 차지하지 않도록 한 줄 가로 스크롤로 접는다 */
+    @media (max-width:767px){
+      .rec-filterbar{ gap:.5rem; padding:.55rem .85rem .6rem; }
+      .rec-search input{ padding:.56rem .8rem .56rem 2.2rem; font-size:.84rem; border-radius:10px; }
+      .rec-search .rs-ico{ left:.72rem; width:.92rem; height:.92rem; }
+      .rec-filter-row{ gap:.4rem; }
+      .rec-pills, .rec-subpills{
+        flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch;
+        scrollbar-width:none; padding-bottom:.1rem;
+      }
+      .rec-pills::-webkit-scrollbar, .rec-subpills::-webkit-scrollbar{ display:none; }
+      .rec-pill, .rec-subpill{ flex:0 0 auto; }
+      .rec-pill{ padding:.38rem .6rem; font-size:.75rem; }
+      .rec-subrow{ gap:.35rem .45rem; padding-top:.5rem; }
+      .rec-subpill{ padding:.32rem .58rem; font-size:.72rem; }
+    }
     .rec-filter-label{ flex:0 0 auto; font-size:.6875rem; font-weight:900; letter-spacing:.04em; color:var(--muted-2); padding-right:.25rem; }
     .rec-pills{ display:flex; flex-wrap:wrap; gap:.375rem; min-width:0; }
     .rec-pill{
@@ -301,7 +333,10 @@
 전체 54종 · 8가지 분류
 <!-- AUTO:COUNT:END --></span>
       </div>
+    </div>
 
+    <!-- 검색·대분류 고정 바 — 스크롤을 내려도 상단 헤더 바로 아래에 붙어 있는다 -->
+    <div class="rec-filterstick" id="recFilterStick">
       <div class="rec-filterbar">
         <div class="rec-search">
           <svg class="rs-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
@@ -368,7 +403,9 @@
         </div>
 <!-- AUTO:SUBGROUPS:END -->
       </div>
+    </div>
 
+    <div class="wrap">
       <div class="rec-empty" id="recEmpty">조건에 맞는 상품이 없어요. 다른 종류나 단어로 다시 찾아보세요.</div>
 
       <div class="rec-grid" id="recGrid">
@@ -1664,6 +1701,40 @@
       input.addEventListener("search", applyFilter);
       syncSubRows();
       applyFilter();
+    })();
+  </script>
+
+  <!-- 고정(sticky) 필터 바 — 상단 헤더의 실제 높이에 top 을 맞춘다 -->
+  <script>
+    (function () {
+      var head = document.querySelector(".site-head");
+      var stick = document.getElementById("recFilterStick");
+      if (!head || !stick) return;
+
+      function sync() {
+        var h = Math.round(head.getBoundingClientRect().height);
+        if (h > 0) document.documentElement.style.setProperty("--rec-head-h", h + "px");
+      }
+
+      sync();
+      window.addEventListener("load", sync);
+      window.addEventListener("resize", sync);
+      window.addEventListener("orientationchange", sync);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(sync);
+      if (window.ResizeObserver) { try { new ResizeObserver(sync).observe(head); } catch (e) {} }
+
+      // 바가 실제로 상단에 붙었을 때만 그림자를 진하게 (아래 카드와 경계를 분명히)
+      if ("IntersectionObserver" in window) {
+        var sentinel = document.createElement("div");
+        sentinel.setAttribute("aria-hidden", "true");
+        sentinel.style.cssText = "height:1px;margin-bottom:-1px;pointer-events:none;";
+        stick.parentNode.insertBefore(sentinel, stick);
+        new IntersectionObserver(function (entries) {
+          var stuck = !entries[0].isIntersecting;
+          stick.classList.toggle("is-stuck", stuck);
+          document.documentElement.style.setProperty("--rec-stuck", stuck ? "1" : "0");
+        }, { rootMargin: "-1px 0px 0px 0px", threshold: 0 }).observe(sentinel);
+      }
     })();
   </script>
 </body>
