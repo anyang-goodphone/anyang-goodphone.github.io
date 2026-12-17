@@ -239,6 +239,15 @@ body.vip .main-nav .tab-nav-btn[class*="text-blue-600"]{
   .head-actions .btn-gold, .head-actions .btn-green{ padding:.45rem .62rem; font-size:.75rem; }
 }
 
+/* 1024~1079px — VIP 로고(지인용 배지 포함)가 눌리지 않게 최소 압축 */
+@media (min-width:1024px) and (max-width:1079px){
+  .brand, .head-actions{ flex:0 0 auto; }
+  .main-nav{ min-width:0; overflow-x:auto; scrollbar-width:none; }
+  .main-nav::-webkit-scrollbar{ display:none; }
+  .main-nav .tab-nav-btn{ padding:.45rem .66rem; font-size:.84rem; }
+  .head-actions .btn-gold, .head-actions .btn-green{ padding:.47rem .7rem; font-size:.78rem; }
+}
+
 /* ---------- 히어로 ---------- */
 .hero{
   position:relative; overflow:hidden; color:#fff; isolation:isolate;
