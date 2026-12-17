@@ -1,62 +1,11 @@
 {
-  "version": 1,
-  "note": "추천템 상품 데이터 — 21~40번은 이 배열에 이어서 추가하고 build.py를 실행하면 카드·필터가 함께 갱신됩니다. 상품명/가격/설명/이미지/쿠팡 링크는 원본 유지.",
-  "categories": [
-    {
-      "key": "case",
-      "label": "케이스·지갑",
-      "emoji": "🧩"
-    },
-    {
-      "key": "film",
-      "label": "보호필름",
-      "emoji": "🛡️"
-    },
-    {
-      "key": "charger",
-      "label": "충전기",
-      "emoji": "🔌"
-    },
-    {
-      "key": "cable",
-      "label": "케이블",
-      "emoji": "🔗"
-    },
-    {
-      "key": "powerbank",
-      "label": "보조배터리",
-      "emoji": "🔋"
-    },
-    {
-      "key": "stand",
-      "label": "거치대·그립",
-      "emoji": "📐"
-    },
-    {
-      "key": "car",
-      "label": "차량용",
-      "emoji": "🚗"
-    },
-    {
-      "key": "audio",
-      "label": "워치·이어폰",
-      "emoji": "⌚"
-    },
-    {
-      "key": "living",
-      "label": "생활·관리",
-      "emoji": "🧰"
-    },
-    {
-      "key": "appliance",
-      "label": "소형 가전",
-      "emoji": "🏠"
-    }
-  ],
+  "version": 2,
+  "note": "추천템 상품 데이터 — 상품을 추가하면 카테고리·개수가 자동 갱신됩니다. group=대분류 key, sub=소분류 key(소분류 없는 대분류는 \"\"). 상품명/가격/설명/이미지/쿠팡 링크는 원본 유지. 추가 후 python3 recommend/build.py 실행.",
   "items": [
     {
       "num": "01",
-      "cat": "case",
+      "group": "case",
+      "sub": "case-magsafe",
       "brand": "신지모루",
       "title": "맥세이프 M 에어클로 베이직 케이스",
       "desc": "새 폰 개통 후 가장 많이 찾으시는 1만 원대 가성비 투명 맥세이프 케이스예요. 모서리 에어범퍼와 탄탄한 자력이 강점입니다.",
@@ -73,7 +22,8 @@
     },
     {
       "num": "02",
-      "cat": "cable",
+      "group": "charge",
+      "sub": "cable",
       "brand": "신지모루",
       "title": "단선방지 100W PD C타입 케이블 (2m · 2개)",
       "desc": "충전이 느릴 때 케이블부터 바꿔보세요. 갤럭시 초고속충전 2.0부터 아이폰·노트북까지 넉넉한 2m 2개입 구성입니다.",
@@ -90,7 +40,8 @@
     },
     {
       "num": "03",
-      "cat": "car",
+      "group": "stand",
+      "sub": "stand-wireless",
       "brand": "신지모루",
       "title": "25W Qi2.2 펠티어 쿨링 차량용 맥세이프 거치대",
       "desc": "내비 켜고 충전할 때 폰 발열을 잡아주는 반도체 펠티어 냉각 방식 거치대예요. 방지턱에서도 흔들림 없이 고정됩니다.",
@@ -107,7 +58,8 @@
     },
     {
       "num": "04",
-      "cat": "powerbank",
+      "group": "charge",
+      "sub": "powerbank",
       "brand": "신지모루",
       "title": "오반고 M슬림팩 맥세이프 보조배터리 5000mAh",
       "desc": "케이블 없이 폰 뒤에 딱 붙여 쓰는 슬림형 보조배터리예요. 발열을 줄인 반고체 셀에 PD 20W 유선 충전도 지원합니다.",
@@ -124,7 +76,8 @@
     },
     {
       "num": "05",
-      "cat": "charger",
+      "group": "charge",
+      "sub": "charger",
       "brand": "신지모루",
       "title": "Qi2 3in1 맥세이프 무선충전 거치대 (블랙메탈)",
       "desc": "폰·워치·이어폰 충전기 3개를 하나로 정리하는 접이식 윙 거치대예요. 가로·세로 회전도 가능해 책상이 깔끔해집니다.",
@@ -141,7 +94,8 @@
     },
     {
       "num": "06",
-      "cat": "charger",
+      "group": "charge",
+      "sub": "charger",
       "brand": "신지모루",
       "title": "O PD 65W GaN 3포트 초고속 접지 충전기",
       "desc": "USB-C 2개 + USB-A 1개, 최대 65W GaN 멀티 충전기예요. 노트북·폰·이어폰을 한 콘센트로 함께 충전할 수 있어요.",
@@ -158,7 +112,8 @@
     },
     {
       "num": "07",
-      "cat": "film",
+      "group": "film",
+      "sub": "film-screen",
       "brand": "신지모루",
       "title": "0.2mm 터치강화 강화유리 액정보호필름 2p 세트",
       "desc": "0.2mm 초슬림 강화유리 2매 세트예요. 지문인식과 터치감을 살리면서 액정을 보호합니다.",
@@ -175,7 +130,8 @@
     },
     {
       "num": "08",
-      "cat": "case",
+      "group": "case",
+      "sub": "case-magsafe",
       "brand": "신지모루",
       "title": "맥세이프 M 슬림 슬롯 카드지갑",
       "desc": "폰 뒤에 붙이면 카드 두 장이 한 번에 정리돼요. 지갑 챙기기 번거로운 날, 폰만 들고 나가기 좋습니다.",
@@ -192,7 +148,8 @@
     },
     {
       "num": "09",
-      "cat": "car",
+      "group": "charge",
+      "sub": "charger",
       "brand": "벤딕트",
       "title": "65W QC4.0+PD3.0 초고속 시거잭 충전기 (더볼트 미니)",
       "desc": "차 안에서 노트북까지 충전되는 65W PD 시거잭이에요. 매립형 초소형이라 컵홀더 옆에서도 걸리적거리지 않습니다.",
@@ -209,7 +166,8 @@
     },
     {
       "num": "10",
-      "cat": "film",
+      "group": "film",
+      "sub": "film-camera",
       "brand": "로랜텍",
       "title": "빛번짐 차단 풀커버 카메라 렌즈 강화유리 보호필름 세트",
       "desc": "카메라 렌즈를 통째로 덮는 풀커버 강화유리예요. 야간 촬영에서 빛 번짐을 줄여주는 코팅이 들어갑니다.",
@@ -226,7 +184,8 @@
     },
     {
       "num": "11",
-      "cat": "stand",
+      "group": "stand",
+      "sub": "stand-magsafe",
       "brand": "구스페리",
       "title": "디자인 맥세이프 그립 스마트톡 (실버리본)",
       "desc": "맥세이프로 붙였다 떼는 리본 모양 그립이에요. 손에 걸어 들고 다니거나 세워서 영상 볼 때 편합니다.",
@@ -243,7 +202,8 @@
     },
     {
       "num": "12",
-      "cat": "living",
+      "group": "living",
+      "sub": "",
       "brand": "모모켓",
       "title": "엠프루프 IPX8 4중잠금 스마트폰 방수팩",
       "desc": "물놀이·수영할 때 폰을 그대로 넣고 쓰는 4중 잠금 방수팩이에요. 터치도 되고 목걸이 줄이 같이 들어 있습니다.",
@@ -260,7 +220,8 @@
     },
     {
       "num": "13",
-      "cat": "living",
+      "group": "living",
+      "sub": "",
       "brand": "엔더",
       "title": "USB 충전 케이블 선정리 홀더 클립 (20개)",
       "desc": "책상 모서리에 붙여 케이블을 고정하는 클립이에요. 20개입이라 집·사무실·매장에 나눠 쓰기 좋습니다.",
@@ -277,7 +238,8 @@
     },
     {
       "num": "14",
-      "cat": "audio",
+      "group": "audio",
+      "sub": "audio-buds",
       "brand": "앤커 사운드코어",
       "title": "P30i 노이즈캔슬링 블루투스 이어폰",
       "desc": "3만 원대에 노이즈캔슬링을 얹은 무선 이어폰이에요. 통화용으로도, 출퇴근용으로도 부담 없는 가격대입니다.",
@@ -294,7 +256,8 @@
     },
     {
       "num": "15",
-      "cat": "powerbank",
+      "group": "charge",
+      "sub": "powerbank",
       "brand": "KLIFE",
       "title": "고속충전 대용량 보조배터리 20000mAh PD 22.5W",
       "desc": "하루 종일 들고 다녀도 남는 20000mAh 대용량이에요. 잔량이 숫자로 보여서 급할 때 덜 불안합니다.",
@@ -311,7 +274,8 @@
     },
     {
       "num": "16",
-      "cat": "stand",
+      "group": "stand",
+      "sub": "stand-normal",
       "brand": "모센모",
       "title": "자유변형 접이식 핸드폰·태블릿 거치대 (티타늄 그레이)",
       "desc": "각도를 자유롭게 접었다 펴는 탁상 거치대예요. 폰은 물론 태블릿까지 받쳐서 침대·책상에서 쓰기 좋습니다.",
@@ -328,7 +292,8 @@
     },
     {
       "num": "17",
-      "cat": "audio",
+      "group": "audio",
+      "sub": "audio-watch",
       "brand": "하마테",
       "title": "갤럭시워치 호환 실리콘 스포츠 밴드 20mm",
       "desc": "워치 줄 하나만 바꿔도 새 워치처럼 보여요. 땀에 강한 실리콘 소재에 20mm 규격입니다.",
@@ -345,7 +310,8 @@
     },
     {
       "num": "18",
-      "cat": "living",
+      "group": "living",
+      "sub": "",
       "brand": "빅스킷",
       "title": "스마트폰 액정 클리너 일회용 알콜티슈 (100개)",
       "desc": "기름때·지문을 한 장으로 닦아내는 일회용 클리너예요. 100개입이라 차에 몇 장씩 두고 쓰기 좋습니다.",
@@ -362,7 +328,8 @@
     },
     {
       "num": "19",
-      "cat": "living",
+      "group": "living",
+      "sub": "",
       "brand": "더블유케이스",
       "title": "정밀 유심 트레이 제거핀 (10개)",
       "desc": "유심 뺄 때마다 없어지는 그 핀이에요. 10개입이라 가방·차·서랍에 하나씩 넣어두면 든든합니다.",
@@ -379,7 +346,8 @@
     },
     {
       "num": "20",
-      "cat": "case",
+      "group": "case",
+      "sub": "case-normal",
       "brand": "슈피겐",
       "title": "리퀴드에어 휴대폰 케이스",
       "desc": "말랑한 소재로 충격을 흡수하는 스테디셀러 케이스예요. 두껍지 않아서 오래 들어도 손이 편합니다.",
@@ -393,6 +361,107 @@
       "href": "https://link.coupang.com/a/jygRel2DAa",
       "review": "",
       "keywords": "20 20 케이스 슈피겐 리퀴드에어 슈피겐 케이스"
+    }
+  ],
+  "groups": [
+    {
+      "key": "case",
+      "label": "케이스",
+      "emoji": "🧩",
+      "subgroups": [
+        {
+          "key": "case-diary",
+          "label": "다이어리 케이스"
+        },
+        {
+          "key": "case-magsafe",
+          "label": "맥세이프 케이스"
+        },
+        {
+          "key": "case-normal",
+          "label": "일반 케이스"
+        }
+      ]
+    },
+    {
+      "key": "film",
+      "label": "보호필름",
+      "emoji": "🛡️",
+      "subgroups": [
+        {
+          "key": "film-screen",
+          "label": "액정보호"
+        },
+        {
+          "key": "film-camera",
+          "label": "카메라 보호"
+        }
+      ]
+    },
+    {
+      "key": "charge",
+      "label": "충전용품",
+      "emoji": "🔌",
+      "subgroups": [
+        {
+          "key": "charger",
+          "label": "충전기"
+        },
+        {
+          "key": "cable",
+          "label": "케이블"
+        },
+        {
+          "key": "powerbank",
+          "label": "보조배터리"
+        }
+      ]
+    },
+    {
+      "key": "stand",
+      "label": "거치대",
+      "emoji": "📐",
+      "subgroups": [
+        {
+          "key": "stand-normal",
+          "label": "일반 거치대"
+        },
+        {
+          "key": "stand-wireless",
+          "label": "무선충전 거치대"
+        },
+        {
+          "key": "stand-magsafe",
+          "label": "맥세이프 거치대"
+        }
+      ]
+    },
+    {
+      "key": "audio",
+      "label": "워치·이어폰",
+      "emoji": "⌚",
+      "subgroups": [
+        {
+          "key": "audio-buds",
+          "label": "이어폰"
+        },
+        {
+          "key": "audio-watch",
+          "label": "워치 밴드"
+        }
+      ]
+    },
+    {
+      "key": "living",
+      "label": "생활·관리",
+      "emoji": "🧰",
+      "subgroups": []
+    },
+    {
+      "key": "appliance",
+      "label": "소형 가전",
+      "emoji": "🏠",
+      "subgroups": []
     }
   ]
 }
