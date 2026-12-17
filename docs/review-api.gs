@@ -98,8 +98,9 @@ function nowText_() {
 }
 
 function clean_(v, max) {
-  var s = String(v == null ? '' : v).replace(/<[^>]*>/g, ' ').replace(/[\u0000-\u001f\u007f]/g, ' ');
-  s = s.replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim();
+  // 한 줄 후기라 줄바꿈·연속 공백은 한 칸으로 눌러 준다 (HTML 태그 제거 포함)
+  var s = String(v == null ? '' : v).replace(/<[^>]*>/g, ' ');
+  s = s.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
   return s.slice(0, max);
 }
 
