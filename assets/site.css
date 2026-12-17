@@ -1341,6 +1341,7 @@ body.vip .rv-write-k{ color:#7A5A14; }
 .rv-form-row{ display:grid; grid-template-columns:1fr; gap:.55rem; }
 @media (min-width:640px){ .rv-form-row{ grid-template-columns:1fr 1fr; } }
 .rv-form label{ display:flex; flex-direction:column; gap:.28rem; font-size:.72rem; font-weight:850; color:#334155; }
+.rv-form label > .rv-lbl{ display:block; }
 .rv-form label em{ font-style:normal; font-weight:700; color:#94A3B8; }
 .rv-form input,.rv-form textarea{ border:1px solid var(--line); border-radius:10px; padding:.6rem .7rem; font-size:.85rem; font-family:inherit; background:#fff; color:var(--ink); width:100%; }
 .rv-form input:focus,.rv-form textarea:focus{ outline:none; border-color:#93B4FF; box-shadow:0 0 0 3px rgba(147,180,255,.22); }
