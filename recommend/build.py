@@ -39,7 +39,7 @@ def esc(s):
 def build():
     data = json.loads(DATA.read_text(encoding="utf-8"))
     groups = data["groups"]
-    items = sorted(data["items"], key=lambda it: it["num"])
+    items = sorted(data["items"], key=lambda it: int(it["num"]))
     gmap = {g["key"]: g for g in groups}
 
     nums = [it["num"] for it in items]
