@@ -12561,6 +12561,9 @@ function listSales_(params) {
           if (addonCfg.hasThird && Number(sale.addon3Rebate) > 0) addons.push(normalizeNoticeAddonName(addonCfg.name3 || addonCfg.sheet3, addonCfg));
           addons = addons.filter(function (v, i, arr) { return v && arr.indexOf(v) === i; });
         }
+        // ★ 휴대폰 보험은 통신사 고객센터 앱에서 해지가 안 되고 114 상담사만 가능하다(2026-12-18).
+        //   해지 대상에 보험이 하나라도 있으면 앱 해지 안내를 빼고 114 전용으로 안내한다.
+        var hasInsurance = addons.some(function (a) { return String(a).indexOf('보험') >= 0; });
         var targetPlan = String(sale.targetPlan || (sale.form && sale.form.targetPlan) || '').trim();
         var ott = String(sale.subProduct || sale.ott || (sale.form && (sale.form.subProduct || sale.form.ott)) || '').trim();
         // 구독서비스(OTT) 표기: 값에 'OTT'가 이미 붙어 있으면 그대로, 아니면 'T우주(OTT)'처럼 붙여 쓴다.
@@ -12638,7 +12641,7 @@ function listSales_(params) {
               lines.push('· 개통 시 가입하신 부가서비스');
             }
             lines.push('');
-            lines.push('■ 해지 방법 (둘 중 편한 방법 하나만 하셔도 됩니다)');
+            lines.push(hasInsurance ? '■ 해지 방법 (114 고객센터 전화)' : '■ 해지 방법 (둘 중 편한 방법 하나만 하셔도 됩니다)');
             lines.push('1) 휴대폰에서 114 전화 (무료)');
             lines.push('   · 114를 누르고 연결되면 "상담사 연결"을 선택해 주세요.');
             if (addons.length) {
@@ -12649,8 +12652,12 @@ function listSales_(params) {
             } else {
               lines.push('   · 상담사에게 개통 시 가입하신 부가서비스 해지를 요청하시면 됩니다.');
             }
-            lines.push('2) ' + appName + ' 앱에서 직접 해지');
-            lines.push('   · ' + appName + ' 앱 로그인 → 마이페이지 → 가입정보(부가서비스) 조회에서 직접 해지할 수 있습니다.');
+            if (hasInsurance) {
+              lines.push('   · 휴대폰 보험은 ' + appName + ' 앱에서는 해지할 수 없습니다. 114 고객센터 전화로만 해지가 됩니다.');
+            } else {
+              lines.push('2) ' + appName + ' 앱에서 직접 해지');
+              lines.push('   · ' + appName + ' 앱 로그인 → 마이페이지 → 가입정보(부가서비스) 조회에서 직접 해지할 수 있습니다.');
+            }
             lines.push('');
             lines.push('■ 해지 후 확인');
             lines.push('· 해지 완료 문자를 받으시면 안내드린 부가서비스가 정상 해지되었는지 꼭 확인해 주세요.');
