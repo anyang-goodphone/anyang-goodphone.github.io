@@ -411,7 +411,8 @@
         <div class="field" id="f-signup-type">
           <div class="field-label">가입 유형 확인 <span class="req">필수</span></div>
           <div class="choices cols-1" role="radiogroup" aria-label="가입 유형 선택">
-            <label class="choice"><input type="radio" name="signup_type" value="신규 설치 · 추가 설치" /><span>신규 설치 · 추가 설치</span></label>
+            <label class="choice"><input type="radio" name="signup_type" value="신규 설치" /><span>신규 설치</span></label>
+            <label class="choice"><input type="radio" name="signup_type" value="추가 설치" /><span>추가 설치</span></label>
             <label class="choice"><input type="radio" name="signup_type" value="다른 통신사에서 변경 (통신사 이동)" /><span>다른 통신사에서 변경 (통신사 이동)</span></label>
           </div>
           <p class="err" hidden></p>
@@ -777,13 +778,16 @@
   }
 
   function composePlan() {
-    var parts = [
-      radioVal("carrier"),
-      radioVal("speed"),
-      radioVal("product_type"),
-      tvPlan.value
-    ].filter(function (p) { return p; });
-    return parts.join(" · ");
+    var parts = [];
+    var carrier = radioVal("carrier");
+    var speed = radioVal("speed");
+    var product = radioVal("product_type");
+    var tv = tvPlan.value;
+    if (carrier) parts.push("통신사 " + carrier);
+    if (speed) parts.push("속도 " + speed);
+    if (product) parts.push("상품 " + product);
+    if (tv) parts.push("TV 요금제 " + tv);
+    return parts.join(" / ");
   }
 
   function updatePlanSummary() {
@@ -971,12 +975,20 @@
     var giftAccount = fieldVal("giftAccount");
     var giftHolder = fieldVal("giftHolder");
     var giftRelation = radioVal("gift_relation") || "신청인 본인";
+    var carrier = radioVal("carrier");
+    var speed = radioVal("speed");
+    var product = radioVal("product_type");
+    var tvPlanValue = tvPlan.value;
 
     var html = "";
     html += '<div class="sum-block">'
       + '<div class="sum-head"><span>희망 상품</span><button type="button" class="sum-edit" data-goto="1">수정</button></div>'
-      + '<div class="sum-val"><span class="main">' + esc(composePlan()) + '</span></div>'
-      + '</div>';
+      + '<div class="sum-val">'
+      + '<div class="kv"><b>통신사</b><span>' + esc(carrier) + '</span></div>'
+      + '<div class="kv"><b>속도</b><span>' + esc(speed) + '</span></div>'
+      + '<div class="kv"><b>상품</b><span>' + esc(product) + '</span></div>'
+      + '<div class="kv"><b>TV 요금제</b><span>' + esc(tvPlanValue) + '</span></div>'
+      + '</div></div>';
 
     html += '<div class="sum-block">'
       + '<div class="sum-head"><span>가입 유형</span><button type="button" class="sum-edit" data-goto="2">수정</button></div>'
@@ -994,13 +1006,15 @@
       + '<div class="kv"><b>인증시간</b><span>' + esc(contactTime) + '</span></div>'
       + '</div></div>';
 
-    var paymentLine = [method, bank, account].filter(Boolean).join(" · ");
+    var isCard = method === "카드 자동납부";
     html += '<div class="sum-block">'
       + '<div class="sum-head"><span>납부 정보</span><button type="button" class="sum-edit" data-goto="5">수정</button></div>'
       + '<div class="sum-val">'
-      + '<div class="kv"><b>납부방법</b><span>' + esc(paymentLine) + '</span></div>'
+      + '<div class="kv"><b>납부방법</b><span>' + esc(method) + '</span></div>'
+      + '<div class="kv"><b>' + (isCard ? "카드사" : "은행") + '</b><span>' + esc(bank) + '</span></div>'
+      + '<div class="kv"><b>' + (isCard ? "카드번호" : "계좌번호") + '</b><span>' + esc(account) + '</span></div>'
       + '<div class="kv"><b>납부자</b><span>' + esc(payer) + '</span></div>'
-      + (method === "카드 자동납부" ? '<div class="kv"><b>유효기간</b><span>' + esc(expiry) + '</span></div>' : '')
+      + (isCard ? '<div class="kv"><b>유효기간</b><span>' + esc(expiry) + '</span></div>' : '')
       + '</div></div>';
 
     html += '<div class="sum-block">'
@@ -1074,7 +1088,6 @@
       "_subject": "[숨고] 인터넷·TV 가입 신청 (우리동네 착한휴대폰)",
       "_template": "table",
       "_honey": "",
-      "selected_plan": composePlan(),
       "signup_type": radioVal("signup_type"),
       "customer_name": fieldVal("customerName"),
       "customer_phone": fieldVal("customerPhone"),
@@ -1119,7 +1132,10 @@
     var html = ""
       + '<div class="kv"><b>성명</b><span>' + esc(payload.customer_name) + '</span></div>'
       + '<div class="kv"><b>연락처</b><span>' + esc(payload.customer_phone) + '</span></div>'
-      + '<div class="kv"><b>희망 상품</b><span>' + esc(payload.selected_plan) + '</span></div>'
+      + '<div class="kv"><b>통신사</b><span>' + esc(payload.carrier) + '</span></div>'
+      + '<div class="kv"><b>속도</b><span>' + esc(payload.speed) + '</span></div>'
+      + '<div class="kv"><b>상품</b><span>' + esc(payload.product_type) + '</span></div>'
+      + '<div class="kv"><b>TV 요금제</b><span>' + esc(payload.tv_plan) + '</span></div>'
       + '<div class="kv"><b>가입 유형</b><span>' + esc(payload.signup_type) + '</span></div>'
       + '<div class="kv"><b>인증시간</b><span>' + esc(payload.contact_time) + '</span></div>';
     document.getElementById("doneSummary").innerHTML = html;
