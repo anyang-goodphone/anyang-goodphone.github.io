@@ -8778,7 +8778,7 @@ function listSales_(params) {
           extraSubsidy: 0,
           vip: false,           // 지인몰 VIP 단가 사용 여부 (가격·정책 계산에만 영향 · 시트 열은 그대로)
           appliedAddonFee: 0,  // 매장 추가지원금에 이미 반영해 둔 부가서비스 미가입 가산금 (2026-12-12)
-          hiddenAuto: false,    // sale-hidden 자동 입력 상태 (KT 100K↑ 번이·기변 7만 700 / LG 스팟 85↑ 번이·기변 히든 2만 200, 2026-12-18)
+          hiddenAuto: false,    // sale-hidden 자동 입력 상태 (SKT 2026-12 전 기종·전 판매유형 3만 300 / KT 100K↑ 번이·기변 7만 700 / LG 스팟 85↑ 번이·기변 히든 2만 200, 2026-12-18)
           hiddenUserEdited: false, // 사용자가 sale-hidden 을 직접 고친 경우 자동 규칙이 덮어쓰지 않도록
           spotAuto: false,      // sale-spot 자동 입력 상태 (LG 스팟 85↑ 번이 7만 700 / 기변 5만 500, 2026-12-18)
           spotUserEdited: false // 사용자가 sale-spot 을 직접 고친 경우 자동 규칙이 덮어쓰지 않도록
@@ -14739,10 +14739,48 @@ function listSales_(params) {
         return saleSelectedPlanMonthlyWon('LG', selText) >= 85000;
       }
 
+      // ===== SKT 2026년 12월 한정: 전 기종·전 판매유형 히든 3만(300) 자동 입력 (2026-12-18) =====
+      //  · 이번 달(2026년 12월)까지만 SKT 전 기종·전 판매유형(번호이동·기기변경·신규가입)에 3만 원 마진이 붙는다.
+      //  · 판매가 들어가는 달을 기준으로 판단한다 — 새 등록은 오늘 날짜의 달, 지난 내역 수정은 그 내역이 적힌 시트의 달.
+      //  · 2027년 1월부터는 대상이 아니라서 자동으로 넣지 않고, 자동으로 넣었던 값은 해제한다.
+      var SKT_HIDDEN_FREE_MONTH = '2026-12';
+      var SKT_HIDDEN_FREE_UNIT = 300;   // 100원 단위 → 3만 원
+
+      // '다옴 모바일 26년 12월' 같은 시트 파일명에서 '2026-12' 를 뽑는다
+      function saleMonthKeyFromFile(fileName) {
+        var mm = String(fileName || '').match(/(\d{2,4})\s*년\s*(\d{1,2})\s*월/);
+        if (!mm) return '';
+        var y = Number(mm[1]);
+        if (y < 100) y += 2000;
+        return y + '-' + String(Number(mm[2])).padStart(2, '0');
+      }
+
+      // 지금 이 판매 건이 들어가는 달 (YYYY-MM)
+      function saleTargetMonthKey(now) {
+        var prevRec = state.editingPastRecord || (state.editingIndex >= 0 ? state.sales[state.editingIndex] : null);
+        if (prevRec) {
+          var fromFile = saleMonthKeyFromFile(prevRec.sheetFile || prevRec.targetFileName);
+          if (fromFile) return fromFile;
+          var fromSoldAt = String(prevRec.soldAt || '').slice(0, 7);
+          if (/^\d{4}-\d{2}$/.test(fromSoldAt)) return fromSoldAt;
+        }
+        var d = now || new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      }
+
+      // 지금 모달 상태가 'SKT + 2026년 12월 판매' 인지 (기종·판매유형·요금제 조건 없음)
+      function isSktDecemberHiddenEligible(now) {
+        if (!state.modal.model) return false;
+        var c = getCarrierKey(normalizeCarrierKey(state.modal.carrier));
+        if (c !== 'SKT') return false;
+        return saleTargetMonthKey(now) === SKT_HIDDEN_FREE_MONTH;
+      }
+
       // sale-hidden · sale-spot 자동 입력/해제 (100원 단위).
       //  · 통신사·가입유형·요금제·기종을 바꿀 때와 새 판매 모달을 열 때만 부른다.
       //  · 판매내역 수정 모달을 '열 때'는 부르지 않는다 → 저장된 히든·스팟 값을 그대로 유지.
       //  · 사용자가 직접 고친 칸(hiddenUserEdited / spotUserEdited)은 자동 규칙이 덮어쓰지 않는다.
+      //  · SKT 2026년 12월 전 기종·전 판매유형: 히든 300(3만) (스팟 없음)
       //  · KT 100K↑ 번이·기변: 히든 700 (스팟 없음)
       //  · LG 스팟 85↑ 번이·기변: 히든 200(2만) + 스팟 700(7만)/500(5만) = 홈페이지 lgAddon(번이 +9만 / 기변 +7만)과 동일
       function setAutoMarginUnit(id, autoValue, autoFlagKey, editedKey, eligible) {
@@ -14764,6 +14802,12 @@ function listSales_(params) {
 
       function syncKtHiddenAuto() {
         var c = getCarrierKey(normalizeCarrierKey(state.modal.carrier));
+        // SKT: 2026년 12월까지만 전 기종·전 판매유형 히든 3만(300) — 2027년 1월부터는 들어가지 않는다
+        if (c === 'SKT' && isSktDecemberHiddenEligible()) {
+          setAutoMarginUnit('sale-hidden', SKT_HIDDEN_FREE_UNIT, 'hiddenAuto', 'hiddenUserEdited', true);
+          setAutoMarginUnit('sale-spot', 0, 'spotAuto', 'spotUserEdited', false);
+          return;
+        }
         // KT: 100K↑ 번이·기변 히든 7만(700)만 — KT에는 히든 2만(200)을 절대 넣지 않는다
         if (c === 'KT' && isKtHighPlanHiddenEligible()) {
           setAutoMarginUnit('sale-hidden', 700, 'hiddenAuto', 'hiddenUserEdited', true);
