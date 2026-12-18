@@ -8592,7 +8592,7 @@ function listSales_(params) {
           appliedAddonFee: 0,  // 매장 추가지원금에 이미 반영해 둔 부가서비스 미가입 가산금 (2026-12-12)
           hiddenAuto: false,    // sale-hidden 자동 입력 상태 (KT 100K↑ 번이·기변 7만 700 / LG 스팟 85↑ 번이·기변 히든 2만 200, 2026-12-18)
           hiddenUserEdited: false, // 사용자가 sale-hidden 을 직접 고친 경우 자동 규칙이 덮어쓰지 않도록
-          spotAuto: false,      // sale-spot 자동 입력 상태 (LG 스팟 85↑ 번이·기변 7만 700, 2026-12-18)
+          spotAuto: false,      // sale-spot 자동 입력 상태 (LG 스팟 85↑ 번이 7만 700 / 기변 5만 500, 2026-12-18)
           spotUserEdited: false // 사용자가 sale-spot 을 직접 고친 경우 자동 규칙이 덮어쓰지 않도록
         }
       };
@@ -9274,11 +9274,11 @@ function listSales_(params) {
       function homeKtAddon(pid, type) {
         return (homePlanMonthly(pid) >= 100000 && (type === 'MNP' || type === 'CHG')) ? 70000 : 0;
       }
-      // LG: 히든 +2만 + 스팟정책 대상 기종 + 85요금제 이상 → 번이·기변 모두 +9만 (스팟 7만 + 히든 2만, 2026-12-18)
+      // LG: 히든 +2만 + 스팟정책 대상 기종 + 85요금제 이상 → 번이 +9만(스팟 7만+히든 2만) / 기변 +7만(스팟 5만+히든 2만) (2026-12-18)
       function homeLgAddon(pid, base, type) {
         var spot = HOMEPAGE_PRICING.lgSpotModels || [];
         if (spot.indexOf(base) >= 0 && homePlanMonthly(pid) >= 85000) {
-          return (type === 'MNP' || type === 'CHG') ? 90000 : 0;
+          return (type === 'MNP') ? 90000 : ((type === 'CHG') ? 70000 : 0);
         }
         return 0;
       }
@@ -10353,7 +10353,7 @@ function listSales_(params) {
           state.modal.hiddenAuto = !!(rec.form && rec.form.hiddenAuto === true);
           state.modal.spotAuto = !!(rec.form && rec.form.spotAuto === true);
         } else {
-          // 새 판매 등록: KT 번이·기변 100K↑(히든 700) · LG 스팟 85↑ 번이·기변(히든 200+스팟 700)이면 바로 채운다
+          // 새 판매 등록: KT 번이·기변 100K↑(히든 700) · LG 스팟 85↑ 번이·기변(히든 200 + 스팟 번이 700/기변 500)이면 바로 채운다
           syncKtHiddenAuto();
         }
 
@@ -14560,7 +14560,7 @@ function listSales_(params) {
       //  · 판매내역 수정 모달을 '열 때'는 부르지 않는다 → 저장된 히든·스팟 값을 그대로 유지.
       //  · 사용자가 직접 고친 칸(hiddenUserEdited / spotUserEdited)은 자동 규칙이 덮어쓰지 않는다.
       //  · KT 100K↑ 번이·기변: 히든 700 (스팟 없음)
-      //  · LG 스팟 85↑ 번이·기변: 히든 200(2만) + 스팟 700(7만) = 홈페이지 lgAddon +9만과 동일
+      //  · LG 스팟 85↑ 번이·기변: 히든 200(2만) + 스팟 700(7만)/500(5만) = 홈페이지 lgAddon(번이 +9만 / 기변 +7만)과 동일
       function setAutoMarginUnit(id, autoValue, autoFlagKey, editedKey, eligible) {
         var el = document.getElementById(id);
         if (!el) return;
@@ -14586,10 +14586,11 @@ function listSales_(params) {
           setAutoMarginUnit('sale-spot', 700, 'spotAuto', 'spotUserEdited', false);
           return;
         }
-        // LG U+ 스팟 대상 기종 85↑ 번이·기변: 히든 2만(200) + 스팟 7만(700) — 오직 LG에만 적용
+        // LG U+ 스팟 대상 기종 85↑ 번이·기변: 히든 2만(200) + 스팟 번이 7만(700)/기변 5만(500) — 오직 LG에만 적용
         if (c === 'LG' && isLgSpotAddonEligible()) {
+          var lgSpotUnit = (state.modal.joinType === '번호이동') ? 700 : 500;
           setAutoMarginUnit('sale-hidden', 200, 'hiddenAuto', 'hiddenUserEdited', true);
-          setAutoMarginUnit('sale-spot', 700, 'spotAuto', 'spotUserEdited', true);
+          setAutoMarginUnit('sale-spot', lgSpotUnit, 'spotAuto', 'spotUserEdited', true);
           return;
         }
         setAutoMarginUnit('sale-hidden', 0, 'hiddenAuto', 'hiddenUserEdited', false);
