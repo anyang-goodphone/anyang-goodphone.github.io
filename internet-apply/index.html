@@ -64,15 +64,6 @@
     width: 9px; height: 9px; border-radius: 50%; background: #16a34a; flex: 0 0 auto;
     box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
   }
-  .home-link {
-    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
-    text-decoration: none; font-size: 12.5px; font-weight: 700; color: var(--muted);
-    padding: 7px 10px; border-radius: 999px; border: 1px solid var(--line);
-    background: rgba(255, 255, 255, 0.7);
-    transition: color .15s ease, border-color .15s ease, background .15s ease;
-  }
-  .home-link:hover { color: var(--ink); border-color: var(--line-strong); background: #fff; }
-
   /* 카드 */
   .card {
     background: var(--surface);
@@ -261,6 +252,10 @@
     margin-top: 12px; padding: 11px 13px; border-radius: 12px;
     background: var(--err-soft); color: var(--err); font-size: 13px; font-weight: 700; line-height: 1.45;
   }
+  .submit-info {
+    margin-top: 12px; padding: 11px 13px; border-radius: 12px;
+    background: var(--accent-soft); color: var(--accent-dark); font-size: 13px; font-weight: 700; line-height: 1.45;
+  }
 
   /* 하단 버튼 */
   .nav { display: flex; gap: 8px; margin-top: 20px; }
@@ -306,19 +301,9 @@
   .done-summary .kv b { flex: 0 0 auto; min-width: 68px; color: var(--muted); font-weight: 700; }
   .done-summary .kv span { font-weight: 700; overflow-wrap: anywhere; }
   .done-note { margin-top: 16px !important; font-size: 12.5px !important; }
-  .done-home {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    margin-top: 20px; padding: 12px 18px; border-radius: 13px;
-    border: 1.5px solid var(--line); text-decoration: none; font-size: 13.5px; font-weight: 800; color: var(--ink);
-    background: #fff;
-  }
-  .done-home:hover { border-color: var(--line-strong); }
-
   /* 푸터 */
   .foot { text-align: center; padding: 20px 10px 8px; color: var(--muted); font-size: 12px; }
-  .foot a { font-weight: 700; color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line-strong); padding-bottom: 1px; }
-  .foot a:hover { color: var(--ink); }
-  .foot p { margin: 8px 0 0; font-size: 11.5px; opacity: .85; }
+  .foot p { margin: 0; font-size: 11.5px; opacity: .85; }
 
   @media (max-width: 359px) {
     .choices { grid-template-columns: 1fr; }
@@ -329,10 +314,9 @@
 <body>
 <div class="page">
   <header class="topbar">
-    <a class="brand" href="https://anyang-goodphone.github.io/" target="_blank" rel="noopener">
+    <span class="brand">
       <span class="brand-dot" aria-hidden="true"></span>우리동네 착한휴대폰
-    </a>
-    <a class="home-link" href="https://anyang-goodphone.github.io/" target="_blank" rel="noopener">공식 홈페이지 ↗</a>
+    </span>
   </header>
 
   <main class="card">
@@ -624,6 +608,7 @@
           <p class="err" hidden></p>
         </div>
         <div class="submit-error" id="submitError" role="alert" hidden></div>
+        <div class="submit-info" id="submitInfo" role="status" hidden></div>
       </section>
 
       <div class="nav" id="navBar">
@@ -644,12 +629,10 @@
       <p>담당자가 접수 내용을 확인한 뒤, 입력하신 휴대폰번호로 연락드립니다.</p>
       <div class="done-summary" id="doneSummary"></div>
       <p class="done-note">접수 내용을 정정하시려면 숨고 채팅으로 말씀해 주세요.</p>
-      <a class="done-home" href="https://anyang-goodphone.github.io/" target="_blank" rel="noopener">우리동네 착한휴대폰 공식 홈페이지 ↗</a>
     </section>
   </main>
 
   <footer class="foot">
-    <a href="https://anyang-goodphone.github.io/" target="_blank" rel="noopener">우리동네 착한휴대폰 공식 홈페이지 ↗</a>
     <p>© 우리동네 착한휴대폰 · 인터넷·TV 가입 신청</p>
   </footer>
 </div>
@@ -672,6 +655,7 @@
   var nextLabel = document.getElementById("nextLabel");
   var nextIcon = document.getElementById("nextIcon");
   var submitError = document.getElementById("submitError");
+  var submitInfo = document.getElementById("submitInfo");
   var summaryEl = document.getElementById("summary");
   var tvPlan = document.getElementById("tvPlan");
   var tvHint = document.getElementById("tvHint");
@@ -679,6 +663,7 @@
   var planPreview = document.getElementById("planPreview");
 
   var currentStep = 1;
+  var isSubmitting = false;
 
   var TV_MAP = {
     "SK브로드밴드": ["B tv 스탠다드", "B tv 올"],
@@ -1117,6 +1102,7 @@
 
   function setLoading(loading) {
     nextBtn.disabled = loading;
+    prevBtn.disabled = loading;
     nextBtn.classList.toggle("loading", loading);
     if (loading) {
       nextLabel.textContent = "접수 중";
@@ -1142,12 +1128,16 @@
   }
 
   function submitApplication() {
+    if (isSubmitting) return;
+    isSubmitting = true;
     submitError.hidden = true;
     setLoading(true);
+    submitInfo.textContent = "전송 중입니다. 창을 닫지 말고 잠시만 기다려 주세요.";
+    submitInfo.hidden = false;
     var payload = buildPayload();
 
     var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-    var timer = controller ? setTimeout(function () { controller.abort(); }, 20000) : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, 120000) : null;
 
     fetch(ENDPOINT, {
       method: "POST",
@@ -1167,11 +1157,18 @@
       });
     }).then(function () {
       if (timer) clearTimeout(timer);
+      submitInfo.hidden = true;
       showDone(payload);
-    }).catch(function () {
+    }).catch(function (err) {
       if (timer) clearTimeout(timer);
+      isSubmitting = false;
+      submitInfo.hidden = true;
       setLoading(false);
-      submitError.textContent = "접수 전송에 실패했습니다. 잠시 후 다시 시도해 주시거나, 문제가 계속되면 숨고 채팅으로 알려 주세요.";
+      if (err && err.name === "AbortError") {
+        submitError.textContent = "전송 응답이 오래 걸려 요청을 중단했습니다. 접수되었을 수 있으니 숨고 채팅으로 확인해 주세요.";
+      } else {
+        submitError.textContent = "접수 전송에 실패했습니다. 잠시 후 다시 시도해 주시거나, 문제가 계속되면 숨고 채팅으로 알려 주세요.";
+      }
       submitError.hidden = false;
       submitError.scrollIntoView({ behavior: "smooth", block: "center" });
     });
@@ -1180,6 +1177,7 @@
   /* ---------- 이벤트 ---------- */
   form.addEventListener("submit", function (e) {
     e.preventDefault();
+    if (isSubmitting) return;
     if (currentStep < TOTAL_STEPS) {
       if (validateStep(currentStep)) goToStep(currentStep + 1);
       return;
@@ -1189,19 +1187,20 @@
   });
 
   prevBtn.addEventListener("click", function () {
+    if (isSubmitting) return;
     if (currentStep > 1) goToStep(currentStep - 1);
   });
 
   document.getElementById("stepper").addEventListener("click", function (e) {
     var dot = e.target.closest("[data-goto-dot]");
-    if (!dot || dot.disabled) return;
+    if (!dot || dot.disabled || isSubmitting) return;
     var target = Number(dot.getAttribute("data-goto-dot"));
     if (target < currentStep) goToStep(target);
   });
 
   summaryEl.addEventListener("click", function (e) {
     var btn = e.target.closest("[data-goto]");
-    if (btn) goToStep(Number(btn.getAttribute("data-goto")));
+    if (btn && !isSubmitting) goToStep(Number(btn.getAttribute("data-goto")));
   });
 
   form.addEventListener("change", function (e) {
