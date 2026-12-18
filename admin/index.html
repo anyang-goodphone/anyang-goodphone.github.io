@@ -14579,18 +14579,21 @@ function listSales_(params) {
       }
 
       function syncKtHiddenAuto() {
-        var ktHidden = isKtHighPlanHiddenEligible();
-        var lgSpot = isLgSpotAddonEligible();
-        if (ktHidden) {
+        var c = getCarrierKey(normalizeCarrierKey(state.modal.carrier));
+        // KT: 100K↑ 번이·기변 히든 7만(700)만 — KT에는 히든 2만(200)을 절대 넣지 않는다
+        if (c === 'KT' && isKtHighPlanHiddenEligible()) {
           setAutoMarginUnit('sale-hidden', 700, 'hiddenAuto', 'hiddenUserEdited', true);
           setAutoMarginUnit('sale-spot', 700, 'spotAuto', 'spotUserEdited', false);
-        } else if (lgSpot) {
+          return;
+        }
+        // LG U+ 스팟 대상 기종 85↑ 번이·기변: 히든 2만(200) + 스팟 7만(700) — 오직 LG에만 적용
+        if (c === 'LG' && isLgSpotAddonEligible()) {
           setAutoMarginUnit('sale-hidden', 200, 'hiddenAuto', 'hiddenUserEdited', true);
           setAutoMarginUnit('sale-spot', 700, 'spotAuto', 'spotUserEdited', true);
-        } else {
-          setAutoMarginUnit('sale-hidden', 0, 'hiddenAuto', 'hiddenUserEdited', false);
-          setAutoMarginUnit('sale-spot', 0, 'spotAuto', 'spotUserEdited', false);
+          return;
         }
+        setAutoMarginUnit('sale-hidden', 0, 'hiddenAuto', 'hiddenUserEdited', false);
+        setAutoMarginUnit('sale-spot', 0, 'spotAuto', 'spotUserEdited', false);
       }
 
       // 판매내역 목록에 보여 줄 기종명 — 시트에 코드(M176·S942)로 적혀 있어도 시세표 이름으로 보여 준다.
