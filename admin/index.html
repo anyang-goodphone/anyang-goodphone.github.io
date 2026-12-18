@@ -8590,8 +8590,10 @@ function listSales_(params) {
           extraSubsidy: 0,
           vip: false,           // 지인몰 VIP 단가 사용 여부 (가격·정책 계산에만 영향 · 시트 열은 그대로)
           appliedAddonFee: 0,  // 매장 추가지원금에 이미 반영해 둔 부가서비스 미가입 가산금 (2026-12-12)
-          hiddenAuto: false,    // sale-hidden 에 KT 100K↑ 번이·기변 7만(700)을 자동으로 넣은 상태인지 (2026-12-16)
-          hiddenUserEdited: false // 사용자가 sale-hidden 을 직접 고친 경우 자동 규칙이 덮어쓰지 않도록
+          hiddenAuto: false,    // sale-hidden 자동 입력 상태 (KT 100K↑ 번이·기변 7만 700 / LG 스팟 85↑ 번이·기변 히든 2만 200, 2026-12-18)
+          hiddenUserEdited: false, // 사용자가 sale-hidden 을 직접 고친 경우 자동 규칙이 덮어쓰지 않도록
+          spotAuto: false,      // sale-spot 자동 입력 상태 (LG 스팟 85↑ 번이·기변 7만 700, 2026-12-18)
+          spotUserEdited: false // 사용자가 sale-spot 을 직접 고친 경우 자동 규칙이 덮어쓰지 않도록
         }
       };
 
@@ -9272,11 +9274,11 @@ function listSales_(params) {
       function homeKtAddon(pid, type) {
         return (homePlanMonthly(pid) >= 100000 && (type === 'MNP' || type === 'CHG')) ? 70000 : 0;
       }
-      // LG: 스팟정책 대상 기종 + 85요금제 이상 → 번이 +7만 / 기변 +5만
+      // LG: 히든 +2만 + 스팟정책 대상 기종 + 85요금제 이상 → 번이·기변 모두 +9만 (스팟 7만 + 히든 2만, 2026-12-18)
       function homeLgAddon(pid, base, type) {
         var spot = HOMEPAGE_PRICING.lgSpotModels || [];
         if (spot.indexOf(base) >= 0 && homePlanMonthly(pid) >= 85000) {
-          return (type === 'MNP') ? 70000 : ((type === 'CHG') ? 50000 : 0);
+          return (type === 'MNP' || type === 'CHG') ? 90000 : 0;
         }
         return 0;
       }
@@ -10268,6 +10270,8 @@ function listSales_(params) {
         state.modal.vip = false;   // 새 판매는 공식몰 단가로 시작 (기존 내역을 열면 applySaleFields 가 VIP 표시를 보고 다시 켠다)
         state.modal.hiddenAuto = false;
         state.modal.hiddenUserEdited = false;
+        state.modal.spotAuto = false;
+        state.modal.spotUserEdited = false;
         var vipChkInit = document.getElementById('chk-vip');
         if (vipChkInit) vipChkInit.checked = false;
         state.modal.addon1 = true;
@@ -10347,8 +10351,9 @@ function listSales_(params) {
           // 수정 모달: 저장된 히든 값을 덮어쓰지 않는다. 이전에 자동으로 넣은 700 이었다면
           // 그 사실만 복원해 두어, 요금제·통신사·가입유형을 바꿀 때 자동값을 해제할 수 있게 한다.
           state.modal.hiddenAuto = !!(rec.form && rec.form.hiddenAuto === true);
+          state.modal.spotAuto = !!(rec.form && rec.form.spotAuto === true);
         } else {
-          // 새 판매 등록: 기본 선택 상태가 KT 번이·기변 + 100K 이상 요금제면 히든 700을 바로 채운다
+          // 새 판매 등록: KT 번이·기변 100K↑(히든 700) · LG 스팟 85↑ 번이·기변(히든 200+스팟 700)이면 바로 채운다
           syncKtHiddenAuto();
         }
 
@@ -14535,25 +14540,56 @@ function listSales_(params) {
         return saleSelectedPlanMonthlyWon('KT', selText) >= 100000;
       }
 
-      // sale-hidden 자동 입력/해제.
-      //  · 통신사·가입유형·요금제를 바꿀 때와 새 판매 모달을 열 때만 부른다.
-      //  · 판매내역 수정 모달을 '열 때'는 부르지 않는다 → 저장된 히든 값을 그대로 유지.
-      //  · 사용자가 sale-hidden 을 직접 고치면(hiddenUserEdited) 자동 규칙이 덮어쓰지 않는다.
-      function syncKtHiddenAuto() {
-        var el = document.getElementById('sale-hidden');
+      // 지금 모달 상태가 'LG + 번호이동/기기변경 + 스팟 대상 기종 + 월 85,000원 이상 요금제' 인지 (2026-12-18)
+      function isLgSpotAddonEligible() {
+        var m = state.modal.model;
+        if (!m) return false;
+        var c = getCarrierKey(normalizeCarrierKey(state.modal.carrier));
+        if (c !== 'LG') return false;
+        var jt = state.modal.joinType;
+        if (jt !== '번호이동' && jt !== '기기변경') return false;
+        var spot = HOMEPAGE_PRICING.lgSpotModels || [];
+        if (spot.indexOf(String(m.name || '').trim()) < 0) return false;
+        var selEl = document.getElementById('sel-base-plan');
+        var selText = (selEl && selEl.value) ? String(selEl.value) : (state.modal.basePlan || '');
+        return saleSelectedPlanMonthlyWon('LG', selText) >= 85000;
+      }
+
+      // sale-hidden · sale-spot 자동 입력/해제 (100원 단위).
+      //  · 통신사·가입유형·요금제·기종을 바꿀 때와 새 판매 모달을 열 때만 부른다.
+      //  · 판매내역 수정 모달을 '열 때'는 부르지 않는다 → 저장된 히든·스팟 값을 그대로 유지.
+      //  · 사용자가 직접 고친 칸(hiddenUserEdited / spotUserEdited)은 자동 규칙이 덮어쓰지 않는다.
+      //  · KT 100K↑ 번이·기변: 히든 700 (스팟 없음)
+      //  · LG 스팟 85↑ 번이·기변: 히든 200(2만) + 스팟 700(7만) = 홈페이지 lgAddon +9만과 동일
+      function setAutoMarginUnit(id, autoValue, autoFlagKey, editedKey, eligible) {
+        var el = document.getElementById(id);
         if (!el) return;
-        var eligible = isKtHighPlanHiddenEligible();
         if (eligible) {
-          if (state.modal.hiddenUserEdited) return;
+          if (state.modal[editedKey]) return;
           var cur = String(el.value == null ? '' : el.value).trim();
           var curNum = Number(cur);
-          if (state.modal.hiddenAuto || cur === '' || curNum === 0) {
-            el.value = '700';
-            state.modal.hiddenAuto = true;
+          if (state.modal[autoFlagKey] || cur === '' || curNum === 0) {
+            el.value = String(autoValue);
+            state.modal[autoFlagKey] = true;
           }
         } else {
-          if (state.modal.hiddenAuto && !state.modal.hiddenUserEdited) el.value = '0';
-          state.modal.hiddenAuto = false;
+          if (state.modal[autoFlagKey] && !state.modal[editedKey]) el.value = '0';
+          state.modal[autoFlagKey] = false;
+        }
+      }
+
+      function syncKtHiddenAuto() {
+        var ktHidden = isKtHighPlanHiddenEligible();
+        var lgSpot = isLgSpotAddonEligible();
+        if (ktHidden) {
+          setAutoMarginUnit('sale-hidden', 700, 'hiddenAuto', 'hiddenUserEdited', true);
+          setAutoMarginUnit('sale-spot', 700, 'spotAuto', 'spotUserEdited', false);
+        } else if (lgSpot) {
+          setAutoMarginUnit('sale-hidden', 200, 'hiddenAuto', 'hiddenUserEdited', true);
+          setAutoMarginUnit('sale-spot', 700, 'spotAuto', 'spotUserEdited', true);
+        } else {
+          setAutoMarginUnit('sale-hidden', 0, 'hiddenAuto', 'hiddenUserEdited', false);
+          setAutoMarginUnit('sale-spot', 0, 'spotAuto', 'spotUserEdited', false);
         }
       }
 
@@ -14644,7 +14680,7 @@ function listSales_(params) {
         syncDefaultExtraSubsidy();
         // 부가서비스(마스콜3·All케어) 리베이트는 기종과 무관하다 — 통신사가 바뀔 때만 새 통신사 기준으로 다시 잡는다
         if (carrierChanged) syncAddonRebates();
-        if (carrierChanged) syncKtHiddenAuto();
+        syncKtHiddenAuto();   // LG 스팟은 기종에 따라 대상이 달라 기종을 바꿀 때도 항상 다시 맞춘다 (2026-12-18)
         renderCardOptions(state.modal.carrier);
         renderTargetPlanOptions(state.modal.carrier);
         syncGuidePreviews();
@@ -15447,7 +15483,7 @@ function listSales_(params) {
           el.addEventListener('input', function () { updateSaleRealMargin(); });
           el.addEventListener('change', function () { updateSaleRealMargin(); });
         });
-        // sale-hidden 을 사용자가 직접 고치면 자동 규칙이 다시 덮어쓰지 않게 표시한다
+        // sale-hidden / sale-spot 을 사용자가 직접 고치면 자동 규칙이 다시 덮어쓰지 않게 표시한다
         var hiddenManualEl = document.getElementById('sale-hidden');
         if (hiddenManualEl) {
           var markHiddenManual = function () {
@@ -15457,6 +15493,16 @@ function listSales_(params) {
           };
           hiddenManualEl.addEventListener('input', markHiddenManual);
           hiddenManualEl.addEventListener('change', markHiddenManual);
+        }
+        var spotManualEl = document.getElementById('sale-spot');
+        if (spotManualEl) {
+          var markSpotManual = function () {
+            state.modal.spotUserEdited = true;
+            state.modal.spotAuto = false;
+            updateSaleRealMargin();
+          };
+          spotManualEl.addEventListener('input', markSpotManual);
+          spotManualEl.addEventListener('change', markSpotManual);
         }
         document.getElementById('sale-pb-date').addEventListener('change', function (e) {
           e.target.dataset.manual = '1';
@@ -15712,6 +15758,7 @@ function listSales_(params) {
               hiddenUnit: Number(document.getElementById('sale-hidden').value) || 0,
               hiddenAuto: !!state.modal.hiddenAuto,
               spotUnit: Number(document.getElementById('sale-spot').value) || 0,
+              spotAuto: !!state.modal.spotAuto,
               usimUnit: Number(document.getElementById('sale-usim').value) || 0,
               extraPlusUnit: Number(document.getElementById('sale-extra-plus').value) || 0,
               pbUnit: pbUnit,
