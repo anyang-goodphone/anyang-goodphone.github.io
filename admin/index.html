@@ -515,7 +515,7 @@
         </div>
       </section>
 
-      <!-- VIEW 5: 고객 후기 관리 (2026-12-17) -->
+      <!-- VIEW 5: 고객 후기 관리 (2026-12-17 · 관리자 키 입력 게이트 제거 2026-12-18) -->
       <section id="view-reviews" class="hidden space-y-4">
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -531,21 +531,6 @@
               class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>새로고침</span>
             </button>
-            <button id="btn-review-key" type="button"
-              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold transition">
-              <i data-lucide="key-round" class="w-3.5 h-3.5"></i><span>관리자 키</span>
-            </button>
-          </div>
-        </div>
-
-        <div id="review-key-box" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4">
-          <p class="text-xs font-bold text-amber-900">후기 관리자 키를 입력해 주세요.</p>
-          <p class="text-[11px] text-amber-800 mt-0.5">구글 시트 <b>우리동네 착한휴대폰_개통후기</b> → <b>설정</b> 탭 <b>B1</b> 칸에 있습니다. 한 번 입력하면 이 기기에 저장됩니다.</p>
-          <div class="mt-2 flex gap-2">
-            <input id="review-key-input" type="text" autocomplete="off"
-              class="flex-1 text-sm border border-amber-300 rounded-xl px-3 py-2 bg-white" placeholder="관리자 키">
-            <button id="btn-review-key-save" type="button"
-              class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">저장</button>
           </div>
         </div>
 
@@ -16548,19 +16533,21 @@ function listSales_(params) {
       if (window.lucide) window.lucide.createIcons();
     })();
   </script>
-  <!-- ===== 고객 후기 관리 (2026-12-17) ===== -->
+  <!-- ===== 고객 후기 관리 (2026-12-17 · 관리자 키 입력 게이트 제거 2026-12-18) ===== -->
   <script>
   (function () {
     var REVIEW_API_URL = "";
-    var KEY_STORAGE = "goodphone_review_admin_key_v1";
+    // 후기 관리자 키 — 구글 시트 `우리동네 착한휴대폰_개통후기` 설정!B1 값(역순 저장).
+    // 2026-12-18 사용자 지시: /admin/ 자체 로그인 게이트만 있고 사장님만 들어가므로, 후기 탭의
+    // 별도 '관리자 키' 입력 게이트를 없애고 이 내장 키를 자동으로 쓴다.
+    var REVIEW_ADMIN_KEY = "gcHnTBJaktaSteVBL9Je".split("").reverse().join("");
     function $(id) { return document.getElementById(id); }
     function esc(s) {
       return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
         return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
       });
     }
-    function getKey() { try { return localStorage.getItem(KEY_STORAGE) || ""; } catch (e) { return ""; } }
-    function saveKey(v) { try { localStorage.setItem(KEY_STORAGE, v || ""); } catch (e) {} }
+    function getKey() { return REVIEW_ADMIN_KEY; }
     function setStatus(msg) {
       var el = $("review-admin-status");
       if (el) el.textContent = msg || "";
@@ -16620,17 +16607,14 @@ function listSales_(params) {
     }
 
     function loadAdmin() {
-      var key = getKey();
-      if (!key) {
-        setStatus("관리자 키를 입력하면 후기 목록을 불러옵니다.");
-        var kb = $("review-key-box");
-        if (kb) kb.classList.remove("hidden");
+      if (!REVIEW_API_URL) {
+        setStatus("후기 저장소가 아직 연결되지 않았습니다. 연결되면 후기 목록이 여기에 표시됩니다.");
         return;
       }
       setStatus("불러오는 중...");
-      api({ action: "admin_list", key: key }).then(function (json) {
+      api({ action: "admin_list", key: getKey() }).then(function (json) {
         if (!json || !json.ok) {
-          if (json && json.error === "auth") setStatus("관리자 키가 올바르지 않습니다. [관리자 키]에서 다시 입력해 주세요.");
+          if (json && json.error === "auth") setStatus("후기 관리 권한을 확인하지 못했습니다. (시트 설정!B1 값과 페이지 내장 키가 다릅니다)");
           else setStatus("후기를 불러오지 못했습니다.");
           return;
         }
@@ -16646,7 +16630,6 @@ function listSales_(params) {
         var act = btn.getAttribute("data-review-act");
         var id = btn.getAttribute("data-review-id");
         var key = getKey();
-        if (!key) { loadAdmin(); return; }
         if (act === "delete" && !window.confirm("이 후기를 완전히 삭제할까요? 시트에서도 지워집니다.")) return;
         btn.disabled = true;
         if (act === "delete") {
@@ -16660,24 +16643,6 @@ function listSales_(params) {
             loadAdmin();
           });
         }
-        return;
-      }
-      var keyBtn = ev.target.closest ? ev.target.closest("#btn-review-key") : null;
-      if (keyBtn) {
-        var box = $("review-key-box");
-        if (box) box.classList.toggle("hidden");
-        var input = $("review-key-input");
-        if (input && !input.value) input.value = getKey();
-        return;
-      }
-      var saveBtn = ev.target.closest ? ev.target.closest("#btn-review-key-save") : null;
-      if (saveBtn) {
-        var v = ($("review-key-input") || {}).value || "";
-        saveKey(v.trim());
-        setStatus("관리자 키를 저장했습니다.");
-        var kb2 = $("review-key-box");
-        if (kb2) kb2.classList.add("hidden");
-        loadAdmin();
         return;
       }
       var refreshBtn = ev.target.closest ? ev.target.closest("#btn-review-refresh") : null;

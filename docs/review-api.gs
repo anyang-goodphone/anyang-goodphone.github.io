@@ -9,7 +9,7 @@
  * 데이터: 구글 시트 '우리동네 착한휴대폰_개통후기' (아래 SPREADSHEET_ID)
  *   후기 탭  A ID / B 작성일시 / C 닉네임 / D 한줄평 / E 개통기종 / F 상태 / G 비고
  *            F 상태가 '숨김'인 줄은 홈페이지에 나오지 않습니다.
- *   설정 탭  B1 = 관리자 키 (/admin/ 후기 관리에서 한 번 입력)
+ *   설정 탭  B1 = 관리자 키 (/admin/ 페이지에 내장 — 2026-12-18부터 별도 입력 없음)
  */
 
 var SPREADSHEET_ID = '1J9SXW1HMg7Jq2xd-hfU38MnlV00YaZRDfFghu7FDDlI';
