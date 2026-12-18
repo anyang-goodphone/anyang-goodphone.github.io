@@ -1,0 +1,1245 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f5f2ec" />
+<meta name="description" content="우리동네 착한휴대폰 인터넷·TV 가입 신청서" />
+<title>인터넷·TV 가입 신청 | 우리동네 착한휴대폰</title>
+<script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" defer></script>
+<style>
+  :root {
+    --bg: #f5f2ec;
+    --surface: #ffffff;
+    --surface-2: #f4f2ed;
+    --ink: #16181d;
+    --muted: #606874;
+    --line: rgba(22, 24, 29, 0.12);
+    --line-strong: rgba(22, 24, 29, 0.22);
+    --accent: #1b4dd8;
+    --accent-dark: #133cab;
+    --accent-soft: #eaf0ff;
+    --accent-ink: #ffffff;
+    --ok: #15803d;
+    --ok-soft: #eaf7ee;
+    --err: #c62828;
+    --err-soft: #fdeeee;
+    --warn-bg: #fff7e6;
+    --warn-ink: #8a5200;
+    --radius-card: 24px;
+    --shadow: 0 1px 2px rgba(22, 24, 29, 0.04), 0 12px 34px rgba(22, 24, 29, 0.07);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(900px 420px at 50% -120px, #dfe9ff 0%, rgba(223, 233, 255, 0) 65%),
+      var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    word-break: keep-all;
+    padding-bottom: calc(32px + env(safe-area-inset-bottom));
+  }
+  button, input, select { font-family: inherit; font-size: inherit; color: inherit; }
+  a { color: inherit; }
+
+  .page { max-width: 680px; margin: 0 auto; padding: 16px 14px 0; }
+  @media (min-width: 720px) { .page { padding-top: 28px; } }
+
+  /* 상단 바 */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 4px 4px 14px;
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 8px;
+    text-decoration: none; font-weight: 800; font-size: 14px; letter-spacing: -0.02em;
+    color: var(--ink); min-width: 0;
+  }
+  .brand-dot {
+    width: 9px; height: 9px; border-radius: 50%; background: #16a34a; flex: 0 0 auto;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+  }
+  .home-link {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
+    text-decoration: none; font-size: 12.5px; font-weight: 700; color: var(--muted);
+    padding: 7px 10px; border-radius: 999px; border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.7);
+    transition: color .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .home-link:hover { color: var(--ink); border-color: var(--line-strong); background: #fff; }
+
+  /* 카드 */
+  .card {
+    background: var(--surface);
+    border: 1px solid rgba(22, 24, 29, 0.07);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  @supports (overflow: clip) { .card { overflow: clip; } }
+  .hero { padding: 24px 22px 16px; }
+  @media (min-width: 720px) { .hero { padding: 30px 30px 18px; } }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 800; letter-spacing: 0.01em;
+    color: var(--accent); background: var(--accent-soft);
+    padding: 5px 11px; border-radius: 999px;
+  }
+  .hero h1 {
+    margin: 12px 0 7px; font-size: 25px; line-height: 1.28;
+    letter-spacing: -0.035em; font-weight: 800;
+  }
+  @media (min-width: 720px) { .hero h1 { font-size: 29px; } }
+  .hero p { margin: 0; font-size: 14.5px; color: var(--muted); line-height: 1.55; }
+
+  /* 단계 표시 */
+  .stepper-wrap { padding: 4px 22px 0; }
+  @media (min-width: 720px) { .stepper-wrap { padding: 4px 30px 0; } }
+  .stepper {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 2px; margin: 0; padding: 0; list-style: none; position: relative;
+  }
+  .stepper::before {
+    content: ""; position: absolute; left: 6%; right: 6%; top: 12px; height: 2px;
+    background: var(--line); z-index: 0;
+  }
+  .stepper li { flex: 1 1 0; position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .step-dot {
+    width: 26px; height: 26px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--surface); border: 2px solid var(--line);
+    font-size: 11.5px; font-weight: 800; color: var(--muted);
+    transition: background .18s ease, border-color .18s ease, color .18s ease;
+    padding: 0; cursor: default;
+  }
+  .step-dot.done { background: var(--accent-soft); border-color: var(--accent-soft); color: var(--accent); cursor: pointer; }
+  .step-dot.current { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: 0 0 0 4px rgba(27, 77, 216, 0.14); }
+  .step-name { font-size: 10.5px; font-weight: 700; color: var(--muted); letter-spacing: -0.02em; white-space: nowrap; }
+  .stepper li.current .step-name { color: var(--accent); }
+  .stepper li.done .step-name { color: var(--accent-dark); }
+  .step-dot.done { padding: 0; }
+  .progress { height: 4px; margin-top: 12px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+  .progress > i { display: block; height: 100%; width: 14.285%; border-radius: 99px; background: var(--accent); transition: width .25s ease; }
+
+  /* 폼 본문 */
+  form { padding: 0 22px 22px; }
+  @media (min-width: 720px) { form { padding: 0 30px 28px; } }
+  .step { display: none; padding-top: 20px; animation: stepIn .22s ease; }
+  .step.active { display: block; }
+  @keyframes stepIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .step { animation: none; } .progress > i { transition: none; } }
+
+  .step-head { margin-bottom: 16px; }
+  .step-count { font-size: 12px; font-weight: 800; color: var(--accent); letter-spacing: 0.02em; }
+  .step-head h2 { margin: 4px 0 5px; font-size: 19px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.32; outline: none; }
+  .step-head h2:focus { outline: none; }
+  .step-head p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+
+  .field { margin-bottom: 18px; }
+  .field:last-child { margin-bottom: 0; }
+  .field-label {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    margin-bottom: 8px; font-size: 12.5px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em;
+  }
+  .req { font-size: 10.5px; font-weight: 800; color: var(--accent); background: var(--accent-soft); padding: 2px 6px; border-radius: 6px; }
+  .opt { font-size: 10.5px; font-weight: 700; color: var(--muted); background: var(--surface-2); padding: 2px 6px; border-radius: 6px; }
+  .hint { margin: 7px 2px 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .err { margin: 7px 2px 0; font-size: 12.5px; font-weight: 700; color: var(--err); line-height: 1.4; }
+
+  .input, .select {
+    width: 100%; min-height: 48px; padding: 12px 14px;
+    border: 1.5px solid var(--line); border-radius: 13px;
+    background: var(--surface); font-size: 16px; line-height: 1.4;
+    outline: none; appearance: none; -webkit-appearance: none;
+    transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .input::placeholder { color: #9aa1ab; font-size: 14.5px; }
+  .input:focus, .select:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(27, 77, 216, 0.12); }
+  .select {
+    padding-right: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23606874' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center;
+  }
+  .field.has-error .input, .field.has-error .select { border-color: var(--err); background-color: #fffafa; }
+  .field.has-error .choice span { border-color: var(--err); }
+  .field.has-error .input:focus, .field.has-error .select:focus { box-shadow: 0 0 0 4px rgba(198, 40, 40, 0.12); }
+
+  /* 선택 칩 */
+  .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .choices.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .choices.cols-3 .choice:last-child { grid-column: 1 / -1; }
+  .choices.cols-1 { grid-template-columns: 1fr; }
+  .choice { position: relative; display: block; cursor: pointer; }
+  .choice input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .choice span {
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    min-height: 46px; padding: 10px 8px;
+    border: 1.5px solid var(--line); border-radius: 13px;
+    background: var(--surface); font-size: 14px; font-weight: 700; letter-spacing: -0.02em;
+    color: var(--ink); transition: border-color .15s ease, background .15s ease, box-shadow .15s ease, color .15s ease;
+    line-height: 1.3;
+  }
+  .choice input:focus-visible + span { box-shadow: 0 0 0 4px rgba(27, 77, 216, 0.16); }
+  .choice input:checked + span {
+    border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .choice input:active + span { transform: scale(.99); }
+
+  .plan-preview {
+    margin-top: 14px; padding: 12px 14px; border-radius: 13px;
+    background: var(--surface-2); border: 1px dashed var(--line-strong);
+    font-size: 12.5px; color: var(--muted); line-height: 1.45;
+  }
+  .plan-preview strong { display: block; font-size: 11px; letter-spacing: 0.02em; color: var(--muted); margin-bottom: 3px; }
+  .plan-preview .plan-text { font-size: 14px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
+
+  /* 주소 검색 */
+  .addr-row { display: flex; gap: 8px; }
+  .addr-row .input { flex: 1 1 auto; min-width: 0; }
+  .btn-inline {
+    flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    min-height: 48px; padding: 0 14px; border-radius: 13px;
+    border: 1.5px solid var(--accent); background: #fff; color: var(--accent);
+    font-size: 13.5px; font-weight: 800; white-space: nowrap; cursor: pointer;
+    transition: background .15s ease;
+  }
+  .btn-inline:hover { background: var(--accent-soft); }
+  .btn-inline svg { width: 15px; height: 15px; }
+
+  /* 4단계 안내 */
+  .notice-card {
+    display: flex; gap: 13px; padding: 17px 16px; border-radius: 16px;
+    background: var(--warn-bg); border: 1px solid rgba(138, 82, 0, 0.18);
+  }
+  .notice-icon {
+    flex: 0 0 auto; width: 38px; height: 38px; border-radius: 12px;
+    background: #fff; display: grid; place-items: center; color: var(--warn-ink);
+    border: 1px solid rgba(138, 82, 0, 0.16);
+  }
+  .notice-icon svg { width: 20px; height: 20px; }
+  .notice-card h3 { margin: 1px 0 5px; font-size: 14.5px; font-weight: 800; color: #6b3f00; letter-spacing: -0.02em; }
+  .notice-text { margin: 0; font-size: 14px; line-height: 1.65; color: #5c3700; font-weight: 600; }
+  .notice-sub {
+    margin-top: 14px; display: flex; gap: 8px; align-items: flex-start;
+    font-size: 12.5px; color: var(--muted); line-height: 1.5;
+  }
+  .notice-sub svg { flex: 0 0 auto; width: 15px; height: 15px; margin-top: 2px; color: var(--ok); }
+
+  /* 최종 확인 요약 */
+  .summary { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+  .sum-block { border: 1px solid var(--line); border-radius: 15px; padding: 13px 14px; background: #fff; }
+  .sum-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+  .sum-head > span { font-size: 12px; font-weight: 800; color: var(--accent); letter-spacing: 0.01em; }
+  .sum-edit {
+    border: 0; background: var(--surface-2); color: var(--muted);
+    font-size: 11.5px; font-weight: 800; padding: 4px 9px; border-radius: 999px; cursor: pointer;
+  }
+  .sum-edit:hover { background: var(--accent-soft); color: var(--accent); }
+  .sum-val { font-size: 13.5px; color: var(--ink); line-height: 1.55; }
+  .sum-val .main { font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; display: block; margin-bottom: 2px; }
+  .sum-val .kv { display: flex; gap: 6px; font-size: 13px; color: var(--muted); }
+  .sum-val .kv b { flex: 0 0 auto; font-weight: 700; color: var(--muted); min-width: 62px; }
+  .sum-val .kv span { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+
+  .consent {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 14px; border: 1.5px solid var(--line); border-radius: 15px;
+    background: var(--surface-2); cursor: pointer;
+  }
+  .consent input { flex: 0 0 auto; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--accent); cursor: pointer; }
+  .consent span { font-size: 12.5px; line-height: 1.55; color: var(--ink); font-weight: 600; }
+  .consent span b { display: block; font-size: 13px; font-weight: 800; margin-bottom: 2px; }
+  .field.has-error .consent { border-color: var(--err); background: #fffafa; }
+
+  .submit-error {
+    margin-top: 12px; padding: 11px 13px; border-radius: 12px;
+    background: var(--err-soft); color: var(--err); font-size: 13px; font-weight: 700; line-height: 1.45;
+  }
+
+  /* 하단 버튼 */
+  .nav { display: flex; gap: 8px; margin-top: 20px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 52px; padding: 0 18px; border-radius: 15px;
+    font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em;
+    cursor: pointer; border: 1.5px solid transparent;
+    transition: background .15s ease, transform .05s ease, opacity .15s ease;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: .62; cursor: not-allowed; }
+  .btn-primary { flex: 1 1 auto; background: var(--accent); color: var(--accent-ink); box-shadow: 0 6px 16px rgba(27, 77, 216, 0.24); }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-ghost { flex: 0 0 auto; background: var(--surface); border-color: var(--line); color: var(--ink); padding: 0 16px; }
+  .btn-ghost:hover { background: var(--surface-2); }
+  .btn svg { width: 17px; height: 17px; }
+  .spinner {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.4); border-top-color: #fff;
+    animation: spin .7s linear infinite; display: none;
+  }
+  .btn.loading .spinner { display: inline-block; }
+  .btn.loading .btn-label::after { content: "…"; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* 완료 화면 */
+  .done-screen { padding: 34px 22px 30px; text-align: center; }
+  @media (min-width: 720px) { .done-screen { padding: 44px 30px 36px; } }
+  .done-icon {
+    width: 66px; height: 66px; margin: 0 auto 16px; border-radius: 50%;
+    background: var(--ok-soft); color: var(--ok); display: grid; place-items: center;
+  }
+  .done-icon svg { width: 32px; height: 32px; }
+  .done-screen h2 { margin: 0 0 8px; font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+  .done-screen > p { margin: 0 auto; max-width: 420px; font-size: 14.5px; color: var(--muted); line-height: 1.6; }
+  .done-summary {
+    margin: 22px auto 0; max-width: 440px; text-align: left;
+    border: 1px solid var(--line); border-radius: 16px; background: var(--surface-2);
+    padding: 15px 16px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .done-summary .kv { display: flex; gap: 8px; font-size: 13.5px; }
+  .done-summary .kv b { flex: 0 0 auto; min-width: 68px; color: var(--muted); font-weight: 700; }
+  .done-summary .kv span { font-weight: 700; overflow-wrap: anywhere; }
+  .done-note { margin-top: 16px !important; font-size: 12.5px !important; }
+  .done-home {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    margin-top: 20px; padding: 12px 18px; border-radius: 13px;
+    border: 1.5px solid var(--line); text-decoration: none; font-size: 13.5px; font-weight: 800; color: var(--ink);
+    background: #fff;
+  }
+  .done-home:hover { border-color: var(--line-strong); }
+
+  /* 푸터 */
+  .foot { text-align: center; padding: 20px 10px 8px; color: var(--muted); font-size: 12px; }
+  .foot a { font-weight: 700; color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line-strong); padding-bottom: 1px; }
+  .foot a:hover { color: var(--ink); }
+  .foot p { margin: 8px 0 0; font-size: 11.5px; opacity: .85; }
+
+  @media (max-width: 359px) {
+    .choices { grid-template-columns: 1fr; }
+    .step-name { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <a class="brand" href="https://anyang-goodphone.github.io/" target="_blank" rel="noopener">
+      <span class="brand-dot" aria-hidden="true"></span>우리동네 착한휴대폰
+    </a>
+    <a class="home-link" href="https://anyang-goodphone.github.io/" target="_blank" rel="noopener">공식 홈페이지 ↗</a>
+  </header>
+
+  <main class="card">
+    <div id="intro">
+      <div class="hero">
+        <span class="eyebrow">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><circle cx="12" cy="12" r="10"/></svg>
+          인터넷 · TV 가입 신청
+        </span>
+        <h1>인터넷·TV 가입 신청서</h1>
+        <p>원하시는 상품과 가입 정보를 입력해 주시면, 담당자가 확인 후 입력하신 번호로 연락드립니다.</p>
+      </div>
+
+      <div class="stepper-wrap">
+        <ol class="stepper" id="stepper" aria-label="신청 단계">
+          <li data-step-label="1"><button type="button" class="step-dot" data-goto-dot="1" aria-label="1단계 희망 상품">1</button><span class="step-name">상품</span></li>
+          <li data-step-label="2"><button type="button" class="step-dot" data-goto-dot="2" aria-label="2단계 가입 유형">2</button><span class="step-name">유형</span></li>
+          <li data-step-label="3"><button type="button" class="step-dot" data-goto-dot="3" aria-label="3단계 고객 정보">3</button><span class="step-name">정보</span></li>
+          <li data-step-label="4"><button type="button" class="step-dot" data-goto-dot="4" aria-label="4단계 본인확인 안내">4</button><span class="step-name">안내</span></li>
+          <li data-step-label="5"><button type="button" class="step-dot" data-goto-dot="5" aria-label="5단계 납부 정보">5</button><span class="step-name">납부</span></li>
+          <li data-step-label="6"><button type="button" class="step-dot" data-goto-dot="6" aria-label="6단계 사은품 계좌">6</button><span class="step-name">사은품</span></li>
+          <li data-step-label="7"><button type="button" class="step-dot" data-goto-dot="7" aria-label="7단계 최종 확인">7</button><span class="step-name">확인</span></li>
+        </ol>
+        <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+      </div>
+    </div>
+
+    <form id="applyForm" novalidate autocomplete="on">
+      <!-- 1단계: 희망 상품 선택 -->
+      <section class="step active" data-step="1" aria-labelledby="step1-title">
+        <div class="step-head">
+          <span class="step-count">1 / 7</span>
+          <h2 id="step1-title" tabindex="-1">희망 상품 선택</h2>
+          <p>원하시는 통신사·속도·상품을 선택해 주세요. 아직 정하지 못하셨다면 ‘상담 후 결정’을 선택하시면 됩니다.</p>
+        </div>
+
+        <div class="field" id="f-carrier">
+          <div class="field-label">통신사 <span class="req">필수</span></div>
+          <div class="choices" role="radiogroup" aria-label="통신사 선택">
+            <label class="choice"><input type="radio" name="carrier" value="SK브로드밴드" /><span>SK브로드밴드</span></label>
+            <label class="choice"><input type="radio" name="carrier" value="KT" /><span>KT</span></label>
+            <label class="choice"><input type="radio" name="carrier" value="LG U+" /><span>LG U+</span></label>
+            <label class="choice"><input type="radio" name="carrier" value="상담 후 결정" /><span>상담 후 결정</span></label>
+          </div>
+          <p class="err" hidden></p>
+        </div>
+
+        <div class="field" id="f-speed">
+          <div class="field-label">속도 <span class="req">필수</span></div>
+          <div class="choices" role="radiogroup" aria-label="속도 선택">
+            <label class="choice"><input type="radio" name="speed" value="100M" /><span>100M</span></label>
+            <label class="choice"><input type="radio" name="speed" value="500M" /><span>500M</span></label>
+            <label class="choice"><input type="radio" name="speed" value="1G" /><span>1G</span></label>
+            <label class="choice"><input type="radio" name="speed" value="상담 후 결정" /><span>상담 후 결정</span></label>
+          </div>
+          <p class="err" hidden></p>
+        </div>
+
+        <div class="field" id="f-product">
+          <div class="field-label">상품 <span class="req">필수</span></div>
+          <div class="choices cols-3" role="radiogroup" aria-label="상품 선택">
+            <label class="choice"><input type="radio" name="product_type" value="인터넷+TV 결합" /><span>인터넷+TV 결합</span></label>
+            <label class="choice"><input type="radio" name="product_type" value="인터넷 단독" /><span>인터넷 단독</span></label>
+            <label class="choice"><input type="radio" name="product_type" value="상담 후 결정" /><span>상담 후 결정</span></label>
+          </div>
+          <p class="err" hidden></p>
+        </div>
+
+        <div class="field" id="f-tv">
+          <label class="field-label" for="tvPlan">TV 요금제 <span class="req">필수</span></label>
+          <select class="select" id="tvPlan" name="tv_plan">
+            <option value="">통신사·상품을 먼저 선택해 주세요</option>
+          </select>
+          <p class="hint" id="tvHint">통신사와 상품을 선택하시면 선택 가능한 TV 요금제가 표시됩니다.</p>
+          <p class="err" hidden></p>
+        </div>
+
+        <div class="plan-preview" aria-live="polite">
+          <strong>선택한 희망 상품</strong>
+          <div class="plan-text" id="planPreview">아직 선택하지 않았습니다</div>
+        </div>
+        <input type="hidden" name="selected_plan" id="selectedPlan" value="" />
+      </section>
+
+      <!-- 2단계: 가입 유형 -->
+      <section class="step" data-step="2" aria-labelledby="step2-title">
+        <div class="step-head">
+          <span class="step-count">2 / 7</span>
+          <h2 id="step2-title" tabindex="-1">가입 유형</h2>
+          <p>이번에 인터넷·TV를 어떻게 가입하시는지 선택해 주세요.</p>
+        </div>
+        <div class="field" id="f-signup-type">
+          <div class="field-label">가입 유형 확인 <span class="req">필수</span></div>
+          <div class="choices cols-1" role="radiogroup" aria-label="가입 유형 선택">
+            <label class="choice"><input type="radio" name="signup_type" value="신규 설치 · 추가 설치" /><span>신규 설치 · 추가 설치</span></label>
+            <label class="choice"><input type="radio" name="signup_type" value="다른 통신사에서 변경 (통신사 이동)" /><span>다른 통신사에서 변경 (통신사 이동)</span></label>
+          </div>
+          <p class="err" hidden></p>
+        </div>
+      </section>
+
+      <!-- 3단계: 고객 정보 -->
+      <section class="step" data-step="3" aria-labelledby="step3-title">
+        <div class="step-head">
+          <span class="step-count">3 / 7</span>
+          <h2 id="step3-title" tabindex="-1">고객 정보</h2>
+          <p>연락 가능한 정보와 설치하실 주소를 입력해 주세요.</p>
+        </div>
+
+        <div class="field" id="f-name">
+          <label class="field-label" for="customerName">성명 <span class="req">필수</span></label>
+          <input class="input" id="customerName" name="customer_name" type="text" placeholder="예: 홍길동" autocomplete="name" />
+          <p class="err" hidden></p>
+        </div>
+
+        <div class="field" id="f-phone">
+          <label class="field-label" for="customerPhone">휴대폰번호 <span class="req">필수</span></label>
+          <input class="input" id="customerPhone" name="customer_phone" type="tel" inputmode="numeric" placeholder="010-0000-0000" autocomplete="tel" maxlength="13" />
+          <p class="err" hidden></p>
+        </div>
+
+        <div class="field" id="f-mobile-carrier">
+          <label class="field-label" for="mobileCarrier">휴대폰 통신사 <span class="opt">선택</span></label>
+          <select class="select" id="mobileCarrier" name="mobile_carrier">
+            <option value="">선택해 주세요 (결합 할인 확인용)</option>
+            <option value="SKT">SKT</option>
+            <option value="KT">KT</option>
+            <option value="LG U+">LG U+</option>
+            <option value="알뜰폰">알뜰폰</option>
+            <option value="확인 필요">확인 필요</option>
+          </select>
+        </div>
+
+        <div class="field" id="f-email">
+          <label class="field-label" for="customerEmail">이메일주소 <span class="req">필수</span></label>
+          <input class="input" id="customerEmail" name="customer_email" type="email" inputmode="email" placeholder="example@naver.com" autocomplete="email" />
+          <p class="err" hidden></p>
+        </div>
+
+        <div class="field" id="f-address">
+          <label class="field-label" for="installAddress">설치주소 <span class="req">필수</span></label>
+          <div class="addr-row">
+            <input class="input" id="installAddress" name="install_address" type="text" placeholder="도로명 주소" autocomplete="street-address" />
+            <button type="button" class="btn-inline" id="postcodeBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              주소 검색
+            </button>
+          </div>
+          <p class="hint">‘주소 검색’으로 찾으시거나, 주소를 직접 입력하셔도 됩니다.</p>
+          <p class="err" hidden></p>
+        </div>
+
+        <div class="field" id="f-address-detail">
+          <label class="field-label" for="installAddressDetail">상세주소 <span class="opt">선택</span></label>
+          <input class="input" id="installAddressDetail" name="install_address_detail" type="text" placeholder="예: 101동 1001호" autocomplete="address-line2" />
+        </div>
+
+        <div class="field" id="f-contact-time">
+          <label class="field-label" for="contactTime">인증가능시간 <span class="req">필수</span></label>
+          <input class="input" id="contactTime" name="contact_time" type="text" placeholder="예: 평일 오후 2시~5시" />
+          <p class="hint">통신사 본인확인 연락을 받으실 수 있는 요일·시간대를 적어 주세요.</p>
+          <p class="err" hidden></p>
+        </div>
+      </section>
+
+      <!-- 4단계: 안내 -->
+      <section class="step" data-step="4" aria-labelledby="step4-title">
+        <div class="step-head">
+          <span class="step-count">4 / 7</span>
+          <h2 id="step4-title" tabindex="-1">본인확인 및 신분증 제출 안내</h2>
+        </div>
+        <div class="notice-card">
+          <div class="notice-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <div>
+            <h3>안전한 접수를 위해 확인해 주세요</h3>
+            <p class="notice-text">이 화면에서는 신분증 파일과 주민등록번호를 직접 받지 않습니다. 통신사 접수 시 담당자가 보안 인증 및 신분증 제출 방법을 별도로 안내해 드립니다.</p>
+          </div>
+        </div>
+        <div class="notice-sub">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          <span>주민등록번호·신분증 사진은 채팅이나 이 화면에 입력하지 않으셔도 됩니다. 담당자가 안내드리는 공식 절차로만 제출해 주세요.</span>
+        </div>
+      </section>
+
+      <!-- 5단계: 납부정보 -->
+      <section class="step" data-step="5" aria-labelledby="step5-title">
+        <div class="step-head">
+          <span class="step-count">5 / 7</span>
+          <h2 id="step5-title" tabindex="-1">납부정보</h2>
+          <p>개통 후 요금이 납부될 방법을 선택하고 정보를 입력해 주세요.</p>
+        </div>
+
+        <div class="field" id="f-payment-method">
+          <div class="field-label">납부방법 <span class="req">필수</span></div>
+          <div class="choices" role="radiogroup" aria-label="납부방법 선택">
+            <label class="choice"><input type="radio" name="payment_method" value="은행 자동이체" /><span>은행 자동이체</span></label>
+            <label class="choice"><input type="radio" name="payment_method" value="카드 자동납부" /><span>카드 자동납부</span></label>
+          </div>
+          <p class="err" hidden></p>
+        </div>
+
+        <div class="field" id="f-payment-bank">
+          <label class="field-label" for="paymentBank"><span id="label-payment-bank">은행명</span> <span class="req">필수</span></label>
+          <input class="input" id="paymentBank" name="payment_bank" type="text" placeholder="예: 국민은행" />
+          <p class="err" hidden></p>
+        </div>
+
+        <div class="field" id="f-payment-account">
+          <label class="field-label" for="paymentAccount"><span id="label-payment-account">계좌번호</span> <span class="req">필수</span></label>
+          <input class="input" id="paymentAccount" name="payment_account" type="text" inputmode="numeric" placeholder="숫자만 또는 하이픈 포함" autocomplete="off" />
+          <p class="err" hidden></p>
+        </div>
+
+        <div class="field" id="f-payer-name">
+          <label class="field-label" for="payerName">납부자 성함 <span class="req">필수</span></label>
+          <input class="input" id="payerName" name="payer_name" type="text" placeholder="신청인 본인 또는 가족 성함" />
+          <p class="err" hidden></p>
+        </div>
+
+        <div class="field" id="f-card-expiry" hidden>
+          <label class="field-label" for="cardExpiry">카드 유효기간 (MM/YY) <span class="req">필수</span></label>
+          <input class="input" id="cardExpiry" name="card_expiry" type="text" inputmode="numeric" placeholder="예: 08/28" maxlength="5" autocomplete="off" />
+          <p class="err" hidden></p>
+        </div>
+
+        <div class="field">
+          <div class="notice-sub" style="margin-top:0">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>이 화면에서 즉시 출금·결제가 되지는 않습니다. 납부정보는 개통 처리 후 폐기됩니다.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6단계: 사은품 수령계좌 -->
+      <section class="step" data-step="6" aria-labelledby="step6-title">
+        <div class="step-head">
+          <span class="step-count">6 / 7</span>
+          <h2 id="step6-title" tabindex="-1">사은품 수령계좌</h2>
+          <p>사은품을 받으실 계좌를 입력해 주세요. 신청인 또는 납부자 명의 계좌만 수령 가능합니다.</p>
+        </div>
+
+        <div class="field" id="f-gift-bank">
+          <label class="field-label" for="giftBank">수령은행 <span class="req">필수</span></label>
+          <input class="input" id="giftBank" name="gift_bank" type="text" placeholder="예: 카카오뱅크" />
+          <p class="err" hidden></p>
+        </div>
+
+        <div class="field" id="f-gift-account">
+          <label class="field-label" for="giftAccount">수령계좌번호 <span class="req">필수</span></label>
+          <input class="input" id="giftAccount" name="gift_account" type="text" inputmode="numeric" placeholder="사은품 입금 계좌번호" autocomplete="off" />
+          <p class="err" hidden></p>
+        </div>
+
+        <div class="field" id="f-gift-holder">
+          <label class="field-label" for="giftHolder">예금주 <span class="req">필수</span></label>
+          <input class="input" id="giftHolder" name="gift_holder" type="text" placeholder="예금주 성함" />
+          <p class="err" hidden></p>
+        </div>
+
+        <div class="field" id="f-gift-relation">
+          <div class="field-label">예금주 관계 <span class="opt">선택</span></div>
+          <div class="choices" role="radiogroup" aria-label="예금주 관계 선택">
+            <label class="choice"><input type="radio" name="gift_relation" value="신청인 본인" checked /><span>신청인 본인</span></label>
+            <label class="choice"><input type="radio" name="gift_relation" value="납부자" /><span>납부자</span></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7단계: 최종 확인 및 동의 -->
+      <section class="step" data-step="7" aria-labelledby="step7-title">
+        <div class="step-head">
+          <span class="step-count">7 / 7</span>
+          <h2 id="step7-title" tabindex="-1">최종 확인 및 동의</h2>
+          <p>아래 내용을 확인하신 뒤 개인정보 수집·이용에 동의해 주세요.</p>
+        </div>
+
+        <div class="summary" id="summary" aria-live="polite"></div>
+
+        <div class="field" id="f-consent">
+          <label class="consent" for="consent">
+            <input type="checkbox" id="consent" />
+            <span>
+              <b>[필수] 개인정보 수집·이용 동의</b>
+              가입 접수 처리에 필요한 이름·연락처·주소·이메일 및 납부정보·사은품 수령계좌 수집·이용에 동의합니다. 납부정보는 개통 처리 후 폐기하며, 담당자 확인 후 진행됩니다.
+            </span>
+          </label>
+          <p class="err" hidden></p>
+        </div>
+        <div class="submit-error" id="submitError" role="alert" hidden></div>
+      </section>
+
+      <div class="nav" id="navBar">
+        <button type="button" class="btn btn-ghost" id="prevBtn" hidden>이전</button>
+        <button type="submit" class="btn btn-primary" id="nextBtn">
+          <span class="spinner" aria-hidden="true"></span>
+          <span class="btn-label" id="nextLabel">다음 단계</span>
+          <svg id="nextIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+    </form>
+
+    <section class="done-screen" id="doneScreen" hidden aria-live="polite">
+      <div class="done-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </div>
+      <h2>가입 신청이 접수되었습니다</h2>
+      <p>담당자가 접수 내용을 확인한 뒤, 입력하신 휴대폰번호로 연락드립니다.</p>
+      <div class="done-summary" id="doneSummary"></div>
+      <p class="done-note">접수 내용을 정정하시려면 숨고 채팅으로 말씀해 주세요.</p>
+      <a class="done-home" href="https://anyang-goodphone.github.io/" target="_blank" rel="noopener">우리동네 착한휴대폰 공식 홈페이지 ↗</a>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <a href="https://anyang-goodphone.github.io/" target="_blank" rel="noopener">우리동네 착한휴대폰 공식 홈페이지 ↗</a>
+    <p>© 우리동네 착한휴대폰 · 인터넷·TV 가입 신청</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var ENDPOINT = "https://formsubmit.co/ajax/gg00068@gmail.com";
+  var TOTAL_STEPS = 7;
+
+  var form = document.getElementById("applyForm");
+  var intro = document.getElementById("intro");
+  var doneScreen = document.getElementById("doneScreen");
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var stepperItems = Array.prototype.slice.call(document.querySelectorAll("#stepper li"));
+  var progressBar = document.getElementById("progressBar");
+  var prevBtn = document.getElementById("prevBtn");
+  var nextBtn = document.getElementById("nextBtn");
+  var nextLabel = document.getElementById("nextLabel");
+  var nextIcon = document.getElementById("nextIcon");
+  var submitError = document.getElementById("submitError");
+  var summaryEl = document.getElementById("summary");
+  var tvPlan = document.getElementById("tvPlan");
+  var tvHint = document.getElementById("tvHint");
+  var selectedPlanInput = document.getElementById("selectedPlan");
+  var planPreview = document.getElementById("planPreview");
+
+  var currentStep = 1;
+
+  var TV_MAP = {
+    "SK브로드밴드": ["B tv 스탠다드", "B tv 올"],
+    "KT": ["지니TV 라이트", "지니TV 모든G"],
+    "LG U+": ["U+tv 실속형", "U+tv 프리미엄"]
+  };
+
+  /* ---------- 유틸 ---------- */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function radioVal(name) {
+    var el = form.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : "";
+  }
+  function fieldVal(id) {
+    var el = document.getElementById(id);
+    return el ? el.value.trim() : "";
+  }
+  function digitsOnly(v) { return String(v || "").replace(/\D/g, ""); }
+
+  /* ---------- 에러 표시 ---------- */
+  function setError(fieldId, msg) {
+    var wrap = document.getElementById(fieldId);
+    if (!wrap) return;
+    wrap.classList.add("has-error");
+    var err = wrap.querySelector(".err");
+    if (err) { err.textContent = msg; err.hidden = false; }
+  }
+  function clearError(wrap) {
+    if (!wrap) return;
+    wrap.classList.remove("has-error");
+    var err = wrap.querySelector(".err");
+    if (err) { err.hidden = true; err.textContent = ""; }
+  }
+  function clearStepErrors(stepEl) {
+    $all(".field.has-error", stepEl).forEach(clearError);
+  }
+  function focusFirstError(stepEl) {
+    var wrap = stepEl.querySelector(".field.has-error");
+    if (!wrap) return;
+    var target = wrap.querySelector("input, select, button, textarea");
+    if (target) {
+      try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
+    }
+    wrap.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  /* ---------- 1단계: 상품 선택 ---------- */
+  function updateTvPlan() {
+    var carrier = radioVal("carrier");
+    var product = radioVal("product_type");
+    var prev = tvPlan.value;
+    var opts;
+
+    if (product === "인터넷 단독") {
+      opts = ["해당 없음(단독)"];
+    } else if (carrier && carrier !== "상담 후 결정" && TV_MAP[carrier]) {
+      opts = TV_MAP[carrier].slice();
+      if (product === "인터넷+TV 결합") {
+        opts.push("상담 후 결정");
+      } else {
+        opts = ["상담 후 결정"].concat(opts);
+        opts.push("해당 없음(단독)");
+      }
+    } else if (product === "인터넷+TV 결합") {
+      opts = carrier === "상담 후 결정" ? ["상담 후 결정"] : [];
+    } else if (product === "상담 후 결정") {
+      opts = ["상담 후 결정", "해당 없음(단독)"];
+    } else {
+      opts = [];
+    }
+
+    tvPlan.innerHTML = "";
+    if (opts.length === 0) {
+      tvHint.textContent = "통신사와 상품을 선택하시면 선택 가능한 TV 요금제가 표시됩니다.";
+      var ph0 = document.createElement("option");
+      ph0.value = "";
+      ph0.textContent = "통신사·상품을 먼저 선택해 주세요";
+      tvPlan.appendChild(ph0);
+    } else if (opts.length === 1) {
+      var only = document.createElement("option");
+      only.value = opts[0];
+      only.textContent = opts[0];
+      tvPlan.appendChild(only);
+      tvPlan.value = opts[0];
+      tvHint.textContent = opts[0] === "해당 없음(단독)"
+        ? "인터넷 단독 상품은 TV 요금제를 선택하지 않습니다."
+        : "선택하신 조건에 맞는 TV 요금제입니다.";
+    } else {
+      var ph = document.createElement("option");
+      ph.value = "";
+      ph.textContent = "TV 요금제를 선택해 주세요";
+      tvPlan.appendChild(ph);
+      opts.forEach(function (o) {
+        var opt = document.createElement("option");
+        opt.value = o;
+        opt.textContent = o;
+        tvPlan.appendChild(opt);
+      });
+      tvPlan.value = opts.indexOf(prev) !== -1 ? prev : "";
+      tvHint.textContent = carrier === "상담 후 결정"
+        ? "통신사 상담 후 TV 요금제를 결정하실 수 있습니다."
+        : "통신사별 TV 요금제입니다. 잘 모르시겠으면 ‘상담 후 결정’을 선택해 주세요.";
+    }
+    updatePlanSummary();
+  }
+
+  function composePlan() {
+    var parts = [
+      radioVal("carrier"),
+      radioVal("speed"),
+      radioVal("product_type"),
+      tvPlan.value
+    ].filter(function (p) { return p; });
+    return parts.join(" · ");
+  }
+
+  function updatePlanSummary() {
+    var text = composePlan();
+    var carrier = radioVal("carrier");
+    var speed = radioVal("speed");
+    var product = radioVal("product_type");
+    var tv = tvPlan.value;
+    var allChosen = carrier && speed && product && tv;
+
+    selectedPlanInput.value = allChosen ? text : "";
+    planPreview.textContent = allChosen ? text : (text || "아직 선택하지 않았습니다");
+    $all('input[name="carrier"], input[name="speed"], input[name="product_type"]', form).forEach(function (el) {
+      var wrap = el.closest(".field");
+      if (wrap && wrap.classList.contains("has-error")) clearError(wrap);
+    });
+    var tvWrap = document.getElementById("f-tv");
+    if (tvWrap && tvWrap.classList.contains("has-error")) clearError(tvWrap);
+  }
+
+  /* ---------- 5단계: 납부방법 ---------- */
+  function updatePaymentMethod() {
+    var method = radioVal("payment_method");
+    var isCard = method === "카드 자동납부";
+    var expiryWrap = document.getElementById("f-card-expiry");
+    var bankLabel = document.getElementById("label-payment-bank");
+    var accountLabel = document.getElementById("label-payment-account");
+    var bankInput = document.getElementById("paymentBank");
+    var accountInput = document.getElementById("paymentAccount");
+
+    expiryWrap.hidden = !isCard;
+    bankLabel.textContent = isCard ? "카드사명" : "은행명";
+    accountLabel.textContent = isCard ? "카드번호" : "계좌번호";
+    bankInput.placeholder = isCard ? "예: 신한카드" : "예: 국민은행";
+    accountInput.placeholder = isCard ? "카드번호 (숫자만 또는 하이픈 포함)" : "계좌번호 (숫자만 또는 하이픈 포함)";
+
+    if (!isCard) {
+      document.getElementById("cardExpiry").value = "";
+      clearError(expiryWrap);
+    }
+    var methodWrap = document.getElementById("f-payment-method");
+    if (methodWrap && methodWrap.classList.contains("has-error")) clearError(methodWrap);
+  }
+
+  /* ---------- 입력 포맷 ---------- */
+  function formatPhone() {
+    var input = document.getElementById("customerPhone");
+    var d = digitsOnly(input.value).slice(0, 11);
+    var out = d;
+    if (d.length > 7) out = d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
+    else if (d.length > 3) out = d.slice(0, 3) + "-" + d.slice(3);
+    input.value = out;
+  }
+  function formatExpiry() {
+    var input = document.getElementById("cardExpiry");
+    var d = digitsOnly(input.value).slice(0, 4);
+    input.value = d.length > 2 ? d.slice(0, 2) + "/" + d.slice(2) : d;
+  }
+  function cleanAccount(input) {
+    input.value = input.value.replace(/[^\d-]/g, "");
+  }
+
+  /* ---------- 주소 검색 (다음 우편번호) ---------- */
+  function loadPostcodeScript() {
+    return new Promise(function (resolve, reject) {
+      if (window.daum && window.daum.Postcode) return resolve();
+      var existing = document.querySelector('script[data-postcode-loader]');
+      if (existing) {
+        existing.addEventListener("load", function () { resolve(); });
+        existing.addEventListener("error", function () { reject(new Error("load failed")); });
+        return;
+      }
+      var s = document.createElement("script");
+      s.src = "https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js";
+      s.async = true;
+      s.setAttribute("data-postcode-loader", "1");
+      s.onload = function () { resolve(); };
+      s.onerror = function () { reject(new Error("load failed")); };
+      document.head.appendChild(s);
+    });
+  }
+  function openPostcode() {
+    var run = function () {
+      new window.daum.Postcode({
+        oncomplete: function (data) {
+          var addr = data.userSelectedType === "R" ? (data.roadAddress || data.address) : (data.jibunAddress || data.autoJibunAddress || data.address);
+          var addrInput = document.getElementById("installAddress");
+          addrInput.value = addr || "";
+          var wrap = document.getElementById("f-address");
+          if (wrap.classList.contains("has-error")) clearError(wrap);
+          document.getElementById("installAddressDetail").focus();
+        }
+      }).open();
+    };
+    if (window.daum && window.daum.Postcode) {
+      run();
+    } else {
+      loadPostcodeScript().then(run).catch(function () {
+        setError("f-address", "주소 검색을 불러오지 못했습니다. 주소를 직접 입력해 주세요.");
+        document.getElementById("installAddress").focus();
+      });
+    }
+  }
+
+  /* ---------- 검증 ---------- */
+  function validateStep(step) {
+    var stepEl = steps[step - 1];
+    clearStepErrors(stepEl);
+    var ok = true;
+
+    if (step === 1) {
+      if (!radioVal("carrier")) { setError("f-carrier", "통신사를 선택해 주세요."); ok = false; }
+      if (!radioVal("speed")) { setError("f-speed", "속도를 선택해 주세요."); ok = false; }
+      if (!radioVal("product_type")) { setError("f-product", "상품을 선택해 주세요."); ok = false; }
+      if (!tvPlan.value) { setError("f-tv", "TV 요금제를 선택해 주세요."); ok = false; }
+    } else if (step === 2) {
+      if (!radioVal("signup_type")) { setError("f-signup-type", "가입 유형을 선택해 주세요."); ok = false; }
+    } else if (step === 3) {
+      var name = fieldVal("customerName");
+      if (name.length < 2) { setError("f-name", "성명을 입력해 주세요."); ok = false; }
+
+      var phoneDigits = digitsOnly(fieldVal("customerPhone"));
+      if (!/^01[016789]\d{7,8}$/.test(phoneDigits)) {
+        setError("f-phone", "휴대폰번호를 정확히 입력해 주세요. (예: 010-1234-5678)"); ok = false;
+      }
+
+      var email = fieldVal("customerEmail");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        setError("f-email", "이메일주소를 정확히 입력해 주세요. (예: example@naver.com)"); ok = false;
+      }
+
+      if (!fieldVal("installAddress")) { setError("f-address", "설치주소를 입력해 주세요."); ok = false; }
+      if (!fieldVal("contactTime")) { setError("f-contact-time", "인증가능시간을 입력해 주세요. (예: 평일 오후 2시~5시)"); ok = false; }
+    } else if (step === 4) {
+      // 안내 전용 단계
+    } else if (step === 5) {
+      var method = radioVal("payment_method");
+      if (!method) { setError("f-payment-method", "납부방법을 선택해 주세요."); ok = false; }
+
+      if (!fieldVal("paymentBank")) {
+        setError("f-payment-bank", (method === "카드 자동납부" ? "카드사명" : "은행명") + "을 입력해 주세요."); ok = false;
+      }
+
+      var accDigits = digitsOnly(fieldVal("paymentAccount"));
+      if (accDigits.length < 6) {
+        setError("f-payment-account", (method === "카드 자동납부" ? "카드번호" : "계좌번호") + "를 정확히 입력해 주세요."); ok = false;
+      }
+
+      if (!fieldVal("payerName")) { setError("f-payer-name", "납부자 성함을 입력해 주세요."); ok = false; }
+
+      if (method === "카드 자동납부") {
+        var exp = fieldVal("cardExpiry");
+        if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(exp)) {
+          setError("f-card-expiry", "카드 유효기간을 MM/YY 형식으로 입력해 주세요. (예: 08/28)"); ok = false;
+        }
+      }
+    } else if (step === 6) {
+      if (!fieldVal("giftBank")) { setError("f-gift-bank", "수령은행을 입력해 주세요."); ok = false; }
+      if (digitsOnly(fieldVal("giftAccount")).length < 6) { setError("f-gift-account", "수령계좌번호를 정확히 입력해 주세요."); ok = false; }
+      if (!fieldVal("giftHolder")) { setError("f-gift-holder", "예금주 성함을 입력해 주세요."); ok = false; }
+    } else if (step === 7) {
+      if (!document.getElementById("consent").checked) {
+        setError("f-consent", "개인정보 수집·이용에 동의해 주세요."); ok = false;
+      }
+    }
+
+    if (!ok) focusFirstError(stepEl);
+    return ok;
+  }
+
+  /* ---------- 요약 ---------- */
+  function renderSummary() {
+    var name = fieldVal("customerName");
+    var phone = fieldVal("customerPhone");
+    var mobileCarrier = fieldVal("mobileCarrier");
+    var email = fieldVal("customerEmail");
+    var addr = [fieldVal("installAddress"), fieldVal("installAddressDetail")].filter(Boolean).join(" ");
+    var contactTime = fieldVal("contactTime");
+    var method = radioVal("payment_method");
+    var bank = fieldVal("paymentBank");
+    var account = fieldVal("paymentAccount");
+    var payer = fieldVal("payerName");
+    var expiry = fieldVal("cardExpiry");
+    var giftBank = fieldVal("giftBank");
+    var giftAccount = fieldVal("giftAccount");
+    var giftHolder = fieldVal("giftHolder");
+    var giftRelation = radioVal("gift_relation") || "신청인 본인";
+
+    var html = "";
+    html += '<div class="sum-block">'
+      + '<div class="sum-head"><span>희망 상품</span><button type="button" class="sum-edit" data-goto="1">수정</button></div>'
+      + '<div class="sum-val"><span class="main">' + esc(composePlan()) + '</span></div>'
+      + '</div>';
+
+    html += '<div class="sum-block">'
+      + '<div class="sum-head"><span>가입 유형</span><button type="button" class="sum-edit" data-goto="2">수정</button></div>'
+      + '<div class="sum-val">' + esc(radioVal("signup_type")) + '</div>'
+      + '</div>';
+
+    html += '<div class="sum-block">'
+      + '<div class="sum-head"><span>고객 정보</span><button type="button" class="sum-edit" data-goto="3">수정</button></div>'
+      + '<div class="sum-val">'
+      + '<div class="kv"><b>성명</b><span>' + esc(name) + '</span></div>'
+      + '<div class="kv"><b>휴대폰</b><span>' + esc(phone) + '</span></div>'
+      + '<div class="kv"><b>통신사</b><span>' + esc(mobileCarrier || "미선택") + '</span></div>'
+      + '<div class="kv"><b>이메일</b><span>' + esc(email) + '</span></div>'
+      + '<div class="kv"><b>설치주소</b><span>' + esc(addr) + '</span></div>'
+      + '<div class="kv"><b>인증시간</b><span>' + esc(contactTime) + '</span></div>'
+      + '</div></div>';
+
+    var paymentLine = [method, bank, account].filter(Boolean).join(" · ");
+    html += '<div class="sum-block">'
+      + '<div class="sum-head"><span>납부 정보</span><button type="button" class="sum-edit" data-goto="5">수정</button></div>'
+      + '<div class="sum-val">'
+      + '<div class="kv"><b>납부방법</b><span>' + esc(paymentLine) + '</span></div>'
+      + '<div class="kv"><b>납부자</b><span>' + esc(payer) + '</span></div>'
+      + (method === "카드 자동납부" ? '<div class="kv"><b>유효기간</b><span>' + esc(expiry) + '</span></div>' : '')
+      + '</div></div>';
+
+    html += '<div class="sum-block">'
+      + '<div class="sum-head"><span>사은품 수령계좌</span><button type="button" class="sum-edit" data-goto="6">수정</button></div>'
+      + '<div class="sum-val">'
+      + '<div class="kv"><b>은행</b><span>' + esc(giftBank) + '</span></div>'
+      + '<div class="kv"><b>계좌번호</b><span>' + esc(giftAccount) + '</span></div>'
+      + '<div class="kv"><b>예금주</b><span>' + esc(giftHolder) + ' (' + esc(giftRelation) + ')</span></div>'
+      + '</div></div>';
+
+    summaryEl.innerHTML = html;
+  }
+
+  /* ---------- 단계 이동 ---------- */
+  function goToStep(n) {
+    if (n < 1 || n > TOTAL_STEPS) return;
+    currentStep = n;
+
+    steps.forEach(function (el) {
+      el.classList.toggle("active", Number(el.getAttribute("data-step")) === n);
+    });
+
+    stepperItems.forEach(function (li) {
+      var s = Number(li.getAttribute("data-step-label"));
+      var dot = li.querySelector(".step-dot");
+      li.classList.toggle("current", s === n);
+      li.classList.toggle("done", s < n);
+      dot.classList.toggle("current", s === n);
+      dot.classList.toggle("done", s < n);
+      if (s < n) {
+        dot.textContent = "✓";
+        dot.setAttribute("aria-label", s + "단계로 돌아가기");
+        dot.disabled = false;
+        dot.style.cursor = "pointer";
+      } else {
+        dot.textContent = String(s);
+        dot.setAttribute("aria-label", s + "단계");
+        dot.disabled = true;
+        dot.style.cursor = "default";
+      }
+      if (s === n) dot.setAttribute("aria-current", "step");
+      else dot.removeAttribute("aria-current");
+    });
+
+    progressBar.style.width = (n / TOTAL_STEPS * 100) + "%";
+
+    prevBtn.hidden = n === 1;
+    if (n === TOTAL_STEPS) {
+      nextLabel.textContent = "접수 신청하기";
+      nextIcon.style.display = "none";
+      renderSummary();
+    } else {
+      nextLabel.textContent = n === 4 ? "확인했습니다" : "다음 단계";
+      nextIcon.style.display = "";
+    }
+
+    submitError.hidden = true;
+
+    var heading = steps[n - 1].querySelector("h2");
+    var card = document.querySelector(".card");
+    var top = card.getBoundingClientRect().top + window.pageYOffset - 12;
+    if (window.pageYOffset > top) window.scrollTo({ top: top, behavior: "smooth" });
+    if (heading) { try { heading.focus({ preventScroll: true }); } catch (e) { heading.focus(); } }
+  }
+
+  /* ---------- 제출 ---------- */
+  function buildPayload() {
+    var method = radioVal("payment_method");
+    var payload = {
+      "접수처": "숨고(외부) 인터넷 가입",
+      "_subject": "[숨고] 인터넷·TV 가입 신청 (우리동네 착한휴대폰)",
+      "_template": "table",
+      "_honey": "",
+      "selected_plan": composePlan(),
+      "signup_type": radioVal("signup_type"),
+      "customer_name": fieldVal("customerName"),
+      "customer_phone": fieldVal("customerPhone"),
+      "mobile_carrier": fieldVal("mobileCarrier") || "확인 필요",
+      "customer_email": fieldVal("customerEmail"),
+      "install_address": fieldVal("installAddress"),
+      "install_address_detail": fieldVal("installAddressDetail"),
+      "contact_time": fieldVal("contactTime"),
+      "payment_method": method,
+      "payment_bank": fieldVal("paymentBank"),
+      "payment_account": fieldVal("paymentAccount"),
+      "payer_name": fieldVal("payerName"),
+      "card_expiry": method === "카드 자동납부" ? fieldVal("cardExpiry") : "",
+      "gift_bank": fieldVal("giftBank"),
+      "gift_account": fieldVal("giftAccount"),
+      "gift_holder": fieldVal("giftHolder"),
+      "gift_relation": radioVal("gift_relation") || "신청인 본인",
+      "carrier": radioVal("carrier"),
+      "speed": radioVal("speed"),
+      "product_type": radioVal("product_type"),
+      "tv_plan": tvPlan.value
+    };
+    return payload;
+  }
+
+  function setLoading(loading) {
+    nextBtn.disabled = loading;
+    nextBtn.classList.toggle("loading", loading);
+    if (loading) {
+      nextLabel.textContent = "접수 중";
+    } else {
+      nextLabel.textContent = currentStep === TOTAL_STEPS ? "접수 신청하기" : "다음 단계";
+    }
+  }
+
+  function showDone(payload) {
+    intro.hidden = true;
+    form.hidden = true;
+    doneScreen.hidden = false;
+
+    var html = ""
+      + '<div class="kv"><b>성명</b><span>' + esc(payload.customer_name) + '</span></div>'
+      + '<div class="kv"><b>연락처</b><span>' + esc(payload.customer_phone) + '</span></div>'
+      + '<div class="kv"><b>희망 상품</b><span>' + esc(payload.selected_plan) + '</span></div>'
+      + '<div class="kv"><b>가입 유형</b><span>' + esc(payload.signup_type) + '</span></div>'
+      + '<div class="kv"><b>인증시간</b><span>' + esc(payload.contact_time) + '</span></div>';
+    document.getElementById("doneSummary").innerHTML = html;
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function submitApplication() {
+    submitError.hidden = true;
+    setLoading(true);
+    var payload = buildPayload();
+
+    var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, 20000) : null;
+
+    fetch(ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify(payload),
+      signal: controller ? controller.signal : undefined
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) throw new Error((data && data.message) || ("HTTP " + res.status));
+        if (data && data.success !== undefined && String(data.success) !== "true") {
+          throw new Error(data.message || "전송에 실패했습니다.");
+        }
+        return data;
+      });
+    }).then(function () {
+      if (timer) clearTimeout(timer);
+      showDone(payload);
+    }).catch(function () {
+      if (timer) clearTimeout(timer);
+      setLoading(false);
+      submitError.textContent = "접수 전송에 실패했습니다. 잠시 후 다시 시도해 주시거나, 문제가 계속되면 숨고 채팅으로 알려 주세요.";
+      submitError.hidden = false;
+      submitError.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }
+
+  /* ---------- 이벤트 ---------- */
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (currentStep < TOTAL_STEPS) {
+      if (validateStep(currentStep)) goToStep(currentStep + 1);
+      return;
+    }
+    if (!validateStep(TOTAL_STEPS)) return;
+    submitApplication();
+  });
+
+  prevBtn.addEventListener("click", function () {
+    if (currentStep > 1) goToStep(currentStep - 1);
+  });
+
+  document.getElementById("stepper").addEventListener("click", function (e) {
+    var dot = e.target.closest("[data-goto-dot]");
+    if (!dot || dot.disabled) return;
+    var target = Number(dot.getAttribute("data-goto-dot"));
+    if (target < currentStep) goToStep(target);
+  });
+
+  summaryEl.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-goto]");
+    if (btn) goToStep(Number(btn.getAttribute("data-goto")));
+  });
+
+  form.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.name === "carrier" || t.name === "product_type") updateTvPlan();
+    if (t.name === "speed") updatePlanSummary();
+    if (t.name === "tv_plan") updatePlanSummary();
+    if (t.name === "payment_method") updatePaymentMethod();
+    if (t.name === "gift_relation") {
+      var wrap = document.getElementById("f-gift-relation");
+      if (wrap) clearError(wrap);
+    }
+    if (t.type === "radio" || t.type === "checkbox") {
+      var stepEl = t.closest(".step");
+      var wrapEl = t.closest(".field");
+      if (wrapEl && wrapEl.classList.contains("has-error")) clearError(wrapEl);
+    }
+  });
+
+  form.addEventListener("input", function (e) {
+    var t = e.target;
+    var wrap = t.closest(".field");
+    if (wrap && wrap.classList.contains("has-error")) clearError(wrap);
+    if (t.name === "customer_phone") formatPhone();
+    if (t.name === "card_expiry") formatExpiry();
+    if (t.name === "payment_account" || t.name === "gift_account") cleanAccount(t);
+  });
+
+  document.getElementById("postcodeBtn").addEventListener("click", openPostcode);
+
+  /* ---------- 초기화 ---------- */
+  function init() {
+    updateTvPlan();
+    updatePaymentMethod();
+    goToStep(1);
+  }
+  init();
+})();
+</script>
+</body>
+</html>
