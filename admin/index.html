@@ -12185,8 +12185,6 @@ function listSales_(params) {
       // ===== 고객 안내 (부가서비스 해지 / 요금제 변경) =====
       var CARRIER_APP_NAME = { SKT: 'T월드', KT: '마이케이티(My KT)', LG: 'U+one(유플러스원)' };
       var STORE_PHONE = '0507-1355-8088';
-      // 개통 후기 작성 페이지 (QR·안내문자 공통) — VIP 주소는 절대 쓰지 않는다 (2026-12-17)
-      var REVIEW_PAGE_URL = 'https://anyang-goodphone.github.io/#reviews';
 
       function todayStr() { return ymdLocal(new Date()); }
 
@@ -12711,10 +12709,6 @@ function listSales_(params) {
         lines.push('');
         lines.push('어려우시면 매장(' + STORE_PHONE + ')으로 편하게 연락 주세요.');
         lines.push('친절하게 도와드리겠습니다. 감사합니다!');
-        // 개통 후 실제 후기 작성 안내 (2026-12-17)
-        lines.push('');
-        lines.push('▷ 매장에서 개통하신 후기를 남겨주시면 보호필름·케이블 등 소정의 사은품을 드립니다.');
-        lines.push('   후기 작성: ' + REVIEW_PAGE_URL);
         return lines.join('\n');
       }
 
