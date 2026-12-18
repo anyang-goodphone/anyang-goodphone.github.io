@@ -1287,6 +1287,28 @@
           <p id="mvno-policy-hint" class="text-[10px] text-slate-500 leading-relaxed"></p>
         </div>
 
+        <!-- 알뜰폰 유심 판매 정책서 차감 조건 (SH ICT · KT M모바일 유심 12/17~ · U+ 유심 공지 12/17~) -->
+        <div id="mvno-usim-deduct-wrap" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-700">유심 정책서 차감 조건 (해당되면 체크)</span>
+            <span id="mvno-ud-sum" class="text-[11px] font-extrabold text-rose-600 tabular-nums">-0원</span>
+          </div>
+          <label id="mvno-ud-smart-row" class="flex items-center justify-between gap-2 text-xs cursor-pointer">
+            <span class="flex items-center gap-2">
+              <input id="mvno-ud-smart" type="checkbox" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+              <span class="font-medium text-slate-800">스마트신청서로 미개통</span>
+            </span>
+            <span id="mvno-ud-smart-amt" class="text-[11px] font-semibold text-rose-600 tabular-nums">-30,000</span>
+          </label>
+          <label id="mvno-ud-catchroll-row" class="flex items-center justify-between gap-2 text-xs cursor-pointer">
+            <span class="flex items-center gap-2">
+              <input id="mvno-ud-catchroll" type="checkbox" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+              <span class="font-medium text-slate-800">캐치롤 플러스(월 880원) 미유치</span>
+            </span>
+            <span class="text-[11px] font-semibold text-rose-600 tabular-nums">-20,000</span>
+          </label>
+        </div>
+
         <!-- 알뜰폰 페이백(P/B) — 금액을 넣으면 고객 이름·계좌번호·입금날짜 칸이 열린다 -->
         <div id="mvno-pb-wrap" class="bg-amber-50/60 border border-amber-200 rounded-xl p-3 space-y-2">
           <div class="flex items-end justify-between gap-2">
@@ -10678,7 +10700,7 @@ function listSales_(params) {
         }
         var rebate = Math.max(0, Math.round((Number(document.getElementById('mvno-policy').value) || 0) / 100) * 100);
         var usimDeduct = (mvnoCurrentSheet() === '유피 마루나' && mvnoUsimType() === 'store') ? 6600 : 0;
-        return rebate - usimDeduct;
+        return rebate - usimDeduct - mvnoUsimPolicyDeductTotal();
       }
 
       function toggleMvnoPbDetailsBox() {
@@ -10770,25 +10792,85 @@ function listSales_(params) {
         return chk ? chk.value : 'customer';
       }
 
+      // U+ 유모바일(유피 마루나)인지 — 유심 스마트신청서 미개통 차감(10,000원) 대상
+      function isUplusMobileTarget() {
+        var sheetSel = mvnoCurrentSheet();
+        var sub = mvnoCurrentSubCarrier().replace(/\s+/g, '').toLowerCase();
+        return sheetSel === '유피 마루나' && (sub.indexOf('u+') >= 0 || sub.indexOf('유모바일') >= 0 || sub.indexOf('umobile') >= 0);
+      }
+
+      // 유심 판매 정책서 차감 조건 (SH ICT 공지 12/17~ · 12/18 15:55 재공지)
+      //  · KT M모바일: 스마트신청서로 미개통 30,000원 / 캐치롤 플러스(월 880원) 미유치 20,000원
+      //  · U+ 유모바일: 스마트신청서로 미개통 10,000원
+      function mvnoUsimPolicyDeds() {
+        var out = [];
+        if (mvnoDeviceModeOn()) return out;
+        if (!isKtMmobileTarget() && !isUplusMobileTarget()) return out;
+        var smart = document.getElementById('mvno-ud-smart');
+        if (smart && smart.checked) out.push({ key: 'smart', label: '스마트신청서 미개통', amount: isKtMmobileTarget() ? 30000 : 10000 });
+        var cr = document.getElementById('mvno-ud-catchroll');
+        if (cr && cr.checked && isKtMmobileTarget()) out.push({ key: 'catchroll', label: '캐치롤 플러스 미유치', amount: 20000 });
+        return out;
+      }
+
+      function mvnoUsimPolicyDeductTotal() {
+        return mvnoUsimPolicyDeds().reduce(function (a, d) { return a + d.amount; }, 0);
+      }
+
+      function updateMvnoUsimDeductSum() {
+        var el = document.getElementById('mvno-ud-sum');
+        if (el) el.textContent = '-' + mvnoThousands(mvnoUsimPolicyDeductTotal()) + '원';
+      }
+
+      function toggleMvnoUsimDeductWrap() {
+        var wrap = document.getElementById('mvno-usim-deduct-wrap');
+        if (!wrap) return;
+        var kt = isKtMmobileTarget();
+        var up = isUplusMobileTarget();
+        var avail = !mvnoDeviceModeOn() && (kt || up);
+        wrap.classList.toggle('hidden', !avail);
+        var smartAmt = document.getElementById('mvno-ud-smart-amt');
+        if (smartAmt) smartAmt.textContent = '-' + mvnoThousands(kt ? 30000 : 10000);
+        var crRow = document.getElementById('mvno-ud-catchroll-row');
+        if (crRow) crRow.classList.toggle('hidden', !kt);
+        var cr = document.getElementById('mvno-ud-catchroll');
+        if (cr && (!kt || !avail)) cr.checked = false;
+        var smart = document.getElementById('mvno-ud-smart');
+        if (smart && !avail) smart.checked = false;
+        updateMvnoUsimDeductSum();
+      }
+
+      function resetMvnoUsimDeds() {
+        var smart = document.getElementById('mvno-ud-smart');
+        var cr = document.getElementById('mvno-ud-catchroll');
+        if (smart) smart.checked = false;
+        if (cr) cr.checked = false;
+        updateMvnoUsimDeductSum();
+      }
+
       function toggleMvnoUsimWrap() {
         var wrap = document.getElementById('mvno-usim-wrap');
         if (!wrap) return;
         if (mvnoDeviceModeOn()) wrap.classList.add('hidden');
         else if (mvnoCurrentSheet() === '유피 마루나') wrap.classList.remove('hidden');
         else wrap.classList.add('hidden');
+        toggleMvnoUsimDeductWrap();
       }
 
       function updateMvnoPolicyHint() {
         var rebate = Math.max(0, Math.round((Number(document.getElementById('mvno-policy').value) || 0) / 100) * 100);
         var usimDeduct = (mvnoCurrentSheet() === '유피 마루나' && mvnoUsimType() === 'store') ? 6600 : 0;
+        var policyDeds = mvnoUsimPolicyDeds();
+        var policyDeductTotal = policyDeds.reduce(function (a, d) { return a + d.amount; }, 0);
         var pbWon = mvnoPbWon();
-        var marginBeforePb = rebate - usimDeduct;
+        var marginBeforePb = rebate - usimDeduct - policyDeductTotal;
         var margin = marginBeforePb - pbWon;
         var hintEl = document.getElementById('mvno-policy-hint');
         if (hintEl) {
           var bits = ['G열 ' + Math.round(marginBeforePb / 100)];
           if (mvnoCurrentSheet() === '유피 마루나') bits.push('총 ' + Math.round(margin / 100));
           if (usimDeduct) bits.push('유심 대납 -6,600 반영');
+          if (policyDeductTotal) bits.push('차감 -' + policyDeductTotal.toLocaleString('ko-KR') + ' 반영');
           if (pbWon) bits.push('P/B ' + Math.round(pbWon / 100) + ' 차감');
           hintEl.textContent = bits.join(' · ') + ' (100원 단위)';
         }
@@ -11215,6 +11297,11 @@ function listSales_(params) {
           var isStoreUsim = rec ? ((rec.mvnoUsimType === 'store') || parsedUsim.isStore) : false;
           var usimRadio = document.querySelector('input[name="mvno-usim-type"][value="' + (isStoreUsim ? 'store' : 'customer') + '"]');
           if (usimRadio) usimRadio.checked = true;
+          var recDeds = (rec && Array.isArray(rec.deducts)) ? rec.deducts : [];
+          var udSmart = document.getElementById('mvno-ud-smart');
+          var udCr = document.getElementById('mvno-ud-catchroll');
+          if (udSmart) udSmart.checked = recDeds.indexOf('smart') >= 0;
+          if (udCr) udCr.checked = recDeds.indexOf('catchroll') >= 0;
           toggleMvnoUsimWrap();
 
           if (rec) {
@@ -11479,6 +11566,10 @@ function listSales_(params) {
           var el = document.getElementById(id);
           if (el) el.addEventListener('change', updateMvnoDeviceMargin);
         });
+        ['mvno-ud-smart', 'mvno-ud-catchroll'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.addEventListener('change', function () { updateMvnoUsimDeductSum(); updateMvnoPolicyHint(); });
+        });
         var mDedUsimType = document.getElementById('mvno-ded-usim-type');
         if (mDedUsimType) mDedUsimType.addEventListener('change', updateMvnoDeviceMargin);
         var btnZero = document.getElementById('btn-mvno-dev-zero');
@@ -11499,6 +11590,7 @@ function listSales_(params) {
           } else {
             if (mSubCustom) { mSubCustom.classList.add('hidden'); mSubCustom.value = mSubSel.value; }
           }
+          if (!((state.editingMvnoIndex >= 0) || !!state.editingPastRecord)) resetMvnoUsimDeds();
           mvnoDeviceUiVisibility();      // 엠모바일일 때만 '단말기 판매' 체크가 보인다
           renderMvnoPlanOptions(mvnoCurrentSubCarrier(), '');
           toggleMvnoBirthField();
@@ -11508,6 +11600,7 @@ function listSales_(params) {
         if (mSubCustom) {
           mSubCustom.addEventListener('input', function () { mvnoDeviceUiVisibility(); toggleMvnoBirthField(); });
           mSubCustom.addEventListener('change', function () {
+            if (!((state.editingMvnoIndex >= 0) || !!state.editingPastRecord)) resetMvnoUsimDeds();
             mvnoDeviceUiVisibility();
             toggleMvnoBirthField();
             applyMvnoDefaultRebate(!((state.editingMvnoIndex >= 0) || !!state.editingPastRecord));
@@ -11678,8 +11771,10 @@ function listSales_(params) {
           if (!planVal) { showToast('요금제명을 선택하거나 입력해 주세요.', 'warn'); return; }
           var usimType = mvnoUsimType();
           var usimDeduct = (sheetSel === '유피 마루나' && usimType === 'store') ? 6600 : 0;
+          var usimPolicyDeds = mvnoUsimPolicyDeds();
+          var usimPolicyDeductTotal = usimPolicyDeds.reduce(function (a, d) { return a + d.amount; }, 0);
           var rebateWon = Math.max(0, Math.round((Number(document.getElementById('mvno-policy').value) || 0) / 100) * 100);
-          var finalMargin = rebateWon - usimDeduct;   // 페이백 반영 전 순마진
+          var finalMargin = rebateWon - usimDeduct - usimPolicyDeductTotal;   // 페이백 반영 전 순마진
           // ===== 페이백(P/B) =====
           var pbWon = mvnoPbWon();
           var pbHolder = pbWon ? document.getElementById('mvno-pb-holder').value.trim() : '';
@@ -11710,6 +11805,8 @@ function listSales_(params) {
             plan: planVal,
             mvnoRebate: rebateWon,
             mvnoUsimType: usimType,
+            deductTotal: usimPolicyDeductTotal,
+            deducts: usimPolicyDeds.map(function (d) { return d.key; }),
             // 유피 마루나: G열=정책(페이백 전) + I열=P/B → 시트 총(=G−H−I)이 차감한다.
             // 모빙: P/B 열이 없어 G열(정책=순마진)에서 직접 뺀다.
             policy: (sheetSel === '유피 마루나') ? finalMargin : (finalMargin - pbWon),
@@ -12007,6 +12104,7 @@ function listSales_(params) {
         if (devWrap) devWrap.classList.toggle('hidden', !on);
         var usimWrap = document.getElementById('mvno-usim-wrap');
         if (usimWrap) usimWrap.classList.toggle('hidden', on || mvnoCurrentSheet() !== '유피 마루나');
+        toggleMvnoUsimDeductWrap();
         var plabel = document.getElementById('mvno-policy-label');
         if (plabel) plabel.textContent = on ? '정책금액 (수수료·리베이트)' : '총 리베이트';
         renderMvnoJoinOptions(opts.joinType);
@@ -12041,7 +12139,7 @@ function listSales_(params) {
         }
       }
 
-      var MVNO_PLANS = {"SK세븐모바일": [{"n": "LTE 알뜰 (100GB+/통화맘껏)", "fee": 42790, "rb": [140000, 200000]}, {"n": "LTE 알뜰 (11GB+/통화맘껏)", "fee": 36140, "rb": [140000, 200000]}, {"n": "LTE 알뜰 (15GB+/100분)", "fee": 25740, "rb": [140000, 190000]}, {"n": "LTE 알뜰 (10GB+/통화맘껏)", "fee": 19640, "rb": [140000, 190000]}, {"n": "LTE 알뜰 (7GB+/통화맘껏)", "fee": 19140, "rb": [140000, 190000]}, {"n": "LTE 알뜰 (3GB+/200분)", "fee": 14340, "rb": [130000, 80000]}, {"n": "LTE 알뜰 (1GB+/통화맘껏)", "fee": 13340, "rb": [130000, 80000]}, {"n": "LTE 알뜰 (15GB/200분)", "fee": 15750, "rb": [100000, 60000]}, {"n": "LTE 알뜰 (8GB/2000분)", "fee": 12210, "rb": [100000, 60000]}, {"n": "LTE 알뜰 (6GB/2000분)", "fee": 10780, "rb": [100000, 60000]}, {"n": "LTE 알뜰 (4GB/2000분)", "fee": 10340, "rb": [100000, 60000]}, {"n": "LTE 알뜰 (2GB/2000분)", "fee": 6820, "rb": [100000, 60000]}], "KT엠모바일": [{"n": "M 알뜰 1.5GB 100분", "fee": 5500, "rb": [70000, 90000]}, {"n": "M 알뜰 안심", "fee": 7500, "rb": [70000, 100000]}, {"n": "통화 맘껏 4.5GB", "fee": 6400, "rb": [70000, 100000]}, {"n": "M 알뜰 2.5GB", "fee": 6500, "rb": [70000, 100000]}, {"n": "M 알뜰 안심 2.5GB", "fee": 9500, "rb": [70000, 110000]}, {"n": "M 라이트 4.5GB 플러스", "fee": 12000, "rb": [80000, 100000]}, {"n": "M 라이트 6GB 플러스", "fee": 13000, "rb": [80000, 100000]}, {"n": "M 라이트 7GB 플러스", "fee": 14000, "rb": [80000, 110000]}, {"n": "M 라이트 10GB 플러스", "fee": 16000, "rb": [80000, 110000]}, {"n": "M 스페셜 2.2GB 100분", "fee": 13900, "rb": [100000, 185000]}, {"n": "M 스페셜 7GB(모아진) NEW", "fee": 18400, "rb": [100000, 185000]}, {"n": "M 스페셜 10GB(모아진) NEW", "fee": 20900, "rb": [100000, 185000]}, {"n": "M 스페셜 15GB(모아진) NEW", "fee": 22900, "rb": [100000, 185000]}, {"n": "M 스페셜 7GB 플러스", "fee": 17900, "rb": [100000, 185000]}, {"n": "M 스페셜 7GB(밀리의서재)", "fee": 18400, "rb": [100000, 195000]}, {"n": "M 스페셜 10GB 플러스", "fee": 20400, "rb": [100000, 185000]}, {"n": "M 스페셜 10GB(밀리의서재)", "fee": 20900, "rb": [100000, 195000]}, {"n": "M 스페셜 10GB(CU 20%)", "fee": 21400, "rb": [100000, 195000]}, {"n": "M 스페셜 15GB 플러스", "fee": 22400, "rb": [100000, 185000]}, {"n": "M 스페셜 15GB(밀리의서재)", "fee": 22900, "rb": [100000, 195000]}, {"n": "M 스페셜 15GB(CU 20%)", "fee": 22900, "rb": [100000, 195000]}, {"n": "M 스페셜 프리미엄 15GB 100분", "fee": 25900, "rb": [100000, 185000]}, {"n": "M 스페셜 프리미엄 15GB 100분(밀리의서재)", "fee": 26400, "rb": [100000, 195000]}, {"n": "M 스페셜 프리미엄 15GB 100분(CU 20%)", "fee": 26400, "rb": [100000, 195000]}, {"n": "M 스페셜 프리미엄 15GB 300분(CU 20%)", "fee": 29000, "rb": [100000, 195000]}, {"n": "5G M 알뜰 3GB", "fee": 9900, "rb": [90000, 150000]}, {"n": "5G M 알뜰 20GB", "fee": 18900, "rb": [90000, 180000]}, {"n": "M 스페셜 프리미엄 11GB", "fee": 33500, "rb": [100000, 195000]}, {"n": "M 스페셜 프리미엄 11GB(밀리의서재)", "fee": 34000, "rb": [100000, 205000]}, {"n": "M 스페셜 프리미엄 11GB(CU 20%)", "fee": 34000, "rb": [100000, 205000]}, {"n": "M 스페셜 프리미엄 100GB", "fee": 39400, "rb": [100000, 205000]}, {"n": "M 스페셜 프리미엄 일5GB", "fee": 39400, "rb": [100000, 205000]}, {"n": "M 스페셜 프리미엄 100GB(밀리의서재)", "fee": 39900, "rb": [100000, 205000]}, {"n": "M 스페셜 프리미엄 100GB(CU 20%)", "fee": 39900, "rb": [100000, 205000]}, {"n": "5G 스페셜 14GB", "fee": 37000, "rb": [100000, 205000]}, {"n": "5G 스페셜 30GB", "fee": 41700, "rb": [100000, 205000]}, {"n": "5G 프리미엄 110GB", "fee": 46900, "rb": [130000, 230000]}, {"n": "5G 프리미엄 200GB", "fee": 53900, "rb": [130000, 230000]}], "LG헬로모바일": [{"n": "DATA 걱정없는 유심 1GB", "fee": 12900, "rb": [70000, 80000]}, {"n": "DATA 걱정없는 유심 4.5GB", "fee": 14500, "rb": [70000, 90000]}, {"n": "DATA 걱정없는 유심 5GB", "fee": 17500, "rb": [70000, 215000]}, {"n": "DATA 걱정없는 유심 7GB", "fee": 18500, "rb": [70000, 100000]}, {"n": "DATA 걱정없는 유심 10GB", "fee": 25000, "rb": [70000, 100000]}, {"n": "DATA 걱정없는 유심 15GB", "fee": 29700, "rb": [70000, 90000]}, {"n": "DATA 걱정없는 유심 100GB", "fee": 41500, "rb": [70000, 80000]}, {"n": "DATA 걱정없는 유심 일5GB", "fee": 41500, "rb": [70000, 110000]}, {"n": "The 착한 데이터 유심 0GB", "fee": 7500, "rb": [30000, 100000]}, {"n": "The 착한 데이터 유심 2.5GB", "fee": 8500, "rb": [50000, 80000]}, {"n": "The 착한 데이터 유심 9GB 3000분", "fee": 17000, "rb": [70000, 90000]}, {"n": "The 착한 데이터 유심 11GB", "fee": 33990, "rb": [70000, 225000]}, {"n": "건강케어 유심 5GB", "fee": 19300, "rb": [30000, 215000]}, {"n": "건강케어 유심 7GB", "fee": 20500, "rb": [30000, 215000]}, {"n": "건강케어 유심 11GB", "fee": 35600, "rb": [30000, 225000]}, {"n": "건강케어 유심 15GB 100분", "fee": 30820, "rb": [30000, 225000]}, {"n": "슬림 안심 유심 1G 100분", "fee": 8800, "rb": [30000, 90000]}, {"n": "슬림 유심 500MB 50분", "fee": 3300, "rb": [30000, 80000]}, {"n": "슬림 유심 1GB 100분", "fee": 5170, "rb": [30000, 90000]}, {"n": "슬림 유심 2GB 200분", "fee": 6600, "rb": [30000, 90000]}, {"n": "보편 유심 3.5GB 150분", "fee": 11000, "rb": [70000, 90000]}, {"n": "보편 유심 5GB 200분", "fee": 9900, "rb": [50000, 90000]}, {"n": "보편 안심 유심 1GB 100분", "fee": 22000, "rb": [70000, 90000]}, {"n": "보편 안심 유심 3GB 200분", "fee": 13900, "rb": [70000, 90000]}, {"n": "보편 안심 유심 5GB 200분", "fee": 14400, "rb": [70000, 90000]}, {"n": "보편 안심 유심 6GB 200분", "fee": 35000, "rb": [70000, 90000]}, {"n": "보편 안심 유심 10GB 100분", "fee": 22000, "rb": [70000, 90000]}, {"n": "보편 안심 유심 15GB 100분", "fee": 28820, "rb": [70000, 225000]}, {"n": "보편 안심 유심 15GB 180분", "fee": 33000, "rb": [70000, 110000]}, {"n": "보편 안심 유심 15GB 300분", "fee": 34650, "rb": [70000, 110000]}, {"n": "청소년 안심 유심 27", "fee": 16500, "rb": [70000, 90000]}, {"n": "LTE 유심 복지 3.5GB 150분", "fee": 11000, "rb": [70000, 90000]}, {"n": "5G 라이트 유심 15GB 300분", "fee": 24900, "rb": [30000, 120000]}, {"n": "5G유심 15GB 300분", "fee": 21900, "rb": [30000, 120000]}, {"n": "쿠폰팩 유심 일5GB", "fee": 43900, "rb": [30000, 80000]}, {"n": "쿠폰팩 유심 7GB", "fee": 20900, "rb": [30000, 80000]}, {"n": "쿠폰팩 유심 10GB", "fee": 27400, "rb": [30000, 90000]}, {"n": "쿠폰팩 유심 15GB", "fee": 32100, "rb": [30000, 80000]}, {"n": "쿠폰팩 유심 11GB", "fee": 36390, "rb": [30000, 110000]}, {"n": "쿠폰팩 유심 15GB 100분", "fee": 31220, "rb": [30000, 100000]}, {"n": "쿠폰팩 유심 1GB", "fee": 15300, "rb": [30000, 80000]}, {"n": "DATA 걱정없는 유심 2.5GB", "fee": 25100, "rb": [70000, 90000]}, {"n": "쿠폰팩 데이터 더주는 유심 일5GB", "fee": 46000, "rb": [30000, 80000]}, {"n": "쿠폰팩 데이터 더주는 유심 7GB", "fee": 23000, "rb": [30000, 80000]}, {"n": "쿠폰팩 데이터 더주는 유심 10GB", "fee": 29500, "rb": [30000, 90000]}, {"n": "쿠폰팩 데이터 더주는 유심 15GB", "fee": 34200, "rb": [30000, 80000]}, {"n": "쿠폰팩 데이터 더주는 유심 11GB", "fee": 38490, "rb": [30000, 110000]}, {"n": "쿠폰팩 데이터 더주는 유심 15GB 100분", "fee": 33320, "rb": [30000, 100000]}], "U+ Umobile": [{"n": "LTE 스페셜 플러스 N", "fee": 41900, "rb": [79000, 244000]}, {"n": "LTE 스페셜 프로", "fee": 41900, "rb": [79000, 244000]}, {"n": "LTE 스페셜", "fee": 34900, "rb": [79000, 244000]}, {"n": "LTE (15GB+/100분)", "fee": 27200, "rb": [79000, 233000]}, {"n": "LTE (10GB+/통화기본)", "fee": 22900, "rb": [79000, 233000]}, {"n": "데이터플러스 (17GB+/통화기본)", "fee": 22900, "rb": [79000, 233000]}, {"n": "데이터플러스 (15GB+/100분)", "fee": 29500, "rb": [79000, 233000]}, {"n": "데이터플러스 (10GB+/통화기본)", "fee": 25400, "rb": [79000, 233000]}, {"n": "5G (31GB+/통화기본)", "fee": 36650, "rb": [79000, 222000]}, {"n": "다성비 (71GB+/통화기본)", "fee": 35600, "rb": [79000, 244000]}, {"n": "LTE (9GB/3000분)", "fee": 15900, "rb": [54000, 131000]}, {"n": "LTE (7GB+/통화기본)", "fee": 18600, "rb": [79000, 233000]}, {"n": "LTE (6GB+/통화기본)", "fee": 17600, "rb": [65000, 208000]}, {"n": "LTE (4.5GB+/통화기본)", "fee": 15900, "rb": [54000, 131000]}, {"n": "LTE (5GB+/200분)", "fee": 14900, "rb": [54000, 131000]}, {"n": "LTE (1GB+/통화기본)", "fee": 13400, "rb": [43000, 120000]}, {"n": "LTE (2.5GB+/200분)", "fee": 12900, "rb": [54000, 131000]}, {"n": "LTE (6GB/통화기본)", "fee": 11500, "rb": [43000, 131000]}, {"n": "LTE (4GB/통화기본)", "fee": 10900, "rb": [43000, 131000]}, {"n": "5G (5GB/통화기본)", "fee": 10900, "rb": [43000, 131000]}, {"n": "LTE (1GB+/100분)", "fee": 9900, "rb": [54000, 120000]}, {"n": "LTE (2.5GB/통화기본)", "fee": 9500, "rb": [43000, 120000]}, {"n": "LTE (1.5GB/통화기본)", "fee": 7900, "rb": [43000, 120000]}, {"n": "LTE (2.5GB/200분)", "fee": 6900, "rb": [43000, 120000]}, {"n": "LTE (1.5GB/150분)", "fee": 6500, "rb": [43000, 120000]}, {"n": "5G (5GB/200분)", "fee": 8900, "rb": [43000, 131000]}, {"n": "LTE 스페셜 플러스 [약정형1]", "fee": 40900, "rb": [79000, 244000]}, {"n": "LTE 스페셜 [약정형1]", "fee": 33900, "rb": [79000, 244000]}, {"n": "데이터플러스 (15GB+/100분) [약정형1]", "fee": 28500, "rb": [79000, 233000]}, {"n": "데이터플러스 (10GB+/통화기본) [약정형1]", "fee": 24400, "rb": [79000, 233000]}, {"n": "LTE (15GB+/100분) [약정형1]", "fee": 26200, "rb": [79000, 233000]}, {"n": "LTE (10GB+/통화기본) [약정형1]", "fee": 21900, "rb": [79000, 233000]}, {"n": "LTE (7GB+/통화기본) [약정형1]", "fee": 17600, "rb": [79000, 233000]}, {"n": "다성비 (7GB+/통화기본)", "fee": 19300, "rb": [79000, 233000]}, {"n": "LTE (1GB+/통화기본) [약정형1]", "fee": 12400, "rb": [43000, 120000]}]};
+      var MVNO_PLANS = {"SK세븐모바일": [{"n": "LTE 알뜰 (100GB+/통화맘껏)", "fee": 42790, "rb": [120000, 170000]}, {"n": "LTE 알뜰 (11GB+/통화맘껏)", "fee": 36140, "rb": [120000, 170000]}, {"n": "LTE 알뜰 (15GB+/100분)", "fee": 25740, "rb": [120000, 160000]}, {"n": "LTE 알뜰 (10GB+/통화맘껏)", "fee": 19640, "rb": [120000, 160000]}, {"n": "LTE 알뜰 (7GB+/통화맘껏)", "fee": 19140, "rb": [120000, 160000]}, {"n": "LTE 알뜰 (3GB+/200분)", "fee": 14340, "rb": [110000, 80000]}, {"n": "LTE 알뜰 (1GB+/통화맘껏)", "fee": 13340, "rb": [110000, 80000]}, {"n": "LTE 알뜰 (15GB/200분)", "fee": 15750, "rb": [110000, 60000]}, {"n": "LTE 알뜰 (8GB/2000분)", "fee": 12210, "rb": [110000, 60000]}, {"n": "LTE 알뜰 (6GB/2000분)", "fee": 10780, "rb": [110000, 60000]}, {"n": "LTE 알뜰 (4GB/2000분)", "fee": 10340, "rb": [110000, 60000]}, {"n": "LTE 알뜰 (2GB/2000분)", "fee": 6820, "rb": [110000, 60000]}], "KT엠모바일": [{"n": "M 알뜰 1.5GB 100분", "fee": 5500, "rb": [70000, 90000]}, {"n": "M 알뜰 안심", "fee": 7500, "rb": [70000, 100000]}, {"n": "통화 맘껏 4.5GB", "fee": 6400, "rb": [70000, 100000]}, {"n": "M 알뜰 2.5GB", "fee": 6500, "rb": [70000, 100000]}, {"n": "M 알뜰 안심 2.5GB", "fee": 9500, "rb": [70000, 110000]}, {"n": "M 라이트 4.5GB 플러스", "fee": 12000, "rb": [80000, 100000]}, {"n": "M 라이트 6GB 플러스", "fee": 13000, "rb": [80000, 100000]}, {"n": "M 라이트 7GB 플러스", "fee": 14000, "rb": [80000, 110000]}, {"n": "M 라이트 10GB 플러스", "fee": 16000, "rb": [80000, 110000]}, {"n": "M 스페셜 2.2GB 100분", "fee": 13900, "rb": [100000, 185000]}, {"n": "M 스페셜 7GB(모아진) NEW", "fee": 18400, "rb": [100000, 185000]}, {"n": "M 스페셜 10GB(모아진) NEW", "fee": 20900, "rb": [100000, 185000]}, {"n": "M 스페셜 15GB(모아진) NEW", "fee": 22900, "rb": [100000, 185000]}, {"n": "M 스페셜 7GB 플러스", "fee": 17900, "rb": [100000, 185000]}, {"n": "M 스페셜 7GB(밀리의서재)", "fee": 18400, "rb": [100000, 195000]}, {"n": "M 스페셜 10GB 플러스", "fee": 20400, "rb": [100000, 185000]}, {"n": "M 스페셜 10GB(밀리의서재)", "fee": 20900, "rb": [100000, 195000]}, {"n": "M 스페셜 10GB(CU 20%)", "fee": 21400, "rb": [100000, 195000]}, {"n": "M 스페셜 15GB 플러스", "fee": 22400, "rb": [100000, 185000]}, {"n": "M 스페셜 15GB(밀리의서재)", "fee": 22900, "rb": [100000, 195000]}, {"n": "M 스페셜 15GB(CU 20%)", "fee": 22900, "rb": [100000, 195000]}, {"n": "M 스페셜 프리미엄 15GB 100분", "fee": 25900, "rb": [100000, 185000]}, {"n": "M 스페셜 프리미엄 15GB 100분(밀리의서재)", "fee": 26400, "rb": [100000, 195000]}, {"n": "M 스페셜 프리미엄 15GB 100분(CU 20%)", "fee": 26400, "rb": [100000, 195000]}, {"n": "M 스페셜 프리미엄 15GB 300분(CU 20%)", "fee": 29000, "rb": [100000, 195000]}, {"n": "5G M 알뜰 3GB", "fee": 9900, "rb": [90000, 150000]}, {"n": "5G M 알뜰 20GB", "fee": 18900, "rb": [90000, 180000]}, {"n": "M 스페셜 프리미엄 11GB", "fee": 33500, "rb": [100000, 195000]}, {"n": "M 스페셜 프리미엄 11GB(밀리의서재)", "fee": 34000, "rb": [100000, 205000]}, {"n": "M 스페셜 프리미엄 11GB(CU 20%)", "fee": 34000, "rb": [100000, 205000]}, {"n": "M 스페셜 프리미엄 100GB", "fee": 39400, "rb": [100000, 205000]}, {"n": "M 스페셜 프리미엄 일5GB", "fee": 39400, "rb": [100000, 205000]}, {"n": "M 스페셜 프리미엄 100GB(밀리의서재)", "fee": 39900, "rb": [100000, 205000]}, {"n": "M 스페셜 프리미엄 100GB(CU 20%)", "fee": 39900, "rb": [100000, 205000]}, {"n": "5G 스페셜 14GB", "fee": 37000, "rb": [100000, 205000]}, {"n": "5G 스페셜 30GB", "fee": 41700, "rb": [100000, 205000]}, {"n": "5G 프리미엄 110GB", "fee": 46900, "rb": [130000, 230000]}, {"n": "5G 프리미엄 200GB", "fee": 53900, "rb": [130000, 230000]}], "LG헬로모바일": [{"n": "DATA 걱정없는 유심 1GB", "fee": 12900, "rb": [70000, 80000]}, {"n": "DATA 걱정없는 유심 4.5GB", "fee": 14500, "rb": [70000, 90000]}, {"n": "DATA 걱정없는 유심 5GB", "fee": 17500, "rb": [70000, 215000]}, {"n": "DATA 걱정없는 유심 7GB", "fee": 18500, "rb": [70000, 100000]}, {"n": "DATA 걱정없는 유심 10GB", "fee": 25000, "rb": [70000, 100000]}, {"n": "DATA 걱정없는 유심 15GB", "fee": 29700, "rb": [70000, 90000]}, {"n": "DATA 걱정없는 유심 100GB", "fee": 41500, "rb": [70000, 80000]}, {"n": "DATA 걱정없는 유심 일5GB", "fee": 41500, "rb": [70000, 110000]}, {"n": "The 착한 데이터 유심 0GB", "fee": 7500, "rb": [30000, 100000]}, {"n": "The 착한 데이터 유심 2.5GB", "fee": 8500, "rb": [50000, 80000]}, {"n": "The 착한 데이터 유심 9GB 3000분", "fee": 17000, "rb": [70000, 90000]}, {"n": "The 착한 데이터 유심 11GB", "fee": 33990, "rb": [70000, 225000]}, {"n": "건강케어 유심 5GB", "fee": 19300, "rb": [30000, 215000]}, {"n": "건강케어 유심 7GB", "fee": 20500, "rb": [30000, 215000]}, {"n": "건강케어 유심 11GB", "fee": 35600, "rb": [30000, 225000]}, {"n": "건강케어 유심 15GB 100분", "fee": 30820, "rb": [30000, 225000]}, {"n": "슬림 안심 유심 1G 100분", "fee": 8800, "rb": [30000, 90000]}, {"n": "슬림 유심 500MB 50분", "fee": 3300, "rb": [30000, 80000]}, {"n": "슬림 유심 1GB 100분", "fee": 5170, "rb": [30000, 90000]}, {"n": "슬림 유심 2GB 200분", "fee": 6600, "rb": [30000, 90000]}, {"n": "보편 유심 3.5GB 150분", "fee": 11000, "rb": [70000, 90000]}, {"n": "보편 유심 5GB 200분", "fee": 9900, "rb": [50000, 90000]}, {"n": "보편 안심 유심 1GB 100분", "fee": 22000, "rb": [70000, 90000]}, {"n": "보편 안심 유심 3GB 200분", "fee": 13900, "rb": [70000, 90000]}, {"n": "보편 안심 유심 5GB 200분", "fee": 14400, "rb": [70000, 90000]}, {"n": "보편 안심 유심 6GB 200분", "fee": 35000, "rb": [70000, 90000]}, {"n": "보편 안심 유심 10GB 100분", "fee": 22000, "rb": [70000, 90000]}, {"n": "보편 안심 유심 15GB 100분", "fee": 28820, "rb": [70000, 225000]}, {"n": "보편 안심 유심 15GB 180분", "fee": 33000, "rb": [70000, 110000]}, {"n": "보편 안심 유심 15GB 300분", "fee": 34650, "rb": [70000, 110000]}, {"n": "청소년 안심 유심 27", "fee": 16500, "rb": [70000, 90000]}, {"n": "LTE 유심 복지 3.5GB 150분", "fee": 11000, "rb": [70000, 90000]}, {"n": "5G 라이트 유심 15GB 300분", "fee": 24900, "rb": [30000, 120000]}, {"n": "5G유심 15GB 300분", "fee": 21900, "rb": [30000, 120000]}, {"n": "쿠폰팩 유심 일5GB", "fee": 43900, "rb": [30000, 80000]}, {"n": "쿠폰팩 유심 7GB", "fee": 20900, "rb": [30000, 80000]}, {"n": "쿠폰팩 유심 10GB", "fee": 27400, "rb": [30000, 90000]}, {"n": "쿠폰팩 유심 15GB", "fee": 32100, "rb": [30000, 80000]}, {"n": "쿠폰팩 유심 11GB", "fee": 36390, "rb": [30000, 110000]}, {"n": "쿠폰팩 유심 15GB 100분", "fee": 31220, "rb": [30000, 100000]}, {"n": "쿠폰팩 유심 1GB", "fee": 15300, "rb": [30000, 80000]}, {"n": "DATA 걱정없는 유심 2.5GB", "fee": 25100, "rb": [70000, 90000]}, {"n": "쿠폰팩 데이터 더주는 유심 일5GB", "fee": 46000, "rb": [30000, 80000]}, {"n": "쿠폰팩 데이터 더주는 유심 7GB", "fee": 23000, "rb": [30000, 80000]}, {"n": "쿠폰팩 데이터 더주는 유심 10GB", "fee": 29500, "rb": [30000, 90000]}, {"n": "쿠폰팩 데이터 더주는 유심 15GB", "fee": 34200, "rb": [30000, 80000]}, {"n": "쿠폰팩 데이터 더주는 유심 11GB", "fee": 38490, "rb": [30000, 110000]}, {"n": "쿠폰팩 데이터 더주는 유심 15GB 100분", "fee": 33320, "rb": [30000, 100000]}], "U+ Umobile": [{"n": "LTE 스페셜 플러스 N", "fee": 41900, "rb": [79000, 244000]}, {"n": "LTE 스페셜 프로", "fee": 41900, "rb": [79000, 244000]}, {"n": "LTE 스페셜", "fee": 34900, "rb": [79000, 244000]}, {"n": "LTE (15GB+/100분)", "fee": 27200, "rb": [79000, 233000]}, {"n": "LTE (10GB+/통화기본)", "fee": 22900, "rb": [79000, 233000]}, {"n": "데이터플러스 (17GB+/통화기본)", "fee": 22900, "rb": [79000, 233000]}, {"n": "데이터플러스 (15GB+/100분)", "fee": 29500, "rb": [79000, 233000]}, {"n": "데이터플러스 (10GB+/통화기본)", "fee": 25400, "rb": [79000, 233000]}, {"n": "5G (31GB+/통화기본)", "fee": 36650, "rb": [79000, 222000]}, {"n": "다성비 (71GB+/통화기본)", "fee": 35600, "rb": [79000, 244000]}, {"n": "LTE (9GB/3000분)", "fee": 15900, "rb": [54000, 131000]}, {"n": "LTE (7GB+/통화기본)", "fee": 18600, "rb": [79000, 233000]}, {"n": "LTE (6GB+/통화기본)", "fee": 17600, "rb": [65000, 208000]}, {"n": "LTE (4.5GB+/통화기본)", "fee": 15900, "rb": [54000, 131000]}, {"n": "LTE (5GB+/200분)", "fee": 14900, "rb": [54000, 131000]}, {"n": "LTE (1GB+/통화기본)", "fee": 13400, "rb": [43000, 120000]}, {"n": "LTE (2.5GB+/200분)", "fee": 12900, "rb": [54000, 131000]}, {"n": "LTE (6GB/통화기본)", "fee": 11500, "rb": [43000, 131000]}, {"n": "LTE (4GB/통화기본)", "fee": 10900, "rb": [43000, 131000]}, {"n": "5G (5GB/통화기본)", "fee": 10900, "rb": [43000, 131000]}, {"n": "LTE (1GB+/100분)", "fee": 9900, "rb": [54000, 120000]}, {"n": "LTE (2.5GB/통화기본)", "fee": 9500, "rb": [43000, 120000]}, {"n": "LTE (1.5GB/통화기본)", "fee": 7900, "rb": [43000, 120000]}, {"n": "LTE (2.5GB/200분)", "fee": 6900, "rb": [43000, 120000]}, {"n": "LTE (1.5GB/150분)", "fee": 6500, "rb": [43000, 120000]}, {"n": "5G (5GB/200분)", "fee": 8900, "rb": [43000, 131000]}, {"n": "LTE 스페셜 플러스 [약정형1]", "fee": 40900, "rb": [79000, 244000]}, {"n": "LTE 스페셜 [약정형1]", "fee": 33900, "rb": [79000, 244000]}, {"n": "데이터플러스 (15GB+/100분) [약정형1]", "fee": 28500, "rb": [79000, 233000]}, {"n": "데이터플러스 (10GB+/통화기본) [약정형1]", "fee": 24400, "rb": [79000, 233000]}, {"n": "LTE (15GB+/100분) [약정형1]", "fee": 26200, "rb": [79000, 233000]}, {"n": "LTE (10GB+/통화기본) [약정형1]", "fee": 21900, "rb": [79000, 233000]}, {"n": "LTE (7GB+/통화기본) [약정형1]", "fee": 17600, "rb": [79000, 233000]}, {"n": "다성비 (7GB+/통화기본)", "fee": 19300, "rb": [79000, 233000]}, {"n": "LTE (1GB+/통화기본) [약정형1]", "fee": 12400, "rb": [43000, 120000]}]};
 
       var DB_PLANS = {"SKT": [{"name": "T플랜 세이브", "fee": 33000}, {"name": "Zem플랜 스마트", "fee": 19800}, {"name": "Zem플랜 베스트", "fee": 26000}, {"name": "Zem플랜 퍼펙트", "fee": 36000}, {"name": "라이트39", "fee": 39000}, {"name": "라이트45", "fee": 45000}, {"name": "라이트49", "fee": 49000}, {"name": "라이트55", "fee": 55000}, {"name": "라이트59", "fee": 59000}, {"name": "라이트59 13GB업", "fee": 62000}, {"name": "라이트59 30GB업", "fee": 64000}, {"name": "라이트59 50GB업", "fee": 66000}, {"name": "라이트59 75GB업", "fee": 68000}, {"name": "라이트69", "fee": 69000}, {"name": "라이트79", "fee": 79000}, {"name": "베스트89 (T우주)", "fee": 89000}, {"name": "베스트89 (넷플릭스)", "fee": 89000}, {"name": "베스트89 (디즈니+)", "fee": 89000}, {"name": "베스트89 (티빙&웨이브)", "fee": 89000}, {"name": "베스트99 (T우주)", "fee": 99000}, {"name": "베스트99 (넷플릭스)", "fee": 99000}, {"name": "베스트99 (디즈니+)", "fee": 99000}, {"name": "베스트99 (티빙&웨이브)", "fee": 99000}, {"name": "베스트109 (T우주)", "fee": 109000}, {"name": "베스트109 (스마트기기)", "fee": 109000}, {"name": "베스트109 (넷플릭스)", "fee": 109000}, {"name": "베스트109 (디즈니+)", "fee": 109000}, {"name": "베스트109 (티빙&웨이브)", "fee": 109000}, {"name": "베스트109 (유튜브 프리미엄)", "fee": 109000}, {"name": "베스트Pro (T우주)", "fee": 119000}, {"name": "베스트Pro (스마트기기)", "fee": 119000}, {"name": "베스트Pro (넷플릭스)", "fee": 119000}, {"name": "베스트Pro (디즈니+)", "fee": 119000}, {"name": "베스트Pro (티빙&웨이브)", "fee": 119000}, {"name": "베스트Pro (유튜브 프리미엄)", "fee": 119000}, {"name": "베스트Pro (Google AI)", "fee": 119000}, {"name": "베스트Max (T우주)", "fee": 129000}, {"name": "베스트Max (스마트기기)", "fee": 129000}, {"name": "베스트Max (넷플릭스)", "fee": 129000}, {"name": "베스트Max (디즈니+)", "fee": 129000}, {"name": "베스트Max (티빙&웨이브)", "fee": 129000}, {"name": "베스트Max (유튜브 프리미엄)", "fee": 129000}, {"name": "베스트Max (Google AI)", "fee": 129000}], "KT": [{"name": "베이직1.4GB", "fee": 33000}, {"name": "베이직 4GB", "fee": 37000}, {"name": "베이직 7GB", "fee": 45000}, {"name": "베이직 10GB", "fee": 50000}, {"name": "베이직 14GB", "fee": 55000}, {"name": "베이직 21GB", "fee": 58000}, {"name": "베이직 30GB", "fee": 61000}, {"name": "베이직 50GB", "fee": 63000}, {"name": "베이직 70GB", "fee": 65000}, {"name": "베이직 90GB", "fee": 67000}, {"name": "베이직 110GB", "fee": 69000}, {"name": "베이직80", "fee": 80000}, {"name": "베이직100", "fee": 100000}, {"name": "초이스90 구글 AI Plus", "fee": 90000}, {"name": "초이스90 넷플릭스", "fee": 90000}, {"name": "초이스90 유튜브 프리미엄", "fee": 90000}, {"name": "초이스90 디즈니 플러스", "fee": 90000}, {"name": "초이스90 티빙/지니/밀리", "fee": 90000}, {"name": "초이스90 폰케어", "fee": 90000}, {"name": "초이스90 디바이스", "fee": 90000}, {"name": "초이스90 삼성", "fee": 90000}, {"name": "초이스90 가전구독", "fee": 90000}, {"name": "초이스90 위버스", "fee": 90000}, {"name": "초이스110 구글 AI Plus", "fee": 110000}, {"name": "초이스110 넷플릭스", "fee": 110000}, {"name": "초이스110 유튜브 프리미엄", "fee": 110000}, {"name": "초이스110 디즈니 플러스", "fee": 110000}, {"name": "초이스110 티빙/지니/밀리", "fee": 110000}, {"name": "초이스110 폰케어", "fee": 110000}, {"name": "초이스110 디바이스", "fee": 110000}, {"name": "초이스110 삼성", "fee": 110000}, {"name": "초이스110 가전구독", "fee": 110000}, {"name": "초이스110 위버스", "fee": 110000}, {"name": "초이스 더블 유튜브 프리미엄+넷플릭스", "fee": 120000}, {"name": "초이스 더블 유튜브 프리미엄+디바이스", "fee": 120000}, {"name": "초이스 더블 유튜브 프리미엄+구글 AI Plus", "fee": 120000}, {"name": "초이스 더블 디즈니플러스+폰케어", "fee": 120000}, {"name": "초이스 130 유튜브 프리미엄", "fee": 130000}, {"name": "키즈20", "fee": 20000}, {"name": "키즈24", "fee": 24000}, {"name": "키즈28", "fee": 28000}, {"name": "키즈38", "fee": 38000}], "LG": [{"name": "데이터플랜300MB", "fee": 28000}, {"name": "데이터플랜750MB", "fee": 29000}, {"name": "데이터플랜1.5GB", "fee": 33000}, {"name": "데이터플랜5GB", "fee": 37000}, {"name": "데이터플랜9GB", "fee": 47000}, {"name": "데이터플랜14GB", "fee": 55000}, {"name": "데이터플랜24GB", "fee": 59000}, {"name": "데이터플랜31GB", "fee": 61000}, {"name": "데이터플랜50GB", "fee": 63000}, {"name": "데이터플랜80GB", "fee": 66000}, {"name": "데이터플랜95GB", "fee": 68000}, {"name": "데이터플랜125GB", "fee": 70000}, {"name": "데이터플랜150GB", "fee": 75000}, {"name": "데이터플랜MAX", "fee": 85000}, {"name": "플러스플랜95", "fee": 95000}, {"name": "플러스플랜105", "fee": 105000}, {"name": "플러스플랜105 유튜브 프리미엄", "fee": 105000}, {"name": "플러스플랜105 디즈니 플러스", "fee": 105000}, {"name": "플러스플랜105 티빙", "fee": 105000}, {"name": "플러스플랜105 넷플릭스", "fee": 105000}, {"name": "플러스플랜105 데일리", "fee": 105000}, {"name": "플러스플랜105 삼성디바이스", "fee": 105000}, {"name": "플러스플랜105 애플디바이스", "fee": 105000}, {"name": "플러스플랜105 마니아디바이스", "fee": 105000}, {"name": "플러스플랜105 구글원+보상패스", "fee": 105000}, {"name": "플러스플랜115", "fee": 115000}, {"name": "플러스플랜115 유튜브 프리미엄", "fee": 115000}, {"name": "플러스플랜115 디즈니 플러스", "fee": 115000}, {"name": "플러스플랜115 티빙", "fee": 115000}, {"name": "플러스플랜115 넷플릭스", "fee": 115000}, {"name": "플러스플랜115 데일리", "fee": 115000}, {"name": "플러스플랜115 삼성디바이스", "fee": 115000}, {"name": "플러스플랜115 애플디바이스", "fee": 115000}, {"name": "플러스플랜115 마니아디바이스", "fee": 115000}, {"name": "플러스플랜115 구글원+보상패스", "fee": 115000}, {"name": "플러스플랜130", "fee": 130000}, {"name": "플러스플랜130 유튜브 프리미엄", "fee": 130000}, {"name": "플러스플랜130 디즈니 플러스", "fee": 130000}, {"name": "플러스플랜130 티빙", "fee": 130000}, {"name": "플러스플랜130 넷플릭스", "fee": 130000}, {"name": "플러스플랜130 데일리", "fee": 130000}, {"name": "플러스플랜130 삼성디바이스", "fee": 130000}, {"name": "플러스플랜130 애플디바이스", "fee": 130000}, {"name": "플러스플랜130 마니아디바이스", "fee": 130000}, {"name": "플러스플랜130 구글원+보상패스", "fee": 130000}, {"name": "데이터플랜300MB (키즈)", "fee": 28000}, {"name": "데이터플랜750MB (키즈)", "fee": 29000}, {"name": "데이터플랜1.5GB (키즈)", "fee": 33000}, {"name": "데이터플랜5GB (키즈)", "fee": 37000}, {"name": "데이터플랜9GB (키즈)", "fee": 47000}, {"name": "데이터플랜300MB (청소년)", "fee": 28000}, {"name": "데이터플랜750MB (청소년)", "fee": 29000}, {"name": "데이터플랜1.5GB (청소년)", "fee": 33000}, {"name": "데이터플랜5GB (청소년)", "fee": 37000}, {"name": "데이터플랜9GB (청소년)", "fee": 47000}, {"name": "LTE 키즈22", "fee": 22000}, {"name": "시니어 16.5", "fee": 16500}]};
 
