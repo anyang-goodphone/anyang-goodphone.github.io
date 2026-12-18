@@ -14071,7 +14071,7 @@ function listSales_(params) {
         if (key === 'KT') {
           cfg = {
             hasThird: false,
-            name1: '필수팩L', sheet1: '필수팩L', miss1: 40000, reb1: 400,
+            name1: '필수팩L', sheet1: '필수팩L', miss1: 30000, reb1: 400,
             name2: '휴대폰 보험', sheet2: '보험', miss2: 10000, reb2: 100,
             bothBonus: false
           };
@@ -14102,9 +14102,11 @@ function listSales_(params) {
             if (typeof src.addIfUnchecked === 'number') cfg['miss' + n] = src.addIfUnchecked * 10000;
           });
         }
-        // KT 필수팩 L 미가입 가산금은 단말 세대별 — LTE 3만원 / 5G 4만원 (2026-12-11)
+        // KT 필수팩 L — 미가입 차감은 5G·LTE 모두 3만원(2026-12-18 사장님 지시),
+        //   가입 리베이트는 5G 4만원(400) / LTE 단말은 3만원(300)으로 나뉜다.
         if (key === 'KT' && isLteDeviceName(state.modal && state.modal.model && state.modal.model.name)) {
           cfg.miss1 = 30000;
+          cfg.reb1 = 300;
         }
         return cfg;
       }
@@ -14617,6 +14619,7 @@ function listSales_(params) {
         if (!next) return;
         var prev = state.modal.model;
         if (prev && prev.name === next.name) return;
+        var wasLte = isLteDeviceName(prev && prev.name);
         state.modal.model = next;
         var m = next;
         var storageKeys = Object.keys(m.storages || {});
@@ -14642,8 +14645,10 @@ function listSales_(params) {
           }
         }
         syncDefaultExtraSubsidy();
-        // 부가서비스(마스콜3·All케어) 리베이트는 기종과 무관하다 — 통신사가 바뀔 때만 새 통신사 기준으로 다시 잡는다
-        if (carrierChanged) syncAddonRebates();
+        // 부가서비스 리베이트는 통신사가 바뀔 때 새 통신사 기준으로 다시 잡는다.
+        // ★ KT 필수팩L 가입 리베이트는 단말 세대별(5G 4만 / LTE 3만)이라 LTE 여부가 바뀌어도 다시 잡아야 한다 (2026-12-18)
+        var lteChanged = wasLte !== isLteDeviceName(m && m.name);
+        if (carrierChanged || lteChanged) syncAddonRebates();
         if (carrierChanged) syncKtHiddenAuto();
         renderCardOptions(state.modal.carrier);
         renderTargetPlanOptions(state.modal.carrier);
