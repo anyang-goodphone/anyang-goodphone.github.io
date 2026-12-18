@@ -9225,7 +9225,8 @@ function listSales_(params) {
       //  아래 기본값은 2026-12-12 기준이며 syncFromHomepage 가 ../index.html 소스에서 다시 파싱해 덮어쓴다.
       var HOMEPAGE_PRICING = {
         siteMargin: DEFAULT_SITE_MARGIN,
-        pureMarginWon: { SKT: { 25: 190000, 15: 90000 }, KT: { 25: 200000, 15: 100000 }, LG: { 25: 150000, 15: 50000 } },
+        pureMarginWon: { SKT: { 25: 190000, 15: 90000 }, KT: { 25: 200000, 15: 100000 }, LG: { 25: 220000, 15: 120000 } },
+        pureMarginModelOverride: { LG: { '갤럭시 S26': { 25: 150000, 15: 50000 } } },
         planMonthlyWon: { '109': 109000, '99': 99000, '89': 89000, 't_save': 33000, 'light39': 39000, 'zem_smart': 19800, 'zem_best': 26000, 'kt_care': 110000, 'kt_yt': 110000, 'kt_basic100': 100000, 'kt_basic50': 61000, 'kt_basic4': 37000, 'kt_kids28': 28000, 'kt_kids38': 38000, 'lg_115_tving': 115000, 'lg_115_daily': 115000, 'lg_105_tving': 105000, 'lg_105_daily': 105000, 'lg_95': 95000, 'lg_85': 85000, 'lg_ess1': 33000, 'lg_ess2': 47000, 'lg_val1': 61000, 'lg_kids22': 22000, 'lg_kids300': 28000 },
         lgSpotModels: ['갤럭시 Z 폴드8', '갤럭시 Z 폴드8 울트라', '갤럭시 Z 플립8', '갤럭시 S26', '갤럭시 S26+', '갤럭시 S26 울트라', '갤럭시 S25 엣지', '아이폰 18 프로', '아이폰 18 프로 맥스', '아이폰 Duo', '아이폰 17'],
         rbOverride: { '무너키즈폰2|LG|NEW': 440000 },
@@ -9238,6 +9239,8 @@ function listSales_(params) {
       function parseHomepagePricing(source, siteMargin) {
         var pm = evalDataBlock(extractJsBlock(source, 'PURE_MARGIN_WON'), null);
         if (pm && typeof pm === 'object' && pm.SKT && pm.KT && pm.LG) HOMEPAGE_PRICING.pureMarginWon = pm;
+        var pmo = evalDataBlock(extractJsBlock(source, 'PURE_MARGIN_MODEL_OVERRIDE'), null);
+        if (pmo && typeof pmo === 'object') HOMEPAGE_PRICING.pureMarginModelOverride = pmo;
         var pmw = evalDataBlock(extractJsBlock(source, 'PLAN_MONTHLY_WON'), null);
         if (pmw && typeof pmw === 'object' && Object.keys(pmw).length) HOMEPAGE_PRICING.planMonthlyWon = pmw;
         var spot = evalDataBlock(extractJsBlock(source, 'LG_SPOT_MODELS'), null);
@@ -9251,9 +9254,12 @@ function listSales_(params) {
 
       // 통신사별 마진 (홈페이지 PURE_MARGIN_WON[carrier][사이트마진])
       //  siteMargin 을 주면 그 마진 기준(공식몰 25 · 지인몰 VIP 15)으로 계산한다
-      function homeMarginWon(carrier, siteMargin) {
+      //  ★ LG 갤럭시 S26(기본형)은 홈페이지 PURE_MARGIN_MODEL_OVERRIDE 예외(공식 15만·VIP 5만)를 그대로 적용한다 (2026-12-18)
+      function homeMarginWon(carrier, siteMargin, base) {
         var sm = (typeof siteMargin === 'number' && siteMargin > 0) ? siteMargin : HOMEPAGE_PRICING.siteMargin;
-        var t = HOMEPAGE_PRICING.pureMarginWon ? HOMEPAGE_PRICING.pureMarginWon[carrier] : null;
+        var ovs = HOMEPAGE_PRICING.pureMarginModelOverride || {};
+        var ov = (carrier === 'LG' && base) ? ((ovs.LG || {})[base] || null) : null;
+        var t = ov || (HOMEPAGE_PRICING.pureMarginWon ? HOMEPAGE_PRICING.pureMarginWon[carrier] : null);
         var v = t ? t[sm] : null;
         return (v === undefined || v === null) ? sm * 10000 : Number(v);
       }
@@ -9308,7 +9314,7 @@ function listSales_(params) {
         if (typeIdx === undefined) return null;
         var totalRb = homeTotalRb(plan, base, carrier, planId, joinType, typeIdx);
         if (totalRb === null) return null;
-        var store = Math.max(0, totalRb - homeMarginWon(carrier, siteMargin));
+        var store = Math.max(0, totalRb - homeMarginWon(carrier, siteMargin, base));
         return homeDisplayWon(msrp, sub, store);
       }
 
@@ -14411,7 +14417,7 @@ function listSales_(params) {
             }
             var planTotalRb = homeTotalRb(planObj, m.name, c, planPick.key, j, typeIdx);
             if (typeof planTotalRb === 'number' && isFinite(planTotalRb) && retail) {
-              var planMargin = homeMarginWon(c, vipOn ? (HOMEPAGE_PRICING.vipSiteMargin || DEFAULT_VIP_SITE_MARGIN) : undefined);
+              var planMargin = homeMarginWon(c, vipOn ? (HOMEPAGE_PRICING.vipSiteMargin || DEFAULT_VIP_SITE_MARGIN) : undefined, m.name);
               var planStore = Math.max(0, planTotalRb - planMargin);
               targetPrice = homeDisplayWon(retail, carrierSubBase, planStore);
             }

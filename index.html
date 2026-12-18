@@ -2594,10 +2594,13 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
     // 3사 모두 히든·부가를 빼고 단가표 R/B 로만 계산한다 ("아니다 그냥 다빼고", 2026-12-12)
     //   SKT 는 선약 +5만(추가지원 플러스) 조건부만 유지 · 마진은 통신사별로 다르다
     const PRICE_MODE = "final2";   // SKT: R/B+선약5만 · KT: R/B+(100K↑ 번이·기변 7만) · LG: R/B+스팟
-    // ★ LG(2026-12-18): 부가서비스 3종 가입 기준 마진 공식 15만·VIP 5만 → 3종 미가입(+1만×3=+3만) 시 18만·VIP 8만 (S26 85요금제 번이 0원·미가입 3만원 기준)
-    const PURE_MARGIN_WON = { SKT: { 25: 190000, 15: 90000 }, KT: { 25: 200000, 15: 100000 }, LG: { 25: 150000, 15: 50000 } };
-    function dbMarginWon(carrier) {
-      const t = PURE_MARGIN_WON[carrier];
+    // ★ LG(2026-12-18): 부가서비스 3종 가입 기준 마진 공식 22만·VIP 12만 → 3종 미가입(+1만×3=+3만) 시 25만·VIP 15만
+    //   단, 갤럭시 S26(기본형)만 85요금제 번이 0원·미가입 3만원 기준을 위해 공식 15만·VIP 5만(미가입 18만·VIP 8만) 예외 유지
+    const PURE_MARGIN_WON = { SKT: { 25: 190000, 15: 90000 }, KT: { 25: 200000, 15: 100000 }, LG: { 25: 220000, 15: 120000 } };
+    const PURE_MARGIN_MODEL_OVERRIDE = { LG: { "갤럭시 S26": { 25: 150000, 15: 50000 } } };
+    function dbMarginWon(carrier, base) {
+      const ov = (carrier === "LG" && base) ? ((PURE_MARGIN_MODEL_OVERRIDE.LG || {})[base] || null) : null;
+      const t = ov || PURE_MARGIN_WON[carrier];
       const v = t ? t[SITE_MARGIN_MAN] : null;
       return (v === undefined || v === null) ? SITE_MARGIN_MAN * 10000 : v;
     }
@@ -2659,7 +2662,8 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
     function dbStore(item, carrier, planId, kind, type) {
       const total = dbTotalRb(item, carrier, planId, kind, type);
       if (total === null) return null;
-      return Math.max(0, total - dbMarginWon(carrier));
+      const base = String((item && (item.displayModel || dbBaseModel(item.model))) || "");
+      return Math.max(0, total - dbMarginWon(carrier, base));
     }
     // 최종 할부원금
     function dbPrice(item, carrier, planId, kind, type) {
