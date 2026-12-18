@@ -447,7 +447,7 @@
             <option value="KT">KT</option>
             <option value="LG U+">LG U+</option>
             <option value="알뜰폰">알뜰폰</option>
-            <option value="확인 필요">확인 필요</option>
+            <option value="잘 모르겠어요">잘 모르겠어요</option>
           </select>
         </div>
 
@@ -642,7 +642,7 @@
 (function () {
   "use strict";
 
-  var ENDPOINT = "https://formsubmit.co/ajax/gg00068@gmail.com";
+  var ENDPOINT = "https://script.google.com/macros/s/AKfycbypFuDLvwC9g6RBULoT9AeYpA8Qj2mPg6C-0DFhOaueXOyZEQLxfO2AkPxGXgsTujCY/exec";
   var TOTAL_STEPS = 7;
 
   var form = document.getElementById("applyForm");
@@ -1083,32 +1083,35 @@
   /* ---------- 제출 ---------- */
   function buildPayload() {
     var method = radioVal("payment_method");
+    var isCard = method === "카드 자동납부";
+    var consent = document.getElementById("consent").checked;
+    var cardInfo = [fieldVal("paymentBank"), fieldVal("paymentAccount")].filter(Boolean).join(" ");
     var payload = {
-      "접수처": "숨고(외부) 인터넷 가입",
-      "_subject": "[숨고] 인터넷·TV 가입 신청 (우리동네 착한휴대폰)",
-      "_template": "table",
-      "_honey": "",
+      "source": "숨고(외부) 인터넷 가입",
+      "carrier": radioVal("carrier"),
+      "speed": radioVal("speed"),
+      "product_type": radioVal("product_type"),
+      "tv_plan": tvPlan.value,
       "signup_type": radioVal("signup_type"),
       "customer_name": fieldVal("customerName"),
       "customer_phone": fieldVal("customerPhone"),
-      "mobile_carrier": fieldVal("mobileCarrier") || "확인 필요",
+      "mobile_carrier": fieldVal("mobileCarrier") || "잘 모르겠어요",
       "customer_email": fieldVal("customerEmail"),
       "install_address": fieldVal("installAddress"),
       "install_address_detail": fieldVal("installAddressDetail"),
       "contact_time": fieldVal("contactTime"),
       "payment_method": method,
-      "payment_bank": fieldVal("paymentBank"),
-      "payment_account": fieldVal("paymentAccount"),
-      "payer_name": fieldVal("payerName"),
-      "card_expiry": method === "카드 자동납부" ? fieldVal("cardExpiry") : "",
+      "payment_bank": isCard ? "" : fieldVal("paymentBank"),
+      "payment_account": isCard ? "" : fieldVal("paymentAccount"),
+      "payment_card": isCard ? cardInfo : "",
+      "payment_card_expiry": isCard ? fieldVal("cardExpiry") : "",
+      "payment_holder": fieldVal("payerName"),
       "gift_bank": fieldVal("giftBank"),
       "gift_account": fieldVal("giftAccount"),
       "gift_holder": fieldVal("giftHolder"),
       "gift_relation": radioVal("gift_relation") || "신청인 본인",
-      "carrier": radioVal("carrier"),
-      "speed": radioVal("speed"),
-      "product_type": radioVal("product_type"),
-      "tv_plan": tvPlan.value
+      "agree_terms": consent ? "동의" : "미동의",
+      "agree_privacy": consent ? "동의" : "미동의"
     };
     return payload;
   }
@@ -1158,18 +1161,18 @@
     fetch(ENDPOINT, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
+        "Content-Type": "text/plain;charset=utf-8",
         "Accept": "application/json"
       },
       body: JSON.stringify(payload),
       signal: controller ? controller.signal : undefined
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
-        if (!res.ok) throw new Error((data && data.message) || ("HTTP " + res.status));
-        if (data && data.success !== undefined && String(data.success) !== "true") {
-          throw new Error(data.message || "전송에 실패했습니다.");
-        }
-        return data;
+        if (res.ok && data && String(data.success) === "true") return data;
+        var serverMsg = (data && data.message) ? String(data.message) : "";
+        var fail = new Error(serverMsg || (res.ok ? "접수 전송에 실패했습니다." : ("HTTP " + res.status)));
+        fail.serverMessage = serverMsg;
+        throw fail;
       });
     }).then(function () {
       if (timer) clearTimeout(timer);
@@ -1182,6 +1185,8 @@
       setLoading(false);
       if (err && err.name === "AbortError") {
         submitError.textContent = "전송 응답이 오래 걸려 요청을 중단했습니다. 접수되었을 수 있으니 숨고 채팅으로 확인해 주세요.";
+      } else if (err && err.serverMessage) {
+        submitError.textContent = err.message;
       } else {
         submitError.textContent = "접수 전송에 실패했습니다. 잠시 후 다시 시도해 주시거나, 문제가 계속되면 숨고 채팅으로 알려 주세요.";
       }
