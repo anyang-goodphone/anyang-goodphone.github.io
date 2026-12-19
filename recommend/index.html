@@ -230,6 +230,137 @@
       border-radius:999px; margin-right:.4rem;
       background:var(--brand-soft); color:var(--brand); font-size:.6875rem; font-weight:900;
     }
+  
+    /* ============================================================
+       2026-12-20 쇼핑몰형 그리드 개편
+       - 모바일(≤640px) 2열 · 태블릿(641~1024px) 3~4열 · PC(>1024px) 4~5열
+       - 정사각(1:1) 썸네일(object-fit:contain, 잘림 없음) + 컴팩트 카드
+       - 카드 HTML/데이터/링크/공정위 문구는 그대로 두고 표시만 조정
+       ============================================================ */
+    .wrap{ max-width:1200px; }
+    .rec-filterbar{ max-width:1200px; }
+
+    /* ---- 그리드 열 수 ---- */
+    .rec-grid{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+    @media (min-width:641px){ .rec-grid{ grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; } }
+    @media (min-width:900px){ .rec-grid{ grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; } }
+    @media (min-width:1200px){ .rec-grid{ grid-template-columns:repeat(5, minmax(0, 1fr)); gap:14px; } }
+
+    /* ---- 카드 ---- */
+    .rec-card{ border-radius:14px; }
+    .rec-thumb{ aspect-ratio:1 / 1; background:#fff; }
+    .rec-thumb img{ object-fit:contain; }
+    .rec-num{
+      top:6px; left:6px; min-width:0; height:auto; padding:2px 6px; border-radius:7px;
+      font-size:10.5px; line-height:1.35; font-weight:800; letter-spacing:.01em;
+      box-shadow:0 4px 10px -6px rgba(11,22,51,.75);
+    }
+    .rec-cat{
+      top:6px; right:6px; max-width:calc(100% - 54px);
+      font-size:9.5px; line-height:1.35; padding:2px 6px;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .rec-body{ gap:3px; padding:7px 8px 8px; }
+    .rec-brand{ font-size:9.5px; line-height:1.2; letter-spacing:.02em; }
+    .rec-title{
+      font-size:.78rem; line-height:1.32; letter-spacing:-.02em; font-weight:800;
+      display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+    }
+    .rec-desc{ display:none; }
+    .rec-card:not(:has(.rec-note)) .rec-desc{
+      display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden;
+      font-size:9.5px; line-height:1.35;
+    }
+    .rec-note{
+      display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden;
+      font-size:9px; line-height:1.4; padding:1px 4px; border-radius:5px;
+    }
+    .rec-price-row{ margin-top:auto; padding-top:2px; gap:1px 4px; align-items:baseline; }
+    .rec-price{ font-size:.82rem; line-height:1.25; letter-spacing:-.02em; }
+    .rec-price-sub{ font-size:.5625rem; line-height:1.25; font-weight:700; }
+    .rec-actions{ margin-top:2px; gap:3px; flex-wrap:nowrap; }
+    .rec-btn-main{
+      flex:1 1 auto; min-width:0; padding:5px 4px; border-radius:8px;
+      font-size:.65rem; line-height:1.2; letter-spacing:-.02em; white-space:nowrap;
+      box-shadow:0 6px 12px -10px rgba(255,198,41,.9);
+    }
+    .rec-btn-sub{
+      flex:0 0 auto; padding:5px 6px; border-radius:8px; font-size:.6rem; line-height:1.2; white-space:nowrap;
+    }
+
+    @media (min-width:1200px){
+      .rec-body{ gap:4px; padding:9px 10px 10px; }
+      .rec-title{ font-size:.84rem; }
+      .rec-note{ font-size:9.5px; }
+      .rec-price{ font-size:.95rem; }
+      .rec-price-sub{ font-size:.625rem; }
+      .rec-btn-main{ font-size:.72rem; padding:6px 6px; }
+      .rec-btn-sub{ font-size:.65rem; padding:6px 8px; }
+    }
+
+    /* ---- 태블릿 이하: 상단 영역 컴팩트하게 ---- */
+    @media (max-width:1024px){
+      .hero-inner{ padding:.6rem 1rem .7rem; }
+      .hero p.lead{ display:none; }
+      .hero-cta{ margin-top:.5rem; }
+      #items.sec{ padding:.5rem 0 .8rem; }
+      .rec-sec-head{ margin-bottom:.5rem; }
+      .rec-sec-head .sec-sub{ display:none; }
+      .rec-sec-head .sec-title{ margin:.1rem 0 .15rem; font-size:1.15rem; }
+      .rec-filterstick{ margin-bottom:.5rem; }
+      .rec-filterbar{ gap:.35rem; padding:.4rem .7rem .45rem; }
+    }
+
+    /* ---- 모바일(≤640px): 2열 + 첫 화면에 4종 이상 보이도록 상단 압축 ---- */
+    @media (max-width:640px){
+      .head-inner{ height:44px; padding:0 .7rem; }
+      .brand-text small{ display:none; }
+      .mobile-nav{
+        display:flex; flex-wrap:nowrap; justify-content:flex-start; gap:.2rem;
+        padding:.2rem .5rem .26rem; overflow-x:auto; -webkit-overflow-scrolling:touch;
+      }
+      .mobile-nav .tab-nav-btn{
+        flex:0 0 auto; width:auto; padding:.24rem .5rem; font-size:.6875rem;
+        white-space:nowrap; line-height:1.25; word-break:normal;
+      }
+
+      .hero-inner{ padding:.3rem .5rem .32rem; }
+      .hero-copy > *:not(.rec-hero-note){ display:none; }
+      .rec-hero-note{
+        margin:0; padding:.18rem .45rem; border-radius:7px; gap:0 .4rem;
+        font-size:.5938rem; line-height:1.4; justify-content:center; text-align:center;
+      }
+      .rec-hero-note span:nth-child(2){ display:none; }
+
+      #items.sec{ padding:.25rem 0 .35rem; }
+      .rec-sec-head{ margin-bottom:.3rem; align-items:center; gap:.35rem; }
+      .rec-sec-head .kicker{ display:none; }
+      .rec-sec-head .sec-title{ margin:0; font-size:.95rem; line-height:1.25; letter-spacing:-.02em; }
+      .rec-count{ font-size:.625rem; padding:.2rem .5rem; }
+
+      .rec-filterstick{ margin-bottom:.35rem; }
+      .rec-filterbar{ gap:.28rem; padding:.32rem .5rem .36rem; }
+      .rec-search input{ padding:.32rem .6rem .32rem 1.85rem; font-size:.75rem; border-radius:8px; }
+      .rec-search .rs-ico{ left:.58rem; width:.8rem; height:.8rem; }
+      .rec-filter-label{ display:none; }
+      .rec-pill{ padding:.24rem .48rem; font-size:.6875rem; border-radius:8px; }
+      .rec-subrow{ padding-top:.28rem; }
+      .rec-subpill{ padding:.2rem .48rem; font-size:.65rem; }
+
+      .wrap{ padding-left:.5rem; padding-right:.5rem; }
+      .rec-body{ gap:2px; padding:5px 7px 6px; }
+      .rec-brand{ display:none; }
+      .rec-title{ font-size:.75rem; line-height:1.3; }
+      .rec-note{ line-height:1.35; }
+      .rec-btn-main{ padding:4px 4px; }
+      .rec-btn-sub{ padding:4px 6px; }
+
+      /* 모바일 하단 고정바: 가로형으로 낮춰 상품 가림 최소화 */
+      .mobile-bar{ gap:.25rem; padding:.22rem .4rem calc(.22rem + env(safe-area-inset-bottom)); }
+      .mobile-bar a{ flex-direction:row; gap:.28rem; padding:.32rem .3rem; font-size:.625rem; border-radius:8px; }
+      .mobile-bar svg{ width:13px; height:13px; }
+      body{ padding-bottom:calc(46px + env(safe-area-inset-bottom)) !important; }
+    }
   </style>
 </head>
 <body class="tx bg-slate-50 text-slate-800 pb-24 md:pb-0">
