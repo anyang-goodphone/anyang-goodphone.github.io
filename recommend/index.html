@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <!-- 디자인 시스템 (2026.12 리뉴얼) -->
-  <link rel="stylesheet" href="../assets/site.css?v=20261217k" />
+  <link rel="stylesheet" href="../assets/site.css?v=20261219c" />
   <style>
     /* 추천 인기 악세사리 — 매장 디자인 시스템(site.css) 위에 얹는 페이지 전용 스타일 */
     [id]{ scroll-margin-top:calc(var(--rec-head-h, var(--head-h)) + 24px); }
@@ -139,6 +139,10 @@
     }
     .rec-card:hover{ transform:translateY(-3px); box-shadow:var(--shadow); border-color:var(--line-strong); }
     .rec-card.is-hidden{ display:none; }
+    /* AI 상담 추천 상품 딥링크로 들어온 카드 강조 (2026-12-19) */
+    .rec-card{ scroll-margin-top:calc(var(--rec-head-h, var(--head-h)) + 170px); }
+    .rec-card.is-focus{ border-color:#FFC629; box-shadow:0 0 0 3px rgba(255,198,41,.5), var(--shadow); animation:recFocusPulse 1.5s ease-in-out 2; }
+    @keyframes recFocusPulse{ 0%,100%{ box-shadow:0 0 0 3px rgba(255,198,41,.5), var(--shadow); } 50%{ box-shadow:0 0 0 8px rgba(255,198,41,.2), var(--shadow); } }
 
     .rec-thumb{ position:relative; aspect-ratio:5/4; background:var(--paper-2); overflow:hidden; }
     .rec-thumb img{ display:block; width:100%; height:100%; object-fit:cover; }
@@ -2624,6 +2628,66 @@
       input.addEventListener("search", applyFilter);
       syncSubRows();
       applyFilter();
+
+      /* ★ AI 상담 추천 상품 딥링크 (2026-12-19): ?item=01 / ?q=검색어 / #item-01 → 해당 카드로 스크롤·강조 */
+      function clearRecFocus() {
+        cards.forEach(function (c) { c.classList.remove("is-focus"); });
+      }
+      function focusRecCard(card, smooth) {
+        if (!card) return;
+        clearRecFocus();
+        card.classList.add("is-focus");
+        var head = document.querySelector(".site-head");
+        var stick = document.getElementById("recFilterStick");
+        var off = (head ? head.getBoundingClientRect().height : 0) + (stick ? stick.getBoundingClientRect().height : 0) + 14;
+        var top = card.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - off;
+        window.scrollTo({ top: Math.max(0, top), behavior: smooth ? "smooth" : "auto" });
+        try { history.replaceState(null, "", location.pathname + location.search + "#item-" + card.getAttribute("data-num")); } catch (e) {}
+        setTimeout(function () { card.classList.remove("is-focus"); }, 6000);
+      }
+      function resetRecFilters() {
+        activeGroup = "all"; activeSub = "all";
+        pills.forEach(function (p) {
+          var on = p.getAttribute("data-group") === "all";
+          p.classList.toggle("is-active", on);
+          p.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        rows.forEach(resetSubRow);
+        syncSubRows();
+      }
+      function applyRecDeepLink() {
+        var params = {};
+        String(location.search || "").replace(/^\?/, "").split("&").forEach(function (p) {
+          if (!p) return;
+          var kv = p.split("=");
+          try { params[decodeURIComponent(kv[0])] = decodeURIComponent((kv.slice(1).join("=") || "").replace(/\+/g, " ")); } catch (e) {}
+        });
+        var item = String(params.item || params.num || "").replace(/[^0-9]/g, "");
+        var q = params.q || "";
+        var hm = String(location.hash || "").replace(/^#/, "").match(/^item-?(\d+)$/i);
+        if (!item && hm) { item = hm[1]; if (item.length === 1) item = "0" + item; }
+        if (!item && !q) return;
+        var card = null;
+        if (item) {
+          card = cards.filter(function (c) { return c.getAttribute("data-num") === item; })[0] || null;
+          if (card) {
+            resetRecFilters();
+            if (input.value) input.value = "";
+            applyFilter();
+          }
+        }
+        if (!card && q) {
+          resetRecFilters();
+          input.value = q;
+          applyFilter();
+          card = cards.filter(function (c) { return !c.classList.contains("is-hidden"); })[0] || null;
+        }
+        if (card) focusRecCard(card, false);
+      }
+      applyRecDeepLink();
+      window.addEventListener("hashchange", function () {
+        if (/^#item-\d+$/i.test(location.hash || "")) applyRecDeepLink();
+      });
     })();
   </script>
 

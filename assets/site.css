@@ -1134,6 +1134,17 @@ body.vip .sc-mini{color:#6B4E14}
 body.vip .sc-act{color:#6B4E14}
 .sc-act.primary{background:linear-gradient(135deg,#1B3E9E,#14295F);color:#fff;border-color:transparent}
 body.vip .sc-act.primary{background:linear-gradient(135deg,#8A6A20,#3D2A12);color:#fff}
+/* AI 상담 추천 항목 클릭 → 해당 상품·요금제·중고시세·견적으로 직접 이동 (2026-12-19) */
+button.sc-row{width:100%;border:1px solid transparent;font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-appearance:none;appearance:none;transition:border-color .15s ease,background .15s ease}
+button.sc-row:hover,.sc-row-click:hover{border-color:#BFD3FF;background:#EAF1FF}
+body.vip button.sc-row:hover,body.vip .sc-row-click:hover{border-color:#DCC389;background:#FBF3E1}
+button.sc-row::after,.sc-row-click::after{content:"›";flex:0 0 auto;align-self:center;margin-left:auto;padding-left:.15rem;font-size:.95rem;line-height:1;font-weight:900;color:#1B3E9E}
+body.vip button.sc-row::after,body.vip .sc-row-click::after{color:#8A6A20}
+.sc-row-click{cursor:pointer;border:1px solid transparent;transition:border-color .15s ease,background .15s ease}
+.sc-row-click:focus-visible{outline:2px solid #1B3E9E;outline-offset:1px}
+/* AI 상담에서 이동한 알뜰폰 요금제·단말·중고 시세 카드 강조 */
+.ai-focus{outline:3px solid #FFC629;outline-offset:2px;box-shadow:0 0 0 6px rgba(255,198,41,.28);animation:aiFocusPulse 1.5s ease-in-out 2}
+@keyframes aiFocusPulse{0%,100%{box-shadow:0 0 0 6px rgba(255,198,41,.28)}50%{box-shadow:0 0 0 11px rgba(255,198,41,.12)}}
 /* 예시 질문 칩 가로 스크롤 (2026-12-19): 터치 스와이프·PC 휠·드래그·좌우 버튼·얇은 스크롤바 */
 .sc-quick-wrap{display:flex;align-items:stretch;border-top:1px solid var(--line);background:#fff;min-height:2.9rem}
 .sc-quick{display:flex;align-items:center;gap:.35rem;padding:.5rem .35rem .55rem;flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;
