@@ -15,7 +15,7 @@
 var SPREADSHEET_ID = '1J9SXW1HMg7Jq2xd-hfU38MnlV00YaZRDfFghu7FDDlI';
 var SHEET_NAME = '후기';
 var SETUP_SHEET = '설정';
-var CODE_VERSION = '2026-12-19-1';
+var CODE_VERSION = '2026-12-19-2';
 
 var MAX_NICK = 12;
 var MAX_BODY = 300;
@@ -190,7 +190,11 @@ function addReview_(body) {
     }
     var id = 'R' + now.toString(36).toUpperCase() + Math.floor(Math.random() * 46656).toString(36).toUpperCase();
     var dateText = nowText_();
-    sheet_().appendRow([id, dateText, nick, text, model, '공개', '']);
+    var sh = sheet_();
+    var newRow = sh.getLastRow() + 1;
+    // 작성일시 칸을 '일반 텍스트'(@)로 먼저 바꿔야 시트가 날짜 값으로 자동 변환하지 않는다.
+    sh.getRange(newRow, 2).setNumberFormat('@');
+    sh.getRange(newRow, 1, 1, 7).setValues([[id, dateText, nick, text, model, '공개', '']]);
     return { ok: true, id: id, date: dateText, shortDate: shortDate_(dateText), nick: nick, body: text, model: model };
   } finally {
     lock.releaseLock();
