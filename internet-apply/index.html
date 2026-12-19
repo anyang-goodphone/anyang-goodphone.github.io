@@ -159,6 +159,14 @@
   .input::placeholder { color: #9aa1ab; font-size: 14.5px; }
   .input[readonly] { background: var(--surface-2); color: var(--ink); font-weight: 700; cursor: default; }
   .input[readonly]:focus { border-color: var(--line); box-shadow: none; }
+  .input[type="date"] { cursor: pointer; }
+  .input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .85; padding: 4px; }
+  .input[type="date"]:disabled { background: var(--surface-2); color: var(--muted); cursor: not-allowed; }
+  .fast-check {
+    display: flex; align-items: center; gap: 8px; margin-top: 9px;
+    font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer;
+  }
+  .fast-check input { width: 19px; height: 19px; accent-color: var(--accent); cursor: pointer; }
   .input:focus, .select:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(27, 77, 216, 0.12); }
   .select {
     padding-right: 40px;
@@ -336,13 +344,13 @@
           인터넷 · TV 가입 신청
         </span>
         <h1>인터넷·TV 가입 신청서</h1>
-        <p>원하시는 상품과 가입 정보를 입력해 주시면, 담당자가 확인 후 입력하신 번호로 연락드립니다.</p>
+        <p>원하시는 상품과 가입 정보를 입력해 주시면, 직원이 직접 전화드립니다. 개통 및 본인 확인을 위해 신분증 또는 주민등록번호를 불러주셔야 확인이 가능합니다.</p>
       </div>
 
       <div class="stepper-wrap">
         <ol class="stepper" id="stepper" aria-label="신청 단계">
           <li data-step-label="1"><button type="button" class="step-dot" data-goto-dot="1" aria-label="1단계 희망 상품">1</button><span class="step-name">상품</span></li>
-          <li data-step-label="2"><button type="button" class="step-dot" data-goto-dot="2" aria-label="2단계 가입 유형">2</button><span class="step-name">유형</span></li>
+          <li data-step-label="2"><button type="button" class="step-dot" data-goto-dot="2" aria-label="2단계 가입 유형·희망 조건">2</button><span class="step-name">유형</span></li>
           <li data-step-label="3"><button type="button" class="step-dot" data-goto-dot="3" aria-label="3단계 고객 정보">3</button><span class="step-name">정보</span></li>
           <li data-step-label="4"><button type="button" class="step-dot" data-goto-dot="4" aria-label="4단계 본인확인 안내">4</button><span class="step-name">안내</span></li>
           <li data-step-label="5"><button type="button" class="step-dot" data-goto-dot="5" aria-label="5단계 납부 정보">5</button><span class="step-name">납부</span></li>
@@ -410,12 +418,12 @@
         <input type="hidden" name="selected_plan" id="selectedPlan" value="" />
       </section>
 
-      <!-- 2단계: 가입 유형 -->
+      <!-- 2단계: 가입 유형 · 가족결합 · 이전 인터넷 · 설치 희망 -->
       <section class="step" data-step="2" aria-labelledby="step2-title">
         <div class="step-head">
           <span class="step-count">2 / 7</span>
-          <h2 id="step2-title" tabindex="-1">가입 유형</h2>
-          <p>이번에 인터넷·TV를 어떻게 가입하시는지 선택해 주세요.</p>
+          <h2 id="step2-title" tabindex="-1">가입 유형 · 희망 조건</h2>
+          <p>이번에 인터넷·TV를 어떻게 가입하시는지와 가족결합 유무, 이전 인터넷 회사, 가입 희망 일정을 선택해 주세요.</p>
         </div>
         <div class="field" id="f-signup-type">
           <div class="field-label">가입 유형 확인 <span class="req">필수</span></div>
@@ -426,6 +434,56 @@
           </div>
           <p class="err" hidden></p>
         </div>
+
+        <div class="field" id="f-family-bundle">
+          <div class="field-label">현재 가족결합 유무 <span class="req">필수</span></div>
+          <div class="choices cols-3" role="radiogroup" aria-label="현재 가족결합 유무 선택">
+            <label class="choice"><input type="radio" name="family_bundle" value="가족결합 있음" /><span>가족결합 있음</span></label>
+            <label class="choice"><input type="radio" name="family_bundle" value="가족결합 없음" /><span>가족결합 없음</span></label>
+            <label class="choice"><input type="radio" name="family_bundle" value="잘 모르겠어요" /><span>잘 모르겠어요</span></label>
+          </div>
+          <p class="hint">가족 명의 휴대폰·인터넷을 함께 결합 중인지 선택해 주세요.</p>
+          <p class="err" hidden></p>
+        </div>
+
+        <div class="field" id="f-prev-carrier">
+          <label class="field-label" for="prevInternetCarrier">이전(기존) 가입된 인터넷 회사 <span class="req">필수</span></label>
+          <select class="select" id="prevInternetCarrier" name="prev_internet_carrier">
+            <option value="">선택해 주세요</option>
+            <option value="SK / SKB">SK / SKB</option>
+            <option value="KT">KT</option>
+            <option value="LG U+">LG U+</option>
+            <option value="지역케이블·기타">지역케이블·기타</option>
+            <option value="없음(신규)">없음(신규)</option>
+            <option value="잘 모르겠어요">잘 모르겠어요</option>
+          </select>
+          <p class="err" hidden></p>
+        </div>
+
+        <div class="field" id="f-desired-date">
+          <label class="field-label" for="desiredDate">가입 희망일 <span class="req">필수</span></label>
+          <input class="input" id="desiredDate" name="desired_date" type="date" />
+          <label class="fast-check"><input type="checkbox" id="desiredDateFast" name="desired_date_fast" value="빠른 설치(전화 협의)" /><span>빠른 설치 희망 (날짜는 전화로 협의)</span></label>
+          <p class="hint">달력을 눌러 오늘 이후 날짜를 선택해 주세요. 날짜를 정하지 못하셨으면 ‘빠른 설치 희망’을 체크해 주세요.</p>
+          <p class="err" hidden></p>
+        </div>
+
+        <div class="field" id="f-desired-time">
+          <div class="field-label">가입 희망 시간 <span class="req">필수</span></div>
+          <div class="choices" role="radiogroup" aria-label="가입 희망 시간 선택">
+            <label class="choice"><input type="radio" name="desired_time" value="오전 (09:00~12:00)" /><span>오전 (09:00~12:00)</span></label>
+            <label class="choice"><input type="radio" name="desired_time" value="오후 (12:00~18:00)" /><span>오후 (12:00~18:00)</span></label>
+            <label class="choice"><input type="radio" name="desired_time" value="저녁 (18:00 이후)" /><span>저녁 (18:00 이후)</span></label>
+            <label class="choice"><input type="radio" name="desired_time" value="시간 무관(빠른 상담)" /><span>시간 무관(빠른 상담)</span></label>
+          </div>
+          <p class="err" hidden></p>
+        </div>
+
+        <div class="field" id="f-desired-time-detail">
+          <label class="field-label" for="desiredTimeDetail">세부 시간·메모 <span class="opt">선택</span></label>
+          <input class="input" id="desiredTimeDetail" name="desired_time_detail" type="text" placeholder="예: 오후 2시 이후, 화요일만 가능" />
+          <p class="hint">원하시는 시간대가 있으면 적어 주세요. 직원이 전화드릴 때 참고합니다.</p>
+        </div>
       </section>
 
       <!-- 3단계: 고객 정보 -->
@@ -435,6 +493,11 @@
           <h2 id="step3-title" tabindex="-1">고객 정보</h2>
           <p>연락 가능한 정보와 설치하실 주소를 입력해 주세요.</p>
         </div>
+
+        <p class="rule-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.8a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.8 2.1z"/></svg>
+          <span>정보를 남겨주시면 직원이 직접 전화드릴 예정이며, 개통 및 본인 확인을 위해 신분증 또는 주민등록번호를 불러주셔야 확인이 가능합니다. (생년월일·주민등록번호는 이 화면에 입력하지 않습니다.)</span>
+        </p>
 
         <div class="field" id="f-name">
           <label class="field-label" for="customerName">성명 <span class="req">필수</span></label>
@@ -496,20 +559,20 @@
       <section class="step" data-step="4" aria-labelledby="step4-title">
         <div class="step-head">
           <span class="step-count">4 / 7</span>
-          <h2 id="step4-title" tabindex="-1">본인확인 및 신분증 제출 안내</h2>
+          <h2 id="step4-title" tabindex="-1">직원 전화 및 본인확인 안내</h2>
         </div>
         <div class="notice-card">
           <div class="notice-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
           </div>
           <div>
-            <h3>안전한 접수를 위해 확인해 주세요</h3>
-            <p class="notice-text">이 화면에서는 신분증 파일과 주민등록번호를 직접 받지 않습니다. 통신사 접수 시 담당자가 보안 인증 및 신분증 제출 방법을 별도로 안내해 드립니다.</p>
+            <h3>정보를 남겨주시면 직원이 직접 전화드립니다</h3>
+            <p class="notice-text">정보를 남겨주시면 직원이 직접 전화드릴 예정이며, 개통 및 본인 확인을 위해 신분증 또는 주민등록번호를 불러주셔야 확인이 가능합니다.</p>
           </div>
         </div>
         <div class="notice-sub">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-          <span>주민등록번호·신분증 사진은 채팅이나 이 화면에 입력하지 않으셔도 됩니다. 담당자가 안내드리는 공식 절차로만 제출해 주세요.</span>
+          <span>이 화면에서는 신분증 파일과 생년월일·주민등록번호를 직접 입력받지 않습니다. 전화 연결 시 직원이 안내드리는 방법으로 확인해 주세요.</span>
         </div>
       </section>
 
@@ -611,12 +674,17 @@
 
         <div class="summary" id="summary" aria-live="polite"></div>
 
+        <p class="rule-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.8a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.8 2.1z"/></svg>
+          <span>접수 후 정보를 남겨주시면 직원이 직접 전화드릴 예정이며, 개통 및 본인 확인을 위해 신분증 또는 주민등록번호를 불러주셔야 확인이 가능합니다.</span>
+        </p>
+
         <div class="field" id="f-consent">
           <label class="consent" for="consent">
             <input type="checkbox" id="consent" />
             <span>
               <b>[필수] 개인정보 수집·이용 동의</b>
-              가입 접수 처리에 필요한 이름·연락처·주소·이메일 및 납부정보·사은품 수령계좌 수집·이용에 동의합니다. 납부정보는 개통 처리 후 폐기하며, 담당자 확인 후 진행됩니다.
+              가입 접수 처리에 필요한 이름·연락처·주소·이메일, 가입 조건(가족결합·이전 인터넷·설치 희망 일정) 및 납부정보·사은품 수령계좌 수집·이용에 동의합니다. 납부정보는 개통 처리 후 폐기하며, 담당자 확인 후 진행됩니다.
             </span>
           </label>
           <p class="err" hidden></p>
@@ -640,7 +708,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
       </div>
       <h2>가입 신청이 접수되었습니다</h2>
-      <p>담당자가 접수 내용을 확인한 뒤, 입력하신 휴대폰번호로 연락드립니다.</p>
+      <p>정보를 남겨주시면 직원이 직접 전화드릴 예정이며, 개통 및 본인 확인을 위해 신분증 또는 주민등록번호를 불러주셔야 확인이 가능합니다.</p>
       <div class="done-summary" id="doneSummary"></div>
       <p class="done-note">접수 내용을 정정하시려면 숨고 채팅으로 말씀해 주세요.</p>
     </section>
@@ -710,6 +778,51 @@
       var el = document.getElementById(id);
       if (el && el.value !== name) el.value = name;
     });
+  }
+
+  /* ---------- 가입 희망일(달력 터치 선택) ---------- */
+  function todayISO() {
+    var d = new Date();
+    var tz = d.getTimezoneOffset() * 60000;
+    return new Date(d.getTime() - tz).toISOString().slice(0, 10);
+  }
+  function desiredDateFast() {
+    var el = document.getElementById("desiredDateFast");
+    return !!(el && el.checked);
+  }
+  function desiredDateValue() {
+    var el = document.getElementById("desiredDate");
+    return el ? el.value : "";
+  }
+  function desiredDateText() {
+    if (desiredDateFast()) return "빠른 설치(전화 협의)";
+    return desiredDateValue() || "";
+  }
+  function syncDesiredDate() {
+    var fastEl = document.getElementById("desiredDateFast");
+    var dateEl = document.getElementById("desiredDate");
+    if (!fastEl || !dateEl) return;
+    dateEl.min = todayISO();
+    if (fastEl.checked) {
+      dateEl.value = "";
+      dateEl.disabled = true;
+    } else {
+      dateEl.disabled = false;
+    }
+  }
+  function initDesiredDatePicker() {
+    var dateEl = document.getElementById("desiredDate");
+    var fastEl = document.getElementById("desiredDateFast");
+    if (!dateEl) return;
+    dateEl.min = todayISO();
+    var openPicker = function () {
+      if (fastEl && fastEl.checked) return;
+      try { if (typeof dateEl.showPicker === "function") dateEl.showPicker(); } catch (e) {}
+    };
+    dateEl.addEventListener("click", openPicker);
+    dateEl.addEventListener("focus", openPicker);
+    if (fastEl) fastEl.addEventListener("change", syncDesiredDate);
+    syncDesiredDate();
   }
 
   /* ---------- 에러 표시 ---------- */
@@ -927,6 +1040,15 @@
       if (!tvPlan.value) { setError("f-tv", "TV 요금제를 선택해 주세요."); ok = false; }
     } else if (step === 2) {
       if (!radioVal("signup_type")) { setError("f-signup-type", "가입 유형을 선택해 주세요."); ok = false; }
+      if (!radioVal("family_bundle")) { setError("f-family-bundle", "현재 가족결합 유무를 선택해 주세요."); ok = false; }
+      if (!fieldVal("prevInternetCarrier")) { setError("f-prev-carrier", "이전(기존) 가입된 인터넷 회사를 선택해 주세요."); ok = false; }
+      var dDate = desiredDateValue();
+      if (!desiredDateFast() && !dDate) {
+        setError("f-desired-date", "가입 희망일을 선택해 주세요. 날짜 협의를 원하시면 ‘빠른 설치 희망’을 체크해 주세요."); ok = false;
+      } else if (dDate && dDate < todayISO()) {
+        setError("f-desired-date", "가입 희망일은 오늘 이후 날짜로 선택해 주세요."); ok = false;
+      }
+      if (!radioVal("desired_time")) { setError("f-desired-time", "가입 희망 시간을 선택해 주세요."); ok = false; }
     } else if (step === 3) {
       var name = fieldVal("customerName");
       if (name.length < 2) { setError("f-name", "성명을 입력해 주세요."); ok = false; }
@@ -1006,6 +1128,11 @@
     var speed = radioVal("speed");
     var product = radioVal("product_type");
     var tvPlanValue = tvPlan.value;
+    var familyBundle = radioVal("family_bundle");
+    var prevCarrier = fieldVal("prevInternetCarrier");
+    var dDateText = desiredDateText();
+    var dTime = radioVal("desired_time");
+    var dTimeDetail = fieldVal("desiredTimeDetail");
 
     var html = "";
     html += '<div class="sum-block">'
@@ -1018,9 +1145,19 @@
       + '</div></div>';
 
     html += '<div class="sum-block">'
-      + '<div class="sum-head"><span>가입 유형</span><button type="button" class="sum-edit" data-goto="2">수정</button></div>'
-      + '<div class="sum-val">' + esc(radioVal("signup_type")) + '</div>'
-      + '</div>';
+      + '<div class="sum-head"><span>가입 유형 · 결합 정보</span><button type="button" class="sum-edit" data-goto="2">수정</button></div>'
+      + '<div class="sum-val">'
+      + '<div class="kv"><b>가입 유형</b><span>' + esc(radioVal("signup_type")) + '</span></div>'
+      + '<div class="kv"><b>가족결합</b><span>' + esc(familyBundle) + '</span></div>'
+      + '<div class="kv"><b>이전 인터넷</b><span>' + esc(prevCarrier) + '</span></div>'
+      + '</div></div>';
+
+    html += '<div class="sum-block">'
+      + '<div class="sum-head"><span>가입 희망 일정</span><button type="button" class="sum-edit" data-goto="2">수정</button></div>'
+      + '<div class="sum-val">'
+      + '<div class="kv"><b>희망일</b><span>' + esc(dDateText || "미선택") + '</span></div>'
+      + '<div class="kv"><b>희망시간</b><span>' + esc(dTime) + (dTimeDetail ? ' / ' + esc(dTimeDetail) : '') + '</span></div>'
+      + '</div></div>';
 
     html += '<div class="sum-block">'
       + '<div class="sum-head"><span>고객 정보</span><button type="button" class="sum-edit" data-goto="3">수정</button></div>'
@@ -1121,6 +1258,11 @@
       "product_type": radioVal("product_type"),
       "tv_plan": tvPlan.value,
       "signup_type": radioVal("signup_type"),
+      "family_bundle": radioVal("family_bundle"),
+      "prev_internet_carrier": fieldVal("prevInternetCarrier"),
+      "desired_date": desiredDateText(),
+      "desired_time": radioVal("desired_time"),
+      "desired_time_detail": fieldVal("desiredTimeDetail"),
       "customer_name": fieldVal("customerName"),
       "customer_phone": fieldVal("customerPhone"),
       "mobile_carrier": fieldVal("mobileCarrier") || "잘 모르겠어요",
@@ -1168,6 +1310,10 @@
       + '<div class="kv"><b>상품</b><span>' + esc(payload.product_type) + '</span></div>'
       + '<div class="kv"><b>TV 요금제</b><span>' + esc(payload.tv_plan) + '</span></div>'
       + '<div class="kv"><b>가입 유형</b><span>' + esc(payload.signup_type) + '</span></div>'
+      + '<div class="kv"><b>가족결합</b><span>' + esc(payload.family_bundle) + '</span></div>'
+      + '<div class="kv"><b>이전 인터넷</b><span>' + esc(payload.prev_internet_carrier) + '</span></div>'
+      + '<div class="kv"><b>가입 희망일</b><span>' + esc(payload.desired_date) + '</span></div>'
+      + '<div class="kv"><b>가입 희망시간</b><span>' + esc(payload.desired_time) + (payload.desired_time_detail ? ' / ' + esc(payload.desired_time_detail) : '') + '</span></div>'
       + '<div class="kv"><b>인증시간</b><span>' + esc(payload.contact_time) + '</span></div>';
     document.getElementById("doneSummary").innerHTML = html;
 
@@ -1258,6 +1404,7 @@
     if (t.name === "speed") updatePlanSummary();
     if (t.name === "tv_plan") updatePlanSummary();
     if (t.name === "payment_method") updatePaymentMethod();
+    if (t.id === "desiredDateFast") syncDesiredDate();
     if (t.type === "radio" || t.type === "checkbox") {
       var stepEl = t.closest(".step");
       var wrapEl = t.closest(".field");
@@ -1282,6 +1429,7 @@
     updateTvPlan();
     updatePaymentMethod();
     syncHolderNames();
+    initDesiredDatePicker();
     goToStep(1);
   }
   init();

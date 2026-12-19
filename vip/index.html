@@ -7260,6 +7260,11 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
     })();
 
   </script>
+  <style>
+    .inet-date-input { cursor: pointer; }
+    .inet-date-input::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .85; padding: 4px; }
+    .inet-date-input:disabled { background-color: #f1f5f9; color: #94a3b8; cursor: not-allowed; }
+  </style>
   <!-- 인터넷·TV 셀프 가입 모달 (1~7단계 · Netlify Forms 연동) -->
   <div id="internet-self-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
@@ -7279,6 +7284,11 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
           신청 접수 후 설치 가능 여부와 가입 조건을 확인합니다. 접수만으로 개통이나 기존 서비스 해지가 완료되지는 않습니다.
         </p>
 
+        <div class="bg-amber-50 border-2 border-amber-300 rounded-xl p-3.5 text-[13px] font-bold text-amber-900 leading-relaxed flex gap-2">
+          <span aria-hidden="true">📞</span>
+          <span>정보를 남겨주시면 <b>직원이 직접 전화</b>드릴 예정이며, 개통 및 본인 확인을 위해 <b>신분증 또는 주민등록번호를 불러주셔야</b> 확인이 가능합니다. (생년월일·주민등록번호는 이 화면에 입력하지 않습니다.)</span>
+        </div>
+
         <!-- 1. 가입 상품 확인 -->
         <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-sm">
           <div class="text-xs font-extrabold text-blue-700 mb-1">1. 가입 상품 확인</div>
@@ -7286,14 +7296,82 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
           <div id="inet-modal-plan-benefit" class="text-xs font-bold text-blue-700 mt-1"></div>
         </div>
 
-        <!-- 2. 가입 유형 확인 -->
-        <div class="space-y-2 pt-1 border-t border-slate-100">
-          <div class="text-sm font-extrabold text-slate-800">2. 가입 유형 확인</div>
-          <select name="signup_type" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:border-blue-500">
-            <option value="">설치·가입 상황을 선택해주세요</option>
-            <option value="신규 설치 · 추가 설치">신규 설치 · 추가 설치</option>
-            <option value="다른 통신사에서 변경">다른 통신사에서 변경 (통신사 이동)</option>
-          </select>
+        <!-- 2. 가입 유형 · 가족결합 · 이전 인터넷 · 설치 희망 -->
+        <div class="space-y-3 pt-2 border-t border-slate-100">
+          <div class="text-sm font-extrabold text-slate-800">2. 가입 유형 · 가족결합 · 설치 희망</div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1" for="inet-signup-type">가입 유형 확인 *</label>
+            <select id="inet-signup-type" name="signup_type" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:border-blue-500">
+              <option value="">설치·가입 상황을 선택해주세요</option>
+              <option value="신규 설치 · 추가 설치">신규 설치 · 추가 설치</option>
+              <option value="다른 통신사에서 변경">다른 통신사에서 변경 (통신사 이동)</option>
+            </select>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-slate-600 mb-1">현재 가족결합 유무 *</div>
+            <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="현재 가족결합 유무 선택">
+              <label class="cursor-pointer">
+                <input type="radio" name="family_bundle" value="가족결합 있음" required class="peer sr-only" />
+                <span class="flex items-center justify-center text-center min-h-[42px] px-2 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-800 transition">가족결합 있음</span>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="family_bundle" value="가족결합 없음" class="peer sr-only" />
+                <span class="flex items-center justify-center text-center min-h-[42px] px-2 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-800 transition">가족결합 없음</span>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="family_bundle" value="잘 모르겠어요" class="peer sr-only" />
+                <span class="flex items-center justify-center text-center min-h-[42px] px-2 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-800 transition">잘 모르겠어요</span>
+              </label>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">가족 명의 휴대폰·인터넷을 함께 결합 중인지 선택해 주세요.</p>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1" for="inet-prev-carrier">이전(기존) 가입된 인터넷 회사 *</label>
+            <select id="inet-prev-carrier" name="prev_internet_carrier" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:border-blue-500">
+              <option value="">선택해 주세요</option>
+              <option value="SK / SKB">SK / SKB</option>
+              <option value="KT">KT</option>
+              <option value="LG U+">LG U+</option>
+              <option value="지역케이블·기타">지역케이블·기타</option>
+              <option value="없음(신규)">없음(신규)</option>
+              <option value="잘 모르겠어요">잘 모르겠어요</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1" for="inet-desired-date">가입 희망일 *</label>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+              <input type="date" id="inet-desired-date" name="desired_date"
+                class="inet-date-input w-full sm:w-1/2 px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:border-blue-500" />
+              <label class="flex items-center gap-1.5 text-xs font-bold text-slate-600 cursor-pointer px-1">
+                <input type="checkbox" id="inet-desired-date-fast" name="desired_date_fast" value="빠른 설치(전화 협의)" class="accent-blue-600" />
+                빠른 설치 희망 (날짜는 전화로 협의)
+              </label>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">달력을 눌러 오늘 이후 날짜를 선택해 주세요. 날짜를 정하지 못하셨으면 ‘빠른 설치 희망’을 체크해 주세요.</p>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-slate-600 mb-1">가입 희망 시간 *</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="radiogroup" aria-label="가입 희망 시간 선택">
+              <label class="cursor-pointer">
+                <input type="radio" name="desired_time" value="오전 (09:00~12:00)" required class="peer sr-only" />
+                <span class="flex items-center justify-center text-center min-h-[42px] px-2 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-800 transition">오전 (09:00~12:00)</span>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="desired_time" value="오후 (12:00~18:00)" class="peer sr-only" />
+                <span class="flex items-center justify-center text-center min-h-[42px] px-2 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-800 transition">오후 (12:00~18:00)</span>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="desired_time" value="저녁 (18:00 이후)" class="peer sr-only" />
+                <span class="flex items-center justify-center text-center min-h-[42px] px-2 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-800 transition">저녁 (18:00 이후)</span>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="desired_time" value="시간 무관(빠른 상담)" class="peer sr-only" />
+                <span class="flex items-center justify-center text-center min-h-[42px] px-2 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-800 transition">시간 무관(빠른 상담)</span>
+              </label>
+            </div>
+            <input type="text" name="desired_time_detail" placeholder="세부 시간·메모 (선택) 예: 오후 2시 이후, 화요일만 가능"
+              class="mt-2 w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500" />
+          </div>
         </div>
 
         <!-- 3. 고객 정보 -->
@@ -7353,11 +7431,14 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
           </div>
         </div>
 
-        <!-- 4. 본인확인 및 신분증 제출 안내 -->
+        <!-- 4. 직원 전화 및 본인확인(신분증·주민등록번호) 안내 -->
         <div class="space-y-1.5 pt-2 border-t border-slate-100">
-          <div class="text-sm font-extrabold text-slate-800">4. 본인확인 및 신분증 제출</div>
+          <div class="text-sm font-extrabold text-slate-800">4. 직원 전화 및 본인확인 안내</div>
+          <p class="text-xs text-amber-900 bg-amber-50 border-2 border-amber-300 rounded-xl p-3 leading-relaxed font-bold">
+            정보를 남겨주시면 직원이 직접 전화드릴 예정이며, 개통 및 본인 확인을 위해 신분증 또는 주민등록번호를 불러주셔야 확인이 가능합니다.
+          </p>
           <p class="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-3 leading-relaxed">
-            이 화면에서는 신분증 파일과 주민등록번호를 직접 받지 않습니다. 통신사 접수 시 담당자가 보안 인증 및 신분증 제출 방법을 별도로 안내해 드립니다.
+            이 화면에서는 신분증 파일과 생년월일·주민등록번호를 직접 입력받지 않습니다. 전화 연결 시 직원이 안내드리는 방법으로 확인해 주세요.
           </p>
         </div>
 
@@ -7440,7 +7521,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
           <div class="text-sm font-extrabold text-slate-800">7. 최종 확인 및 접수</div>
           <label class="flex items-start gap-2 text-xs text-slate-600 cursor-pointer bg-slate-50 border border-slate-200 rounded-xl p-3">
             <input type="checkbox" required class="mt-0.5 accent-blue-600" />
-            <span>가입 접수 처리에 필요한 이름·연락처·주소·이메일 및 납부정보·사은품 수령계좌 수집·이용에 동의합니다. 납부정보는 개통 처리 후 폐기하며, 담당자 확인 후 진행됩니다.</span>
+            <span>가입 접수 처리에 필요한 이름·연락처·주소·이메일, 가입 조건(가족결합·이전 인터넷·설치 희망 일정) 및 납부정보·사은품 수령계좌 수집·이용에 동의합니다. 납부정보는 개통 처리 후 폐기하며, 담당자 확인 후 진행됩니다.</span>
           </label>
         </div>
 
@@ -7828,6 +7909,50 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       if (!isCard) input.value = "";
     }
 
+    /* ---------- 가입 희망일(달력 터치 선택) · 가족결합 · 이전 인터넷 ---------- */
+    function inetTodayISO() {
+      const d = new Date();
+      const tz = d.getTimezoneOffset() * 60000;
+      return new Date(d.getTime() - tz).toISOString().slice(0, 10);
+    }
+
+    function inetDesiredDateText() {
+      const fast = document.getElementById("inet-desired-date-fast");
+      const date = document.getElementById("inet-desired-date");
+      if (fast && fast.checked) return "빠른 설치(전화 협의)";
+      return date ? (date.value || "") : "";
+    }
+
+    function syncInetDesiredDate() {
+      const fast = document.getElementById("inet-desired-date-fast");
+      const date = document.getElementById("inet-desired-date");
+      if (!fast || !date) return;
+      date.min = inetTodayISO();
+      if (fast.checked) {
+        date.value = "";
+        date.disabled = true;
+        date.required = false;
+      } else {
+        date.disabled = false;
+        date.required = true;
+      }
+    }
+
+    function initInetDatePicker() {
+      const date = document.getElementById("inet-desired-date");
+      const fast = document.getElementById("inet-desired-date-fast");
+      if (!date) return;
+      date.min = inetTodayISO();
+      const openPicker = () => {
+        if (fast && fast.checked) return;
+        try { if (typeof date.showPicker === "function") date.showPicker(); } catch (err) {}
+      };
+      date.addEventListener("click", openPicker);
+      date.addEventListener("focus", openPicker);
+      if (fast) fast.addEventListener("change", syncInetDesiredDate);
+      syncInetDesiredDate();
+    }
+
     function openInetSelfModal(carrier, product, speed, fee, gift) {
       const modal = document.getElementById("internet-self-modal");
       const summary = `${carrier} · ${speed} · ${product} (${fee})`;
@@ -7836,6 +7961,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       document.getElementById("inet-form-plan-input").value = `${summary} / 사은품: ${gift}`;
       const statusEl = document.getElementById("inet-form-status");
       statusEl.classList.add("hidden");
+      syncInetDesiredDate();
       modal.classList.remove("hidden");
       modal.classList.add("flex");
     }
@@ -7851,11 +7977,30 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       const form = e.target;
       const btn = document.getElementById("inet-submit-btn");
       const statusEl = document.getElementById("inet-form-status");
-      btn.disabled = true;
-      btn.textContent = "접수 중...";
       const formData = new FormData(form);
       const payload = {};
       formData.forEach((v, k) => { if (k !== "form-name") payload[k] = v; });
+      delete payload.desired_date_fast;
+      payload.desired_date = inetDesiredDateText();
+      payload.desired_time = payload.desired_time || "";
+      payload.desired_time_detail = payload.desired_time_detail || "";
+      const missing = [];
+      if (!payload.family_bundle) missing.push("현재 가족결합 유무");
+      if (!payload.prev_internet_carrier) missing.push("이전(기존) 가입된 인터넷 회사");
+      if (!payload.desired_time) missing.push("가입 희망 시간");
+      if (!payload.desired_date) missing.push("가입 희망일(또는 ‘빠른 설치 희망’ 체크)");
+      if (payload.desired_date && payload.desired_date !== "빠른 설치(전화 협의)" && payload.desired_date < inetTodayISO()) {
+        missing.push("가입 희망일(오늘 이후 날짜)");
+      }
+      if (missing.length) {
+        statusEl.className = "text-sm font-bold p-3 rounded-xl bg-red-50 text-red-700 border border-red-200";
+        statusEl.textContent = "입력이 필요합니다: " + missing.join(", ");
+        statusEl.classList.remove("hidden");
+        statusEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "접수 중...";
       payload["접수처"] = SITE_LABEL;
       payload._subject = "[VIP 지인몰] 인터넷·TV 셀프 가입 신청 (우리동네 착한휴대폰)";
       payload._template = "table";
@@ -7867,10 +8012,11 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
         .then(res => {
           if (!res.ok) throw new Error("Form submit failed: " + res.status);
           statusEl.className = "text-sm font-bold p-3 rounded-xl bg-green-50 text-green-800 border border-green-200";
-          statusEl.textContent = "✅ 셀프 가입 접수가 완료되었습니다! 담당자가 설치 가능 여부 확인 후 빠르게 연락드리겠습니다.";
+          statusEl.textContent = "✅ 셀프 가입 접수가 완료되었습니다! 정보를 남겨주시면 직원이 직접 전화드릴 예정이며, 개통 및 본인 확인을 위해 신분증 또는 주민등록번호를 불러주셔야 확인이 가능합니다.";
           statusEl.classList.remove("hidden");
           form.reset();
           toggleCardExpiryField("은행 자동이체");
+          syncInetDesiredDate();
         })
         .catch(() => {
           statusEl.className = "text-sm font-bold p-3 rounded-xl bg-amber-50 text-amber-800 border border-amber-200";
@@ -7883,6 +8029,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
         });
     }
 
+    initInetDatePicker();
     renderInternetSection();
   </script>
 
