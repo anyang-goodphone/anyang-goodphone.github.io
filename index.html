@@ -7441,14 +7441,16 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">휴대폰 통신사 (결합 확인)</label>
-              <select name="mobile_carrier" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:border-blue-500">
+              <label class="block text-xs font-bold text-slate-600 mb-1">휴대폰 통신사 (결합 확인) *</label>
+              <select name="mobile_carrier" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:border-blue-500">
+                <option value="">선택해 주세요 (결합 할인 확인용)</option>
                 <option value="SKT">SKT</option>
                 <option value="KT">KT</option>
                 <option value="LG U+">LG U+</option>
                 <option value="알뜰폰">알뜰폰</option>
                 <option value="확인 필요">확인 필요</option>
               </select>
+              <p class="text-[11px] text-slate-400 mt-1">결합 할인 여부와 본인확인에 사용합니다. 모르시면 ‘확인 필요’를 선택해 주세요.</p>
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">이메일주소 *</label>
@@ -7469,9 +7471,10 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">상세주소</label>
-              <input type="text" name="install_address_detail" placeholder="예: 101동 1001호"
+              <label class="block text-xs font-bold text-slate-600 mb-1">상세주소 *</label>
+              <input type="text" name="install_address_detail" required placeholder="예: 101동 1001호"
                 class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500" />
+              <p class="text-[11px] text-slate-400 mt-1">설치 가능 여부 확인을 위해 동·호수까지 입력해 주세요.</p>
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">인증가능시간 *</label>
@@ -8012,14 +8015,22 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       payload.desired_time_detail = payload.desired_time_detail || "";
       payload.birth_date = String(payload.birth_date || "").replace(/\D/g, "");
       const missing = [];
+      let firstMissingEl = null;
+      const addMissing = (msg, el) => {
+        missing.push(msg);
+        if (!firstMissingEl && el) firstMissingEl = el;
+      };
       if (!/^\d{6}$/.test(payload.birth_date)) {
-        missing.push("생년월일 6자리(예: 860421)");
+        addMissing("생년월일 6자리(예: 860421)", document.getElementById("inet-birth-date"));
       } else {
         const birthMM = Number(payload.birth_date.slice(2, 4));
         const birthDD = Number(payload.birth_date.slice(4, 6));
         if (birthMM < 1 || birthMM > 12 || birthDD < 1 || birthDD > 31) {
-          missing.push("생년월일 6자리(월 01~12, 일 01~31)");
+          addMissing("생년월일 6자리(월 01~12, 일 01~31)", document.getElementById("inet-birth-date"));
         }
+      }
+      if (!String(payload.mobile_carrier || "").trim()) {
+        addMissing("휴대폰 통신사(결합 확인)", form.querySelector("select[name=mobile_carrier]"));
       }
       if (!payload.family_bundle) missing.push("현재 가족결합 유무");
       if (!payload.prev_internet_carrier) missing.push("이전(기존) 가입된 인터넷 회사");
@@ -8028,11 +8039,19 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       if (payload.desired_date && payload.desired_date !== "빠른 설치(전화 협의)" && payload.desired_date < inetTodayISO()) {
         missing.push("가입 희망일(오늘 이후 날짜)");
       }
+      if (!String(payload.install_address_detail || "").trim()) {
+        addMissing("상세주소(동·호수까지)", form.querySelector("input[name=install_address_detail]"));
+      }
       if (missing.length) {
         statusEl.className = "text-sm font-bold p-3 rounded-xl bg-red-50 text-red-700 border border-red-200";
         statusEl.textContent = "입력이 필요합니다: " + missing.join(", ");
         statusEl.classList.remove("hidden");
-        statusEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (firstMissingEl) {
+          firstMissingEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          try { firstMissingEl.focus({ preventScroll: true }); } catch (err) { firstMissingEl.focus(); }
+        } else {
+          statusEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
         return;
       }
       btn.disabled = true;

@@ -519,8 +519,8 @@
         </div>
 
         <div class="field" id="f-mobile-carrier">
-          <label class="field-label" for="mobileCarrier">휴대폰 통신사 <span class="opt">선택</span></label>
-          <select class="select" id="mobileCarrier" name="mobile_carrier">
+          <label class="field-label" for="mobileCarrier">휴대폰 통신사 <span class="req">필수</span></label>
+          <select class="select" id="mobileCarrier" name="mobile_carrier" required>
             <option value="">선택해 주세요 (결합 할인 확인용)</option>
             <option value="SKT">SKT</option>
             <option value="KT">KT</option>
@@ -528,6 +528,8 @@
             <option value="알뜰폰">알뜰폰</option>
             <option value="잘 모르겠어요">잘 모르겠어요</option>
           </select>
+          <p class="hint">결합 할인 여부와 본인확인에 사용합니다. 모르시면 ‘잘 모르겠어요’를 선택해 주세요.</p>
+          <p class="err" hidden></p>
         </div>
 
         <div class="field" id="f-email">
@@ -550,8 +552,10 @@
         </div>
 
         <div class="field" id="f-address-detail">
-          <label class="field-label" for="installAddressDetail">상세주소 <span class="opt">선택</span></label>
-          <input class="input" id="installAddressDetail" name="install_address_detail" type="text" placeholder="예: 101동 1001호" autocomplete="address-line2" />
+          <label class="field-label" for="installAddressDetail">상세주소 <span class="req">필수</span></label>
+          <input class="input" id="installAddressDetail" name="install_address_detail" type="text" placeholder="예: 101동 1001호" autocomplete="address-line2" required />
+          <p class="hint">설치 가능 여부 확인을 위해 동·호수까지 입력해 주세요.</p>
+          <p class="err" hidden></p>
         </div>
 
         <div class="field" id="f-contact-time">
@@ -1076,12 +1080,17 @@
         }
       }
 
+      if (!fieldVal("mobileCarrier")) {
+        setError("f-mobile-carrier", "휴대폰 통신사를 선택해 주세요. (모르시면 ‘잘 모르겠어요’)"); ok = false;
+      }
+
       var email = fieldVal("customerEmail");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
         setError("f-email", "이메일주소를 정확히 입력해 주세요. (예: example@naver.com)"); ok = false;
       }
 
       if (!fieldVal("installAddress")) { setError("f-address", "설치주소를 입력해 주세요."); ok = false; }
+      if (!fieldVal("installAddressDetail")) { setError("f-address-detail", "상세주소를 입력해 주세요. (예: 101동 1001호)"); ok = false; }
       if (!fieldVal("contactTime")) { setError("f-contact-time", "인증가능시간을 입력해 주세요. (예: 평일 오후 2시~5시)"); ok = false; }
     } else if (step === 4) {
       // 안내 전용 단계
@@ -1426,7 +1435,7 @@
     if (t.name === "tv_plan") updatePlanSummary();
     if (t.name === "payment_method") updatePaymentMethod();
     if (t.id === "desiredDateFast") syncDesiredDate();
-    if (t.type === "radio" || t.type === "checkbox") {
+    if (t.type === "radio" || t.type === "checkbox" || t.tagName === "SELECT") {
       var stepEl = t.closest(".step");
       var wrapEl = t.closest(".field");
       if (wrapEl && wrapEl.classList.contains("has-error")) clearError(wrapEl);
