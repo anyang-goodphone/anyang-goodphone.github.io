@@ -402,7 +402,7 @@
             <strong>실 매출</strong> = 총 매출 − 부가세 − P/B.
             유선(인터넷·TV)은 3사 시트의 <strong>총 + P/B</strong>에 그대로 반영되고,
             알뜰폰은 <strong>총 열(=정책 − 추가지원금 − P/B)</strong>이 그대로 반영됩니다(페이백은 유피 마루나 I열·특이사항에 기록).
-            <strong>숨고 유선 접수</strong>는 시트 ‘숨고’ 탭의 정책(도매수수료)·페이백(사은품)을 그대로 <strong>숨고</strong> 행에 합산합니다.
+            <strong>숨고 유선 접수</strong>는 시트 ‘숨고’ 탭의 정책(도매수수료)·페이백(사은품)을 그대로 <strong>숨고</strong> 행에 합산하고 <strong>부가세 0원</strong>(정책 − 페이백 ± 추가/차감 차액 전액 실수령)으로 계산합니다.
             시트를 불러오면 시트 값 기준, 아니면 오프라인 판매기록 기준 추정입니다.
           </p>
         </section>
@@ -703,7 +703,7 @@
                 <option value="done">개통완료</option>
               </select>
             </div>
-            <div class="text-[11px] text-slate-500">개통완료 마진 합계 (부가세 제외) <span id="somgo-total-margin-net" class="font-bold text-emerald-700 tabular-nums">0원</span> <span class="text-slate-400">(부가세 포함 <span id="somgo-total-margin" class="font-bold text-indigo-700 tabular-nums">0원</span>)</span></div>
+            <div class="text-[11px] text-slate-500">개통완료 마진 합계 (숨고 유선 · 부가세 0원, 실수령) <span id="somgo-total-margin-net" class="font-bold text-emerald-700 tabular-nums">0원</span> <span class="text-slate-400">(부가세 포함 <span id="somgo-total-margin" class="font-bold text-indigo-700 tabular-nums">0원</span>)</span></div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -9825,7 +9825,11 @@ function somgoPost_(data, now) {
         return ym === now.getFullYear() + '-' + pad2(now.getMonth() + 1);
       }
 
-      function blankRevenue() { return { count: 0, sales: 0, payback: 0, vat: 0, net: 0, wired: 0, mobile: 0, mvno: 0, somgo: 0 }; }
+      function blankRevenue() { return { count: 0, sales: 0, payback: 0, vatBase: 0, vat: 0, net: 0, wired: 0, mobile: 0, mvno: 0, somgo: 0 }; }
+
+      // ★ 2026-12-20: 숨고 유선('숨고' 탭)은 부가세 0원 — 정책−페이백±추가/차감 차액 전액이 실수령(세금계산서 미발행 별도 수입).
+      //   휴대폰·알뜰폰 판매 행은 기존처럼 부가세 = (총 마진 + P/B) ÷ 11 그대로 계산한다.
+      function isSomgoWiredRow(r) { return rowProductType(r) === 'somgo'; }
 
       function rowProductType(r) {
         if (r.productType) return r.productType;
@@ -9852,6 +9856,7 @@ function somgoPost_(data, now) {
             a.count++;
             a.sales += sales;
             a.payback += payback;
+            if (type !== 'somgo') a.vatBase += sales;   // 숨고 유선은 부가세 과세표준에서 제외
             if (type === 'wired') a.wired++;
             else if (type === 'mvno') a.mvno++;
             else if (type === 'somgo') a.somgo++;
@@ -9859,7 +9864,7 @@ function somgoPost_(data, now) {
           });
         });
         Object.keys(agg).forEach(function (k) {
-          agg[k].vat = Math.round(agg[k].sales / 11);
+          agg[k].vat = Math.round(agg[k].vatBase / 11);
           agg[k].net = agg[k].sales - agg[k].payback - agg[k].vat;
         });
         return agg;
@@ -12508,15 +12513,16 @@ function somgoPost_(data, now) {
         if (detailEl) detailEl.textContent = '(접수대기 ' + pendingCount + ' · 개통완료 ' + doneCount + ')';
         if (badge) badge.textContent = String(allRows.length);
         // 매출·마진 합계는 확정(개통완료) 건만 계산한다 — 접수대기 건은 제외
-        var totalMargin = 0, vatBase = 0;
+        // ★ 2026-12-20: 숨고 유선 정산은 부가세 0원(세금계산서 미발행 차액 수입) — 정책−페이백±추가/차감 전액이 실수령
+        var somgoVat = 0;
+        var totalMargin = 0;
         allRows.forEach(function (r) {
           if (!somgoRowIsConfirmed(r)) return;
           totalMargin += Number(r.total) || 0;
-          vatBase += (Number(r.policy) || 0) + (Number(r.adjust) || 0);
         });
         if (totalEl) totalEl.textContent = formatWon(totalMargin);
         var netEl = document.getElementById('somgo-total-margin-net');
-        if (netEl) netEl.textContent = formatWon(totalMargin - Math.round(vatBase / 11));
+        if (netEl) netEl.textContent = formatWon(totalMargin - somgoVat);
         if (!tbody) return;
         if (!rows.length) {
           tbody.innerHTML = '';
@@ -15520,14 +15526,18 @@ function somgoPost_(data, now) {
         // ★ 총 마진은 부가세 제외 금액을 주 금액으로 보여 준다 (2026-12-19)
         //   · 다옴 시트 '전체 정산'·'통신사별 매출 정산'과 같은 식: 부가세 = (총 마진 + P/B) ÷ 11
         //   · 부가세 제외 금액이 이미 주 금액이므로 괄호 안에는 부가세 포함 금액만 적는다.
-        var totalIncluded = 0, totalSales = 0;
+        //   · ★ 2026-12-20: 숨고 유선('숨고' 탭) 행은 부가세 0원 — 차액(policy − 페이백 ± 추가/차감) 전액이 실수령.
+        //     부가세 과세표준(totalVatBase)에서 숨고 유선 행을 빼고 계산한다(휴대폰·알뜰폰·유선 3사 판매는 그대로 ÷ 11).
+        var totalIncluded = 0, totalSales = 0, totalVatBase = 0;
         rows.forEach(function (r) {
           var t = Number(r.total) || 0;
           var p = Number(r.pb) || 0;
+          var rowSales = t + p;
           totalIncluded += t;
-          totalSales += t + p;
+          totalSales += rowSales;
+          if (!isSomgoWiredRow(r)) totalVatBase += rowSales;
         });
-        var totalVat = Math.round(totalSales / 11);
+        var totalVat = Math.round(totalVatBase / 11);
         var totalExcluded = totalIncluded - totalVat;
         var marginEl = document.getElementById('settle-total-margin');
         marginEl.innerHTML = formatWon(totalExcluded)
@@ -15558,7 +15568,8 @@ function somgoPost_(data, now) {
           var extraTip = extraParts.filter(function (p) { return p[1] !== 0; })
             .map(function (p) { return p[0] + ' ' + formatWon(p[1]); }).join(' · ');
           var rowTotalVal = Number(r.total) || 0;
-          var rowTotalVat = Math.round((rowTotalVal + (Number(r.pb) || 0)) / 11);
+          var rowIsSomgo = isSomgoWiredRow(r);
+          var rowTotalVat = rowIsSomgo ? 0 : Math.round((rowTotalVal + (Number(r.pb) || 0)) / 11);
           var rowTotalExcluded = rowTotalVal - rowTotalVat;
           var totalCls = rowTotalExcluded < 0 ? 'text-rose-600' : 'text-emerald-700';
           // 숨고 판매(모바일)는 특이사항에 '숨고' 표시가 있다 → 정산 목록에서도 숨고 배지로 보여 준다
