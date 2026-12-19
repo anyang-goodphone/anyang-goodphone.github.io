@@ -1073,8 +1073,7 @@ body.vip .ob-dot-btn.is-on{background:#E9C87C}
   .ob-card{flex:0 0 46%;scroll-snap-align:start}
   .ob-grid::-webkit-scrollbar{display:none;height:0}
 }
-.sc-quick{scrollbar-width:none}
-.sc-quick::-webkit-scrollbar{display:none;height:0}
+/* .sc-quick 스크롤바는 챗봇 영역(.sc-quick-wrap)에서 얇게 표시한다 (2026-12-19) */
 
 /* --- 스마트 상담 챗봇 --- */
 .sc-fab{position:fixed;right:14px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:65;
@@ -1135,9 +1134,22 @@ body.vip .sc-mini{color:#6B4E14}
 body.vip .sc-act{color:#6B4E14}
 .sc-act.primary{background:linear-gradient(135deg,#1B3E9E,#14295F);color:#fff;border-color:transparent}
 body.vip .sc-act.primary{background:linear-gradient(135deg,#8A6A20,#3D2A12);color:#fff}
-.sc-quick{display:flex;gap:.35rem;padding:.5rem .6rem;overflow-x:auto;border-top:1px solid var(--line);background:#fff}
+/* 예시 질문 칩 가로 스크롤 (2026-12-19): 터치 스와이프·PC 휠·드래그·좌우 버튼·얇은 스크롤바 */
+.sc-quick-wrap{display:flex;align-items:stretch;border-top:1px solid var(--line);background:#fff;min-height:2.9rem}
+.sc-quick{display:flex;align-items:center;gap:.35rem;padding:.5rem .35rem .55rem;flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;
+  background:#fff;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;
+  scrollbar-width:thin;scrollbar-color:#C3CCDE transparent;cursor:grab;user-select:none;-webkit-user-select:none}
+.sc-quick.is-dragging{cursor:grabbing}
+.sc-quick::-webkit-scrollbar{height:5px}
+.sc-quick::-webkit-scrollbar-thumb{background:#C3CCDE;border-radius:999px}
+.sc-quick::-webkit-scrollbar-track{background:transparent}
+.sc-quick-nav{flex:0 0 auto;width:1.5rem;border:0;background:#fff;color:#26324C;font-size:1.05rem;font-weight:900;line-height:1;
+  cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.sc-quick-nav:hover{background:#F3F6FC}
+.sc-quick-nav.is-off,.sc-quick-nav:disabled{opacity:.22;cursor:default}
+body.vip .sc-quick-nav{background:#fff;color:#6B4E14}
 .sc-quick-btn{flex:0 0 auto;border:1px solid var(--line-strong);background:#F7F9FD;color:#26324C;font-size:.68rem;font-weight:800;
-  padding:.44rem .68rem;border-radius:999px;cursor:pointer;white-space:nowrap}
+  padding:.44rem .68rem;border-radius:999px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 body.vip .sc-quick-btn{background:#F7F2E7;color:#3A2A10}
 .sc-inputrow{display:flex;gap:.35rem;padding:.5rem .6rem calc(.55rem + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}
 .sc-inputrow input{flex:1 1 auto;min-width:0;border:1px solid var(--line-strong);border-radius:999px;padding:.5rem .8rem;font-size:.78rem;outline:none}

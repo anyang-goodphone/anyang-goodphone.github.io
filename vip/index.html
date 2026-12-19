@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <!-- 디자인 시스템 (2026.12 리뉴얼) -->
-  <link rel="stylesheet" href="../assets/site.css?v=20261219a" />
+  <link rel="stylesheet" href="../assets/site.css?v=20261219b" />
   <style>
     html { scroll-behavior: smooth; }
     /* 커스텀 체크박스 스타일 */
@@ -1964,7 +1964,11 @@ SKT 갤럭시 Z폴드8 개통하시면서 궁금하셨던 부분들도 알기 �
         <button type="button" class="sc-close" id="sc-close" aria-label="상담창 닫기">&times;</button>
       </header>
       <div class="sc-msgs" id="sc-msgs" aria-live="polite"></div>
-      <div class="sc-quick" id="sc-quick"></div>
+      <div class="sc-quick-wrap">
+        <button type="button" class="sc-quick-nav prev" id="sc-quick-prev" aria-label="예시 질문 왼쪽으로 이동">‹</button>
+        <div class="sc-quick" id="sc-quick" aria-label="예시 질문"></div>
+        <button type="button" class="sc-quick-nav next" id="sc-quick-next" aria-label="예시 질문 오른쪽으로 이동">›</button>
+      </div>
       <form class="sc-inputrow" id="sc-form" autocomplete="off">
         <input type="text" id="sc-input" placeholder="예) 듀오 얼마예요? / 18프맥 / 무너2 / 0원 뭐 있어요?" aria-label="질문 입력" />
         <button type="submit" id="sc-send" aria-label="보내기">&#10148;</button>
@@ -5535,9 +5539,15 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
         "갤럭시 S26 얼마예요?",
         "아이폰 추천해 주세요",
         "제휴카드 쓰면 얼마 할인?",
+        "아이폰 15 프로 중고 시세",
+        "알뜰폰 5GB 요금제 추천",
+        "맥세이프 보조배터리 추천",
         "인터넷·TV 사은품",
         "오시는 길·영업시간"
       ];
+      // 추천 인기 액세서리(recommend/) 데이터 경로 — 공식몰 /·VIP /vip/ 위치에 맞춰 계산
+      var ACC_LINK = IS_VIP ? "../recommend/" : "./recommend/";
+      var ACC_DATA_URL = IS_VIP ? "../recommend/products.json" : "./recommend/products.json";
       var STORE_PHONE = "0507-1355-8088";
       var KAKAO_URL = "https://open.kakao.com/o/sYeCrVYi";
       var MAP_URL = "https://map.naver.com/p/entry/place/2092559756";
@@ -5760,7 +5770,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       /* ============================================================
          2. 스마트 상담 챗봇
          ============================================================ */
-      var scState = { open: false, greeted: false, ctx: { idx: null, carrier: null, type: null } };
+      var scState = { open: false, greeted: false, ctx: { idx: null, carrier: null, type: null }, acc: null, accReq: null };
 
       /* ---------- 2-1. 질의 정규화 (한글·영문·붙여쓰기·띄어쓰기·오타 흡수) ---------- */
       // 기종명이 "아이폰 Duo", "갤럭시 Wide9", "갤럭시 Jump5"처럼 한글·영문이 섞여 있어서
@@ -6013,7 +6023,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       function introAnswer() {
         return {
           html: '안녕하세요! <b>우리동네 착한휴대폰 AI 견적 상담</b>입니다.' +
-            '<p class="sc-note">기종·통신사·가입유형을 말씀해 주시면 <b>오늘 시세표에 있는 그 금액 그대로</b> 답해드립니다. “듀오”, “18프맥”, “무너2”처럼 짧게 쓰셔도 알아듣습니다.</p>',
+            '<p class="sc-note">기종·통신사·가입유형을 말씀해 주시면 <b>오늘 시세표에 있는 그 금액 그대로</b> 답해드립니다. “듀오”, “18프맥”, “무너2”처럼 짧게 쓰셔도 알아듣습니다.<br>중고 시세·알뜰폰 요금제와 기종·추천 액세서리도 물어보세요.</p>',
           acts: []
         };
       }
@@ -6029,7 +6039,9 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
           { t: "0원 휴대폰", l: "0원 휴대폰" },
           { t: "키즈폰", l: "키즈폰" },
           { t: "효도폰", l: "효도폰" },
-          { t: "알뜰폰 요금제", l: "알뜰폰" }
+          { t: "알뜰폰 요금제", l: "알뜰폰" },
+          { t: "아이폰 15 프로 중고 시세", l: "중고 시세" },
+          { t: "맥세이프 보조배터리 추천", l: "액세서리 추천" }
         ];
         var acts = quick.map(function (x) { return { act: "quick", text: x.t, label: x.l }; });
         acts.push({ act: "tab", tab: "price", label: "시세표 전체 보기", tone: "primary" });
@@ -6233,28 +6245,514 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
         };
       }
 
-      function mvnoAnswer() {
-        var data = null;
-        try { data = JSON.parse(document.getElementById("mvn-data").textContent); } catch (e) { data = null; }
+      /* ============================================================
+         ★ 매장 내부 운영·정산 질문 차단 (2026-12-19)
+         · 마진·리베이트·정책·도매·수수료·원가·히든·스팟 등은 어떤 표현으로
+           물어도 답하지 않고 정중히 거절한 뒤 구매 조건 상담으로 돌린다.
+         ============================================================ */
+      function isInternalAsk(s) {
+        var t = String(s || "");
+        if (/마진|리베이트|리베|도매|수수료|원가|정산|내부\s*운영|내부운영|매장\s*내부|매장내부|수익|이윤|장부|공급가|히든|스팟|정책|마진율|margin|rebate|wholesale|profit/i.test(t)) return true;
+        if (/(얼마|돈)\s*(남|벌|버)|남는\s*(돈|거|것|게)|남기고\s*먹|챙겨\s*먹/.test(t) && !/재고|물량|수량|남은\s*기간|할부|개월/.test(t)) return true;
+        return false;
+      }
+      function internalRefuseAnswer() {
+        return {
+          html: '매장 내부 운영·정산 관련 내용은 안내해 드리기 어렵습니다. 원하시는 기종이나 요금제 조건을 말씀해 주시면 <b>실제 구매 가능한 최저가와 혜택</b>으로 안내해 드릴게요.',
+          acts: [
+            { act: "tab", tab: "price", label: "오늘 시세표 보기", tone: "primary" },
+            { act: "tel", label: "전화 상담 " + STORE_PHONE }
+          ]
+        };
+      }
+
+      /* ============================================================
+         알뜰폰(MVNO) — 후불 유심 요금제 4사 + 알뜰폰 단말(KT 엠모바일)
+         ★ 손님 응답에는 공개 정보(요금제명·통신사·데이터/통화/문자·월 요금·
+           단말 출고가·최종 할부원금)만 쓴다. 리베이트(p.rb)·마진·차감 조건은
+           읽지도 출력하지도 않는다. visible:false 요금제도 노출하지 않는다.
+         ============================================================ */
+      function scMvnData() {
+        try { return JSON.parse(document.getElementById("mvn-data").textContent); } catch (e) { return null; }
+      }
+      function scMvnWon(n) { return Number(n || 0).toLocaleString("ko-KR") + "원"; }
+      function scMvnGB(n) { var v = Number(n || 0); return (v % 1 === 0 ? v : v.toFixed(1)) + "GB"; }
+      function scMvnTotalGB(p) { return (Number(p.d) || 0) + (Number(p.c) || 0) + (Number(p.p) || 0); }
+      function scMvnDataText(p) {
+        if (p.x) return p.x;
+        var t = scMvnTotalGB(p) > 0 ? scMvnGB(scMvnTotalGB(p)) : "";
+        if (p.dl) t = t ? t + " + 매일 " + scMvnGB(p.dl) : "매일 " + scMvnGB(p.dl);
+        if (p.q) t += " · 소진 후 " + p.q;
+        return t || "데이터 없음";
+      }
+      function scMvnCarrierShort(c) {
+        return c.id === "seven" ? "세븐" : (c.id === "kt" ? "M모바일" : (c.id === "hello" ? "헬로" : (c.id === "uplus" ? "유모바일" : c.name)));
+      }
+      function scMvnCarrierId(nq) {
+        if (/세븐|seven/.test(nq)) return "seven";
+        if (/엠모바일|m모바일|엠모|mmobile/.test(nq)) return "kt";
+        if (/헬로|hello/.test(nq)) return "hello";
+        if (/유모바일|유모|u\+/.test(nq)) return "uplus";
+        return null;
+      }
+      function scMvnPriceCap(nq) {
+        var m = nq.match(/(\d+(?:[.,]\d+)?)만원?(대|이하|이내|미만)?/);
+        if (m) {
+          var base = parseFloat(m[1].replace(",", ".")) * 10000;
+          return m[2] === "대" ? base + 9999 : base;
+        }
+        m = nq.match(/(\d{4,6})원(대|이하|이내|미만)?/);
+        if (m) return m[2] === "대" ? Number(m[1]) + 9999 : Number(m[1]);
+        return null;
+      }
+      function scInstall24(n) {
+        var r = 0.059 / 12;
+        var f = (r * Math.pow(1 + r, 24)) / (Math.pow(1 + r, 24) - 1);
+        return Math.round(Number(n || 0) * f);
+      }
+      var SC_MODE_SHORT = { "new": "신규", "mnp": "번이", "chg": "기변" };
+      function scMvnDeviceBest(d) {
+        var best = null;
+        (d.plans || []).forEach(function (p) {
+          ["new", "mnp", "chg"].forEach(function (mode) {
+            var fp = Number(p[mode] || 0);
+            var total = Number(p.fee || 0) + scInstall24(fp);
+            if (!best || total < best.total) best = { plan: p, mode: mode, final: fp, total: total };
+          });
+        });
+        return best;
+      }
+      function scMvnDeviceRows(data) {
+        var devices = data.devices || [];
+        return devices.map(function (d) {
+          var b = scMvnDeviceBest(d);
+          if (!b) return "";
+          return '<div class="sc-row"><b>' + esc(d.name) + '</b><span class="sc-cells">' +
+            '<span class="sc-cell"><span class="sc-k">출고가</span><span class="sc-v">' + scMvnWon(d.price) + '</span></span>' +
+            '<span class="sc-cell"><span class="sc-k">요금제</span><span class="sc-v">' + esc(b.plan.n) + '</span></span>' +
+            '<span class="sc-cell"><span class="sc-k">월</span><span class="sc-v sc-hl">' + scMvnWon(b.plan.fee) + '</span></span>' +
+            '<span class="sc-cell"><span class="sc-k">할부원금(' + SC_MODE_SHORT[b.mode] + ')</span><span class="sc-v">' + (b.final === 0 ? "0원" : scMvnWon(b.final)) + '</span></span>' +
+            '<span class="sc-dim">' + esc(b.plan.d || "") + (d.tags && d.tags.length ? " · " + esc(d.tags.slice(0, 2).join(" · ")) : "") + '</span>' +
+            '</span></div>';
+        }).join("");
+      }
+      function mvnoAnswer(nq) {
+        var data = scMvnData();
         if (!data) {
           return { html: "알뜰폰 요금제는 <b>알뜰폰</b> 탭에서 확인하실 수 있습니다.", acts: [{ act: "tab", tab: "mvno", label: "알뜰폰 보기" }] };
         }
-        var rows = (data.carriers || []).map(function (c) {
-          var vis = (c.plans || []).filter(function (p) { return p.visible !== false; });
-          if (!vis.length) return "";
-          var min = vis.reduce(function (a, p) { return p.fee < a.fee ? p : a; }, vis[0]);
-          return '<div class="sc-row"><b>' + esc(c.name) + '</b><span class="sc-cells">' +
-            '<span class="sc-cell"><span class="sc-k">최저</span><span class="sc-v">월 ' + formatWon(min.fee) + '</span></span>' +
-            '<span class="sc-dim">' + esc(min.n) + ' · ' + vis.length + '개 요금제</span></span></div>';
+        nq = String(nq || "");
+        var carrierId = scMvnCarrierId(nq);
+        var wantNet = /(^|[^0-9])5g(?![b0-9])/.test(nq) ? "5G" : (/lte/.test(nq) ? "LTE" : null);
+        var dm = nq.match(/(\d+(?:[.,]\d+)?)(gb|기가)/);
+        var wantGB = dm ? parseFloat(dm[1].replace(",", ".")) : null;
+        var priceCap = scMvnPriceCap(nq);
+        var wantUnlimitedVoice = /통화무제한|통화맘껏|무제한통화|전화무제한/.test(nq);
+        var askDevice = /기종|단말|핸드폰|휴대폰|기계|기기|공신폰|폴더폰|스마트폰/.test(nq) ||
+          (/알뜰폰?/.test(nq) && /추천/.test(nq) && !/요금제|유심|선불/.test(nq));
+        var hasFilter = !!(carrierId || wantNet || wantGB !== null || priceCap !== null || wantUnlimitedVoice);
+
+        var all = [];
+        (data.carriers || []).forEach(function (c) {
+          if (carrierId && c.id !== carrierId) return;
+          (c.plans || []).forEach(function (p) {
+            if (p.visible === false) return;   // 숨김 요금제는 상담 응답에도 노출하지 않는다
+            all.push({ c: c, p: p });
+          });
         });
+        function pass(x) {
+          var p = x.p;
+          if (wantNet && p.net !== wantNet) return false;
+          if (wantGB !== null && scMvnTotalGB(p) + 0.001 < wantGB) return false;
+          if (priceCap !== null && Number(p.fee) > priceCap) return false;
+          if (wantUnlimitedVoice && String(p.v || "").indexOf("무제한") < 0) return false;
+          return true;
+        }
+        function planRow(x) {
+          var p = x.p;
+          return '<div class="sc-row"><b>' + scMvnCarrierShort(x.c) + '</b><span class="sc-cells">' +
+            '<span class="sc-v">' + esc(p.n) + '</span>' +
+            '<span class="sc-cell"><span class="sc-k">월</span><span class="sc-v sc-hl">' + scMvnWon(p.fee) + '</span></span>' +
+            '<span class="sc-cell"><span class="sc-k">' + esc(p.net || "") + '</span><span class="sc-v">' + esc(scMvnDataText(p)) + '</span></span>' +
+            '<span class="sc-cell"><span class="sc-k">통화</span><span class="sc-v">' + esc(p.v || "") + '</span><span class="sc-k">문자</span><span class="sc-v">' + esc(p.s || "") + '</span></span>' +
+            '</span></div>';
+        }
+
+        var sections = [];
+        if (hasFilter) {
+          var cond = [];
+          if (carrierId) {
+            var cc = (data.carriers || []).filter(function (c) { return c.id === carrierId; })[0];
+            if (cc) cond.push(esc(cc.name));
+          }
+          if (wantNet) cond.push(wantNet);
+          if (wantGB !== null) cond.push(scMvnGB(wantGB) + " 이상");
+          if (priceCap !== null) cond.push("월 " + scMvnWon(priceCap) + " 이하");
+          if (wantUnlimitedVoice) cond.push("통화 무제한");
+          var head = '<b>알뜰폰 요금제' + (cond.length ? ' <span class="sc-dim">' + cond.join(" · ") + '</span>' : "") + '</b>';
+          var matched = all.filter(pass).sort(function (a, b) { return Number(a.p.fee) - Number(b.p.fee); });
+          if (matched.length) {
+            sections.push(head + ' <span class="sc-dim">조건에 맞는 ' + matched.length + '개 · 월 요금 낮은 순</span>' +
+              '<div class="sc-rows">' + matched.slice(0, 5).map(planRow).join("") + '</div>');
+          } else {
+            var loose = all.slice().sort(function (a, b) { return Number(a.p.fee) - Number(b.p.fee); }).slice(0, 3);
+            sections.push(head + '<p class="sc-note" style="font-size:.72rem;color:#26324C;margin-top:.3rem">딱 맞는 요금제가 없어 가까운 조건을 보여드립니다.</p>' +
+              '<div class="sc-rows">' + loose.map(planRow).join("") + '</div>');
+          }
+        } else {
+          var rows = (data.carriers || []).map(function (c) {
+            var vis = (c.plans || []).filter(function (p) { return p.visible !== false; });
+            if (!vis.length) return "";
+            var min = vis.reduce(function (a, p) { return Number(p.fee) < Number(a.fee) ? p : a; }, vis[0]);
+            return '<div class="sc-row"><b>' + scMvnCarrierShort(c) + '</b><span class="sc-cells">' +
+              '<span class="sc-v">' + esc(min.n) + '</span>' +
+              '<span class="sc-cell"><span class="sc-k">최저</span><span class="sc-v sc-hl">' + scMvnWon(min.fee) + '</span></span>' +
+              '<span class="sc-dim">' + vis.length + '개 요금제 · ' + esc(scMvnDataText(min)) + '</span></span></div>';
+          }).join("");
+          sections.push('<b>알뜰폰 후불 유심 4사</b><div class="sc-rows">' + rows + '</div>');
+        }
+
+        if (askDevice) {
+          var dv = scMvnDeviceRows(data);
+          if (dv) sections.push('<b>알뜰폰 단말 <span class="sc-dim">KT 엠모바일</span></b><div class="sc-rows">' + dv + '</div>');
+        }
+
         var devices = data.devices || [];
         var prep = document.querySelectorAll("[data-mvn-pre]").length;
+        sections.push('<p class="sc-note">쓰시던 기기 그대로 유심만 바꿔도 되고, 매장에서 4사(SK 세븐모바일·KT 엠모바일·LG 헬로모바일·U+ 유모바일) 유심 개통을 도와드립니다. 월 요금은 부가세 포함 금액이며 유심비·가입비는 별도입니다. 알뜰폰 단말 ' + devices.length + '종, 선불 요금제 ' + prep + '종도 상담됩니다.</p>');
         return {
-          html: '<b>알뜰폰 후불 유심 4사</b>' +
-            '<div class="sc-rows">' + rows.join("") + '</div>' +
-            '<p class="sc-note">쓰시던 기기 그대로 유심만 바꾸셔도 됩니다. 알뜰폰 단말 ' + devices.length + '종, 선불 요금제 ' + prep + '종도 매장에서 상담됩니다.</p>',
+          html: sections.join(""),
           acts: [{ act: "tab", tab: "mvno", label: "알뜰폰 자세히 보기", tone: "primary" }, { act: "tel", label: "전화 상담 " + STORE_PHONE }]
         };
+      }
+
+      /* ============================================================
+         가성비(요금+기기) 추천 — 3사 저가형 + 알뜰폰 단말·저가 요금제
+         ============================================================ */
+      function isValuePhoneAsk(nq) {
+        var cheap = /싼|싸고|싸게|싸요|저렴|가성비|저가/.test(nq);
+        var phone = /폰|휴대폰|핸드폰|기계|기기|요금/.test(nq);
+        return cheap && phone;
+      }
+      function valuePhoneAnswer(nq) {
+        var data = scMvnData();
+        var parts = [];
+        var wantKids = /키즈|어린이|초등|공부|학생|자녀|아이/.test(nq);
+        var wantFilial = /효도|어르신|부모|시니어|노인/.test(nq);
+
+        // 1) 알뜰폰 단말 + 저가 요금제 (KT 엠모바일)
+        if (data && data.devices && data.devices.length) {
+          var bests = data.devices.map(function (d) { return { d: d, b: scMvnDeviceBest(d) }; }).filter(function (x) { return !!x.b; });
+          bests.sort(function (a, b) { return a.b.total - b.b.total; });
+          if (wantKids || wantFilial) {
+            bests.sort(function (a, b) {
+              var pa = (/공신폰|폴더/.test(a.d.name) ? 0 : 1), pb = (/공신폰|폴더/.test(b.d.name) ? 0 : 1);
+              return pa - pb || a.b.total - b.b.total;
+            });
+          }
+          var dRows = bests.map(function (x) {
+            var d = x.d, b = x.b, p = b.plan;
+            return '<div class="sc-row"><b>' + esc(d.name) + '</b><span class="sc-cells">' +
+              '<span class="sc-cell"><span class="sc-k">요금제</span><span class="sc-v">' + esc(p.n) + '</span></span>' +
+              '<span class="sc-cell"><span class="sc-k">월</span><span class="sc-v sc-hl">' + scMvnWon(p.fee) + '</span></span>' +
+              '<span class="sc-cell"><span class="sc-k">할부원금(' + SC_MODE_SHORT[b.mode] + ')</span><span class="sc-v">' + (b.final === 0 ? "0원" : scMvnWon(b.final)) + '</span></span>' +
+              '<span class="sc-cell"><span class="sc-k">월 총부담</span><span class="sc-v">약 ' + scMvnWon(b.total) + '</span></span>' +
+              '<span class="sc-dim">' + esc(p.d || "") + ' · 출고가 ' + scMvnWon(d.price) + '</span>' +
+              '</span></div>';
+          }).join("");
+          parts.push('<b>알뜰폰 단말 + 저가 요금제</b> <span class="sc-dim">KT 엠모바일 · 요금+24개월 할부 합계 낮은 순</span>' +
+            '<div class="sc-rows">' + dRows + '</div>');
+        }
+
+        // 2) 3사 저가형(중저가·키즈·효도) 최저가 기종
+        var picks = [];
+        phoneData.forEach(function (item, idx) {
+          if (isExcludedModel(item.model)) return;
+          if (String(item.category || "").indexOf("010") >= 0) return;
+          var cat = String(item.category || "");
+          if (!/중저가|키즈/.test(cat)) return;
+          var best = null, bestC = null, bestT = null;
+          CARRIERS.forEach(function (c) {
+            if (!inStock(item, c)) return;
+            ["MNP", "CHG", "NEW"].forEach(function (t) {
+              var b = bestOf(item, c, t);
+              if (!b || b.won === null) return;
+              if (!best || b.won < best.won) { best = b; bestC = c; bestT = t; }
+            });
+          });
+          if (!best) return;
+          picks.push({ idx: idx, model: item.model, won: best.won, c: bestC, t: bestT, txt: labelOf(item, bestC, best.pid, best.kind, bestT) });
+        });
+        picks.sort(function (a, b) { return a.won - b.won; });
+        var seen = {}, top = [];
+        picks.forEach(function (p) { var k = baseName(p.model); if (!seen[k] && top.length < 3) { seen[k] = 1; top.push(p); } });
+        if (top.length) {
+          parts.push('<b>3사 저가형 기종</b> <span class="sc-dim">번호이동·기기변경·신규 중 최저 금액</span>' +
+            '<div class="sc-rows">' + top.map(function (p) {
+              return '<div class="sc-row"><b>' + esc(baseName(p.model)) + '</b><span class="sc-cells">' +
+                '<span class="sc-k">' + cShort(p.c) + ' ' + TYPE_SHORT[p.t] + '</span><span class="sc-v sc-hl">' + p.txt + '</span></span>' +
+                '<button type="button" class="sc-mini" data-sc-act="quote" data-idx="' + p.idx + '" data-type="' + p.t + '" data-carrier="' + p.c + '">견적</button></div>';
+            }).join("") + '</div>');
+        }
+
+        // 3) 저가 알뜰폰 유심 요금제(월 요금 낮은 순)
+        if (data && data.carriers) {
+          var all = [];
+          data.carriers.forEach(function (c) {
+            (c.plans || []).forEach(function (p) { if (p.visible !== false) all.push({ c: c, p: p }); });
+          });
+          all.sort(function (a, b) { return Number(a.p.fee) - Number(b.p.fee); });
+          var lows = all.slice(0, 3);
+          if (lows.length) {
+            parts.push('<b>저가 알뜰폰 유심 요금제</b> <span class="sc-dim">월 요금 낮은 순</span>' +
+              '<div class="sc-rows">' + lows.map(function (x) {
+                var p = x.p;
+                return '<div class="sc-row"><b>' + scMvnCarrierShort(x.c) + '</b><span class="sc-cells">' +
+                  '<span class="sc-v">' + esc(p.n) + '</span>' +
+                  '<span class="sc-cell"><span class="sc-k">월</span><span class="sc-v sc-hl">' + scMvnWon(p.fee) + '</span></span>' +
+                  '<span class="sc-cell"><span class="sc-k">' + esc(p.net || "") + '</span><span class="sc-v">' + esc(scMvnDataText(p)) + '</span></span>' +
+                  '<span class="sc-dim">통화 ' + esc(p.v || "") + ' · 문자 ' + esc(p.s || "") + '</span>' +
+                  '</span></div>';
+              }).join("") + '</div>');
+          }
+        }
+
+        return {
+          html: parts.join("") +
+            '<p class="sc-note">알뜰폰 단말의 월 총부담은 월 요금 + 최종 할부원금 24개월 할부(연 5.9% 이자 포함) 기준 예상 금액입니다. 3사 저가형 금액은 기준 요금제 183일 유지·제휴카드 미적용 순수 할부원금이며, 견적 버튼을 누르면 통신사·요금제별로 비교됩니다. 알뜰폰 단말·요금제는 유심비·가입비 별도입니다.</p>',
+          acts: [
+            { act: "tab", tab: "mvno", label: "알뜰폰 단말·요금제 보기", tone: "primary" },
+            { act: "naver", label: "네이버 예약" },
+            { act: "tel", label: "전화 상담 " + STORE_PHONE }
+          ]
+        };
+      }
+
+      /* ============================================================
+         중고폰 시세·보상판매 (USED_TRADEIN_MODELS · A~D급)
+         ============================================================ */
+      function isUsedAsk(nq) {
+        return /중고|보상|매입|반납|헌폰|보상판매|쓰던폰|기존폰/.test(nq);
+      }
+      function scUsedWon(n) { return Number(n || 0).toLocaleString("ko-KR") + "원"; }
+      function scUsedNorm(s) {
+        return String(s || "").toUpperCase()
+          .replace(/아이퐁|아이펀/g, "IPHONE")
+          .replace(/아이폰/g, "IPHONE")
+          .replace(/갤럭시|겔럭시|갤럭/g, "GALAXY")
+          .replace(/플러스/g, "PLUS")
+          .replace(/프로\s*맥스/g, "PROMAX")
+          .replace(/프로/g, "PRO")
+          .replace(/맥스/g, "MAX")
+          .replace(/울트라/g, "ULTRA")
+          .replace(/에어/g, "AIR")
+          .replace(/미니/g, "MINI")
+          .replace(/폴드/g, "FOLD")
+          .replace(/플립/g, "FLIP")
+          .replace(/점프/g, "JUMP")
+          .replace(/퀀텀/g, "QUANTUM")
+          .replace(/버디/g, "BUDDY")
+          .replace(/와이드/g, "WIDE")
+          .replace(/기가/g, "GB").replace(/테라/g, "TB")
+          .replace(/[^0-9A-Z가-힣]/g, "");
+      }
+      function scUsedCapLabel(cap) {
+        var c = String(cap || "").trim().toUpperCase();
+        if (!c) return "";
+        return c.replace(/^(\d+)\s*G$/, "$1GB").replace(/^(\d+)\s*T$/, "$1TB");
+      }
+      function scUsedCapFromQuery(qn) {
+        var m = qn.match(/(\d+(?:\.\d+)?)GB/);
+        if (m) {
+          var v = parseFloat(m[1]);
+          if (v >= 1024) return "1T";
+          return Math.round(v) + "G";
+        }
+        if (/1TB|1TERA/.test(qn)) return "1T";
+        if (/2TB|2TERA/.test(qn)) return "2T";
+        m = qn.match(/(?:^|[^0-9])(64|128|256|512)(?:[^0-9]|$)/);
+        if (m) return m[1] + "G";
+        return null;
+      }
+      function findUsedMatches(nq) {
+        if (typeof USED_TRADEIN_MODELS === "undefined" || !USED_TRADEIN_MODELS.length) return { list: [] };
+        var qn = scUsedNorm(nq);
+        if (!qn) return { list: [] };
+        var normNames = [], bestName = "", bestLen = 0, i;
+        for (i = 0; i < USED_TRADEIN_MODELS.length; i++) {
+          var nm = scUsedNorm(USED_TRADEIN_MODELS[i].name);
+          normNames[i] = nm;
+          if (nm.length > bestLen && qn.indexOf(nm) >= 0) { bestLen = nm.length; bestName = nm; }
+        }
+        if (!bestLen) return { list: [] };
+        var cap = scUsedCapFromQuery(qn);
+        var list = [];
+        for (i = 0; i < USED_TRADEIN_MODELS.length; i++) if (normNames[i] === bestName) list.push(USED_TRADEIN_MODELS[i]);
+        if (cap) {
+          var f = list.filter(function (m) { return String(m.cap || "").toUpperCase() === cap; });
+          if (f.length) list = f;
+        }
+        return { list: list, name: list[0] ? list[0].name : "" };
+      }
+      function usedAnswer(nq) {
+        if (typeof USED_TRADEIN_MODELS === "undefined" || !USED_TRADEIN_MODELS.length) {
+          return {
+            html: '중고 시세는 <b>중고 시세·보상판매</b> 탭에서 확인하실 수 있습니다.',
+            acts: [{ act: "tab", tab: "used", label: "중고 시세 보기", tone: "primary" }]
+          };
+        }
+        var match = findUsedMatches(nq);
+        var acts = [
+          { act: "tab", tab: "used", label: "중고 시세 계산기", tone: "primary" },
+          { act: "naver", label: "네이버 예약" },
+          { act: "tel", label: "전화 상담 " + STORE_PHONE }
+        ];
+        if (!match.list.length) {
+          return {
+            html: '<b>내 폰 중고 시세·보상판매</b>' +
+              '<p class="sc-note" style="font-size:.74rem;color:#26324C;margin-top:.3rem">기종명을 함께 말씀해 주시면 <b>A~D급 등급별 예상 매입가</b>를 바로 알려드립니다. 예) “아이폰 15 프로 중고 시세”, “갤럭시 S26 울트라 256 중고 얼마예요?”</p>' +
+              '<p class="sc-note">· 조회 시세는 아이폰17·갤럭시S26·Z폴드7 등 주요 모델의 A~D 4등급 예상 매입가이며, 참고용으로 매장 실물 검수 후 최종 확정됩니다.<br>· 쓰던 폰을 반납해야 개통되는 조건은 없습니다. 원하실 때만 새 휴대폰 견적의 <b>5. 내 폰 중고보상 적용(선택)</b>에서 중고폰을 골라 예상 매입가만큼 최종 할부원금을 낮추실 수 있습니다.</p>',
+            acts: acts
+          };
+        }
+        var gr = ["A", "B", "C", "D"];
+        var rows = match.list.slice(0, 5).map(function (m) {
+          var cap = scUsedCapLabel(m.cap) || "기본";
+          var pr = m.prices || {};
+          var cells = gr.map(function (g) {
+            return '<span class="sc-cell"><span class="sc-k">' + g + '급</span><span class="sc-v' + (g === "A" ? " sc-hl" : "") + '">' + scUsedWon(pr[g]) + '</span></span>';
+          }).join("");
+          return '<div class="sc-row"><b>' + esc(cap) + '</b><span class="sc-cells">' + cells + '</span></div>';
+        }).join("");
+        var crit = (typeof USED_GRADE_CRITERIA !== "undefined") ? USED_GRADE_CRITERIA : null;
+        var critHtml = "";
+        if (crit) {
+          critHtml = '<p class="sc-note"><b>등급 기준</b> · ' + gr.map(function (g) {
+            return g + '급 ' + esc((crit[g] && crit[g].summary) || "");
+          }).join(" / ") + '</p>';
+        }
+        var extra = match.list.length > 5 ? ' 외 ' + (match.list.length - 5) + '종' : "";
+        return {
+          html: '<b>' + esc(match.name) + ' 중고 매입 시세</b> <span class="sc-dim">A~D급 · 실물 검수 전 예상가' + extra + '</span>' +
+            '<div class="sc-rows">' + rows + '</div>' + critHtml +
+            '<p class="sc-note">새 휴대폰 개통 견적의 <b>5. 내 폰 중고보상 적용(선택)</b>에서 이 기종을 고르면 예상 매입가만큼 최종 할부원금이 차감됩니다. 참고용 예상가이며 매장 실물 검수 후 최종 확정됩니다.</p>',
+          acts: acts
+        };
+      }
+
+      /* ============================================================
+         추천 인기 액세서리 (recommend/products.json 100종)
+         ============================================================ */
+      function isAccessoryAsk(q) {
+        var s = String(q || "").toLowerCase();
+        return /케이스|캐이스|필름|강화유리|보호유리|액정보호|충전기|충전|케이블|보조배터리|거치대|맥세이프|이어폰|이어버즈|헤드폰|스피커|스트랩|워치\s*밴드|워치줄|카플레이|가습기|온풍기|히터|전기장판|전기요(?!금)|전기담요|손난로|청소기|찜질기|보풀제거기|공기청정기|라면포트|스팀\s*다리미|스마트태그|방수팩|셀카봉|마우스|허브|제습기|컵워머|액정\s*클리너|추천템|액세서리|악세사리|악세서리/.test(s);
+      }
+      function loadAccData() {
+        if (scState.acc) return Promise.resolve(scState.acc);
+        if (scState.accReq) return scState.accReq;
+        if (typeof fetch !== "function") return Promise.resolve(null);
+        scState.accReq = fetch(ACC_DATA_URL)
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) { scState.acc = d; scState.accReq = null; return d; })
+          .catch(function () { scState.accReq = null; return null; });
+        return scState.accReq;
+      }
+      function accCatKeys(q) {
+        var s = String(q || "").toLowerCase();
+        var out = {};
+        if (/케이스|캐이스|범퍼|젤리|카드지갑|카드수납/.test(s)) out.case = 1;
+        if (/필름|강화유리|보호유리|액정보호|프라이버시|사생활/.test(s)) out.film = 1;
+        if (/충전기|케이블|보조배터리|시거잭|어댑터|고속충전|충전/.test(s)) out.charge = 1;
+        if (/거치대|스탠드/.test(s)) out.stand = 1;
+        if (/이어폰|이어버즈|헤드폰|스피커|스트랩|워치\s*밴드|워치줄/.test(s)) out.audio = 1;
+        if (/카플레이|안드로이드오토/.test(s)) out.car = 1;
+        if (/가습기|온풍기|히터|전기장판|전기요(?!금)|전기담요|손난로|청소기|찜질기|보풀제거기|공기청정기|라면포트|스팀\s*다리미|제습기|컵워머|가전/.test(s)) out.appliance = 1;
+        if (/스마트태그|방수팩|셀카봉|마우스|허브|액정\s*클리너|온습도계|dac/.test(s)) out.living = 1;
+        return out;
+      }
+      function accSubKeys(q) {
+        var s = String(q || "").toLowerCase();
+        var out = {};
+        if (/맥세이프|마그네틱/.test(s)) out.magsafe = 1;
+        if (/다이어리|지갑/.test(s)) out.diary = 1;
+        if (/보조배터리/.test(s)) out.powerbank = 1;
+        if (/케이블/.test(s)) out.cable = 1;
+        if (/충전기|어댑터|시거잭/.test(s)) out.charger = 1;
+        if (/강화유리|필름|액정보호/.test(s)) out.filmscreen = 1;
+        if (/카메라/.test(s)) out.filmcamera = 1;
+        if (/무선\s*충전/.test(s)) out.wireless = 1;
+        if (/워치|밴드|스트랩/.test(s)) out.watch = 1;
+        if (/이어폰|이어버즈|헤드폰/.test(s)) out.buds = 1;
+        if (/스피커/.test(s)) out.speaker = 1;
+        return out;
+      }
+      function accessoryFallback() {
+        return {
+          html: '<b>추천 인기 액세서리</b><p class="sc-note" style="font-size:.74rem;color:#26324C;margin-top:.3rem">케이스·보호필름·충전기·보조배터리·거치대·이어폰 등 100종을 추천템 페이지에서 카테고리·검색으로 볼 수 있습니다.</p>',
+          acts: [{ act: "link", href: ACC_LINK, label: "추천템 전체 보기", tone: "primary" }, { act: "tel", label: "전화 상담 " + STORE_PHONE }]
+        };
+      }
+      function accessoryAnswerWithData(q, data) {
+        var items = (data && data.items) || [];
+        if (!items.length) return accessoryFallback();
+        var s = String(q || "").toLowerCase();
+        var cats = accCatKeys(q), subs = accSubKeys(q);
+        var tokens = s.replace(/[?？!！.,、。~'"“”‘’·:;()\[\]{}\/\|_\-]/g, " ").split(/\s+/).filter(function (t) {
+          return t.length >= 2 && !/^(추천|추천해|추천해줘|해줘|줘|뭐|뭐가|뭐를|좋아|좋은|좋은거|사야|하나|제일|가장|인기|있어|있나요|알려줘|가성비|저렴한|싼|싸게|어떤게|어떤|골라|고르기|브랜드|가격|어때|괜찮아|괜찮은|뭐있어|뭐가좋아|있어요|사려면|사고싶어|추천하는|추천할)$/.test(t);
+        });
+        var scored = items.map(function (it) {
+          var score = 0;
+          var hay = ((it.title || "") + " " + (it.brand || "") + " " + (it.keywords || "") + " " + (it.desc || "")).toLowerCase();
+          var titleHay = ((it.title || "") + " " + (it.keywords || "")).toLowerCase();
+          tokens.forEach(function (t) {
+            if (titleHay.indexOf(t) >= 0) score += 4;
+            else if (hay.indexOf(t) >= 0) score += 2;
+          });
+          if (cats[it.group]) score += 4;
+          if (subs.magsafe && /맥세이프|마그네틱/.test(titleHay)) score += 3;
+          if (subs.diary && it.sub === "case-diary") score += 4;
+          if (subs.powerbank && it.sub === "powerbank") score += 4;
+          if (subs.cable && it.sub === "cable") score += 4;
+          if (subs.charger && it.sub === "charger") score += 4;
+          if (subs.filmscreen && it.sub === "film-screen") score += 3;
+          if (subs.filmcamera && it.sub === "film-camera") score += 4;
+          if (subs.wireless && /무선충전/.test(titleHay)) score += 3;
+          if (subs.watch && it.sub === "audio-watch") score += 4;
+          if (subs.buds && it.sub === "audio-buds") score += 3;
+          if (subs.speaker && it.sub === "audio-speaker") score += 4;
+          return { it: it, score: score };
+        }).filter(function (x) { return x.score > 0; });
+        scored.sort(function (a, b) {
+          if (b.score !== a.score) return b.score - a.score;
+          return Number(a.it.num) - Number(b.it.num);
+        });
+        var top = scored.slice(0, 4).map(function (x) { return x.it; });
+        if (!top.length) return accessoryFallback();
+        var rows = top.map(function (it) {
+          var desc = String(it.desc || "");
+          if (desc.length > 56) desc = desc.slice(0, 54) + "…";
+          return '<div class="sc-row"><b>' + esc(it.num) + '</b><span class="sc-cells">' +
+            '<span class="sc-v">' + esc(it.title) + '</span>' +
+            (it.price ? ' <span class="sc-cell"><span class="sc-v sc-hl">' + esc(it.price) + '</span></span>' : '') +
+            (desc ? '<span class="sc-dim" style="flex-basis:100%">' + esc(desc) + '</span>' : '') +
+            '</span></div>';
+        }).join("");
+        return {
+          html: '<b>추천 인기 액세서리</b> <span class="sc-dim">전체 ' + items.length + '종 중 추천</span>' +
+            '<div class="sc-rows">' + rows + '</div>' +
+            '<p class="sc-note">가격·구매 링크·상세 설명은 추천템 페이지에서 바로 보실 수 있습니다. 원하는 기종·조건을 말씀해 주시면 더 좁혀서 찾아드려요.</p>',
+          acts: [
+            { act: "link", href: ACC_LINK, label: "추천템 전체 보기", tone: "primary" },
+            { act: "tel", label: "전화 상담 " + STORE_PHONE }
+          ]
+        };
+      }
+      function accessoryAnswer(q) {
+        if (scState.acc && scState.acc.items) return accessoryAnswerWithData(q, scState.acc);
+        return loadAccData().then(function (d) {
+          if (!d || !d.items) return accessoryFallback();
+          return accessoryAnswerWithData(q, d);
+        });
       }
 
       function budgetAnswer(kind) {
@@ -6422,6 +6920,15 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       function scAnswer(raw) {
         var q = String(raw || "").trim();
         var nq = normText(q);
+
+        if (!nq) return fallbackAnswer();
+        // ★ 매장 내부 운영·정산(마진·리베이트·정책·도매·수수료·원가·히든·스팟 등) 질문은 절대 답하지 않고 정중히 거절 (2026-12-19)
+        if (isInternalAsk(q) || isInternalAsk(nq)) return internalRefuseAnswer();
+        if (/고마|감사|땡큐/.test(nq)) return { html: "도움이 되었다니 다행입니다 🙂 더 궁금한 기종이나 조건이 있으면 언제든 물어보세요.", acts: [] };
+
+        // 추천 인기 액세서리(recommend/ 100종) — 기종 매칭보다 먼저 확인
+        if (isAccessoryAsk(q)) return accessoryAnswer(q);
+
         var carrier = detectCarrier(nq);
         var type = detectType(nq);
         var m = findModelMatch(nq);
@@ -6430,10 +6937,11 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
         if (m) scState.ctx.idx = m.idx;
         var ctxItem = (scState.ctx.idx !== null && scState.ctx.idx !== undefined) ? phoneData[scState.ctx.idx] : null;
 
-        if (!nq) return fallbackAnswer();
-        if (/고마|감사|땡큐/.test(nq)) return { html: "도움이 되었다니 다행입니다 🙂 더 궁금한 기종이나 조건이 있으면 언제든 물어보세요.", acts: [] };
-
         if (/카드|국민|라이트할부|캐시백/.test(nq)) return cardAnswer(m ? phoneData[m.idx] : ctxItem, m ? m.idx : scState.ctx.idx);
+        // ★ 중고 시세·보상판매 — 기종 매칭보다 먼저 (예: "아이폰 15 프로 중고 시세")
+        if (isUsedAsk(nq)) return usedAnswer(nq);
+        // ★ 가성비(요금+기기) 추천 — "효도폰·폴더폰·키즈폰"은 기종 별칭으로 잡히므로 먼저 처리
+        if (m && /효도폰|폴더폰|키즈폰/.test(nq) && isValuePhoneAsk(nq)) return valuePhoneAnswer(nq);
         if (m) return modelAnswer(phoneData[m.idx], m.idx);
         // 앞서 본 기종에 대해 용량만 말한 경우 (예: "512기가요")
         if (/^(128|256|512|1t|1tb)/.test(nq) && scState.ctx.idx !== null && scState.ctx.idx !== undefined) {
@@ -6441,7 +6949,8 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
           if (sib) { scState.ctx.idx = sib.idx; return modelAnswer(phoneData[sib.idx], sib.idx); }
         }
         if (/인터넷|티비|tv|iptv|결합|사은품|설치비|공유기/.test(nq)) return internetAnswer();
-        if (/알뜰|유심|선불|자급제|공신폰|저가요금/.test(nq)) return mvnoAnswer();
+        if (/알뜰|유심|선불|자급제|공신폰|저가요금/.test(nq)) return mvnoAnswer(nq);
+        if (isValuePhoneAsk(nq)) return valuePhoneAnswer(nq);
         if (/키즈|어린이|초등/.test(nq)) return budgetAnswer("kids");
         if (/효도|어르신|부모님|학생/.test(nq)) return budgetAnswer("filial");
         if (/0원|공짜|무료|최저|제일싼|가장싼|싼|저렴|가성비/.test(nq)) return zeroAnswer();
@@ -6449,10 +6958,6 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
         if (/예약|방문|접수|상담신청|잡아/.test(nq)) return bookingAnswer();
         if (/위치|주소|어디|오시는|찾아|지도|주차|영업|몇시|문여|문열|휴무|전화/.test(nq)) return storeAnswer();
         if (/부가|보험|추가서비스|필수팩/.test(nq)) return addonAnswer(ctxItem);
-        if (/반납|보상|중고|매입/.test(nq)) return {
-          html: '<b>기기 반납 조건은 없습니다</b><p class="sc-note" style="font-size:.74rem;color:#26324C;margin-top:.3rem">쓰시던 폰은 그대로 두시고 새 기기만 개통하시면 됩니다. 데이터·사진·카톡 백업과 기기 세팅도 무료로 도와드립니다.</p>',
-          acts: [{ act: "naver", label: "네이버 예약", tone: "primary" }]
-        };
         if (/선택약정|선약|공시|지원금|지원/.test(nq)) return subsidyAnswer(ctxItem);
         if (/유지|183|6개월/.test(nq)) return {
           html: '<b>요금제 유지 조건</b><p class="sc-note" style="font-size:.74rem;color:#26324C;margin-top:.3rem">시세표 금액은 통신사 기준 요금제를 <b>183일(6개월)</b> 유지하는 조건입니다. 그 뒤에는 원하시는 요금제로 바꾸셔도 됩니다.</p>',
@@ -6482,17 +6987,22 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
           (a.tab ? ' data-tab="' + a.tab + '"' : "") +
           (a.text ? ' data-text="' + esc(a.text) + '"' : "") + ">" + a.label + "</button>";
       }
+      function scSetBubble(div, html, acts) {
+        if (!div) return;
+        var inner = '<div class="sc-bubble">' + html;
+        if (acts && acts.length) inner += '<div class="sc-acts">' + acts.map(scActHtml).join("") + '</div>';
+        inner += "</div>";
+        div.innerHTML = inner;
+        var box = document.getElementById("sc-msgs");
+        if (box) box.scrollTop = box.scrollHeight;
+      }
       function scPush(role, html, acts) {
         var box = document.getElementById("sc-msgs");
         if (!box) return;
         var div = document.createElement("div");
         div.className = "sc-msg " + role;
-        var inner = '<div class="sc-bubble">' + html;
-        if (acts && acts.length) inner += '<div class="sc-acts">' + acts.map(scActHtml).join("") + '</div>';
-        inner += "</div>";
-        div.innerHTML = inner;
         box.appendChild(div);
-        box.scrollTop = box.scrollHeight;
+        scSetBubble(div, html, acts);
         return div;
       }
       function scSend(text) {
@@ -6503,6 +7013,12 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
         try { res = scAnswer(q); } catch (err) {
           console.error("[AI 상담] 오류:", err);
           res = { html: "잠시 계산이 꼬였네요. 다시 한 번 물어봐 주세요.", acts: [{ act: "tel", label: "전화 상담" }] };
+        }
+        if (res && typeof res.then === "function") {
+          var wait = scPush("assistant", '<span class="sc-dim">잠시만요, 추천 상품을 찾고 있어요…</span>');
+          res.then(function (r) { scSetBubble(wait, r.html, r.acts); })
+            .catch(function () { scSetBubble(wait, "잠시 문제가 생겼어요. 다시 한 번 물어봐 주세요.", [{ act: "tel", label: "전화 상담" }]); });
+          return;
         }
         scPush("assistant", res.html, res.acts);
         if (typeof gtag === "function") gtag("event", "ai_chat_ask", { site: IS_VIP ? "vip" : "official" });
@@ -6565,6 +7081,11 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
           inp.value = "";
         });
         if (quick) quick.addEventListener("click", function (e) {
+          if (quick.getAttribute("data-just-dragged") === "1") {   // 드래그 직후 클릭은 질문 전송으로 이어지지 않게
+            e.preventDefault(); e.stopPropagation();
+            quick.removeAttribute("data-just-dragged");
+            return;
+          }
           var t = e.target;
           if (t && t.closest && t.closest("[data-quick]")) scSend(t.closest("[data-quick]").getAttribute("data-quick"));
         });
@@ -6575,6 +7096,68 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
         document.addEventListener("keydown", function (e) {
           if (e.key === "Escape" && scState.open) scClosePanel();
         });
+      }
+      /* ★ 예시 질문 칩 가로 스크롤 (2026-12-19): 터치 스와이프 + PC 휠 + 드래그 + 좌우 버튼 */
+      function bindQuickScroll() {
+        var quick = document.getElementById("sc-quick");
+        if (!quick || quick.getAttribute("data-scroll-bound") === "1") return;
+        quick.setAttribute("data-scroll-bound", "1");
+        var prev = document.getElementById("sc-quick-prev");
+        var next = document.getElementById("sc-quick-next");
+        function maxScroll() { return Math.max(0, quick.scrollWidth - quick.clientWidth); }
+        function updateNav() {
+          var max = maxScroll();
+          if (prev) { prev.disabled = quick.scrollLeft <= 1; prev.classList.toggle("is-off", quick.scrollLeft <= 1); }
+          if (next) { next.disabled = quick.scrollLeft >= max - 1; next.classList.toggle("is-off", quick.scrollLeft >= max - 1); }
+        }
+        // 1) PC 마우스 휠(세로 스크롤)을 가로 스크롤로 변환
+        quick.addEventListener("wheel", function (e) {
+          if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;   // 트랙패드 가로 스와이프는 기본 동작 그대로
+          var dy = e.deltaY;
+          var step = e.deltaMode === 1 ? dy * 32 : (e.deltaMode === 2 ? dy * quick.clientWidth : dy);
+          var before = quick.scrollLeft;
+          quick.scrollLeft = before + step;
+          if (quick.scrollLeft !== before) e.preventDefault();
+        }, { passive: false });
+        // 2) 마우스 드래그로 가로 이동 (터치는 브라우저 기본 스와이프 사용)
+        var drag = null, moved = false;
+        quick.addEventListener("pointerdown", function (e) {
+          if (e.pointerType !== "mouse" || e.button !== 0) return;
+          drag = { id: e.pointerId, x: e.clientX, left: quick.scrollLeft };
+          moved = false;
+        });
+        quick.addEventListener("pointermove", function (e) {
+          if (!drag || e.pointerId !== drag.id) return;
+          var dx = e.clientX - drag.x;
+          if (!moved && Math.abs(dx) > 5) {
+            moved = true;
+            quick.classList.add("is-dragging");
+            try { quick.setPointerCapture(e.pointerId); } catch (err) { }
+          }
+          if (moved) { quick.scrollLeft = drag.left - dx; e.preventDefault(); }
+        });
+        function endDrag(e) {
+          if (!drag || (e && e.pointerId !== drag.id)) return;
+          var wasMoved = moved;
+          drag = null;
+          quick.classList.remove("is-dragging");
+          if (wasMoved) {
+            quick.setAttribute("data-just-dragged", "1");
+            setTimeout(function () { quick.removeAttribute("data-just-dragged"); }, 60);
+          }
+        }
+        quick.addEventListener("pointerup", endDrag);
+        quick.addEventListener("pointercancel", endDrag);
+        quick.addEventListener("scroll", updateNav, { passive: true });
+        window.addEventListener("resize", updateNav);
+        if (prev) prev.addEventListener("click", function () {
+          quick.scrollBy({ left: -Math.max(80, Math.round(quick.clientWidth * 0.7)), behavior: "smooth" });
+        });
+        if (next) next.addEventListener("click", function () {
+          quick.scrollBy({ left: Math.max(80, Math.round(quick.clientWidth * 0.7)), behavior: "smooth" });
+        });
+        updateNav();
+        window.__updateScQuickNav = updateNav;
       }
       function renderQuick() {
         var quick = document.getElementById("sc-quick");
@@ -6588,7 +7171,9 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       function initSmartWidgets() {
         try { renderOfferBanner(); } catch (e) { console.error("[0원 배너] 렌더 오류:", e); }
         try { bindOfferBanner(); } catch (e) { console.error("[0원 배너] 이벤트 오류:", e); }
-        try { renderQuick(); bindChat(); } catch (e) { console.error("[AI 상담] 초기화 오류:", e); }
+        try { renderQuick(); bindChat(); bindQuickScroll(); } catch (e) { console.error("[AI 상담] 초기화 오류:", e); }
+        try { loadAccData(); } catch (e) { }
+        try { setTimeout(function () { if (window.__updateScQuickNav) window.__updateScQuickNav(); }, 250); } catch (e) { }
       }
       window.__refreshSmartWidgets = function () {
         try { renderOfferBanner(); } catch (e) { }
