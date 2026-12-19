@@ -2758,8 +2758,13 @@ function somgoPost_(data, now) {
         LAST_ACTIVITY: 'goodphone_admin_last_activity_v1',
         NOTICE_DONE: 'goodphone_notice_done_v1',             // 전체 안내완료 영구 기록 (시트 재불러오기 시 리셋 방지)
         PAST_NOTICE_DONE: 'goodphone_past_notices_done_v1',   // 지난 3개월 약속 '안내 완료' 체크 (localStorage)
+        NOTICE_DONE_TS: 'goodphone_notice_done_ts_v1',       // 2026-12-20: 항목별 수정 시각(ms) — 기기 간 병합용
+        PAST_NOTICE_DONE_TS: 'goodphone_past_notices_done_ts_v1',
         PAST_NOTICE_CACHE: 'goodphone_past_notices_cache_v3'  // 지난 3개월 약속 조회 결과 임시 캐시 (sessionStorage)
       };
+      // 2026-12-20: 고객과의 약속 안내완료 이력 기기 간 동기화 API
+      //  (숨고 접수 메일 Apps Script v5 — GET action=noticeDoneList / POST op=noticeDoneSync)
+      var NOTICE_SYNC_URL = 'https://script.google.com/macros/s/AKfycbypFuDLvwC9g6RBULoT9AeYpA8Qj2mPg6C-0DFhOaueXOyZEQLxfO2AkPxGXgsTujCY/exec';
 
       // ===== 내장 기본 시세 (2026-12-09 공식 홈페이지 PRICE_DB 기준) =====
       // 홈페이지 연동(fetch)이 실패하거나 file:// 로 열었을 때 사용하는 폴백 데이터입니다.
@@ -9721,6 +9726,7 @@ function somgoPost_(data, now) {
         renderNoticeView();
         autoImportSalesFromSheet();   // 로그인 직후 이번 달 시트 내역과 병합 (직원용 포함)
         autoLoadPastNotices();        // 로그인 직후 지난 3개월 약속일도 한 번 불러온다 (5분 스로틀)
+        syncNoticeDoneWithServer({});  // 2026-12-20: PC·모바일·APK 공용 안내완료 이력 동기화
         if (window.lucide) window.lucide.createIcons();
       }
 
@@ -9761,7 +9767,7 @@ function somgoPost_(data, now) {
             }
           }
         });
-        if (name === 'notice') { autoLoadPastNotices(); renderNoticeView(); }
+        if (name === 'notice') { autoLoadPastNotices(); renderNoticeView(); syncNoticeDoneWithServer({}); }
         if (name === 'reviews' && typeof window.loadReviewAdmin === 'function') window.loadReviewAdmin();
         if (name === 'settle') loadSettlement();
         if (name === 'sales') autoImportSalesFromSheet();   // 다른 기기(PC)에서 등록한 내역을 시트에서 가져온다
@@ -14330,6 +14336,187 @@ function somgoPost_(data, now) {
         else delete map[k];
         state.noticeDoneMap = map;
         lsSet(STORAGE_KEYS.NOTICE_DONE, map);
+        // 2026-12-20: 기기 간 공유 — 수정 시각을 남기고 서버로도 바로 보낸다
+        var ts = Date.now();
+        var tsMap = noticeTsMap('n');
+        tsMap[k] = ts;
+        saveNoticeTsMap('n');
+        pushNoticeDoneOp('n', k, doneAt || '', ts);
+      }
+
+      // ===== 고객과의 약속 안내완료 이력 기기 간 동기화 (2026-12-20) =====
+      //  · localStorage(NOTICE_DONE · PAST_NOTICE_DONE)는 이 기기에서 바로 쓰고,
+      //    같은 내용을 NOTICE_SYNC_URL(ScriptProperties)에도 저장해 PC·모바일·APK 가 같이 본다.
+      //  · 항목마다 수정 시각(ts)을 따로 두고 더 최신인 값을 쓴다 (last-write-wins).
+      //  · 키(이름|전화번호…)는 SHA-256 해시로 바꿔 보내 서버에 원문이 남지 않게 한다.
+      function noticeTsMap(kind) {
+        var sk = (kind === 'p') ? STORAGE_KEYS.PAST_NOTICE_DONE_TS : STORAGE_KEYS.NOTICE_DONE_TS;
+        if (kind === 'p') {
+          if (!state.pastNoticeDoneTs) state.pastNoticeDoneTs = lsGet(sk, {}) || {};
+          return state.pastNoticeDoneTs;
+        }
+        if (!state.noticeDoneTs) state.noticeDoneTs = lsGet(sk, {}) || {};
+        return state.noticeDoneTs;
+      }
+      function saveNoticeTsMap(kind) {
+        var sk = (kind === 'p') ? STORAGE_KEYS.PAST_NOTICE_DONE_TS : STORAGE_KEYS.NOTICE_DONE_TS;
+        lsSet(sk, noticeTsMap(kind));
+      }
+      var noticeHashCache = {};
+      function noticeSyncHash(key) {
+        var k = String(key || '');
+        if (noticeHashCache[k]) return Promise.resolve(noticeHashCache[k]);
+        function fallback() {
+          var h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+          for (var i = 0; i < k.length; i++) {
+            var c = k.charCodeAt(i);
+            h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+            h2 = Math.imul(h2 + c, 0x85ebca6b) >>> 0;
+          }
+          var s = 'f' + ('00000000' + h1.toString(16)).slice(-8) + ('00000000' + h2.toString(16)).slice(-8);
+          noticeHashCache[k] = s;
+          return s;
+        }
+        try {
+          if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+            return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(k)).then(function (buf) {
+              var b = new Uint8Array(buf), out = '';
+              for (var i = 0; i < b.length; i++) out += ('0' + b[i].toString(16)).slice(-2);
+              noticeHashCache[k] = out;
+              return out;
+            }).catch(function () { return fallback(); });
+          }
+        } catch (e) {}
+        return Promise.resolve(fallback());
+      }
+      function noticeSyncPost(body) {
+        return fetch(NOTICE_SYNC_URL, {
+          method: 'POST', redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(body)
+        }).then(function (res) { return res.text(); }).then(function (t) {
+          var j = null;
+          try { j = JSON.parse(t); } catch (e) {}
+          return (j && j.result === 'ok') ? j : null;
+        }).catch(function () { return null; });
+      }
+      function noticeSyncSendOps(ops) {
+        if (!ops || !ops.length) return Promise.resolve(null);
+        return noticeSyncPost({ op: 'noticeDoneSync', ops: ops });
+      }
+      // 한 건 변경 시 즉시 서버로 (실패해도 로컬은 이미 저장됨 — 다음 동기화 때 diff 로 다시 올라간다)
+      function pushNoticeDoneOp(kind, key, value, ts) {
+        noticeSyncHash(key).then(function (h) {
+          return noticeSyncSendOps([{ kind: (kind === 'past' ? 'past' : 'notice'), h: h, v: String(value == null ? '' : value), t: Number(ts) || Date.now() }]);
+        }).catch(function () {});
+      }
+      var noticeSyncBusy = false;
+      async function syncNoticeDoneWithServer(opts) {
+        if (noticeSyncBusy) return { ok: false, skipped: true };
+        if (!NOTICE_SYNC_URL) return { ok: false, msg: 'no-url' };
+        if (!opts || !opts.force) {
+          if (state.noticeSyncAt && (Date.now() - state.noticeSyncAt) < 30000) return { ok: true, skipped: true };
+        }
+        noticeSyncBusy = true;
+        try {
+          var res = await fetch(NOTICE_SYNC_URL + '?action=noticeDoneList&t=' + Date.now(), { method: 'GET', redirect: 'follow', cache: 'no-store' });
+          var txt = await res.text();
+          var json = null;
+          try { json = JSON.parse(txt); } catch (e) {}
+          if (!json || json.result !== 'ok') throw new Error((json && json.msg) || '동기화 응답 오류');
+          var ops = [];
+          var now = Date.now();
+          var kinds = [
+            { k: 'n', map: noticeDoneMap(), server: json.noticeDone || {} },
+            { k: 'p', map: pastNoticeDoneMap(), server: json.pastNoticeDone || {} }
+          ];
+          for (var ki = 0; ki < kinds.length; ki++) {
+            var kd = kinds[ki];
+            var map = kd.map, tsMap = noticeTsMap(kd.k), srv = kd.server;
+            var allKeys = {};
+            Object.keys(map).forEach(function (x) { allKeys[x] = 1; });
+            Object.keys(tsMap).forEach(function (x) { allKeys[x] = 1; });
+            Object.keys(srv).forEach(function (x) { allKeys[x] = 1; });
+            var list = Object.keys(allKeys);
+            for (var i = 0; i < list.length; i++) {
+              var key = list[i];
+              var rec = srv[key] || null;
+              var st = rec ? (Number(rec.t) || 0) : 0;
+              var lt = Number(tsMap[key]) || 0;
+              var setLocal = function (v) {
+                if (kd.k === 'n') {
+                  if (v === '' || v == null) delete map[key]; else map[key] = String(v);
+                } else {
+                  map[key] = (v === '' || v == null) ? '0' : String(v);
+                }
+              };
+              // 1) 서버가 더 최신이면 서버 값을 이 기기에 반영
+              if (rec && st > lt) {
+                setLocal(rec.v);
+                tsMap[key] = st;
+                lt = st;
+              }
+              var hasLocal = Object.prototype.hasOwnProperty.call(map, key);
+              var localVal = hasLocal ? String(map[key]) : (kd.k === 'p' ? '0' : '');
+              var norm = function (v) {
+                if (kd.k === 'p' && (v === '' || v == null)) return '0';
+                return String(v == null ? '' : v);
+              };
+              var sVal = rec ? norm(rec.v) : null;
+              var needPush = false;
+              var pushT = lt;
+              if (!rec) {
+                needPush = (norm(localVal) !== norm('')) || lt > 0;
+                if (!pushT) pushT = now;
+              } else if (norm(localVal) !== sVal) {
+                if (lt >= st) { needPush = true; pushT = (lt > st) ? lt : (st + 1); }
+              }
+              if (needPush) {
+                ops.push({ kind: (kd.k === 'p' ? 'past' : 'notice'), key: key, v: localVal, t: pushT });
+                tsMap[key] = pushT;
+              }
+            }
+            lsSet(kd.k === 'p' ? STORAGE_KEYS.PAST_NOTICE_DONE : STORAGE_KEYS.NOTICE_DONE, map);
+            saveNoticeTsMap(kd.k);
+          }
+          if (ops.length) {
+            var sendOps = [];
+            for (var oi = 0; oi < ops.length; oi++) {
+              var h = await noticeSyncHash(ops[oi].key);
+              sendOps.push({ kind: ops[oi].kind, h: h, v: ops[oi].v, t: ops[oi].t });
+            }
+            await noticeSyncSendOps(sendOps);
+          }
+          state.noticeSyncAt = Date.now();
+          // 이 기기 목록(state.sales)의 안내완료 표시도 방금 병합한 내용으로 다시 맞춘다
+          reapplyNoticeDoneToSales();
+          if (state.activeNav === 'notice') renderNoticeView();
+          return { ok: true, pushed: ops.length };
+        } catch (err) {
+          return { ok: false, msg: String((err && err.message) || err) };
+        } finally {
+          noticeSyncBusy = false;
+        }
+      }
+      function reapplyNoticeDoneToSales() {
+        var persist = noticeDoneMap();
+        var changed = false;
+        (state.sales || []).forEach(function (rec) {
+          if (!rec) return;
+          if (rec.addonCancelDate) {
+            var kA = noticePersonKey(rec.customerName, rec.customerPhone, 'addon', rec.addonCancelDate);
+            var nA = !!(kA && persist[kA]);
+            if (!!rec.addonNotified !== nA) { rec.addonNotified = nA; rec.addonNotifiedAt = nA ? persist[kA] : ''; changed = true; }
+            else if (nA && persist[kA] && rec.addonNotifiedAt !== persist[kA]) { rec.addonNotifiedAt = persist[kA]; changed = true; }
+          }
+          if (rec.planChangeDate) {
+            var kP = noticePersonKey(rec.customerName, rec.customerPhone, 'plan', rec.planChangeDate);
+            var nP = !!(kP && persist[kP]);
+            if (!!rec.planNotified !== nP) { rec.planNotified = nP; rec.planNotifiedAt = nP ? persist[kP] : ''; changed = true; }
+            else if (nP && persist[kP] && rec.planNotifiedAt !== persist[kP]) { rec.planNotifiedAt = persist[kP]; changed = true; }
+          }
+        });
+        if (changed) lsSet(STORAGE_KEYS.SALES, state.sales);
       }
 
       function markNoticeDone(idx, type, done) {
@@ -14849,6 +15036,12 @@ function somgoPost_(data, now) {
         }
         state.pastNoticeDone = map;
         lsSet(STORAGE_KEYS.PAST_NOTICE_DONE, map);
+        // 2026-12-20: 기기 간 공유 — 수정 시각을 남기고 서버로도 바로 보낸다
+        var tsP = Date.now();
+        var tsMapP = noticeTsMap('p');
+        tsMapP[id] = tsP;
+        saveNoticeTsMap('p');
+        pushNoticeDoneOp('p', id, done ? nowText : '0', tsP);
         (state.pastNotices || []).forEach(function (n) {
           if (n && n.id === id) {
             setNoticeDoneEntry(n.customerName, n.customerPhone, n.type, n.due, done ? nowText : '');
