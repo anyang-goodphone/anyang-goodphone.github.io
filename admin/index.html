@@ -14430,6 +14430,8 @@ function somgoPost_(data, now) {
             var list = Object.keys(allKeys);
             for (var i = 0; i < list.length; i++) {
               var key = list[i];
+              // 2026-12-20: 약속 키에는 항상 '|'가 들어간다 — 예전 오류로 들어간 해시 같은 잘못된 항목은 버린다
+              if (key.indexOf('|') < 0) { delete map[key]; delete tsMap[key]; continue; }
               var rec = srv[key] || null;
               var st = rec ? (Number(rec.t) || 0) : 0;
               var lt = Number(tsMap[key]) || 0;
