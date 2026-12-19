@@ -14348,7 +14348,7 @@ function somgoPost_(data, now) {
       //  · localStorage(NOTICE_DONE · PAST_NOTICE_DONE)는 이 기기에서 바로 쓰고,
       //    같은 내용을 NOTICE_SYNC_URL(ScriptProperties)에도 저장해 PC·모바일·APK 가 같이 본다.
       //  · 항목마다 수정 시각(ts)을 따로 두고 더 최신인 값을 쓴다 (last-write-wins).
-      //  · 키(이름|전화번호…)는 SHA-256 해시로 바꿔 보내 서버에 원문이 남지 않게 한다.
+      //  · 서버에는 /admin/ 의 약속 키(이름|전화번호|종류|약속일)를 그대로 둔다 — 다른 기기가 그 키로 바로 찾는다.
       function noticeTsMap(kind) {
         var sk = (kind === 'p') ? STORAGE_KEYS.PAST_NOTICE_DONE_TS : STORAGE_KEYS.NOTICE_DONE_TS;
         if (kind === 'p') {
@@ -14361,33 +14361,6 @@ function somgoPost_(data, now) {
       function saveNoticeTsMap(kind) {
         var sk = (kind === 'p') ? STORAGE_KEYS.PAST_NOTICE_DONE_TS : STORAGE_KEYS.NOTICE_DONE_TS;
         lsSet(sk, noticeTsMap(kind));
-      }
-      var noticeHashCache = {};
-      function noticeSyncHash(key) {
-        var k = String(key || '');
-        if (noticeHashCache[k]) return Promise.resolve(noticeHashCache[k]);
-        function fallback() {
-          var h1 = 0x811c9dc5, h2 = 0x9e3779b9;
-          for (var i = 0; i < k.length; i++) {
-            var c = k.charCodeAt(i);
-            h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
-            h2 = Math.imul(h2 + c, 0x85ebca6b) >>> 0;
-          }
-          var s = 'f' + ('00000000' + h1.toString(16)).slice(-8) + ('00000000' + h2.toString(16)).slice(-8);
-          noticeHashCache[k] = s;
-          return s;
-        }
-        try {
-          if (window.crypto && window.crypto.subtle && window.TextEncoder) {
-            return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(k)).then(function (buf) {
-              var b = new Uint8Array(buf), out = '';
-              for (var i = 0; i < b.length; i++) out += ('0' + b[i].toString(16)).slice(-2);
-              noticeHashCache[k] = out;
-              return out;
-            }).catch(function () { return fallback(); });
-          }
-        } catch (e) {}
-        return Promise.resolve(fallback());
       }
       function noticeSyncPost(body) {
         return fetch(NOTICE_SYNC_URL, {
@@ -14406,9 +14379,7 @@ function somgoPost_(data, now) {
       }
       // 한 건 변경 시 즉시 서버로 (실패해도 로컬은 이미 저장됨 — 다음 동기화 때 diff 로 다시 올라간다)
       function pushNoticeDoneOp(kind, key, value, ts) {
-        noticeSyncHash(key).then(function (h) {
-          return noticeSyncSendOps([{ kind: (kind === 'past' ? 'past' : 'notice'), h: h, v: String(value == null ? '' : value), t: Number(ts) || Date.now() }]);
-        }).catch(function () {});
+        noticeSyncSendOps([{ kind: (kind === 'past' ? 'past' : 'notice'), k: String(key || ''), v: String(value == null ? '' : value), t: Number(ts) || Date.now() }]).catch(function () {});
       }
       var noticeSyncBusy = false;
       async function syncNoticeDoneWithServer(opts) {
@@ -14482,8 +14453,7 @@ function somgoPost_(data, now) {
           if (ops.length) {
             var sendOps = [];
             for (var oi = 0; oi < ops.length; oi++) {
-              var h = await noticeSyncHash(ops[oi].key);
-              sendOps.push({ kind: ops[oi].kind, h: h, v: ops[oi].v, t: ops[oi].t });
+              sendOps.push({ kind: ops[oi].kind, k: ops[oi].key, v: ops[oi].v, t: ops[oi].t });
             }
             await noticeSyncSendOps(sendOps);
           }
