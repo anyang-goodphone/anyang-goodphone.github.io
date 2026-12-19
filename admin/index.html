@@ -414,7 +414,7 @@
               <span>시트 정산 조회</span>
               <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">사장님 전용</span>
             </h2>
-            <p class="text-xs text-slate-500 mt-0.5">구글 시트(다옴 모바일)의 판매 행 전체(숨고 유선 접수 ‘숨고’ 탭 포함)와 시트가 계산한 총 마진을 읽어옵니다. 총 마진은 <strong>부가세 제외 금액</strong>을 먼저 보여 주고 괄호 안에 부가세 포함·제외 금액을 함께 표시합니다. 시트가 연결되지 않았으면 오프라인 기록으로 추정합니다.</p>
+            <p class="text-xs text-slate-500 mt-0.5">구글 시트(다옴 모바일)의 판매 행 전체(숨고 유선 접수 ‘숨고’ 탭 포함)와 시트가 계산한 총 마진을 읽어옵니다. 총 마진은 <strong>부가세 제외 금액</strong>을 먼저 보여 주고 괄호 안에 부가세 포함 금액만 표시합니다. 시트가 연결되지 않았으면 오프라인 기록으로 추정합니다.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input id="settle-month" type="month"
@@ -683,7 +683,7 @@
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-bold text-slate-800">숨고 유선 접수 내역 <span id="somgo-count" class="tabular-nums text-slate-500">0</span>건</div>
-            <div class="text-[11px] text-slate-500">총 내 마진 합계 (부가세 포함) <span id="somgo-total-margin" class="font-bold text-indigo-700 tabular-nums">0원</span> <span class="text-slate-400">· 부가세 제외</span> <span id="somgo-total-margin-net" class="font-bold text-emerald-700 tabular-nums">0원</span></div>
+            <div class="text-[11px] text-slate-500">총 내 마진 합계 (부가세 제외) <span id="somgo-total-margin-net" class="font-bold text-emerald-700 tabular-nums">0원</span> <span class="text-slate-400">(부가세 포함 <span id="somgo-total-margin" class="font-bold text-indigo-700 tabular-nums">0원</span>)</span></div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -15203,7 +15203,7 @@ function somgoPost_(data, now) {
         }
         // ★ 총 마진은 부가세 제외 금액을 주 금액으로 보여 준다 (2026-12-19)
         //   · 다옴 시트 '전체 정산'·'통신사별 매출 정산'과 같은 식: 부가세 = (총 마진 + P/B) ÷ 11
-        //   · 괄호 안에 부가세 포함 금액과 부가세 제외 금액을 각각 따로 적는다.
+        //   · 부가세 제외 금액이 이미 주 금액이므로 괄호 안에는 부가세 포함 금액만 적는다.
         var totalIncluded = 0, totalSales = 0;
         rows.forEach(function (r) {
           var t = Number(r.total) || 0;
@@ -15215,7 +15215,7 @@ function somgoPost_(data, now) {
         var totalExcluded = totalIncluded - totalVat;
         var marginEl = document.getElementById('settle-total-margin');
         marginEl.innerHTML = formatWon(totalExcluded)
-          + ' <span class="text-xs font-semibold text-slate-300 whitespace-nowrap">(부가세 포함 ' + formatWon(totalIncluded) + ' · 부가세 제외 ' + formatWon(totalExcluded) + ')</span>';
+          + ' <span class="text-xs font-semibold text-slate-300 whitespace-nowrap">(부가세 포함 ' + formatWon(totalIncluded) + ')</span>';
         marginEl.className = 'mt-1 text-2xl font-extrabold tabular-nums ' + (totalExcluded < 0 ? 'text-rose-400' : 'text-emerald-400');
         var vatNote = '부가세 ' + formatWon(totalVat);
         document.getElementById('settle-total-note').textContent = vatNote + (meta && meta.note ? ' · ' + meta.note : '');
@@ -15264,7 +15264,7 @@ function somgoPost_(data, now) {
             + '<td class="py-2 px-3 whitespace-nowrap">' + settleWonCell(r.cash) + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap">'
               + '<div class="font-bold tabular-nums ' + totalCls + '">' + formatWon(rowTotalExcluded) + '</div>'
-              + '<div class="text-[10px] text-slate-400 tabular-nums whitespace-nowrap" title="부가세 포함 ' + formatWon(rowTotalVal) + ' · 부가세 ' + formatWon(rowTotalVat) + ' · 부가세 제외 ' + formatWon(rowTotalExcluded) + '">(부가세 포함 ' + formatWon(rowTotalVal) + ')</div>'
+              + '<div class="text-[10px] text-slate-400 tabular-nums whitespace-nowrap" title="부가세 포함 ' + formatWon(rowTotalVal) + ' · 부가세 ' + formatWon(rowTotalVat) + '">(부가세 포함 ' + formatWon(rowTotalVal) + ')</div>'
             + '</td>'
             + '<td class="py-2 px-3"><div class="max-w-[240px] text-[10px] text-slate-600 leading-snug whitespace-pre-wrap break-words">' + (r.memo ? escapeHtml(r.memo) : '<span class="text-slate-300">—</span>') + '</div></td>'
             + '<td class="py-2 px-3 text-right whitespace-nowrap">' + (canDelSettle
