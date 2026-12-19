@@ -95,6 +95,9 @@ body.tx table,body.tx .num{ font-variant-numeric:tabular-nums; }
 
 /* ---------- 공통 레이아웃 ---------- */
 .wrap{ width:100%; max-width:1120px; margin:0 auto; padding-left:1.25rem; padding-right:1.25rem; }
+/* 2026-12-19 PC 시세표: 메인 표 금액을 "15.4만"처럼 짧게 표시해도 기기변경 LG·상세견적 버튼까지 잘리지 않게 시세 섹션만 넓은 컨테이너(헤더 1200px와 정렬) */
+.wrap.wrap-price{ max-width:1200px; }
+@media (max-width:767px){ .wrap.wrap-price{ max-width:1120px; } }
 .sec{ padding:clamp(3rem,6vw,5.25rem) 0; }
 .sec--tight{ padding:clamp(2rem,4vw,3rem) 0; }
 .sec--paper{ background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(247,249,253,.5)); border-top:1px solid rgba(11,22,51,.06); border-bottom:1px solid rgba(11,22,51,.06); }
