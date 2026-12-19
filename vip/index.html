@@ -7286,7 +7286,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
 
         <div class="bg-amber-50 border-2 border-amber-300 rounded-xl p-3.5 text-[13px] font-bold text-amber-900 leading-relaxed flex gap-2">
           <span aria-hidden="true">📞</span>
-          <span>정보를 남겨주시면 <b>직원이 직접 전화</b>드릴 예정이며, 개통 및 본인 확인을 위해 <b>신분증 또는 주민등록번호를 불러주셔야</b> 확인이 가능합니다. (생년월일·주민등록번호는 이 화면에 입력하지 않습니다.)</span>
+          <span>정보를 남겨주시면 <b>직원이 직접 전화</b>드릴 예정이며, 개통 및 본인 확인을 위해 <b>신분증 또는 주민등록번호 뒷자리를 불러주셔야</b> 확인이 가능합니다. (주민번호 뒷자리는 이 화면에 입력하지 않습니다.)</span>
         </div>
 
         <!-- 1. 가입 상품 확인 -->
@@ -7391,6 +7391,14 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1" for="inet-birth-date">생년월일 6자리 *</label>
+              <input type="text" id="inet-birth-date" name="birth_date" required inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="예: 860421" autocomplete="off"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500" />
+              <p class="text-[11px] text-slate-400 mt-1">주민등록번호 앞 6자리 (YYMMDD) — 예: 860421</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">휴대폰 통신사 (결합 확인)</label>
               <select name="mobile_carrier" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:border-blue-500">
                 <option value="SKT">SKT</option>
@@ -7435,10 +7443,10 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
         <div class="space-y-1.5 pt-2 border-t border-slate-100">
           <div class="text-sm font-extrabold text-slate-800">4. 직원 전화 및 본인확인 안내</div>
           <p class="text-xs text-amber-900 bg-amber-50 border-2 border-amber-300 rounded-xl p-3 leading-relaxed font-bold">
-            정보를 남겨주시면 직원이 직접 전화드릴 예정이며, 개통 및 본인 확인을 위해 신분증 또는 주민등록번호를 불러주셔야 확인이 가능합니다.
+            정보를 남겨주시면 직원이 직접 전화드릴 예정이며, 개통 및 본인 확인을 위해 신분증 또는 주민등록번호 뒷자리를 불러주셔야 확인이 가능합니다.
           </p>
           <p class="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-3 leading-relaxed">
-            이 화면에서는 신분증 파일과 생년월일·주민등록번호를 직접 입력받지 않습니다. 전화 연결 시 직원이 안내드리는 방법으로 확인해 주세요.
+            이 화면에서는 생년월일 6자리만 입력받으며, 신분증 파일과 주민등록번호 뒷자리는 직접 입력받지 않습니다. 전화 연결 시 직원이 안내드리는 방법으로 확인해 주세요.
           </p>
         </div>
 
@@ -7521,7 +7529,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
           <div class="text-sm font-extrabold text-slate-800">7. 최종 확인 및 접수</div>
           <label class="flex items-start gap-2 text-xs text-slate-600 cursor-pointer bg-slate-50 border border-slate-200 rounded-xl p-3">
             <input type="checkbox" required class="mt-0.5 accent-blue-600" />
-            <span>가입 접수 처리에 필요한 이름·연락처·주소·이메일, 가입 조건(가족결합·이전 인터넷·설치 희망 일정) 및 납부정보·사은품 수령계좌 수집·이용에 동의합니다. 납부정보는 개통 처리 후 폐기하며, 담당자 확인 후 진행됩니다.</span>
+            <span>가입 접수 처리에 필요한 이름·생년월일(6자리)·연락처·주소·이메일, 가입 조건(가족결합·이전 인터넷·설치 희망 일정) 및 납부정보·사은품 수령계좌 수집·이용에 동의합니다. 납부정보는 개통 처리 후 폐기하며, 담당자 확인 후 진행됩니다.</span>
           </label>
         </div>
 
@@ -7984,7 +7992,17 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       payload.desired_date = inetDesiredDateText();
       payload.desired_time = payload.desired_time || "";
       payload.desired_time_detail = payload.desired_time_detail || "";
+      payload.birth_date = String(payload.birth_date || "").replace(/\D/g, "");
       const missing = [];
+      if (!/^\d{6}$/.test(payload.birth_date)) {
+        missing.push("생년월일 6자리(예: 860421)");
+      } else {
+        const birthMM = Number(payload.birth_date.slice(2, 4));
+        const birthDD = Number(payload.birth_date.slice(4, 6));
+        if (birthMM < 1 || birthMM > 12 || birthDD < 1 || birthDD > 31) {
+          missing.push("생년월일 6자리(월 01~12, 일 01~31)");
+        }
+      }
       if (!payload.family_bundle) missing.push("현재 가족결합 유무");
       if (!payload.prev_internet_carrier) missing.push("이전(기존) 가입된 인터넷 회사");
       if (!payload.desired_time) missing.push("가입 희망 시간");
@@ -8012,7 +8030,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
         .then(res => {
           if (!res.ok) throw new Error("Form submit failed: " + res.status);
           statusEl.className = "text-sm font-bold p-3 rounded-xl bg-green-50 text-green-800 border border-green-200";
-          statusEl.textContent = "✅ 셀프 가입 접수가 완료되었습니다! 정보를 남겨주시면 직원이 직접 전화드릴 예정이며, 개통 및 본인 확인을 위해 신분증 또는 주민등록번호를 불러주셔야 확인이 가능합니다.";
+          statusEl.textContent = "✅ 셀프 가입 접수가 완료되었습니다! 정보를 남겨주시면 직원이 직접 전화드릴 예정이며, 개통 및 본인 확인을 위해 신분증 또는 주민등록번호 뒷자리를 불러주셔야 확인이 가능합니다.";
           statusEl.classList.remove("hidden");
           form.reset();
           toggleCardExpiryField("은행 자동이체");
@@ -8029,6 +8047,13 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
         });
     }
 
+    const inetBirthInput = document.getElementById("inet-birth-date");
+    if (inetBirthInput) {
+      inetBirthInput.addEventListener("input", function () {
+        const digits = inetBirthInput.value.replace(/\D/g, "").slice(0, 6);
+        if (inetBirthInput.value !== digits) inetBirthInput.value = digits;
+      });
+    }
     initInetDatePicker();
     renderInternetSection();
   </script>
