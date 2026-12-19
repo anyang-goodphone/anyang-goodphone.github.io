@@ -402,6 +402,7 @@
             <strong>실 매출</strong> = 총 매출 − 부가세 − P/B.
             유선(인터넷·TV)은 3사 시트의 <strong>총 + P/B</strong>에 그대로 반영되고,
             알뜰폰은 <strong>총 열(=정책 − 추가지원금 − P/B)</strong>이 그대로 반영됩니다(페이백은 유피 마루나 I열·특이사항에 기록).
+            <strong>숨고 유선 접수</strong>는 시트 ‘숨고’ 탭의 정책(도매수수료)·페이백(사은품)을 그대로 <strong>숨고</strong> 행에 합산합니다.
             시트를 불러오면 시트 값 기준, 아니면 오프라인 판매기록 기준 추정입니다.
           </p>
         </section>
@@ -413,7 +414,7 @@
               <span>시트 정산 조회</span>
               <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">사장님 전용</span>
             </h2>
-            <p class="text-xs text-slate-500 mt-0.5">구글 시트(다옴 모바일)의 판매 행 전체와 시트가 계산한 총 마진을 읽어옵니다. 시트가 연결되지 않았으면 오프라인 기록으로 추정합니다.</p>
+            <p class="text-xs text-slate-500 mt-0.5">구글 시트(다옴 모바일)의 판매 행 전체(숨고 유선 접수 ‘숨고’ 탭 포함)와 시트가 계산한 총 마진을 읽어옵니다. 총 마진은 <strong>부가세 제외 금액</strong>을 먼저 보여 주고 괄호 안에 부가세 포함·제외 금액을 함께 표시합니다. 시트가 연결되지 않았으면 오프라인 기록으로 추정합니다.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input id="settle-month" type="month"
@@ -426,6 +427,7 @@
               <option value="여담">여담 (LG U+)</option>
               <option value="모빙">모빙</option>
               <option value="유피 마루나">유피 마루나</option>
+              <option value="숨고">숨고</option>
             </select>
             <button id="btn-load-settle" type="button"
               class="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">
@@ -444,7 +446,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="bg-slate-900 text-white rounded-2xl p-4 border border-slate-900 shadow-sm">
-            <div class="text-[11px] font-medium text-slate-300">총 마진 (시트 총 열 합계)</div>
+            <div class="text-[11px] font-medium text-slate-300">총 마진 (부가세 제외 금액)</div>
             <div id="settle-total-margin" class="mt-1 text-2xl font-extrabold text-emerald-400 tabular-nums">0원</div>
             <div id="settle-total-note" class="text-[10px] text-slate-400 mt-0.5"></div>
           </div>
@@ -470,7 +472,7 @@
                   <th class="py-2.5 px-3">추가지원금</th>
                   <th class="py-2.5 px-3">P/B</th>
                   <th class="py-2.5 px-3">현금대납</th>
-                  <th class="py-2.5 px-3">총 마진</th>
+                  <th class="py-2.5 px-3">총 마진 (부가세 제외)</th>
                   <th class="py-2.5 px-3">비고</th>
                   <th class="py-2.5 px-3 text-right">관리</th>
                 </tr>
@@ -681,7 +683,7 @@
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-bold text-slate-800">숨고 유선 접수 내역 <span id="somgo-count" class="tabular-nums text-slate-500">0</span>건</div>
-            <div class="text-[11px] text-slate-500">총 내 마진 합계 <span id="somgo-total-margin" class="font-bold text-indigo-700 tabular-nums">0원</span></div>
+            <div class="text-[11px] text-slate-500">총 내 마진 합계 (부가세 포함) <span id="somgo-total-margin" class="font-bold text-indigo-700 tabular-nums">0원</span> <span class="text-slate-400">· 부가세 제외</span> <span id="somgo-total-margin-net" class="font-bold text-emerald-700 tabular-nums">0원</span></div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -9746,10 +9748,10 @@ function somgoPost_(data, now) {
       }
 
       var RVC_CARRIERS = ['SKT', 'KT', 'LG U+', '모빙', '유피 마루나'];
-      var SHEET_TO_CARRIER = { 'PS&M': 'SKT', '뉴스타': 'KT', '여담': 'LG U+', '모빙': '모빙', '유피 마루나': '유피 마루나' };
-      var CARRIER_TO_SHEET = { 'SKT': 'PS&M', 'KT': '뉴스타', 'LG U+': '여담', '모빙': '모빙', '유피 마루나': '유피 마루나' };
+      var SHEET_TO_CARRIER = { 'PS&M': 'SKT', '뉴스타': 'KT', '여담': 'LG U+', '모빙': '모빙', '유피 마루나': '유피 마루나', '숨고': '숨고' };
+      var CARRIER_TO_SHEET = { 'SKT': 'PS&M', 'KT': '뉴스타', 'LG U+': '여담', '모빙': '모빙', '유피 마루나': '유피 마루나', '숨고': '숨고' };
       var MVNO_SHEET_NAMES = ['모빙', '유피 마루나'];
-      var REVENUE_ORDER = ['SKT', 'KT', 'LG U+', '모빙', '유피 마루나', '전체'];
+      var REVENUE_ORDER = ['SKT', 'KT', 'LG U+', '모빙', '유피 마루나', '숨고', '전체'];
 
       function recordProductType(rec) {
         if (!rec) return 'mobile';
@@ -9796,11 +9798,12 @@ function somgoPost_(data, now) {
         return ym === now.getFullYear() + '-' + pad2(now.getMonth() + 1);
       }
 
-      function blankRevenue() { return { count: 0, sales: 0, payback: 0, vat: 0, net: 0, wired: 0, mobile: 0, mvno: 0 }; }
+      function blankRevenue() { return { count: 0, sales: 0, payback: 0, vat: 0, net: 0, wired: 0, mobile: 0, mvno: 0, somgo: 0 }; }
 
       function rowProductType(r) {
         if (r.productType) return r.productType;
         if (MVNO_SHEET_NAMES.indexOf(r.sheet) >= 0) return 'mvno';
+        if (String(r.sheet || '') === '숨고') return 'somgo';
         return (String(r.joinType || '').trim() === '인') ? 'wired' : 'mobile';
       }
 
@@ -9824,6 +9827,7 @@ function somgoPost_(data, now) {
             a.payback += payback;
             if (type === 'wired') a.wired++;
             else if (type === 'mvno') a.mvno++;
+            else if (type === 'somgo') a.somgo++;
             else a.mobile++;
           });
         });
@@ -9871,15 +9875,17 @@ function somgoPost_(data, now) {
           var cls = isTotal ? 'bg-slate-50 font-bold' : '';
           var nameCls = isTotal ? 'text-slate-900' : 'text-slate-700';
           var countHtml = a.count + '건';
-          if (a.wired > 0 || a.mvno > 0) {
+          if (a.wired > 0 || a.mvno > 0 || a.somgo > 0) {
             var parts = [];
             if (a.mobile > 0) parts.push('무선 ' + a.mobile);
             if (a.wired > 0) parts.push('유선 ' + a.wired);
             if (a.mvno > 0) parts.push('알뜰 ' + a.mvno);
+            if (a.somgo > 0) parts.push('숨고 ' + a.somgo);
             countHtml += '<div class="text-[10px] font-normal text-slate-400">' + parts.join(' · ') + '</div>';
           }
           var nameCell = c;
           if (c === '모빙' || c === '유피 마루나') nameCell = '<span class="text-violet-800">📱 ' + c + '</span>';
+          if (c === '숨고') nameCell = '<span class="text-indigo-800">🌐 ' + c + ' (유선)</span>';
           return '<tr class="' + cls + '">'
             + '<td class="py-2.5 px-4 ' + nameCls + ' font-semibold">' + nameCell + '</td>'
             + '<td class="py-2.5 px-4 tabular-nums text-slate-600">' + countHtml + '</td>'
@@ -12374,7 +12380,7 @@ function somgoPost_(data, now) {
               var hasTotal = !(r.total === '' || r.total === null || r.total === undefined);
               return {
                 row: Number(r.row) || 0,
-                day: String(r.day || ''),
+                day: somgoDateToYmd(r.day),
                 customerName: String(r.customerName || ''),
                 phone: String(r.phone || ''),
                 region: String(r.region || ''),
@@ -12411,8 +12417,11 @@ function somgoPost_(data, now) {
         if (countEl) countEl.textContent = String(rows.length);
         if (badge) badge.textContent = String(rows.length);
         var totalMargin = 0;
-        rows.forEach(function (r) { totalMargin += Number(r.total) || 0; });
+        var vatBase = 0;
+        rows.forEach(function (r) { totalMargin += Number(r.total) || 0; vatBase += (Number(r.policy) || 0) + (Number(r.adjust) || 0); });
         if (totalEl) totalEl.textContent = formatWon(totalMargin);
+        var netEl = document.getElementById('somgo-total-margin-net');
+        if (netEl) netEl.textContent = formatWon(totalMargin - Math.round(vatBase / 11));
         if (!tbody) return;
         if (!rows.length) {
           tbody.innerHTML = '';
@@ -15048,6 +15057,7 @@ function somgoPost_(data, now) {
       function settleModelHtml(r) {
         var type = rowProductType(r);
         if (type === 'mvno') return '<span class="text-violet-700 font-semibold">📱 ' + escapeHtml(r.plan || '') + '</span>';
+        if (type === 'somgo') return '<span class="text-indigo-700 font-semibold">🌐 ' + escapeHtml(r.model || r.plan || '') + '</span>';
         if (type === 'wired') return '<span class="text-sky-700 font-semibold">🌐 ' + escapeHtml(r.plan || r.model || '') + '</span>';
         return escapeHtml(r.model || '');
       }
@@ -15055,6 +15065,7 @@ function somgoPost_(data, now) {
       function settleTypeText(r) {
         var type = rowProductType(r);
         if (type === 'mvno') return String(r.joinType || '') + (r.subCarrier ? ' · ' + r.subCarrier : '');
+        if (type === 'somgo') return '숨고 유선' + (r.joinType ? ' · ' + r.joinType : '');
         if (type === 'wired') return '유선 (인)';
         return String(r.joinType || '');
       }
@@ -15123,6 +15134,62 @@ function somgoPost_(data, now) {
         });
       }
 
+      // ===== 숨고 유선 접수 → 시트 정산·매출 합산 (2026-12-19) =====
+      //  · 시트 '숨고' 탭은 action=list(일반 판매 시트)에 안 들어오고 action=listSomgo로 따로 읽는다.
+      //  · 숨고 탭 금액은 다른 판매 시트와 달리 원 단위 그대로다.
+      //  · 숨고 탭 날짜 칸은 Apps Script에서 Date 문자열('Sat Dec 19 2026 17:00:00 GMT+0900 …')로 내려온다 → YYYY-MM-DD
+      function somgoDateToYmd(v) {
+        if (v === null || v === undefined || v === '') return '';
+        var s = String(v).trim();
+        var iso = s.match(/(\d{4})\s*[-.\/]\s*(\d{1,2})\s*[-.\/]\s*(\d{1,2})/);
+        if (iso) return iso[1] + '-' + pad2(iso[2]) + '-' + pad2(iso[3]);
+        var d = new Date(s);
+        if (!isNaN(d.getTime())) return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+        return s;
+      }
+
+      // 숨고 탭 행 → 시트 정산 행과 같은 모양 중복
+      //   숨고의 총(내 마진) = 정책(도매수수료) − 페이백(사은품) + 추가/차감
+      //   → 추가/차감은 여담의 '추가지원 플러스'와 같은 수입(+) 항목이라 extraPlus로 넣는다(음수면 차감).
+      function somgoRowsToSettleRows(rows) {
+        return (rows || []).map(function (r) {
+          var policy = Number(r.policy) || 0;
+          var payback = Number(r.payback) || 0;
+          var adjust = Number(r.adjust) || 0;
+          var hasTotal = !(r.total === '' || r.total === null || r.total === undefined);
+          var total = hasTotal ? (Number(r.total) || 0) : (policy - payback + adjust);
+          var carrier = String(r.carrier || '');
+          var kind = String(r.kind || '');
+          var product = String(r.product || '');
+          var speed = String(r.speed || '');
+          var title = [carrier, product, speed].filter(function (x) { return x; }).join(' ');
+          return {
+            sheet: '숨고', productType: 'somgo', row: Number(r.row) || 0,
+            saleDay: somgoDateToYmd(r.day), customerName: String(r.customerName || ''), phone: String(r.phone || ''),
+            joinType: kind, subCarrier: carrier, model: title, plan: title,
+            policy: policy, addon1: 0, addon2: 0, addon3: 0, card: 0, hidden: 0, spot: 0, usim: 0,
+            extraSubsidy: 0, extraPlus: adjust, pb: payback, cash: 0,
+            total: total, memo: String(r.memo || ''), carrier: '숨고'
+          };
+        });
+      }
+
+      // action=listSomgo를 월별로 읽는다. 숨고 탭이 없는 달·오류는 조용히 빈 배열(다른 정산은 그대로).
+      async function fetchSomgoSettleRows(month) {
+        if (!sheetUrlReady()) return [];
+        try {
+          var sep = state.sheetUrl.indexOf('?') >= 0 ? '&' : '?';
+          var url = state.sheetUrl + sep + 'action=listSomgo&month=' + encodeURIComponent(month)
+            + '&test=' + (state.testMode ? '1' : '0') + '&t=' + Date.now();
+          var res = await fetch(url, { method: 'GET', redirect: 'follow', cache: 'no-store' });
+          var text = await res.text();
+          var json = null;
+          try { json = JSON.parse(text); } catch (e) {}
+          if (!json || json.result !== 'ok' || !Array.isArray(json.rows)) return [];
+          return somgoRowsToSettleRows(json.rows);
+        } catch (e) { return []; }
+      }
+
       function renderSettlement(rows, meta) {
         var tbody = document.getElementById('settle-table-body');
         var empty = document.getElementById('empty-settle-msg');
@@ -15134,13 +15201,24 @@ function somgoPost_(data, now) {
         if (filter !== 'ALL') {
           rows = rows.filter(function (r) { return String(r.sheet || '') === filter; });
         }
-        var total = 0;
+        // ★ 총 마진은 부가세 제외 금액을 주 금액으로 보여 준다 (2026-12-19)
+        //   · 다옴 시트 '전체 정산'·'통신사별 매출 정산'과 같은 식: 부가세 = (총 마진 + P/B) ÷ 11
+        //   · 괄호 안에 부가세 포함 금액과 부가세 제외 금액을 각각 따로 적는다.
+        var totalIncluded = 0, totalSales = 0;
         rows.forEach(function (r) {
-          total += Number(r.total) || 0;
+          var t = Number(r.total) || 0;
+          var p = Number(r.pb) || 0;
+          totalIncluded += t;
+          totalSales += t + p;
         });
-        document.getElementById('settle-total-margin').textContent = formatWon(total);
-        document.getElementById('settle-total-margin').className = 'mt-1 text-2xl font-extrabold tabular-nums ' + (total < 0 ? 'text-rose-400' : 'text-emerald-400');
-        document.getElementById('settle-total-note').textContent = meta && meta.note ? meta.note : '';
+        var totalVat = Math.round(totalSales / 11);
+        var totalExcluded = totalIncluded - totalVat;
+        var marginEl = document.getElementById('settle-total-margin');
+        marginEl.innerHTML = formatWon(totalExcluded)
+          + ' <span class="text-xs font-semibold text-slate-300 whitespace-nowrap">(부가세 포함 ' + formatWon(totalIncluded) + ' · 부가세 제외 ' + formatWon(totalExcluded) + ')</span>';
+        marginEl.className = 'mt-1 text-2xl font-extrabold tabular-nums ' + (totalExcluded < 0 ? 'text-rose-400' : 'text-emerald-400');
+        var vatNote = '부가세 ' + formatWon(totalVat);
+        document.getElementById('settle-total-note').textContent = vatNote + (meta && meta.note ? ' · ' + meta.note : '');
         document.getElementById('settle-count').textContent = String(rows.length);
 
         if (!rows.length) {
@@ -15163,13 +15241,19 @@ function somgoPost_(data, now) {
           var extraSubVal = -Math.abs(Number(r.extraSubsidy) || 0);
           var extraTip = extraParts.filter(function (p) { return p[1] !== 0; })
             .map(function (p) { return p[0] + ' ' + formatWon(p[1]); }).join(' · ');
-          var totalCls = (Number(r.total) || 0) < 0 ? 'text-rose-600' : 'text-emerald-700';
+          var rowTotalVal = Number(r.total) || 0;
+          var rowTotalVat = Math.round((rowTotalVal + (Number(r.pb) || 0)) / 11);
+          var rowTotalExcluded = rowTotalVal - rowTotalVat;
+          var totalCls = rowTotalExcluded < 0 ? 'text-rose-600' : 'text-emerald-700';
+          // 숨고 판매(모바일)는 특이사항에 '숨고' 표시가 있다 → 정산 목록에서도 숨고 배지로 보여 준다
+          var somgoBadge = (rowProductType(r) !== 'somgo' && memoHasSomgoTag(r.memo || ''))
+            ? '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold mr-1">숨고</span>' : '';
           // 시트에서 불러온 줄만 삭제 버튼을 준다 (오프라인 추정 목록에는 시트 행 번호가 없다)
           var canDelSettle = isOwner() && /다옴 모바일/.test(String(state.settleNote || '')) && Number(r.row) > 0;
           return '<tr class="hover:bg-slate-50">'
             + '<td class="py-2 px-3 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">' + escapeHtml(r.sheet || '') + (r.row ? ' ' + r.row : '') + '</span></td>'
             + '<td class="py-2 px-3 whitespace-nowrap">' + escapeHtml(r.saleDay || '') + '</td>'
-            + '<td class="py-2 px-3 whitespace-nowrap font-semibold text-slate-900">' + escapeHtml(r.customerName || '') + '</td>'
+            + '<td class="py-2 px-3 whitespace-nowrap font-semibold text-slate-900">' + somgoBadge + escapeHtml(r.customerName || '') + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap tabular-nums">' + escapeHtml(formatKoreanPhone(r.phone)) + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap">' + settleModelHtml(r) + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap">' + escapeHtml(settleTypeText(r)) + '</td>'
@@ -15178,7 +15262,10 @@ function somgoPost_(data, now) {
             + '<td class="py-2 px-3 whitespace-nowrap">' + (extraSubVal !== 0 ? ('<span class="tabular-nums font-semibold text-rose-600">' + formatWon(extraSubVal) + '</span>') : '<span class="text-slate-300">—</span>') + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap">' + settleWonCell(r.pb) + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap">' + settleWonCell(r.cash) + '</td>'
-            + '<td class="py-2 px-3 whitespace-nowrap font-bold tabular-nums ' + totalCls + '">' + formatWon(r.total) + '</td>'
+            + '<td class="py-2 px-3 whitespace-nowrap">'
+              + '<div class="font-bold tabular-nums ' + totalCls + '">' + formatWon(rowTotalExcluded) + '</div>'
+              + '<div class="text-[10px] text-slate-400 tabular-nums whitespace-nowrap" title="부가세 포함 ' + formatWon(rowTotalVal) + ' · 부가세 ' + formatWon(rowTotalVat) + ' · 부가세 제외 ' + formatWon(rowTotalExcluded) + '">(부가세 포함 ' + formatWon(rowTotalVal) + ')</div>'
+            + '</td>'
             + '<td class="py-2 px-3"><div class="max-w-[240px] text-[10px] text-slate-600 leading-snug whitespace-pre-wrap break-words">' + (r.memo ? escapeHtml(r.memo) : '<span class="text-slate-300">—</span>') + '</div></td>'
             + '<td class="py-2 px-3 text-right whitespace-nowrap">' + (canDelSettle
               ? '<button type="button" data-settle-sheet="' + escapeHtml(r.sheet || '') + '" data-settle-row="' + (Number(r.row) || 0) + '" class="del-settle-row-btn text-rose-600 hover:text-rose-800 text-[11px] font-semibold">삭제</button>'
@@ -15233,11 +15320,17 @@ function somgoPost_(data, now) {
           if (json.result !== 'ok') throw new Error(json.msg || '시트 조회 오류');
 
           var rows = sheetRowsToWon(json.rows);
+          // ★ 숨고 유선 접수('숨고' 탭)도 시트 정산·매출 합계에 함께 넣는다 (2026-12-19)
+          //   · action=list는 일반 판매 시트(PS&M·뉴스타·여담·모빙·유피 마루나)만 돌려준다.
+          //   · 숨고 탭이 없거나 읽지 못해도 다른 정산은 그대로 보여 준다.
+          var somgoRows = await fetchSomgoSettleRows(json.month || month);
+          if (somgoRows.length) rows = rows.concat(somgoRows);
           state.settleRows = rows;
           state.settleMonth = json.month || month;
           renderSettlement(rows, { note: json.file || '' });
           renderRevenue();
-          statusEl.textContent = json.month + ' · ' + (json.file || '') + ' · ' + rows.length + '건 (시트 총 열의 계산값 기준)';
+          statusEl.textContent = json.month + ' · ' + (json.file || '') + ' · ' + rows.length + '건 (시트 총 열의 계산값 기준'
+            + (somgoRows.length ? ' · 숨고 유선 ' + somgoRows.length + '건 포함' : '') + ')';
           if (jsonBtn) jsonBtn.classList.remove('hidden');
         } catch (err) {
           var emsg = (err && err.message) || String(err);
