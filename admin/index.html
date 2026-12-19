@@ -556,7 +556,7 @@
               <i data-lucide="wifi" class="w-4 h-4 text-indigo-600"></i>
               <span>숨고 유선 접수</span>
             </h2>
-            <p class="text-xs text-slate-500 mt-0.5">숨고로 들어온 인터넷·TV 접수 건을 <strong>다옴 모바일 시트의 ‘숨고’ 탭</strong>에 기록합니다. 지역·통신사·구분·상품명·속도를 고르면 통합 단가표 기준으로 <strong>정책(도매수수료)·페이백(사은품)</strong>이 자동으로 채워지고, 직접 고칠 수 있습니다.</p>
+            <p class="text-xs text-slate-500 mt-0.5">숨고로 들어온 인터넷·TV 접수 건을 <strong>다옴 모바일 시트의 ‘숨고’ 탭</strong>에 기록합니다. <strong>인터넷 접수 페이지(<code>/internet-apply/</code>)로 들어온 건은 여기에 <span class="text-amber-700 font-semibold">접수대기</span>로 자동 저장</strong>되고, 개통 처리 후 상태를 <strong>개통완료</strong>로 바꿔 저장하면 정산·매출 합계에 반영됩니다. 지역·통신사·구분·상품명·속도를 고르면 통합 단가표 기준으로 <strong>정책(도매수수료)·페이백(사은품)</strong>이 자동으로 채워지고, 직접 고칠 수 있습니다.</p>
             <p id="somgo-status" class="text-[11px] text-slate-400 mt-0.5"></p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -571,9 +571,21 @@
         <form id="somgo-form" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3" novalidate>
           <div id="somgo-edit-banner" class="hidden bg-amber-50 border border-amber-300 rounded-xl px-3.5 py-2.5 text-[11px] text-amber-900 leading-relaxed"></div>
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 id="somgo-form-title" class="text-xs sm:text-sm font-bold text-slate-900">신규 접수 등록</h3>
-            <span id="somgo-rate-hint" class="text-[10px] text-slate-400"></span>
+            <div class="flex items-center gap-2">
+              <h3 id="somgo-form-title" class="text-xs sm:text-sm font-bold text-slate-900">신규 접수 등록</h3>
+              <span id="somgo-state-badge" class="hidden px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">접수대기</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="somgo-state" class="text-[11px] font-semibold text-slate-600">진행 상태</label>
+              <select id="somgo-state"
+                class="px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="done">개통완료</option>
+                <option value="pending">접수대기</option>
+              </select>
+              <span id="somgo-rate-hint" class="text-[10px] text-slate-400"></span>
+            </div>
           </div>
+          <p id="somgo-state-hint" class="hidden text-[10px] text-amber-700 leading-snug"></p>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div>
@@ -663,9 +675,9 @@
           </div>
 
           <div>
-            <label for="somgo-memo" class="block text-[11px] font-semibold text-slate-600 mb-1">비고 (선택 메모)</label>
-            <input id="somgo-memo" type="text" placeholder="예: 설치 희망일, 상담 메모"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <label for="somgo-memo" class="block text-[11px] font-semibold text-slate-600 mb-1">비고 (접수 상세 · 선택 메모)</label>
+            <textarea id="somgo-memo" rows="3" placeholder="예: 설치 희망일, 상담 메모"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
           </div>
 
           <div class="flex items-center gap-2">
@@ -682,13 +694,22 @@
         <!-- 숨고 유선 접수 목록 (숨고 탭에서 조회) -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs font-bold text-slate-800">숨고 유선 접수 내역 <span id="somgo-count" class="tabular-nums text-slate-500">0</span>건</div>
-            <div class="text-[11px] text-slate-500">총 내 마진 합계 (부가세 제외) <span id="somgo-total-margin-net" class="font-bold text-emerald-700 tabular-nums">0원</span> <span class="text-slate-400">(부가세 포함 <span id="somgo-total-margin" class="font-bold text-indigo-700 tabular-nums">0원</span>)</span></div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="text-xs font-bold text-slate-800">숨고 유선 접수 내역 <span id="somgo-count" class="tabular-nums text-slate-500">0</span>건 <span id="somgo-count-detail" class="font-normal text-[11px] text-slate-500"></span></div>
+              <select id="somgo-list-filter" aria-label="숨고 접수 상태 필터"
+                class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-[11px] font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="ALL">전체</option>
+                <option value="pending">접수대기</option>
+                <option value="done">개통완료</option>
+              </select>
+            </div>
+            <div class="text-[11px] text-slate-500">개통완료 마진 합계 (부가세 제외) <span id="somgo-total-margin-net" class="font-bold text-emerald-700 tabular-nums">0원</span> <span class="text-slate-400">(부가세 포함 <span id="somgo-total-margin" class="font-bold text-indigo-700 tabular-nums">0원</span>)</span></div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 whitespace-nowrap">
+                  <th class="py-2.5 px-3">상태</th>
                   <th class="py-2.5 px-3">개통일</th>
                   <th class="py-2.5 px-3">고객명 / 연락처</th>
                   <th class="py-2.5 px-3">지역</th>
@@ -12168,6 +12189,34 @@ function somgoPost_(data, now) {
 
       function somgoFormEl(id) { return document.getElementById(id); }
 
+      // ===== 숨고 접수대기 / 개통완료 구분 (2026-12-20) =====
+      //  · 시트 '숨고' 탭 M(비고) 맨 앞의 [접수대기] 표시로 상태를 가른다.
+      //    - /internet-apply/ 자동 저장 행: M열이 '[접수대기] 숨고 인터넷·TV 가입 접수 ...'로 시작한다.
+      //    - 개통·정산을 마치고 상태를 '개통완료'로 저장하면 이 표시가 빠진다.
+      //  · 매출·건수 합산은 '확정 건'(접수대기가 아니고 실제 정책·페이백·총 마진 중 하나라도 값이 있는 행)만 한다.
+      var SOMGO_PENDING_TOKEN = '[접수대기]';
+      function somgoRowIsPending(r) {
+        return /^\s*\[접수대기\]/.test(String((r && r.memo) || ''));
+      }
+      function stripSomgoPendingToken(memo) {
+        return String(memo || '').replace(/^\s*\[접수대기\]\s*/, '');
+      }
+      function somgoRowIsConfirmed(r) {
+        if (!r || somgoRowIsPending(r)) return false;
+        return (Number(r.policy) || 0) > 0 || (Number(r.payback) || 0) > 0 || (Number(r.adjust) || 0) !== 0 || (Number(r.total) || 0) !== 0;
+      }
+      function toggleSomgoStateUi() {
+        var sel = somgoFormEl('somgo-state');
+        var pending = !!(sel && sel.value === 'pending');
+        var badge = somgoFormEl('somgo-state-badge');
+        if (badge) badge.classList.toggle('hidden', !pending);
+        var hint = somgoFormEl('somgo-state-hint');
+        if (hint) {
+          hint.classList.toggle('hidden', !pending);
+          if (pending) hint.textContent = '접수대기 상태로 저장하면 시트 정산·매출 합계에는 잡히지 않습니다. 개통 후 상태를 [개통완료]로 바꾸고 정책·페이백을 확인해 저장하세요.';
+        }
+      }
+
       function somgoRenderProducts(carrier, kind, keepProduct) {
         var sel = somgoFormEl('somgo-product');
         if (!sel) return '';
@@ -12228,6 +12277,8 @@ function somgoPost_(data, now) {
         somgoFormEl('somgo-speed').value = '100M';
         somgoFormEl('somgo-adjust').value = '0';
         somgoFormEl('somgo-memo').value = '';
+        if (somgoFormEl('somgo-state')) somgoFormEl('somgo-state').value = 'done';
+        toggleSomgoStateUi();
         somgoFormEl('somgo-edit-banner').classList.add('hidden');
         somgoFormEl('btn-somgo-cancel-edit').classList.add('hidden');
         somgoFormEl('btn-somgo-submit-label').textContent = '숨고 접수 시트로 전송 & 저장';
@@ -12239,7 +12290,9 @@ function somgoPost_(data, now) {
 
       // 폼 입력값을 검사해 접수 데이터로 만든다 (오류면 { error: '...' })
       function readSomgoForm() {
-        var day = somgoFormEl('somgo-day').value.trim() || todayStr();
+        var statusVal = somgoFormEl('somgo-state') ? somgoFormEl('somgo-state').value : 'done';
+        var isPending = statusVal === 'pending';
+        var day = somgoFormEl('somgo-day').value.trim() || (isPending ? '' : todayStr());
         var name = somgoFormEl('somgo-name').value.trim();
         var phone = somgoFormEl('somgo-phone').value.trim();
         if (!name) return { error: '고객명을 입력해 주세요.' };
@@ -12262,7 +12315,8 @@ function somgoPost_(data, now) {
           region: region, carrier: carrier, kind: kind, product: product, speed: speed,
           policy: policy, payback: payback, adjust: adjust,
           margin: policy - payback + adjust,
-          memo: somgoFormEl('somgo-memo').value.trim()
+          memo: somgoFormEl('somgo-memo').value.trim(),
+          status: isPending ? 'pending' : 'done'
         };
       }
 
@@ -12279,6 +12333,13 @@ function somgoPost_(data, now) {
         if (f.error) return f;
         var row = (typeof editingRow === 'number' && editingRow > 0) ? editingRow
           : ((typeof state.somgoEditingRow === 'number' && state.somgoEditingRow > 0) ? state.somgoEditingRow : -1);
+        var isPending = f.status === 'pending';
+        var memoBody = stripSomgoPendingToken(f.memo);
+        var memo = (isPending ? (SOMGO_PENDING_TOKEN + (memoBody ? ' ' : '')) : '') + memoBody;
+        // 접수대기 건은 금액을 시트 합계에 잡히지 않게 0으로 보낸다 (개통완료로 바꾸면 정책·페이백 저장)
+        var policy = isPending ? 0 : f.policy;
+        var payback = isPending ? 0 : f.payback;
+        var adjust = isPending ? 0 : f.adjust;
         return {
           action: row > 0 ? 'update' : 'create',
           productType: 'somgo',
@@ -12293,11 +12354,11 @@ function somgoPost_(data, now) {
           kind: f.kind,
           product: f.product,
           speed: f.speed,
-          policy: f.policy,
-          payback: f.payback,
-          adjust: f.adjust,
-          margin: f.margin,
-          memo: f.memo
+          policy: policy,
+          payback: payback,
+          adjust: adjust,
+          margin: policy - payback + adjust,
+          memo: memo
         };
       }
 
@@ -12407,18 +12468,46 @@ function somgoPost_(data, now) {
         }
       }
 
+      // 접수대기 상세 메모 — 첫 줄(접수 시각)을 빼고 '생년월일: ...' 같은 상세 줄만 돌려준다
+      function somgoDetailLines(memo) {
+        var body = stripSomgoPendingToken(memo);
+        var lines = body.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) { return s; });
+        if (lines.length <= 1) return lines;
+        return lines.slice(1);
+      }
+
       function renderSomgoTable() {
         var tbody = document.getElementById('somgo-table-body');
         var empty = document.getElementById('somgo-empty-msg');
-        var rows = state.somgoRows || [];
+        var allRows = state.somgoRows || [];
+        var filterEl = document.getElementById('somgo-list-filter');
+        var filter = filterEl ? filterEl.value : 'ALL';
+        var pendingCount = 0, doneCount = 0;
+        allRows.forEach(function (r) { if (somgoRowIsPending(r)) pendingCount++; else doneCount++; });
+        var rows = allRows.filter(function (r) {
+          if (filter === 'pending') return somgoRowIsPending(r);
+          if (filter === 'done') return !somgoRowIsPending(r);
+          return true;
+        }).slice().sort(function (a, b) {
+          // 접수대기 건을 먼저 보여 준다 — 새 접수가 눈에 띄게
+          var pa = somgoRowIsPending(a) ? 0 : 1, pb = somgoRowIsPending(b) ? 0 : 1;
+          if (pa !== pb) return pa - pb;
+          return (Number(a.row) || 0) - (Number(b.row) || 0);
+        });
         var countEl = document.getElementById('somgo-count');
+        var detailEl = document.getElementById('somgo-count-detail');
         var totalEl = document.getElementById('somgo-total-margin');
         var badge = document.getElementById('somgo-count-badge');
-        if (countEl) countEl.textContent = String(rows.length);
-        if (badge) badge.textContent = String(rows.length);
-        var totalMargin = 0;
-        var vatBase = 0;
-        rows.forEach(function (r) { totalMargin += Number(r.total) || 0; vatBase += (Number(r.policy) || 0) + (Number(r.adjust) || 0); });
+        if (countEl) countEl.textContent = String(allRows.length);
+        if (detailEl) detailEl.textContent = '(접수대기 ' + pendingCount + ' · 개통완료 ' + doneCount + ')';
+        if (badge) badge.textContent = String(allRows.length);
+        // 매출·마진 합계는 확정(개통완료) 건만 계산한다 — 접수대기 건은 제외
+        var totalMargin = 0, vatBase = 0;
+        allRows.forEach(function (r) {
+          if (!somgoRowIsConfirmed(r)) return;
+          totalMargin += Number(r.total) || 0;
+          vatBase += (Number(r.policy) || 0) + (Number(r.adjust) || 0);
+        });
         if (totalEl) totalEl.textContent = formatWon(totalMargin);
         var netEl = document.getElementById('somgo-total-margin-net');
         if (netEl) netEl.textContent = formatWon(totalMargin - Math.round(vatBase / 11));
@@ -12427,27 +12516,52 @@ function somgoPost_(data, now) {
           tbody.innerHTML = '';
           if (empty) {
             empty.classList.remove('hidden');
-            empty.textContent = state.somgoLoading ? '시트에서 불러오는 중입니다...' : '아직 등록된 숨고 유선 접수 내역이 없습니다. 위 입력란에서 첫 접수를 등록해 보세요.';
+            empty.textContent = state.somgoLoading ? '시트에서 불러오는 중입니다...'
+              : (filter === 'pending' ? '접수대기 중인 숨고 유선 접수 건이 없습니다.'
+                : (filter === 'done' ? '개통완료된 숨고 유선 접수 건이 없습니다.' : '아직 등록된 숨고 유선 접수 내역이 없습니다. 위 입력란에서 첫 접수를 등록해 보세요.'));
           }
           return;
         }
         if (empty) empty.classList.add('hidden');
-        tbody.innerHTML = rows.map(function (r, i) {
+        tbody.innerHTML = rows.map(function (r) {
+          var idx = allRows.indexOf(r);
+          var pending = somgoRowIsPending(r);
+          var confirmed = !pending && somgoRowIsConfirmed(r);
           var totalCls = (Number(r.total) < 0) ? 'text-rose-600' : 'text-indigo-700';
+          var phoneDigits = String(r.phone || '').replace(/[^0-9]/g, '');
+          var phoneHtml = r.phone
+            ? '<a href="tel:' + escapeHtml(phoneDigits || r.phone) + '" class="text-[11px] text-indigo-600 hover:text-indigo-800 underline underline-offset-2 tabular-nums">' + escapeHtml(r.phone) + '</a>'
+            : '<span class="text-[11px] text-slate-400">연락처 없음</span>';
+          var badgeHtml = pending
+            ? '<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold whitespace-nowrap">접수대기</span>'
+            : (confirmed
+              ? '<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold whitespace-nowrap">개통완료</span>'
+              : '<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-bold whitespace-nowrap">미정산</span>');
+          var detailLines = somgoDetailLines(r.memo || '');
+          var memoHtml;
+          if (pending) {
+            memoHtml = detailLines.length
+              ? '<div class="max-w-[260px] text-[11px] text-slate-700 leading-snug whitespace-pre-wrap break-words">' + detailLines.map(function (line) { return escapeHtml(line); }).join('\n') + '</div>'
+              : '<span class="text-slate-400 text-[11px]">상세 내용 없음</span>';
+          } else {
+            memoHtml = '<div class="max-w-[220px] text-[11px] text-slate-600 leading-snug whitespace-pre-wrap break-words">' + (r.memo ? escapeHtml(stripSomgoPendingToken(r.memo)) : '<span class="text-slate-300">—</span>') + '</div>';
+          }
+          var money = function (v) { return pending ? '<span class="text-slate-300">—</span>' : formatWon(v); };
           return '<tr class="hover:bg-slate-50">' +
-            '<td class="py-2.5 px-3 text-slate-600 whitespace-nowrap tabular-nums">' + escapeHtml(r.day || '') + '</td>' +
-            '<td class="py-2.5 px-3"><div class="font-bold text-slate-900">' + escapeHtml(r.customerName || '') + '</div><div class="text-[11px] text-slate-500 tabular-nums">' + escapeHtml(r.phone || '') + '</div></td>' +
-            '<td class="py-2.5 px-3 whitespace-nowrap">' + escapeHtml(r.region || '') + '</td>' +
-            '<td class="py-2.5 px-3 whitespace-nowrap"><span class="font-semibold">' + escapeHtml(r.carrier || '') + '</span> · ' + escapeHtml(r.kind || '') + '</td>' +
-            '<td class="py-2.5 px-3 whitespace-nowrap">' + escapeHtml(r.product || '') + ' <span class="text-slate-400">' + escapeHtml(r.speed || '') + '</span></td>' +
-            '<td class="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">' + formatWon(r.policy) + '</td>' +
-            '<td class="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">' + formatWon(r.payback) + '</td>' +
-            '<td class="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">' + (Number(r.adjust) ? formatWon(r.adjust) : '<span class="text-slate-300">—</span>') + '</td>' +
-            '<td class="py-2.5 px-3 text-right tabular-nums whitespace-nowrap font-bold ' + totalCls + '">' + formatWon(r.total) + '</td>' +
-            '<td class="py-2.5 px-3"><div class="max-w-[180px] text-[11px] text-slate-600 leading-snug whitespace-pre-wrap break-words">' + (r.memo ? escapeHtml(r.memo) : '<span class="text-slate-300">—</span>') + '</div></td>' +
+            '<td class="py-2.5 px-3 whitespace-nowrap">' + badgeHtml + '</td>' +
+            '<td class="py-2.5 px-3 text-slate-600 whitespace-nowrap tabular-nums">' + (pending ? '<span class="text-slate-400">미개통</span>' : escapeHtml(r.day || '')) + '</td>' +
+            '<td class="py-2.5 px-3"><div class="font-bold text-slate-900">' + escapeHtml(r.customerName || '') + '</div><div class="mt-0.5">' + phoneHtml + '</div></td>' +
+            '<td class="py-2.5 px-3 whitespace-nowrap">' + (r.region ? escapeHtml(r.region) : '<span class="text-slate-300">—</span>') + '</td>' +
+            '<td class="py-2.5 px-3 whitespace-nowrap">' + ((r.carrier || r.kind) ? '<span class="font-semibold">' + escapeHtml(r.carrier || '상담 후 결정') + '</span>' + (r.kind ? ' · ' + escapeHtml(r.kind) : '') : '<span class="text-slate-300">—</span>') + '</td>' +
+            '<td class="py-2.5 px-3 whitespace-nowrap">' + ((r.product || r.speed) ? escapeHtml(r.product || '상담 후 결정') + ' <span class="text-slate-400">' + escapeHtml(r.speed || '') + '</span>' : '<span class="text-slate-300">—</span>') + '</td>' +
+            '<td class="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">' + money(r.policy) + '</td>' +
+            '<td class="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">' + money(r.payback) + '</td>' +
+            '<td class="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">' + (pending ? '<span class="text-slate-300">—</span>' : (Number(r.adjust) ? formatWon(r.adjust) : '<span class="text-slate-300">—</span>')) + '</td>' +
+            '<td class="py-2.5 px-3 text-right tabular-nums whitespace-nowrap font-bold ' + totalCls + '">' + money(r.total) + '</td>' +
+            '<td class="py-2.5 px-3">' + memoHtml + '</td>' +
             '<td class="py-2.5 px-3 text-right whitespace-nowrap space-x-2">' +
-              '<button type="button" data-somgo-idx="' + i + '" class="somgo-edit-btn text-indigo-600 hover:text-indigo-800 font-semibold">수정</button>' +
-              (isOwner() ? '<button type="button" data-somgo-idx="' + i + '" class="somgo-del-btn text-rose-600 hover:text-rose-800 font-semibold">삭제</button>' : '') +
+              '<button type="button" data-somgo-idx="' + idx + '" class="somgo-edit-btn text-indigo-600 hover:text-indigo-800 font-semibold">' + (pending ? '개통·수정' : '수정') + '</button>' +
+              (isOwner() ? '<button type="button" data-somgo-idx="' + idx + '" class="somgo-del-btn text-rose-600 hover:text-rose-800 font-semibold">삭제</button>' : '') +
             '</td>' +
           '</tr>';
         }).join('');
@@ -12456,8 +12570,9 @@ function somgoPost_(data, now) {
       function openSomgoEdit(idx) {
         var r = (state.somgoRows || [])[idx];
         if (!r) return;
+        var pending = somgoRowIsPending(r);
         state.somgoEditingRow = Number(r.row) || -1;
-        somgoFormEl('somgo-day').value = r.day || todayStr();
+        somgoFormEl('somgo-day').value = r.day || '';
         somgoFormEl('somgo-name').value = r.customerName || '';
         somgoFormEl('somgo-phone').value = r.phone || '';
         somgoFormEl('somgo-region').value = SOMGO_REGIONS.indexOf(r.region) >= 0 ? r.region : '수도권';
@@ -12470,15 +12585,19 @@ function somgoPost_(data, now) {
         somgoFormEl('somgo-policy').value = String(Number(r.policy) || 0);
         somgoFormEl('somgo-payback').value = String(Number(r.payback) || 0);
         somgoFormEl('somgo-adjust').value = String(Number(r.adjust) || 0);
-        somgoFormEl('somgo-memo').value = r.memo || '';
+        somgoFormEl('somgo-memo').value = stripSomgoPendingToken(r.memo || '');
+        if (somgoFormEl('somgo-state')) somgoFormEl('somgo-state').value = pending ? 'pending' : 'done';
+        toggleSomgoStateUi();
         var banner = somgoFormEl('somgo-edit-banner');
         banner.classList.remove('hidden');
-        banner.innerHTML = '✏️ <strong>수정 모드</strong> · 숨고 탭 ' + r.row + '행(' + escapeHtml(r.customerName || '') + ')을 불러왔습니다. 고친 뒤 <strong>수정 저장</strong>을 누르면 이 행이 업데이트됩니다.';
+        banner.innerHTML = (pending
+          ? '🟡 <strong>접수대기</strong> · 숨고 탭 ' + r.row + '행(' + escapeHtml(r.customerName || '') + ') 인터넷 접수 건입니다. 주소 확인 후 지역을 고르고 상태를 <strong>개통완료</strong>로 바꾸면 정책·페이백이 자동 입력됩니다. <strong>수정 저장</strong>을 누르면 이 행이 업데이트됩니다.'
+          : '✏️ <strong>수정 모드</strong> · 숨고 탭 ' + r.row + '행(' + escapeHtml(r.customerName || '') + ')을 불러왔습니다. 고친 뒤 <strong>수정 저장</strong>을 누르면 이 행이 업데이트됩니다.');
         somgoFormEl('btn-somgo-cancel-edit').classList.remove('hidden');
         somgoFormEl('btn-somgo-submit-label').textContent = '숨고 접수 수정 내용 저장';
-        somgoFormEl('somgo-form-title').textContent = '숨고 접수 수정';
+        somgoFormEl('somgo-form-title').textContent = pending ? '숨고 접수대기 → 개통 처리' : '숨고 접수 수정';
         var hint = somgoFormEl('somgo-rate-hint');
-        if (hint) hint.textContent = '저장된 값을 불러왔습니다 · 직접 수정 가능';
+        if (hint) hint.textContent = pending ? '접수대기 건 · 지역 확인 후 [개통완료]로 바꾸면 단가가 자동 입력됩니다' : '저장된 값을 불러왔습니다 · 직접 수정 가능';
         somgoUpdateMargin();
         var formEl = somgoFormEl('somgo-form');
         if (formEl && formEl.scrollIntoView) { try { formEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
@@ -12527,6 +12646,18 @@ function somgoPost_(data, now) {
           var el = somgoFormEl(id);
           if (el) el.addEventListener('change', function () { somgoApplyAutoRate(); });
         });
+        var stateSel = somgoFormEl('somgo-state');
+        if (stateSel) stateSel.addEventListener('change', function () {
+          toggleSomgoStateUi();
+          // 접수대기 → 개통완료: 금액이 비어 있으면 통합 단가표 값으로 자동 입력
+          if (stateSel.value === 'done') {
+            var p0 = Number(somgoFormEl('somgo-policy').value) || 0;
+            var pb0 = Number(somgoFormEl('somgo-payback').value) || 0;
+            if (p0 === 0 && pb0 === 0) somgoApplyAutoRate();
+          }
+        });
+        var filterSel = somgoFormEl('somgo-list-filter');
+        if (filterSel) filterSel.addEventListener('change', function () { renderSomgoTable(); });
         ['somgo-policy', 'somgo-payback', 'somgo-adjust'].forEach(function (id) {
           var el = somgoFormEl(id);
           if (el) el.addEventListener('input', somgoUpdateMargin);
@@ -15152,7 +15283,8 @@ function somgoPost_(data, now) {
       //   숨고의 총(내 마진) = 정책(도매수수료) − 페이백(사은품) + 추가/차감
       //   → 추가/차감은 여담의 '추가지원 플러스'와 같은 수입(+) 항목이라 extraPlus로 넣는다(음수면 차감).
       function somgoRowsToSettleRows(rows) {
-        return (rows || []).map(function (r) {
+        // ★ 2026-12-20: 접수대기([접수대기] 표시) 건과 금액 없는 행은 매출·건수에서 제외 — 확정(개통완료) 건만 합산
+        return (rows || []).filter(function (r) { return somgoRowIsConfirmed(r); }).map(function (r) {
           var policy = Number(r.policy) || 0;
           var payback = Number(r.payback) || 0;
           var adjust = Number(r.adjust) || 0;
