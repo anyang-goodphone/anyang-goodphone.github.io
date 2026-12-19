@@ -14362,16 +14362,35 @@ function somgoPost_(data, now) {
         var sk = (kind === 'p') ? STORAGE_KEYS.PAST_NOTICE_DONE_TS : STORAGE_KEYS.NOTICE_DONE_TS;
         lsSet(sk, noticeTsMap(kind));
       }
+      // 마지막 저장 결과 (디버깅·상태 표시용 — 메모리에만 둔다)
+      var noticeSyncLast = { at: 0, ok: null, status: 0, err: '' };
       function noticeSyncPost(body) {
-        return fetch(NOTICE_SYNC_URL, {
-          method: 'POST', redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(body)
-        }).then(function (res) { return res.text(); }).then(function (t) {
-          var j = null;
-          try { j = JSON.parse(t); } catch (e) {}
-          return (j && j.result === 'ok') ? j : null;
-        }).catch(function () { return null; });
+        function attempt(n) {
+          return fetch(NOTICE_SYNC_URL, {
+            method: 'POST', redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(body)
+          }).then(function (res) {
+            return res.text().then(function (t) {
+              var j = null;
+              try { j = JSON.parse(t); } catch (e) {}
+              if (j && j.result === 'ok') {
+                noticeSyncLast = { at: Date.now(), ok: true, status: res.status, err: '' };
+                try { window.__noticeSyncLast = noticeSyncLast; } catch (e0) {}
+                return j;
+              }
+              noticeSyncLast = { at: Date.now(), ok: false, status: res.status, err: 'bad-response' };
+              try { window.__noticeSyncLast = noticeSyncLast; } catch (e1) {}
+              return null;
+            });
+          }).catch(function (err) {
+            noticeSyncLast = { at: Date.now(), ok: false, status: 0, err: String((err && err.message) || err) };
+            try { window.__noticeSyncLast = noticeSyncLast; } catch (e2) {}
+            if (n < 2) return new Promise(function (r) { setTimeout(r, 800); }).then(function () { return attempt(n + 1); });
+            return null;
+          });
+        }
+        return attempt(1);
       }
       function noticeSyncSendOps(ops) {
         if (!ops || !ops.length) return Promise.resolve(null);
