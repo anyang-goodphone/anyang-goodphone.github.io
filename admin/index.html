@@ -2711,13 +2711,15 @@ function somgoPost_(data, now) {
       // 기기에 저장된 URL이 없으면(새 휴대폰·직원용·PC 첫 로그인) 이 주소로 바로 연결한다.
       // [시트 연동·설정]에서 다른 URL을 저장하면 그 값이 우선한다.
       // 2026-12-14 사용자가 Code.gs(코드 버전 2026-12-14-1)를 새 URL로 재배포 — 알뜰폰 '추가지원금'·'P/B' 헤더 기준 기록본.
-      // 2026-12-19 Code.gs(코드 버전 2026-12-19-1): 숨고 유선 접수('숨고' 탭 13열 등록·조회·수정·삭제) 추가 — 사용자가 새 버전으로 재배포해야 숨고 접수가 저장된다.
-      var DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzOEUxV8E30f4fE_8pBk60-sYt3S3qCBeNe-4Vala9fLkVRhJCv51BG_p4lDI5_Y6OW/exec';
+      // 2026-12-19 Code.gs(코드 버전 2026-12-19-1): 숨고 유선 접수('숨고' 탭 13열 등록·조회·수정·삭제) 추가 — 사용자가 새 URL로 재배포(2026-12-19 18시경).
+      //   새 URL GET 확인: "OK - 연결된 시트: 다옴 모바일 26년 12월 / 폴더: 내 드라이브 / 월 자동 생성: ON / 코드 버전: 2026-12-19-1", action=auth result ok
+      var DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwow71sJpaI4QNTVmsC1KBgTzJOfU6W92tJN0XukFACuydVfSgu3vsBQAW7qCHsBHhz/exec';
       // 배포된 Code.gs의 CODE_VERSION과 같아야 최신. 연결 테스트가 이 값과 비교해 구버전 배포를 알려 준다.
       var EXPECTED_CODE_VERSION = '2026-12-19-1';
       // 예전 기본 주소(구 배포판)를 기기에 저장해 둔 경우, 새 배포판 주소로 자동 전환한다.
       // (010 연락처·유피 마루나 10열을 고친 Code.gs는 새 배포판에만 들어 있어서 구 주소를 계속 쓰면 안 된다)
       var LEGACY_SHEET_URLS = [
+        'https://script.google.com/macros/s/AKfycbzOEUxV8E30f4fE_8pBk60-sYt3S3qCBeNe-4Vala9fLkVRhJCv51BG_p4lDI5_Y6OW/exec',
         'https://script.google.com/macros/s/AKfycbyhsFiA4crsm3AsO8sSyBJ6HJpbJJ94E6QX1yvF4IHv1XEsCiAb4FUjUgS9H1mi6Rwm/exec',
         'https://script.google.com/macros/s/AKfycbxqUBqqUT-86hYgPWsEDNLjcrDVYyE5vqzubM8K2CZsTuewj6gao3y_WHUsacu4-FOI/exec',
         'https://script.google.com/macros/s/AKfycbzVWfUBgb1S84SNMiThyO4oyXYu6wLQ_KlnSz0SAJv0kYmpPcFzQwhjj57MdSjTL4Mo/exec'
