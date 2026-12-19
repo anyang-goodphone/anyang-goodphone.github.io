@@ -119,7 +119,7 @@
       </div>
 
       <!-- Navigation Tabs -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 border-t border-slate-100">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 border-t border-slate-100 overflow-x-auto">
         <button id="nav-tab-prices" type="button"
           class="px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-emerald-600 text-emerald-700 flex items-center gap-1.5">
           <i data-lucide="smartphone" class="w-4 h-4"></i>
@@ -148,6 +148,12 @@
           <i data-lucide="messages-square" class="w-4 h-4"></i>
           <span>고객 후기</span>
           <span id="reviews-count-badge" class="ml-1 px-1.5 py-0.5 rounded-full text-[11px] bg-slate-200 text-slate-700 tabular-nums">0</span>
+        </button>
+        <button id="nav-tab-somgo" type="button"
+          class="px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
+          <i data-lucide="wifi" class="w-4 h-4"></i>
+          <span>숨고 유선 접수</span>
+          <span id="somgo-count-badge" class="ml-1 px-1.5 py-0.5 rounded-full text-[11px] bg-slate-200 text-slate-700 tabular-nums">0</span>
         </button>
       </div>
     </header>
@@ -537,6 +543,167 @@
         <div id="review-admin-list" class="space-y-2"></div>
         <div id="review-admin-empty" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm py-12 text-center text-sm text-slate-500">
           아직 등록된 후기가 없습니다. 매장 QR로 손님이 후기를 남기면 여기에 표시됩니다.
+        </div>
+      </section>
+
+      <!-- VIEW 6: 숨고 유선 접수 (2026-12-19) -->
+      <section id="view-somgo" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-1.5">
+              <i data-lucide="wifi" class="w-4 h-4 text-indigo-600"></i>
+              <span>숨고 유선 접수</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">숨고로 들어온 인터넷·TV 접수 건을 <strong>다옴 모바일 시트의 ‘숨고’ 탭</strong>에 기록합니다. 지역·통신사·구분·상품명·속도를 고르면 통합 단가표 기준으로 <strong>정책(도매수수료)·페이백(사은품)</strong>이 자동으로 채워지고, 직접 고칠 수 있습니다.</p>
+            <p id="somgo-status" class="text-[11px] text-slate-400 mt-0.5"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-somgo-refresh" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>시트에서 새로고침</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 숨고 유선 접수 입력/수정 폼 -->
+        <form id="somgo-form" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3" novalidate>
+          <div id="somgo-edit-banner" class="hidden bg-amber-50 border border-amber-300 rounded-xl px-3.5 py-2.5 text-[11px] text-amber-900 leading-relaxed"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="somgo-form-title" class="text-xs sm:text-sm font-bold text-slate-900">신규 접수 등록</h3>
+            <span id="somgo-rate-hint" class="text-[10px] text-slate-400"></span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div>
+              <label for="somgo-day" class="block text-[11px] font-semibold text-slate-600 mb-1">개통일</label>
+              <input id="somgo-day" type="date"
+                class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="somgo-name" class="block text-[11px] font-semibold text-slate-600 mb-1">고객명 *</label>
+              <input id="somgo-name" type="text" placeholder="홍길동"
+                class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="col-span-2">
+              <label for="somgo-phone" class="block text-[11px] font-semibold text-slate-600 mb-1">연락처 *</label>
+              <input id="somgo-phone" type="tel" placeholder="010-1234-5678"
+                class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <div>
+              <label for="somgo-region" class="block text-[11px] font-semibold text-slate-600 mb-1">지역 *</label>
+              <select id="somgo-region"
+                class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="수도권">수도권</option>
+                <option value="전국권">전국권</option>
+              </select>
+            </div>
+            <div>
+              <label for="somgo-carrier" class="block text-[11px] font-semibold text-slate-600 mb-1">통신사 *</label>
+              <select id="somgo-carrier"
+                class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="SKB">SKB</option>
+                <option value="KT">KT</option>
+                <option value="LG U+">LG U+</option>
+              </select>
+            </div>
+            <div>
+              <label for="somgo-kind" class="block text-[11px] font-semibold text-slate-600 mb-1">구분 *</label>
+              <select id="somgo-kind"
+                class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="단독">단독</option>
+                <option value="번들">번들</option>
+              </select>
+            </div>
+            <div>
+              <label for="somgo-product" class="block text-[11px] font-semibold text-slate-600 mb-1">상품명 *</label>
+              <select id="somgo-product"
+                class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="인터넷 단독">인터넷 단독</option>
+              </select>
+            </div>
+            <div>
+              <label for="somgo-speed" class="block text-[11px] font-semibold text-slate-600 mb-1">속도 *</label>
+              <select id="somgo-speed"
+                class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="100M">100M</option>
+                <option value="500M">500M</option>
+                <option value="1G">1G</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
+            <div class="text-[11px] font-bold text-slate-700">정책 · 페이백 · 추가/차감 (원 단위 · 자동 입력 후 직접 수정 가능)</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <div>
+                <label for="somgo-policy" class="block text-[10px] font-semibold text-slate-500 mb-0.5">정책(도매수수료)</label>
+                <input id="somgo-policy" type="number" step="1" min="0" value="0"
+                  class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold tabular-nums text-right focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="somgo-payback" class="block text-[10px] font-semibold text-amber-700 mb-0.5">페이백(사은품)</label>
+                <input id="somgo-payback" type="number" step="1" min="0" value="0"
+                  class="w-full px-2.5 py-2 rounded-lg border border-amber-300 bg-amber-50/40 text-xs font-semibold tabular-nums text-right focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div>
+                <label for="somgo-adjust" class="block text-[10px] font-semibold text-slate-500 mb-0.5">추가/차감</label>
+                <input id="somgo-adjust" type="number" step="1" value="0"
+                  class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold tabular-nums text-right focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between rounded-lg bg-slate-900 text-white px-3 py-2">
+              <span class="text-[11px] text-slate-300">예상 내 마진 <span class="text-slate-400">(정책 − 페이백 + 추가/차감)</span></span>
+              <span id="somgo-margin" class="text-sm font-extrabold text-emerald-400 tabular-nums">0원</span>
+            </div>
+          </div>
+
+          <div>
+            <label for="somgo-memo" class="block text-[11px] font-semibold text-slate-600 mb-1">비고 (선택 메모)</label>
+            <input id="somgo-memo" type="text" placeholder="예: 설치 희망일, 상담 메모"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btn-somgo-cancel-edit" type="button"
+              class="hidden w-1/3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">수정 취소</button>
+            <button id="btn-somgo-submit" type="submit"
+              class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span id="btn-somgo-submit-label">숨고 접수 시트로 전송 &amp; 저장</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- 숨고 유선 접수 목록 (숨고 탭에서 조회) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-slate-800">숨고 유선 접수 내역 <span id="somgo-count" class="tabular-nums text-slate-500">0</span>건</div>
+            <div class="text-[11px] text-slate-500">총 내 마진 합계 <span id="somgo-total-margin" class="font-bold text-indigo-700 tabular-nums">0원</span></div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 whitespace-nowrap">
+                  <th class="py-2.5 px-3">개통일</th>
+                  <th class="py-2.5 px-3">고객명 / 연락처</th>
+                  <th class="py-2.5 px-3">지역</th>
+                  <th class="py-2.5 px-3">통신사 · 구분</th>
+                  <th class="py-2.5 px-3">상품명 · 속도</th>
+                  <th class="py-2.5 px-3 text-right">정책</th>
+                  <th class="py-2.5 px-3 text-right">페이백</th>
+                  <th class="py-2.5 px-3 text-right">추가/차감</th>
+                  <th class="py-2.5 px-3 text-right">총(내 마진)</th>
+                  <th class="py-2.5 px-3">비고</th>
+                  <th class="py-2.5 px-3 text-right">관리</th>
+                </tr>
+              </thead>
+              <tbody id="somgo-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+          <div id="somgo-empty-msg" class="py-10 text-center text-sm text-slate-500">아직 등록된 숨고 유선 접수 내역이 없습니다. 위 입력란에서 첫 접수를 등록해 보세요.</div>
         </div>
       </section>
 
@@ -1473,7 +1640,9 @@ var ALL_SHEET_NAMES = SHEET_NAMES.concat(MVNO_SHEETS);
 var SHEET_MAP = { 'SKT': 'PS&amp;M', 'KT': '뉴스타', 'LG U+': '여담', '모빙': '모빙', '유피 마루나': '유피 마루나' };
 var DATA_ROW_START = 2;            // 헤더(1행)는 건드리지 않음
 var DATA_ROW_END = 101;            // 기존 코드가 쓰던 데이터 행 범위
-var CODE_VERSION = '2026-12-14-1'; // 배포본 확인용 — 연결 테스트 응답에 표시된다 (관리자페이지의 EXPECTED_CODE_VERSION과 같아야 최신)
+var SOMGO_SHEET_NAME = '숨고';      // 2026-12-19: 숨고 유선 접수 탭 (13열 A~M · 금액은 원 단위)
+var SOMGO_COLS = 13;
+var CODE_VERSION = '2026-12-19-1'; // 배포본 확인용 — 연결 테스트 응답에 표시된다 (관리자페이지의 EXPECTED_CODE_VERSION과 같아야 최신)
 
 function doGet(e) {
   // action=list : 사장님 모드의 [시트 정산] 탭에서 월별 시트 전체를 JSON으로 읽어간다
@@ -1495,6 +1664,14 @@ function doGet(e) {
   if (action === 'list' || action === 'read') {
     try {
       return jsonOut_(listSales_(e.parameter || {}));
+    } catch (err) {
+      return jsonOut_({ result: 'error', msg: String((err &amp;&amp; err.message) || err) });
+    }
+  }
+  // ★ 2026-12-19: 숨고 유선 접수 목록 — '숨고' 탭 13열을 JSON으로 돌려준다 (action=listSomgo)
+  if (action === 'listSomgo' || action === 'somgoList') {
+    try {
+      return jsonOut_(listSomgo_(e.parameter || {}));
     } catch (err) {
       return jsonOut_({ result: 'error', msg: String((err &amp;&amp; err.message) || err) });
     }
@@ -1577,6 +1754,16 @@ function resolveTargetSpreadsheet_(data, now, allowCreate) {
   for (var s = 0; s &lt; ALL_SHEET_NAMES.length; s++) {
     var sh = newSs.getSheetByName(ALL_SHEET_NAMES[s]);
     if (sh) clearDataRows_(sh, ALL_SHEET_NAMES[s]);
+  }
+  // 숨고 탭(2026-12-19): 새 달 복사본에 지난달 접수 행이 남지 않게, 고객명(B열)이 있는 행만 비운다
+  var sgSheet = newSs.getSheetByName(SOMGO_SHEET_NAME);
+  if (sgSheet) {
+    var sgLast = Math.min(Math.max(sgSheet.getLastRow(), DATA_ROW_START), DATA_ROW_END, sgSheet.getMaxRows());
+    for (var sgr = DATA_ROW_START; sgr &lt;= sgLast; sgr++) {
+      if (String(sgSheet.getRange(sgr, 2).getValue() || '').trim()) {
+        sgSheet.getRange(sgr, 1, 1, Math.min(SOMGO_COLS, sgSheet.getMaxColumns())).clearContent();
+      }
+    }
   }
   return { ss: newSs, name: targetName, created: true };
 }
@@ -1791,6 +1978,10 @@ function doPost_(e) {
     }
   }
   var now = new Date();
+  // ★ 2026-12-19: 숨고 유선 접수 — '숨고' 탭 13열(A~M) 등록(create)·수정(update)·삭제(delete)
+  if (String(data.productType || '') === 'somgo' || String(data.sheetName || '') === SOMGO_SHEET_NAME) {
+    return somgoPost_(data, now);
+  }
   var dataSheet = String(data.sheetName || '').trim();
   var sheetName = (MVNO_SHEETS.indexOf(dataSheet) &gt;= 0) ? dataSheet : (SHEET_MAP[data.carrier] || 'PS&amp;M');
   var isMvno = MVNO_SHEETS.indexOf(sheetName) &gt;= 0;
@@ -2104,11 +2295,211 @@ function listSales_(params) {
   out.totalMargin = sumTotal;
   return out;
 }
+
+/* ============================================================
+ *  ★ 2026-12-19: 숨고 유선 접수 ('숨고' 탭 · 13열 A~M)
+ *    A 개통일 | B 고객명 | C 연락처 | D 지역 | E 통신사 | F 구분 | G 상품명 | H 속도
+ *    I 정책(도매수수료) | J 페이백(사은품) | K 추가/차감 | L 총(내 마진) | M 비고
+ *    · 금액은 원 단위 그대로 기록한다 (다른 판매 시트의 100원 단위와 다름).
+ *    · L열은 시트 수식(=IF(I="","",I-N(J)+N(K)))으로 써서 시트에서 고쳐도 바로 반영되게 둔다.
+ *    · 숨고 탭은 매달 파일(다옴 모바일 YY년 M월)마다 하나씩 있고, 목록은 doGet action=listSomgo 로 읽는다.
+ *    · 기존 휴대폰·알뜰폰 doPost/doGet 경로는 건드리지 않는다 (productType 또는 sheetName 이 '숨고'일 때만 이 분기).
+ * ============================================================ */
+
+function somgoPhoneText_(v) {
+  var s = String(v == null ? '' : v).trim();
+  var d = s.replace(/[^0-9]/g, '');
+  if (!d) return s;
+  if (d.length === 11 &amp;&amp; d.indexOf('010') === 0) return '010-' + d.slice(3, 7) + '-' + d.slice(7);
+  if (d.length === 10 &amp;&amp; d.indexOf('010') === 0) return '010-' + d.slice(3, 6) + '-' + d.slice(6);
+  if (d.length === 8) return '010-' + d.slice(0, 4) + '-' + d.slice(4);
+  return s;
+}
+
+/** 숨고 한 행의 A~K 값 (L열 수식, M열 비고는 writeSomgoRow_에서 따로 쓴다) */
+function somgoRowValues_(data, phoneText) {
+  return [
+    String(data.saleDay || '').trim(),
+    String(data.customerName || '').trim(),
+    phoneText,
+    String(data.region || '').trim(),
+    String(data.carrier || '').trim(),
+    String(data.kind || '').trim(),
+    String(data.product || '').trim(),
+    String(data.speed || '').trim(),
+    num_(data.policy),
+    num_(data.payback),
+    num_(data.adjust)
+  ];
+}
+
+function somgoTotalFormula_(row) {
+  return '=IF(I' + row + '="","",I' + row + '-N(J' + row + ')+N(K' + row + '))';
+}
+
+function writeSomgoRow_(sheet, row, data, phoneText) {
+  sheet.getRange(row, 1, 1, 11).setValues([somgoRowValues_(data, phoneText)]);
+  sheet.getRange(row, 12).setFormula(somgoTotalFormula_(row));
+  sheet.getRange(row, 13).setValue(String(data.memo || ''));
+  return row;
+}
+
+/** 숨고 탭에서 수정·삭제할 행: targetRow가 이름·연락처와 맞으면 그 행, 아니면 이름+연락처로 뒤에서부터 검색 */
+function findSomgoRow_(sheet, data) {
+  var name = String(data.customerName || '').trim();
+  var phoneClean = phoneCore_(data.customerPhone);
+  var maxRow = Math.min(Math.max(sheet.getLastRow(), DATA_ROW_START), sheet.getMaxRows());
+  var hint = Number(data.targetRow) || -1;
+  if (hint &gt;= DATA_ROW_START &amp;&amp; hint &lt;= maxRow) {
+    var hName = String(sheet.getRange(hint, 2).getValue() || '').trim();
+    var hPhone = phoneCore_(sheet.getRange(hint, 3).getValue());
+    if (hName === name &amp;&amp; (!phoneClean || hPhone === phoneClean)) return hint;
+  }
+  if (maxRow &lt; DATA_ROW_START) return -1;
+  var rows = maxRow - DATA_ROW_START + 1;
+  var names = sheet.getRange(DATA_ROW_START, 2, rows, 1).getValues();
+  var phones = sheet.getRange(DATA_ROW_START, 3, rows, 1).getValues();
+  for (var i = rows - 1; i &gt;= 0; i--) {
+    var rn = String(names[i][0] || '').trim();
+    var rp = phoneCore_(phones[i][0]);
+    if (rn === name &amp;&amp; (!phoneClean || rp === phoneClean)) return DATA_ROW_START + i;
+  }
+  return -1;
+}
+
+/** 매달 파일(다옴 모바일 YY년 M월) 찾기 — listSales_와 같은 규칙(테스트 태그 포함) */
+function findMonthlySpreadsheet_(year, month, autoTag) {
+  var active = SpreadsheetApp.getActiveSpreadsheet();
+  var name = formatMonthFileName_(year, month, autoTag);
+  var ss = null;
+  if (active &amp;&amp; active.getName() === name) ss = active;
+  if (!ss) {
+    var f = findSpreadsheetByName_(name);
+    if (f) ss = SpreadsheetApp.open(f);
+  }
+  if (!ss) {
+    var alt = formatMonthFileName_(year, month, !autoTag);
+    if (active &amp;&amp; active.getName() === alt) ss = active;
+    if (!ss) {
+      var f2 = findSpreadsheetByName_(alt);
+      if (f2) ss = SpreadsheetApp.open(f2);
+    }
+  }
+  return ss;
+}
+
+/** doGet action=listSomgo — 숨고 탭의 접수 내역(2~마지막 행, 13열)을 JSON으로 돌려준다 */
+function listSomgo_(params) {
+  var now = new Date();
+  var year = now.getFullYear(), month = now.getMonth() + 1;
+  var monthParam = String(params.month || '').trim();
+  if (/^\d{4}-\d{1,2}$/.test(monthParam)) {
+    var p = monthParam.split('-');
+    year = Number(p[0]); month = Number(p[1]);
+  }
+  var autoTag = String(params.test || '') === '1';
+  var ss = findMonthlySpreadsheet_(year, month, autoTag);
+  if (!ss) return { result: 'error', msg: '해당 월 파일을 찾지 못했습니다: ' + formatMonthFileName_(year, month, autoTag) };
+  var sheet = ss.getSheetByName(SOMGO_SHEET_NAME);
+  if (!sheet) return { result: 'error', msg: "시트에 '" + SOMGO_SHEET_NAME + "' 탭이 없습니다: " + ss.getName() };
+  var rows = [];
+  var last = Math.min(Math.max(sheet.getLastRow(), DATA_ROW_START), sheet.getMaxRows());
+  if (last &gt;= DATA_ROW_START) {
+    var width = Math.min(SOMGO_COLS, sheet.getMaxColumns());
+    var values = sheet.getRange(DATA_ROW_START, 1, last - DATA_ROW_START + 1, width).getValues();
+    for (var i = 0; i &lt; values.length; i++) {
+      var r = values[i];
+      var nameVal = String(r[1] || '').trim();
+      if (!nameVal) continue;
+      var policy = num_(r[8]);
+      var payback = num_(r[9]);
+      var adjust = num_(r[10]);
+      var totalVal;
+      if (r.length &gt; 11 &amp;&amp; r[11] !== '' &amp;&amp; r[11] !== null &amp;&amp; r[11] !== undefined) {
+        totalVal = Number(r[11]);
+        if (isNaN(totalVal)) totalVal = policy - payback + adjust;
+      } else {
+        totalVal = policy - payback + adjust;
+      }
+      rows.push({
+        row: i + DATA_ROW_START,
+        day: String(r[0] || ''),
+        customerName: nameVal,
+        phone: String(r[2] || ''),
+        region: String(r[3] || ''),
+        carrier: String(r[4] || ''),
+        kind: String(r[5] || ''),
+        product: String(r[6] || ''),
+        speed: String(r[7] || ''),
+        policy: policy,
+        payback: payback,
+        adjust: adjust,
+        total: totalVal,
+        memo: String(r[12] || '')
+      });
+    }
+  }
+  var sumTotal = 0;
+  for (var k = 0; k &lt; rows.length; k++) sumTotal += Number(rows[k].total) || 0;
+  return {
+    result: 'ok',
+    file: ss.getName(),
+    month: year + '-' + String(month).padStart(2, '0'),
+    sheet: SOMGO_SHEET_NAME,
+    rows: rows,
+    count: rows.length,
+    totalMargin: sumTotal
+  };
+}
+
+/** doPost 숨고 분기 — action create(등록) / update(수정) / delete(삭제) */
+function somgoPost_(data, now) {
+  var action = String(data.action || 'create').trim();
+  var isDelete = (action === 'delete');
+  var resolved;
+  try {
+    resolved = resolveTargetSpreadsheet_(data, now, !isDelete);
+  } catch (err) {
+    return jsonOut_({ result: 'error', ver: CODE_VERSION, msg: '파일 준비 실패: ' + (err &amp;&amp; err.message ? err.message : err) });
+  }
+  if (!resolved.ss) return jsonOut_({ result: 'error', ver: CODE_VERSION, msg: 'File not found: ' + resolved.name });
+  var ss = resolved.ss;
+  var sheet = ss.getSheetByName(SOMGO_SHEET_NAME);
+  if (!sheet) return jsonOut_({ result: 'error', ver: CODE_VERSION, msg: 'Sheet not found: ' + SOMGO_SHEET_NAME + ' (' + ss.getName() + ')' });
+  var fileName = ss.getName();
+  var phoneText = somgoPhoneText_(data.customerPhone);
+
+  if (isDelete) {
+    var delRow = findSomgoRow_(sheet, data);
+    if (delRow === -1) return jsonOut_({ result: 'error', ver: CODE_VERSION, msg: '삭제할 행을 숨고 탭에서 찾지 못했습니다.' });
+    sheet.getRange(delRow, 1, 1, Math.min(SOMGO_COLS, sheet.getMaxColumns())).clearContent();
+    return jsonOut_({ result: 'ok', ver: CODE_VERSION, action: 'delete', file: fileName, sheet: SOMGO_SHEET_NAME, row: delRow });
+  }
+
+  if (!String(data.customerName || '').trim()) {
+    return jsonOut_({ result: 'error', ver: CODE_VERSION, msg: '고객명이 비어 있습니다.' });
+  }
+
+  if (action === 'update') {
+    var upRow = findSomgoRow_(sheet, data);
+    if (upRow === -1) return jsonOut_({ result: 'error', ver: CODE_VERSION, msg: '수정할 행을 숨고 탭에서 찾지 못했습니다.' });
+    writeSomgoRow_(sheet, upRow, data, phoneText);
+    return jsonOut_({ result: 'ok', ver: CODE_VERSION, action: 'update', file: fileName, sheet: SOMGO_SHEET_NAME, row: upRow, created: false });
+  }
+
+  // 신규 등록: 고객명(B열)이 비어 있는 첫 행
+  var targetRow = firstEmptyRow_(sheet, 2);
+  if (targetRow === -1) {
+    return jsonOut_({ result: 'error', ver: CODE_VERSION, msg: '숨고 탭에 빈 행이 없습니다 (2~' + Math.min(DATA_ROW_END, sheet.getMaxRows()) + '행).' });
+  }
+  writeSomgoRow_(sheet, targetRow, data, phoneText);
+  return jsonOut_({ result: 'ok', ver: CODE_VERSION, action: 'create', file: fileName, sheet: SOMGO_SHEET_NAME, row: targetRow, created: !!resolved.created });
+}
 </pre>
             <ol class="text-[11px] text-slate-600 list-decimal list-inside space-y-1.5 leading-relaxed">
               <li>구글 드라이브의 <strong>다옴 모바일 26년 12월</strong> 시트(또는 아무 시트)에서 <strong>확장 프로그램 &gt; Apps Script</strong>를 엽니다.</li>
               <li>위 코드를 붙여넣고 저장한 뒤 우측 상단 <strong>배포 &gt; 새 배포 &gt; 유형: 웹 앱</strong>을 선택합니다. (실행 계정: 본인 / 액세스 권한: <strong>모든 사용자</strong>)</li>
-              <li>이미 배포한 적이 있다면 <strong>배포 관리 → 연필(편집) → 버전: <u>새 버전</u> → 배포</strong>로 올려 주세요. 코드만 붙여넣고 새 버전을 만들지 않으면 예전 코드가 계속 동작합니다. (지금 화면의 코드 버전: <strong>2026-12-14-1</strong> — 알뜰폰 시트를 <u>1행 헤더 이름</u>으로 읽고 쓰는 버전)</li>
+              <li>이미 배포한 적이 있다면 <strong>배포 관리 → 연필(편집) → 버전: <u>새 버전</u> → 배포</strong>로 올려 주세요. 코드만 붙여넣고 새 버전을 만들지 않으면 예전 코드가 계속 동작합니다. (지금 화면의 코드 버전: <strong>2026-12-19-1</strong> — 알뜰폰 1행 헤더 이름 방식 + <u>숨고 유선 접수</u>(<code>숨고</code> 탭 등록·조회·수정·삭제) 추가본. <b>숨고 유선 접수는 이 버전을 배포해야 저장됩니다.</b>)</li>
               <li><strong>처음 한 번 권한 승인</strong>이 필요합니다. [액세스 승인] → 계정 선택 → <strong>고급 &gt; (안전하지 않음)으로 이동 &gt; 허용</strong>을 눌러 주세요.
                 <span class="block text-slate-500">※ 이번 버전은 새 달 파일을 복사·생성하므로 <code>DriveApp</code> 권한이 추가되었습니다. 기존 코드를 붙여넣은 경우에도 다시 배포 후 한 번 더 승인해 주세요.</span></li>
               <li>배포가 끝나면 나온 <strong>웹 앱 URL</strong>(.../exec)을 위 입력칸에 붙여넣고 <strong>URL 저장</strong> → <strong>연결 테스트</strong>로 <code>OK</code> 응답을 확인합니다.</li>
@@ -2308,9 +2699,10 @@ function listSales_(params) {
       // 기기에 저장된 URL이 없으면(새 휴대폰·직원용·PC 첫 로그인) 이 주소로 바로 연결한다.
       // [시트 연동·설정]에서 다른 URL을 저장하면 그 값이 우선한다.
       // 2026-12-14 사용자가 Code.gs(코드 버전 2026-12-14-1)를 새 URL로 재배포 — 알뜰폰 '추가지원금'·'P/B' 헤더 기준 기록본.
+      // 2026-12-19 Code.gs(코드 버전 2026-12-19-1): 숨고 유선 접수('숨고' 탭 13열 등록·조회·수정·삭제) 추가 — 사용자가 새 버전으로 재배포해야 숨고 접수가 저장된다.
       var DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzOEUxV8E30f4fE_8pBk60-sYt3S3qCBeNe-4Vala9fLkVRhJCv51BG_p4lDI5_Y6OW/exec';
       // 배포된 Code.gs의 CODE_VERSION과 같아야 최신. 연결 테스트가 이 값과 비교해 구버전 배포를 알려 준다.
-      var EXPECTED_CODE_VERSION = '2026-12-14-1';
+      var EXPECTED_CODE_VERSION = '2026-12-19-1';
       // 예전 기본 주소(구 배포판)를 기기에 저장해 둔 경우, 새 배포판 주소로 자동 전환한다.
       // (010 연락처·유피 마루나 10열을 고친 Code.gs는 새 배포판에만 들어 있어서 구 주소를 계속 쓰면 안 된다)
       var LEGACY_SHEET_URLS = [
@@ -8762,12 +9154,119 @@ function listSales_(params) {
       function isUsedPhoneModel(m) {
         return !!m && (m.id === USED_PHONE_MODEL.id || String(m.name || '').trim() === USED_PHONE_MODEL.name);
       }
+      // ===== 숨고 유선 접수 (2026-12-19) ==========================================
+      //  단가 원천: 구글 시트 '우리동네착한휴대폰_유선_통합_사은품_마진표'
+      //  (ID 1we4oVdXoTQHYRC9keW6DScClQiPKvgNlAM8cxEgmw14) 수도권/전국권 탭 A6:H32 와 100% 동일.
+      //  '다옴 모바일' 시트의 '숨고' 탭은 숨김 탭 '숨고 단가 DB'(IMPORTRANGE)에서 같은 값을 조회하므로,
+      //  여기 내장 테이블로 같은 정책(도매수수료)·페이백(사은품)이 자동 채워진다.
+      //  · LG U+ 단독은 수도권도 전국권 기준(350,000/450,000/500,000)으로 통일된 값이다.
+      var SOMGO_REGIONS = ['수도권', '전국권'];
+      var SOMGO_CARRIERS = ['SKB', 'KT', 'LG U+'];
+      var SOMGO_KINDS = ['단독', '번들'];
+      var SOMGO_SPEEDS = ['100M', '500M', '1G'];
+      var SOMGO_PRODUCTS_BY = {
+        'SKB': { '단독': ['인터넷 단독'], '번들': ['B tv 스탠다드', 'B tv 올'] },
+        'KT': { '단독': ['인터넷 단독'], '번들': ['지니TV 라이트', '지니TV 모든G'] },
+        'LG U+': { '단독': ['인터넷 단독'], '번들': ['U+tv 실속형', 'U+tv 프리미엄'] }
+      };
+      var SOMGO_DEFAULT_MARGIN = { '단독': 70000, '번들': 80000 };   // 기본 사은품: 단독 −7만 / 번들 −8만
+      //  [지역, 통신사, 구분, 상품명, 속도, 정책(도매수수료), 페이백(사은품)]
+      var SOMGO_RATES = [
+        // 수도권 (서울·경기) — 27개
+        ['수도권', 'SKB', '단독', '인터넷 단독', '100M', 370000, 300000],
+        ['수도권', 'SKB', '단독', '인터넷 단독', '500M', 440000, 370000],
+        ['수도권', 'SKB', '단독', '인터넷 단독', '1G', 490000, 420000],
+        ['수도권', 'SKB', '번들', 'B tv 스탠다드', '100M', 710000, 630000],
+        ['수도권', 'SKB', '번들', 'B tv 스탠다드', '500M', 800000, 720000],
+        ['수도권', 'SKB', '번들', 'B tv 스탠다드', '1G', 800000, 720000],
+        ['수도권', 'SKB', '번들', 'B tv 올', '100M', 750000, 670000],
+        ['수도권', 'SKB', '번들', 'B tv 올', '500M', 840000, 760000],
+        ['수도권', 'SKB', '번들', 'B tv 올', '1G', 840000, 760000],
+        ['수도권', 'KT', '단독', '인터넷 단독', '100M', 318182, 240000],
+        ['수도권', 'KT', '단독', '인터넷 단독', '500M', 427273, 350000],
+        ['수도권', 'KT', '단독', '인터넷 단독', '1G', 445455, 370000],
+        ['수도권', 'KT', '번들', '지니TV 라이트', '100M', 627273, 540000],
+        ['수도권', 'KT', '번들', '지니TV 라이트', '500M', 727273, 640000],
+        ['수도권', 'KT', '번들', '지니TV 라이트', '1G', 772727, 690000],
+        ['수도권', 'KT', '번들', '지니TV 모든G', '100M', 704545, 620000],
+        ['수도권', 'KT', '번들', '지니TV 모든G', '500M', 804545, 720000],
+        ['수도권', 'KT', '번들', '지니TV 모든G', '1G', 850000, 770000],
+        ['수도권', 'LG U+', '단독', '인터넷 단독', '100M', 350000, 280000],
+        ['수도권', 'LG U+', '단독', '인터넷 단독', '500M', 450000, 380000],
+        ['수도권', 'LG U+', '단독', '인터넷 단독', '1G', 500000, 430000],
+        ['수도권', 'LG U+', '번들', 'U+tv 실속형', '100M', 710000, 630000],
+        ['수도권', 'LG U+', '번들', 'U+tv 실속형', '500M', 790000, 710000],
+        ['수도권', 'LG U+', '번들', 'U+tv 실속형', '1G', 830000, 750000],
+        ['수도권', 'LG U+', '번들', 'U+tv 프리미엄', '100M', 740000, 660000],
+        ['수도권', 'LG U+', '번들', 'U+tv 프리미엄', '500M', 820000, 740000],
+        ['수도권', 'LG U+', '번들', 'U+tv 프리미엄', '1G', 860000, 780000],
+        // 전국권 (수도권 외) — 27개
+        ['전국권', 'SKB', '단독', '인터넷 단독', '100M', 330000, 260000],
+        ['전국권', 'SKB', '단독', '인터넷 단독', '500M', 430000, 360000],
+        ['전국권', 'SKB', '단독', '인터넷 단독', '1G', 430000, 360000],
+        ['전국권', 'SKB', '번들', 'B tv 스탠다드', '100M', 710000, 630000],
+        ['전국권', 'SKB', '번들', 'B tv 스탠다드', '500M', 800000, 720000],
+        ['전국권', 'SKB', '번들', 'B tv 스탠다드', '1G', 800000, 720000],
+        ['전국권', 'SKB', '번들', 'B tv 올', '100M', 750000, 670000],
+        ['전국권', 'SKB', '번들', 'B tv 올', '500M', 840000, 760000],
+        ['전국권', 'SKB', '번들', 'B tv 올', '1G', 840000, 760000],
+        ['전국권', 'KT', '단독', '인터넷 단독', '100M', 309091, 230000],
+        ['전국권', 'KT', '단독', '인터넷 단독', '500M', 400000, 330000],
+        ['전국권', 'KT', '단독', '인터넷 단독', '1G', 418182, 340000],
+        ['전국권', 'KT', '번들', '지니TV 라이트', '100M', 627273, 540000],
+        ['전국권', 'KT', '번들', '지니TV 라이트', '500M', 727273, 640000],
+        ['전국권', 'KT', '번들', '지니TV 라이트', '1G', 772727, 690000],
+        ['전국권', 'KT', '번들', '지니TV 모든G', '100M', 704545, 620000],
+        ['전국권', 'KT', '번들', '지니TV 모든G', '500M', 804545, 720000],
+        ['전국권', 'KT', '번들', '지니TV 모든G', '1G', 850000, 770000],
+        ['전국권', 'LG U+', '단독', '인터넷 단독', '100M', 350000, 280000],
+        ['전국권', 'LG U+', '단독', '인터넷 단독', '500M', 450000, 380000],
+        ['전국권', 'LG U+', '단독', '인터넷 단독', '1G', 500000, 430000],
+        ['전국권', 'LG U+', '번들', 'U+tv 실속형', '100M', 710000, 630000],
+        ['전국권', 'LG U+', '번들', 'U+tv 실속형', '500M', 790000, 710000],
+        ['전국권', 'LG U+', '번들', 'U+tv 실속형', '1G', 830000, 750000],
+        ['전국권', 'LG U+', '번들', 'U+tv 프리미엄', '100M', 740000, 660000],
+        ['전국권', 'LG U+', '번들', 'U+tv 프리미엄', '500M', 820000, 740000],
+        ['전국권', 'LG U+', '번들', 'U+tv 프리미엄', '1G', 860000, 780000],
+      ];
+
+      function somgoFindRate(region, carrier, kind, product, speed) {
+        var r0 = String(region || '').trim(), c0 = String(carrier || '').trim();
+        var k0 = String(kind || '').trim(), p0 = String(product || '').trim(), s0 = String(speed || '').trim();
+        for (var i = 0; i < SOMGO_RATES.length; i++) {
+          var r = SOMGO_RATES[i];
+          if (r[0] === r0 && r[1] === c0 && r[2] === k0 && r[3] === p0 && r[4] === s0) {
+            return { policy: r[5], payback: r[6] };
+          }
+        }
+        return null;
+      }
+
+      // 기본 사은품 = 도매(정책) − 기본 마진(단독 7만 / 번들 8만).
+      // KT는 도매가 부가세 포함가를 ÷1.1 한 값이라 만 원 단위로 내린 뒤 차감한다.
+      function somgoDefaultPayback(carrier, kind, policy) {
+        var margin = SOMGO_DEFAULT_MARGIN[String(kind || '').trim()] || 0;
+        var p = Math.max(0, Number(policy) || 0);
+        var base = (String(carrier || '').trim() === 'KT') ? Math.floor(p / 10000) * 10000 : p;
+        return Math.max(0, base - margin);
+      }
+
+      function somgoProductsFor(carrier, kind) {
+        var byCarrier = SOMGO_PRODUCTS_BY[String(carrier || '').trim()];
+        var list = byCarrier && byCarrier[String(kind || '').trim()];
+        return list ? list.slice() : ['인터넷 단독'];
+      }
+
       // App State
       var state = {
         cat: '전체',
         carrierFilter: 'ALL',
         search: '',
         activeNav: 'prices',
+        somgoRows: null,          // 숨고 유선 접수 내역 (시트 '숨고' 탭에서 불러옴)
+        somgoFile: '',            // 마지막으로 불러온 숨고 월별 파일 이름 (다옴 모바일 YY년 M월)
+        somgoLoading: false,
+        somgoEditingRow: -1,      // 수정 중인 숨고 탭 행 번호 (-1이면 신규 등록)
         sales: lsGet(STORAGE_KEYS.SALES, []),
         sheetUrl: resolveSheetUrl(),
         testMode: lsGet(STORAGE_KEYS.TEST_MODE, false),
@@ -9210,7 +9709,7 @@ function listSales_(params) {
           return;
         }
         state.activeNav = name;
-        ['prices', 'sales', 'notice', 'settle', 'reviews'].forEach(function (v) {
+        ['prices', 'sales', 'notice', 'settle', 'reviews', 'somgo'].forEach(function (v) {
           var el = document.getElementById('view-' + v);
           if (el) el.classList.toggle('hidden', v !== name);
           var tab = document.getElementById('nav-tab-' + v);
@@ -9227,6 +9726,7 @@ function listSales_(params) {
         if (name === 'reviews' && typeof window.loadReviewAdmin === 'function') window.loadReviewAdmin();
         if (name === 'settle') loadSettlement();
         if (name === 'sales') autoImportSalesFromSheet();   // 다른 기기(PC)에서 등록한 내역을 시트에서 가져온다
+        if (name === 'somgo') loadSomgoList();               // 숨고 유선 접수: 시트 '숨고' 탭에서 내역을 불러온다
       }
 
       var RVC_CARRIERS = ['SKT', 'KT', 'LG U+', '모빙', '유피 마루나'];
@@ -11490,6 +11990,390 @@ function listSales_(params) {
           btn.disabled = false;
           if (label) label.textContent = idleLabel;
         }
+      }
+
+      // ===== 숨고 유선 접수: 폼·목록·시트 연동 (2026-12-19) ==========================
+      function setSomgoStatus(text, type) {
+        var el = document.getElementById('somgo-status');
+        if (!el) return;
+        el.textContent = text || '';
+        el.className = 'text-[11px] mt-0.5 ' + (type === 'warn' ? 'text-rose-600 font-semibold' : (type === 'ok' ? 'text-emerald-700' : 'text-slate-400'));
+      }
+
+      function somgoFormEl(id) { return document.getElementById(id); }
+
+      function somgoRenderProducts(carrier, kind, keepProduct) {
+        var sel = somgoFormEl('somgo-product');
+        if (!sel) return '';
+        var list = somgoProductsFor(carrier, kind);
+        var cur = String(keepProduct || '').trim();
+        var target = list.indexOf(cur) >= 0 ? cur : list[0];
+        sel.innerHTML = list.map(function (p) {
+          return '<option value="' + escapeHtml(p) + '"' + (p === target ? ' selected' : '') + '>' + escapeHtml(p) + '</option>';
+        }).join('');
+        sel.value = target;
+        return target;
+      }
+
+      // 지역·통신사·구분·상품명·속도 선택이 바뀌면 통합 단가표에서 정책·기본 사은품을 자동으로 채운다(수동 수정 가능).
+      function somgoApplyAutoRate() {
+        var region = somgoFormEl('somgo-region').value || '수도권';
+        var carrier = somgoFormEl('somgo-carrier').value || 'SKB';
+        var kind = somgoFormEl('somgo-kind').value || '단독';
+        var prodSel = somgoFormEl('somgo-product');
+        var product = somgoRenderProducts(carrier, kind, prodSel ? prodSel.value : '');
+        var speed = somgoFormEl('somgo-speed').value || '100M';
+        var rate = somgoFindRate(region, carrier, kind, product, speed);
+        var hint = somgoFormEl('somgo-rate-hint');
+        if (rate) {
+          somgoFormEl('somgo-policy').value = String(rate.policy);
+          somgoFormEl('somgo-payback').value = String(somgoDefaultPayback(carrier, kind, rate.policy));
+          if (hint) {
+            hint.textContent = '통합 단가표 기준 · 기본 사은품 ' + kind + ' −' + (SOMGO_DEFAULT_MARGIN[kind] / 10000) + '만'
+              + (carrier === 'KT' ? ' (KT ÷1.1 후 만 원 내림)' : '') + ' · 직접 수정 가능';
+          }
+        } else if (hint) {
+          hint.textContent = '단가표에 없는 조합입니다 — 정책·페이백을 직접 입력해 주세요.';
+        }
+        somgoUpdateMargin();
+      }
+
+      function somgoUpdateMargin() {
+        var p = Number(somgoFormEl('somgo-policy').value) || 0;
+        var pb = Number(somgoFormEl('somgo-payback').value) || 0;
+        var adj = Number(somgoFormEl('somgo-adjust').value) || 0;
+        var m = p - pb + adj;
+        var el = somgoFormEl('somgo-margin');
+        if (el) {
+          el.textContent = formatWon(m);
+          el.className = 'text-sm font-extrabold tabular-nums ' + (m < 0 ? 'text-rose-400' : 'text-emerald-400');
+        }
+        return m;
+      }
+
+      function somgoResetForm() {
+        state.somgoEditingRow = -1;
+        somgoFormEl('somgo-day').value = todayStr();
+        somgoFormEl('somgo-name').value = '';
+        somgoFormEl('somgo-phone').value = '';
+        somgoFormEl('somgo-region').value = '수도권';
+        somgoFormEl('somgo-carrier').value = 'SKB';
+        somgoFormEl('somgo-kind').value = '단독';
+        somgoFormEl('somgo-speed').value = '100M';
+        somgoFormEl('somgo-adjust').value = '0';
+        somgoFormEl('somgo-memo').value = '';
+        somgoFormEl('somgo-edit-banner').classList.add('hidden');
+        somgoFormEl('btn-somgo-cancel-edit').classList.add('hidden');
+        somgoFormEl('btn-somgo-submit-label').textContent = '숨고 접수 시트로 전송 & 저장';
+        somgoFormEl('somgo-form-title').textContent = '신규 접수 등록';
+        var hint = somgoFormEl('somgo-rate-hint');
+        if (hint) hint.textContent = '';
+        somgoApplyAutoRate();
+      }
+
+      // 폼 입력값을 검사해 접수 데이터로 만든다 (오류면 { error: '...' })
+      function readSomgoForm() {
+        var day = somgoFormEl('somgo-day').value.trim() || todayStr();
+        var name = somgoFormEl('somgo-name').value.trim();
+        var phone = somgoFormEl('somgo-phone').value.trim();
+        if (!name) return { error: '고객명을 입력해 주세요.' };
+        if (!phone) return { error: '연락처를 입력해 주세요.' };
+        var region = somgoFormEl('somgo-region').value;
+        var carrier = somgoFormEl('somgo-carrier').value;
+        var kind = somgoFormEl('somgo-kind').value;
+        var product = somgoFormEl('somgo-product').value;
+        var speed = somgoFormEl('somgo-speed').value;
+        if (SOMGO_REGIONS.indexOf(region) < 0) return { error: '지역을 선택해 주세요.' };
+        if (SOMGO_CARRIERS.indexOf(carrier) < 0) return { error: '통신사를 선택해 주세요.' };
+        if (SOMGO_KINDS.indexOf(kind) < 0) return { error: '구분을 선택해 주세요.' };
+        if (!product) return { error: '상품명을 선택해 주세요.' };
+        if (SOMGO_SPEEDS.indexOf(speed) < 0) return { error: '속도를 선택해 주세요.' };
+        var policy = Math.max(0, Math.round(Number(somgoFormEl('somgo-policy').value) || 0));
+        var payback = Math.max(0, Math.round(Number(somgoFormEl('somgo-payback').value) || 0));
+        var adjust = Math.round(Number(somgoFormEl('somgo-adjust').value) || 0);
+        return {
+          saleDay: day, customerName: name, customerPhone: phoneForRecord(phone),
+          region: region, carrier: carrier, kind: kind, product: product, speed: speed,
+          policy: policy, payback: payback, adjust: adjust,
+          margin: policy - payback + adjust,
+          memo: somgoFormEl('somgo-memo').value.trim()
+        };
+      }
+
+      function somgoTargetFile() {
+        if (state.somgoFile) return state.somgoFile;
+        var now = new Date();
+        return '다옴 모바일 ' + String(now.getFullYear()).slice(-2) + '년 ' + (now.getMonth() + 1) + '월' + (state.testMode ? ' 자동입력' : '');
+      }
+
+      // 숨고 시트에 보낼 payload — '숨고' 탭 13열(A~M) 구조에 그대로 대응한다.
+      //  (고객 계좌번호·예금주·은행·입금일은 받지 않는다 — 사용자 지시 2026-12-19)
+      function buildSomgoPayload(editingRow) {
+        var f = readSomgoForm();
+        if (f.error) return f;
+        var row = (typeof editingRow === 'number' && editingRow > 0) ? editingRow
+          : ((typeof state.somgoEditingRow === 'number' && state.somgoEditingRow > 0) ? state.somgoEditingRow : -1);
+        return {
+          action: row > 0 ? 'update' : 'create',
+          productType: 'somgo',
+          sheetName: '숨고',
+          targetFileName: somgoTargetFile(),
+          targetRow: row,
+          saleDay: f.saleDay,
+          customerName: f.customerName,
+          customerPhone: f.customerPhone,
+          region: f.region,
+          carrier: f.carrier,
+          kind: f.kind,
+          product: f.product,
+          speed: f.speed,
+          policy: f.policy,
+          payback: f.payback,
+          adjust: f.adjust,
+          margin: f.margin,
+          memo: f.memo
+        };
+      }
+
+      // 숨고 전용 POST — 구버전 Code.gs(숨고 분기 없음)로 보내면 다른 시트(PS&M 등)에 잘못 기록될 수 있어
+      // 배포된 코드 버전을 먼저 확인하고, 최신(EXPECTED_CODE_VERSION)일 때만 보낸다.
+      async function somgoPostToSheet(payload) {
+        if (!sheetUrlReady()) return { ok: false, msg: '시트 URL이 설정되지 않았습니다. [시트 연동·설정]에서 URL을 저장해 주세요.' };
+        var ver = await fetchSheetCodeVersion();
+        if (ver !== EXPECTED_CODE_VERSION) {
+          return {
+            ok: false, ver: ver,
+            msg: '배포된 Apps Script 코드가 ' + ((ver === 'unknown' || ver === 'error' || ver === 'no-url') ? '구버전' : ver)
+              + '입니다. [시트 연동·설정] → [코드 복사]로 새 Code.gs를 붙여넣고 "배포 관리 → 새 버전 → 배포" 후 다시 시도해 주세요.'
+          };
+        }
+        try {
+          var res = await fetch(state.sheetUrl, {
+            method: 'POST', redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          var text = await res.text();
+          var json = null;
+          try { json = JSON.parse(text); } catch (parseErr) {}
+          if (json && json.result === 'ok') {
+            return { ok: true, file: json.file, sheet: json.sheet, row: json.row, created: !!json.created, action: json.action || payload.action };
+          }
+          return { ok: false, msg: (json && json.msg) ? json.msg : 'Apps Script 응답이 JSON이 아닙니다. [시트 연동·설정]에서 새 Code.gs(2026-12-19-1)를 배포했는지 확인해 주세요.' };
+        } catch (err) {
+          return { ok: false, msg: 'Apps Script 연결 실패 (' + ((err && err.message) || err) + ')' };
+        }
+      }
+
+      async function submitSomgoForm(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        var payload = buildSomgoPayload();
+        if (payload.error) { showToast(payload.error, 'warn'); return; }
+        var isEdit = payload.action === 'update';
+        var btn = somgoFormEl('btn-somgo-submit');
+        var label = somgoFormEl('btn-somgo-submit-label');
+        btn.disabled = true;
+        if (label) label.textContent = isEdit ? '수정 저장 중...' : '전송 중...';
+        try {
+          var res = await somgoPostToSheet(payload);
+          if (!res.ok) { showToast((isEdit ? '수정' : '등록') + ' 실패: ' + (res.msg || '설정 확인'), 'warn'); return; }
+          var createdMsg = res.created ? '새 달 파일(' + (res.file || '') + ')을 만들어 ' : '';
+          showToast(createdMsg + '숨고 ' + (res.row || '') + '행에 ' + (isEdit ? '수정 내용을 저장했습니다.' : '저장 완료!'), 'success');
+          somgoResetForm();
+          await loadSomgoList();
+        } catch (err) {
+          showToast('저장 중 오류가 발생했습니다: ' + ((err && err.message) ? err.message : '다시 시도해 주세요'), 'error');
+        } finally {
+          btn.disabled = false;
+          if (label) label.textContent = (state.somgoEditingRow > 0) ? '숨고 접수 수정 내용 저장' : '숨고 접수 시트로 전송 & 저장';
+        }
+      }
+
+      async function loadSomgoList() {
+        if (!sheetUrlReady()) {
+          setSomgoStatus('시트 URL이 설정되지 않아 숨고 접수 내역을 불러올 수 없습니다. [시트 연동·설정]에서 URL을 저장해 주세요.', 'warn');
+          renderSomgoTable();
+          return;
+        }
+        if (state.somgoLoading) return;
+        state.somgoLoading = true;
+        setSomgoStatus('숨고 접수 내역을 구글 시트에서 불러오는 중...');
+        renderSomgoTable();
+        try {
+          var sep = state.sheetUrl.indexOf('?') >= 0 ? '&' : '?';
+          var url = state.sheetUrl + sep + 'action=listSomgo&test=' + (state.testMode ? '1' : '0') + '&t=' + Date.now();
+          var res = await fetch(url, { method: 'GET', redirect: 'follow' });
+          var text = await res.text();
+          var json = null;
+          try { json = JSON.parse(text); } catch (e) {}
+          if (json && json.result === 'ok' && Array.isArray(json.rows)) {
+            state.somgoRows = json.rows.map(function (r) {
+              var policy = Number(r.policy) || 0;
+              var payback = Number(r.payback) || 0;
+              var adjust = Number(r.adjust) || 0;
+              var hasTotal = !(r.total === '' || r.total === null || r.total === undefined);
+              return {
+                row: Number(r.row) || 0,
+                day: String(r.day || ''),
+                customerName: String(r.customerName || ''),
+                phone: String(r.phone || ''),
+                region: String(r.region || ''),
+                carrier: String(r.carrier || ''),
+                kind: String(r.kind || ''),
+                product: String(r.product || ''),
+                speed: String(r.speed || ''),
+                policy: policy, payback: payback, adjust: adjust,
+                total: hasTotal ? (Number(r.total) || 0) : (policy - payback + adjust),
+                memo: String(r.memo || '')
+              };
+            });
+            state.somgoFile = json.file || '';
+            setSomgoStatus((json.file ? '[' + json.file + '] ' : '') + '숨고 탭에서 ' + state.somgoRows.length + '건을 불러왔습니다.', 'ok');
+          } else {
+            var errMsg = (json && json.msg) ? json.msg : '응답이 JSON이 아닙니다. [시트 연동·설정]에서 새 Code.gs(2026-12-19-1)를 배포했는지 확인해 주세요.';
+            setSomgoStatus('시트 조회 실패: ' + errMsg, 'warn');
+          }
+        } catch (err) {
+          setSomgoStatus('시트 조회 실패: ' + ((err && err.message) || err), 'warn');
+        } finally {
+          state.somgoLoading = false;
+          renderSomgoTable();
+        }
+      }
+
+      function renderSomgoTable() {
+        var tbody = document.getElementById('somgo-table-body');
+        var empty = document.getElementById('somgo-empty-msg');
+        var rows = state.somgoRows || [];
+        var countEl = document.getElementById('somgo-count');
+        var totalEl = document.getElementById('somgo-total-margin');
+        var badge = document.getElementById('somgo-count-badge');
+        if (countEl) countEl.textContent = String(rows.length);
+        if (badge) badge.textContent = String(rows.length);
+        var totalMargin = 0;
+        rows.forEach(function (r) { totalMargin += Number(r.total) || 0; });
+        if (totalEl) totalEl.textContent = formatWon(totalMargin);
+        if (!tbody) return;
+        if (!rows.length) {
+          tbody.innerHTML = '';
+          if (empty) {
+            empty.classList.remove('hidden');
+            empty.textContent = state.somgoLoading ? '시트에서 불러오는 중입니다...' : '아직 등록된 숨고 유선 접수 내역이 없습니다. 위 입력란에서 첫 접수를 등록해 보세요.';
+          }
+          return;
+        }
+        if (empty) empty.classList.add('hidden');
+        tbody.innerHTML = rows.map(function (r, i) {
+          var totalCls = (Number(r.total) < 0) ? 'text-rose-600' : 'text-indigo-700';
+          return '<tr class="hover:bg-slate-50">' +
+            '<td class="py-2.5 px-3 text-slate-600 whitespace-nowrap tabular-nums">' + escapeHtml(r.day || '') + '</td>' +
+            '<td class="py-2.5 px-3"><div class="font-bold text-slate-900">' + escapeHtml(r.customerName || '') + '</div><div class="text-[11px] text-slate-500 tabular-nums">' + escapeHtml(r.phone || '') + '</div></td>' +
+            '<td class="py-2.5 px-3 whitespace-nowrap">' + escapeHtml(r.region || '') + '</td>' +
+            '<td class="py-2.5 px-3 whitespace-nowrap"><span class="font-semibold">' + escapeHtml(r.carrier || '') + '</span> · ' + escapeHtml(r.kind || '') + '</td>' +
+            '<td class="py-2.5 px-3 whitespace-nowrap">' + escapeHtml(r.product || '') + ' <span class="text-slate-400">' + escapeHtml(r.speed || '') + '</span></td>' +
+            '<td class="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">' + formatWon(r.policy) + '</td>' +
+            '<td class="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">' + formatWon(r.payback) + '</td>' +
+            '<td class="py-2.5 px-3 text-right tabular-nums whitespace-nowrap">' + (Number(r.adjust) ? formatWon(r.adjust) : '<span class="text-slate-300">—</span>') + '</td>' +
+            '<td class="py-2.5 px-3 text-right tabular-nums whitespace-nowrap font-bold ' + totalCls + '">' + formatWon(r.total) + '</td>' +
+            '<td class="py-2.5 px-3"><div class="max-w-[180px] text-[11px] text-slate-600 leading-snug whitespace-pre-wrap break-words">' + (r.memo ? escapeHtml(r.memo) : '<span class="text-slate-300">—</span>') + '</div></td>' +
+            '<td class="py-2.5 px-3 text-right whitespace-nowrap space-x-2">' +
+              '<button type="button" data-somgo-idx="' + i + '" class="somgo-edit-btn text-indigo-600 hover:text-indigo-800 font-semibold">수정</button>' +
+              (isOwner() ? '<button type="button" data-somgo-idx="' + i + '" class="somgo-del-btn text-rose-600 hover:text-rose-800 font-semibold">삭제</button>' : '') +
+            '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function openSomgoEdit(idx) {
+        var r = (state.somgoRows || [])[idx];
+        if (!r) return;
+        state.somgoEditingRow = Number(r.row) || -1;
+        somgoFormEl('somgo-day').value = r.day || todayStr();
+        somgoFormEl('somgo-name').value = r.customerName || '';
+        somgoFormEl('somgo-phone').value = r.phone || '';
+        somgoFormEl('somgo-region').value = SOMGO_REGIONS.indexOf(r.region) >= 0 ? r.region : '수도권';
+        var carrier = SOMGO_CARRIERS.indexOf(r.carrier) >= 0 ? r.carrier : 'SKB';
+        var kind = SOMGO_KINDS.indexOf(r.kind) >= 0 ? r.kind : '단독';
+        somgoFormEl('somgo-carrier').value = carrier;
+        somgoFormEl('somgo-kind').value = kind;
+        somgoRenderProducts(carrier, kind, r.product || '');
+        somgoFormEl('somgo-speed').value = SOMGO_SPEEDS.indexOf(r.speed) >= 0 ? r.speed : '100M';
+        somgoFormEl('somgo-policy').value = String(Number(r.policy) || 0);
+        somgoFormEl('somgo-payback').value = String(Number(r.payback) || 0);
+        somgoFormEl('somgo-adjust').value = String(Number(r.adjust) || 0);
+        somgoFormEl('somgo-memo').value = r.memo || '';
+        var banner = somgoFormEl('somgo-edit-banner');
+        banner.classList.remove('hidden');
+        banner.innerHTML = '✏️ <strong>수정 모드</strong> · 숨고 탭 ' + r.row + '행(' + escapeHtml(r.customerName || '') + ')을 불러왔습니다. 고친 뒤 <strong>수정 저장</strong>을 누르면 이 행이 업데이트됩니다.';
+        somgoFormEl('btn-somgo-cancel-edit').classList.remove('hidden');
+        somgoFormEl('btn-somgo-submit-label').textContent = '숨고 접수 수정 내용 저장';
+        somgoFormEl('somgo-form-title').textContent = '숨고 접수 수정';
+        var hint = somgoFormEl('somgo-rate-hint');
+        if (hint) hint.textContent = '저장된 값을 불러왔습니다 · 직접 수정 가능';
+        somgoUpdateMargin();
+        var formEl = somgoFormEl('somgo-form');
+        if (formEl && formEl.scrollIntoView) { try { formEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
+      }
+
+      async function somgoDeleteRecord(r) {
+        var payload = {
+          action: 'delete',
+          productType: 'somgo',
+          sheetName: '숨고',
+          targetFileName: state.somgoFile || somgoTargetFile(),
+          targetRow: Number(r.row) || -1,
+          customerName: r.customerName,
+          customerPhone: r.phone || r.customerPhone || ''
+        };
+        var res = await somgoPostToSheet(payload);
+        if (res.ok) {
+          showToast('숨고 ' + (res.row || r.row) + '행을 삭제했습니다.', 'success');
+          if (state.somgoEditingRow === Number(r.row)) somgoResetForm();
+          await loadSomgoList();
+        } else {
+          showToast('삭제 실패: ' + (res.msg || '설정 확인'), 'error');
+        }
+        return res;
+      }
+
+      async function deleteSomgoRow(idx) {
+        var r = (state.somgoRows || [])[idx];
+        if (!r) return;
+        if (!isOwner()) { showToast('숨고 접수 삭제는 사장님 계정에서만 가능합니다.', 'warn'); return; }
+        var ok = await openActionConfirm({
+          title: '숨고 유선 접수 삭제 확인',
+          desc: '[' + r.customerName + ' · ' + r.product + ' ' + r.speed + '] 숨고 탭 ' + r.row + '행을 지웁니다. 계속하시겠습니까?',
+          okText: '삭제 확인',
+          danger: true,
+          requirePassword: false
+        });
+        if (!ok) return;
+        await somgoDeleteRecord(r);
+      }
+
+      function bindSomgoEvents() {
+        var form = somgoFormEl('somgo-form');
+        if (form) form.addEventListener('submit', submitSomgoForm);
+        ['somgo-region', 'somgo-carrier', 'somgo-kind', 'somgo-product', 'somgo-speed'].forEach(function (id) {
+          var el = somgoFormEl(id);
+          if (el) el.addEventListener('change', function () { somgoApplyAutoRate(); });
+        });
+        ['somgo-policy', 'somgo-payback', 'somgo-adjust'].forEach(function (id) {
+          var el = somgoFormEl(id);
+          if (el) el.addEventListener('input', somgoUpdateMargin);
+        });
+        var cancelBtn = somgoFormEl('btn-somgo-cancel-edit');
+        if (cancelBtn) cancelBtn.addEventListener('click', function () { somgoResetForm(); });
+        var refreshBtn = somgoFormEl('btn-somgo-refresh');
+        if (refreshBtn) refreshBtn.addEventListener('click', function () { loadSomgoList(); });
+        var tbody = somgoFormEl('somgo-table-body');
+        if (tbody) tbody.addEventListener('click', function (e) {
+          var ed = (e.target && e.target.closest) ? e.target.closest('.somgo-edit-btn') : null;
+          if (ed) { openSomgoEdit(Number(ed.dataset.somgoIdx)); return; }
+          var dl = (e.target && e.target.closest) ? e.target.closest('.somgo-del-btn') : null;
+          if (dl) { deleteSomgoRow(Number(dl.dataset.somgoIdx)); return; }
+        });
+        somgoResetForm();
       }
 
       function bindWiredMvnoEvents() {
@@ -15320,7 +16204,7 @@ function listSales_(params) {
       // Send to Google Sheets via Apps Script (verifies real response)
       // 단말 판매는 정책/추가지원금을 헤더 기준으로 쓰는 새 Code.gs(2026-12-14-1)가 필요하다.
       //  구버전 배포면 엉뚝한 열에 저장되므로 저장 전에 버전을 확인한다(한 세션에 한 번만 조회).
-      var DEVICE_CODE_VERSION = '2026-12-14-1';
+      var DEVICE_CODE_VERSION = '2026-12-19-1';
       async function fetchSheetCodeVersion() {
         if (state.sheetCodeVersion) return state.sheetCodeVersion;
         if (!state.sheetUrl || state.sheetUrl.indexOf('https://') !== 0) { state.sheetCodeVersion = 'no-url'; return state.sheetCodeVersion; }
@@ -15685,6 +16569,7 @@ function listSales_(params) {
         document.getElementById('nav-tab-notice').addEventListener('click', function () { switchView('notice'); });
         document.getElementById('nav-tab-reviews').addEventListener('click', function () { switchView('reviews'); });
         document.getElementById('nav-tab-settle').addEventListener('click', function () { switchView('settle'); });
+        document.getElementById('nav-tab-somgo').addEventListener('click', function () { switchView('somgo'); });
 
         // Category tabs
         document.getElementById('category-tabs').addEventListener('click', function (e) {
@@ -16690,6 +17575,9 @@ function listSales_(params) {
           var synced = await pushAuthToSheet({ staffHash: staffHash });
           showToast(synced ? '직원용 비밀번호가 전 기기(시트)에 동기화되었습니다.' : '이 기기에만 저장되었습니다. (Apps Script 재배포 확인 필요)', synced ? 'success' : 'warn');
         });
+
+        // 숨고 유선 접수 (2026-12-19)
+        bindSomgoEvents();
       }
 
       // Initialize
