@@ -781,6 +781,18 @@
             <p class="mt-1 text-[10px] text-violet-800/80 leading-snug">체크하면 지인몰(vip/index.html · 마진 15만 · 지인용 시트) 단가와 R/B 정책으로 다시 계산하고, 특이사항에 <b>VIP</b>를 남깁니다.</p>
           </div>
 
+          <!-- 숨고 판매 단가 (2026-12-19) — 체크하면 '숨고용 모바일 단가표'(기본 마진 10,000원) 기준으로 단가·정책을 다시 계산 · VIP 체크와 상호 배타 -->
+          <div class="bg-sky-50 border border-sky-300 rounded-xl p-3">
+            <label class="flex items-center justify-between gap-2 cursor-pointer">
+              <span class="flex items-center gap-2">
+                <input id="chk-somgo" type="checkbox" class="w-4 h-4 rounded text-sky-600 focus:ring-sky-500" />
+                <span class="text-xs font-bold text-sky-900">숨고 판매</span>
+              </span>
+              <span id="somgo-sale-status" class="text-[10px] font-semibold text-sky-700 tabular-nums">공식몰 기준</span>
+            </label>
+            <p class="mt-1 text-[10px] text-sky-800/80 leading-snug">체크하면 숨고용 모바일 단가표(출고가 − 공시지원금 − (총리베 − 10,000원)) 기준으로 다시 계산하고, 특이사항에 <b>숨고</b>를 남깁니다. VIP 지인몰 단가와 함께 켤 수 없습니다.</p>
+          </div>
+
           <!-- Plan Select (DB Sheet List) -->
           <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-1.5">
             <label for="sel-base-plan" class="block text-[11px] font-semibold text-slate-500">가입 기준 요금제 (DB 시트 전체 리스트 · 기본값 자동 선택)</label>
@@ -9313,6 +9325,7 @@ function somgoPost_(data, now) {
           defaultExtraSubsidy: 0,
           extraSubsidy: 0,
           vip: false,           // 지인몰 VIP 단가 사용 여부 (가격·정책 계산에만 영향 · 시트 열은 그대로)
+          somgo: false,         // 숨고 판매 단가 사용 여부 (숨고용 모바일 단가표 · VIP와 상호 배타, 2026-12-19)
           appliedAddonFee: 0,  // 매장 추가지원금에 이미 반영해 둔 부가서비스 미가입 가산금 (2026-12-12)
           hiddenAuto: false,    // sale-hidden 자동 입력 상태 (SKT 2026-12 전 기종·전 판매유형 3만 300 / KT 100K↑ 번이·기변 7만 700 / LG 스팟 85↑ 번이·기변 히든 2만 200, 2026-12-18)
           hiddenUserEdited: false, // 사용자가 sale-hidden 을 직접 고친 경우 자동 규칙이 덮어쓰지 않도록
@@ -9884,6 +9897,7 @@ function somgoPost_(data, now) {
       var DEFAULT_SITE_MARGIN = 25;      // 공식 홈페이지 마진(만원) — index.html의 SITE_MARGIN_MAN 값을 우선 사용
       var DB_MARGIN_MAN_LOCAL = 20;      // PRICE_DB가 생성된 기준 마진(만원)
       var HOMEPAGE_ADDONS = null;
+      var HOMEPAGE_PLAN_ALIASES = null;   // 홈페이지 PLAN_LABEL_ALIASES — 숨고 단가표 요금제 라벨 매칭에 함께 쓴다
       var PLAN_LABEL_KO = {
         '109': '베스트109 (월 109,000원)', '99': '베스트99 (월 99,000원)', '89': '베스트89 (월 89,000원)',
         't_save': 'T플랜 세이브 (월 33,000원)', 'light39': '라이트39 (월 39,000원)',
@@ -9978,6 +9992,8 @@ function somgoPost_(data, now) {
         if (ovs && typeof ovs === 'object') HOMEPAGE_PRICING.rbOverride = ovs;
         var hl = evalDataBlock(extractJsBlock(source, 'PLAN_LABEL_BY_ID'), null);
         if (hl && typeof hl === 'object' && Object.keys(hl).length) HOMEPAGE_PLAN_LABELS = hl;
+        var pa = evalDataBlock(extractJsBlock(source, 'PLAN_LABEL_ALIASES'), null);
+        if (pa && typeof pa === 'object') HOMEPAGE_PLAN_ALIASES = pa;
         HOMEPAGE_PRICING.siteMargin = (typeof siteMargin === 'number' && siteMargin > 0) ? siteMargin : DEFAULT_SITE_MARGIN;
       }
 
@@ -10421,6 +10437,134 @@ function somgoPost_(data, now) {
         return { official: !!r[0], vip: !!r[1] };
       }
 
+      // ============================================================
+      // ★ 숨고 판매 단가 — 구글 시트 '숨고용 모바일 단가표' 탭(gid=604440142) 실시간 연동 (2026-12-19)
+      //   · 게시 시트(2PACX… pub)에서 한 탭을 CSV로 읽는다.
+      //   · 열: 통신사 | 기종명 | 구분 | 기준요금제(월 요금) | 010신규 할부원금 | 번이 할부원금 | 기변 할부원금
+      //         | 010신규 내마진 | 번이 내마진 | 기변 내마진 | 010신규 총리베 | 번이 총리베 | 기변 총리베 | 출고가
+      //   · 계산식(시트 B2 기본 마진 10,000원): 할부원금 = 출고가 − 공시지원금 − MAX(0, 총리베 − 기본 마진), 최저 0원
+      //   · 숨고 판매 체크 시 이 표의 할부원금·총리베를 그대로 쓴다. 칸이 비었거나(미운영 조합) 읽지 못하면 공식몰 단가로 계산.
+      // ============================================================
+      var SOMGO_SHEET = { pubId: '', gid: '604440142', baseMargin: 10000, loadedAt: 0, error: '', applied: 0, unknownPlan: 0 };
+      var SOMGO_TABLE = {};   // sheetRowKey(기종+용량) → 통신사 → 요금제ID → 가입유형코드 → { price, rb, margin }
+
+      // 요금제 라벨 → 요금제 ID (홈페이지 PLAN_LABEL_BY_ID·ALIASES 와 admin PLAN_LABEL_KO 를 합쳐서 만든다)
+      function buildSomgoPlanIdMap() {
+        var labels = {};
+        Object.keys(PLAN_LABEL_KO || {}).forEach(function (id) { labels[id] = PLAN_LABEL_KO[id]; });
+        Object.keys(HOMEPAGE_PLAN_LABELS || {}).forEach(function (id) { labels[id] = HOMEPAGE_PLAN_LABELS[id]; });
+        return buildSheetPlanIdMap(labels, HOMEPAGE_PLAN_ALIASES || {});
+      }
+
+      // 숨고용 모바일 단가표 CSV 파싱 — 시트 위쪽에 제목·계산식 안내 줄이 있어 '기종명·통신사'가 있는 헤더 행을 찾아 쓴다
+      function parseSomgoTabCsv(text) {
+        var table = {}, applied = 0, unknownPlan = 0;
+        var rows = parseCsvRowsLocal(text || '');
+        var baseMargin = SOMGO_SHEET.baseMargin;
+        if (!rows.length) return { table: table, applied: 0, unknownPlan: 0, baseMargin: baseMargin };
+        var headIdx = -1;
+        for (var r0 = 0; r0 < Math.min(rows.length, 20); r0++) {
+          var hdr = (rows[r0] || []).map(sheetNormLocal);
+          if (hdr.indexOf('기종명') >= 0 && hdr.indexOf('통신사') >= 0) { headIdx = r0; break; }
+        }
+        if (headIdx < 0) return { table: table, applied: 0, unknownPlan: 0, baseMargin: baseMargin };
+        for (var r1 = 0; r1 < headIdx; r1++) {
+          var a = rows[r1] || [];
+          if (String(a[0] || '').indexOf('기본 마진') >= 0) {
+            var bm = sheetWonLocal(a[1]);
+            if (bm !== null && bm > 0) { baseMargin = bm; break; }
+          }
+        }
+        var head = (rows[headIdx] || []).map(sheetNormLocal);
+        function findCol(part, exact) {
+          for (var i = 0; i < head.length; i++) {
+            if (exact ? (head[i] === part) : (head[i].indexOf(part) >= 0)) return i;
+          }
+          return -1;
+        }
+        var iCarrier = findCol('통신사', true);
+        var iModel = findCol('기종명', true);
+        var iPlan = -1;
+        for (var hp = 0; hp < head.length; hp++) {
+          if (head[hp].indexOf('요금제') >= 0) { iPlan = hp; break; }
+        }
+        var iPrice = { NEW: findCol('010신규할부원금'), MNP: findCol('번이할부원금'), CHG: findCol('기변할부원금') };
+        var iMargin = { NEW: findCol('010신규내마진'), MNP: findCol('번이내마진'), CHG: findCol('기변내마진') };
+        var iRb = { NEW: findCol('010신규총리베'), MNP: findCol('번이총리베'), CHG: findCol('기변총리베') };
+        var planMap = buildSomgoPlanIdMap();
+        for (var r = headIdx + 1; r < rows.length; r++) {
+          var c = rows[r] || [];
+          if (!c.length) continue;
+          var carrier = String(c[iCarrier] || '').trim().toUpperCase();
+          if (['SKT', 'KT', 'LG'].indexOf(carrier) < 0) continue;
+          var model = String(c[iModel] || '').trim();
+          if (!model || model === '기종명') continue;
+          var planText = iPlan >= 0 ? String(c[iPlan] || '').trim() : '';
+          var planId = planText ? (planMap[sheetPlanKeyLocal(planText)] || null) : null;
+          if (!planId) { unknownPlan++; continue; }
+          var mk = sheetNormLocal(model);
+          ['NEW', 'MNP', 'CHG'].forEach(function (t) {
+            var price = iPrice[t] >= 0 ? sheetWonLocal(c[iPrice[t]]) : null;
+            var rb = iRb[t] >= 0 ? sheetWonLocal(c[iRb[t]]) : null;
+            var margin = iMargin[t] >= 0 ? sheetWonLocal(c[iMargin[t]]) : null;
+            if (price === null && rb === null && margin === null) return;
+            table[mk] = table[mk] || {};
+            table[mk][carrier] = table[mk][carrier] || {};
+            table[mk][carrier][planId] = table[mk][carrier][planId] || {};
+            table[mk][carrier][planId][t] = { price: price, rb: rb, margin: margin };
+            applied++;
+          });
+        }
+        return { table: table, applied: applied, unknownPlan: unknownPlan, baseMargin: baseMargin };
+      }
+
+      async function loadSomgoSheet(pubId) {
+        var info = SOMGO_SHEET;
+        if (pubId) info.pubId = pubId;
+        if (!info.pubId) { info.error = '게시 시트 ID를 찾지 못했습니다'; return false; }
+        try {
+          var url = 'https://docs.google.com/spreadsheets/d/e/' + info.pubId + '/pub?gid=' + info.gid + '&single=true&output=csv&t=' + Date.now();
+          var res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          var text = await res.text();
+          if (!text || text.indexOf('기종명') < 0) throw new Error('숨고 단가표 응답 없음');
+          var parsed = parseSomgoTabCsv(text);
+          if (!parsed.applied) throw new Error('숨고 단가표에 읽을 행이 없습니다');
+          SOMGO_TABLE = parsed.table;
+          info.baseMargin = parsed.baseMargin;
+          info.applied = parsed.applied;
+          info.unknownPlan = parsed.unknownPlan;
+          info.loadedAt = Date.now();
+          info.error = '';
+          return true;
+        } catch (e) {
+          info.error = String((e && e.message) || e);
+          return false;
+        }
+      }
+
+      // 숨고 단가표에서 지금 조건(기종·용량·통신사·가입유형·요금제)의 값을 찾는다. 없으면 null → 공식몰 단가로 계산
+      function somgoEntryFor(model, storage, carrier, joinType, planId) {
+        if (!model) return null;
+        var byModel = SOMGO_TABLE[sheetRowKey(model.name, storage)];
+        if (!byModel) return null;
+        var byCarrier = byModel[carrier];
+        if (!byCarrier) return null;
+        var pid = planId;
+        if (pid === null || pid === undefined) {
+          var pd = model.planDetail && model.planDetail[carrier] ? model.planDetail[carrier] : null;
+          pid = pd ? pd.base : null;
+        }
+        if (pid === null || pid === undefined) return null;
+        var byPlan = byCarrier[pid];
+        if (!byPlan) return null;
+        var type = JOIN_TYPE_CODE[joinType] || 'MNP';
+        var e = byPlan[type];
+        if (!e) return null;
+        if (e.price === null && e.rb === null) return null;
+        return e;
+      }
+
       // 모델(기본 용량) + 용량 → 시트 행 키 (예: '갤럭시 S26' + '256GB' → '갤럭시s26256gb')
       function sheetRowKey(model, storage) {
         var st = String(storage || '');
@@ -10550,6 +10694,9 @@ function somgoPost_(data, now) {
           SHEET_CONF.official = parseSheetConf(source, 'official');
           SHEET_CONF.vip = vipSource ? parseSheetConf(vipSource, 'vip') : null;
           var sheetRes = await loadSheetOverrides();
+          // ★ 숨고 판매 단가표(탭 gid=604440142) — 같은 게시 시트에서 한 탭을 더 읽는다 (실패는 비치명적)
+          var somgoPubId = (/PUBLISHED_SHEET_ID\s*=\s*"([^"]+)"/.exec(source) || [])[1] || '';
+          var somgoRes = await loadSomgoSheet(somgoPubId);
           var offApplied = applySheetOverridesToModels(models, 'official');
           var vipApplied = applySheetOverridesToModels(models, 'vip');
 
@@ -10576,8 +10723,11 @@ function somgoPost_(data, now) {
             showToast(msg, sheetRes.official ? 'success' : 'warn');
             if (sheetRes.vip) showToast('VIP(지인몰) 시트 연동 완료 — 판매등록에서 VIP 체크 시 적용됩니다.', 'success');
             else if (sheetRes.official) showToast('VIP 시트는 불러오지 못했습니다 — VIP 체크 시 공식몰 단가로 계산됩니다.', 'warn');
+            if (somgoRes) showToast('숨고 모바일 단가표 연동 완료 — 판매등록에서 숨고 판매 체크 시 적용됩니다.', 'success');
+            else showToast('숨고 단가표는 불러오지 못했습니다 — 숨고 판매 체크 시 공식몰 단가로 계산됩니다.', 'warn');
           }
           if (typeof updateVipBadge === 'function') updateVipBadge();
+          if (typeof updateSomgoBadge === 'function') updateSomgoBadge();
           return true;
         } catch (err) {
           state.syncError = String((err && err.message) || err);
@@ -10823,12 +10973,16 @@ function somgoPost_(data, now) {
         var support = formVal(rec, 'supportType', rec.supportType) || '공시지원금';
         state.modal.supportType = (support === '선택약정') ? '선택약정' : '공시지원금';
 
-        // ★ 특이사항에 VIP 표시가 있던 판매는 VIP 단가로 다시 열고, 토큰은 메모 입력칸에서 분리한다
+        // ★ 특이사항에 VIP·숨고 표시가 있던 판매는 그 단가로 다시 열고, 토큰은 메모 입력칸에서 분리한다
         var vipMemoSource = String((rec.form && rec.form.memoText) || rec.memo || '');
         var isVipRec = memoHasVipTag(vipMemoSource) || memoHasVipTag(rec.memo || '');
+        var isSomgoRec = !isVipRec && (memoHasSomgoTag(vipMemoSource) || memoHasSomgoTag(rec.memo || ''));
         state.modal.vip = isVipRec;
         var vipChkEl = document.getElementById('chk-vip');
         if (vipChkEl) vipChkEl.checked = isVipRec;
+        state.modal.somgo = isSomgoRec;
+        var somgoChkEl = document.getElementById('chk-somgo');
+        if (somgoChkEl) somgoChkEl.checked = isSomgoRec;
 
         var cfg = getAddonConfig(carrier);
         var list = String(rec.addons || '').split(',').map(function (s) { return s.trim(); });
@@ -10859,11 +11013,11 @@ function somgoPost_(data, now) {
         document.getElementById('sale-sub-product').value = formVal(rec, 'subProduct', rec.subProduct) || '';
         if (rec.form) {
           document.getElementById('sale-color').value = String(formVal(rec, 'color', '') || '');
-          document.getElementById('sale-memo').value = stripVipTag(String(formVal(rec, 'memoText', '') || ''));
+          document.getElementById('sale-memo').value = stripSomgoTag(stripVipTag(String(formVal(rec, 'memoText', '') || '')));
         } else {
           var parsedPbMemo = extractPbFromMemo(rec.memo || '');
           document.getElementById('sale-color').value = '';
-          document.getElementById('sale-memo').value = stripVipTag(parsedPbMemo.cleanMemo);
+          document.getElementById('sale-memo').value = stripSomgoTag(stripVipTag(parsedPbMemo.cleanMemo));
         }
       }
 
@@ -11005,12 +11159,15 @@ function somgoPost_(data, now) {
         state.modal.joinType = wantJoin || '번호이동';
         state.modal.supportType = '공시지원금';
         state.modal.vip = false;   // 새 판매는 공식몰 단가로 시작 (기존 내역을 열면 applySaleFields 가 VIP 표시를 보고 다시 켠다)
+        state.modal.somgo = false; // 새 판매는 숨고 판매도 꺼진 상태로 시작 (기존 내역을 열면 applySaleFields 가 숨고 표시를 보고 다시 켠다)
         state.modal.hiddenAuto = false;
         state.modal.hiddenUserEdited = false;
         state.modal.spotAuto = false;
         state.modal.spotUserEdited = false;
         var vipChkInit = document.getElementById('chk-vip');
         if (vipChkInit) vipChkInit.checked = false;
+        var somgoChkInit = document.getElementById('chk-somgo');
+        if (somgoChkInit) somgoChkInit.checked = false;
         state.modal.addon1 = true;
         state.modal.addon2 = true;
         state.modal.addon3 = true;
@@ -15467,6 +15624,11 @@ function somgoPost_(data, now) {
         var infoOff = SHEET_OVERRIDE_INFO.official || {};
         var infoVip = SHEET_OVERRIDE_INFO.vip || {};
         if (!state.modal.vip) {
+          if (state.modal.somgo) {
+            el.textContent = '숨고 판매 사용 중';
+            el.className = 'text-[10px] font-semibold text-sky-700 tabular-nums';
+            return;
+          }
           el.textContent = '공식몰 기준' + (infoOff.applied > 0 ? ' · 시트 연동' : ' · 코드 계산');
           el.className = 'text-[10px] font-semibold text-violet-700 tabular-nums';
           return;
@@ -15510,17 +15672,72 @@ function somgoPost_(data, now) {
         return stripVipTag(s) !== s;
       }
 
-      // 판매 특이사항(시트 비고) 문구 조립 — 색상·P/B·자동 안내문구·VIP 표시 + 사용자 메모
-      //  · VIP 는 [색상] 바로 뒤에 가장 먼저 오게 해서 시트에서 바로 눈에 띄게 한다
-      //  · memoText 는 사용자가 쓴 메모만 (VIP 토큰 제외) — 다시 열어 수정할 때 중복되지 않게
+      // ===== 숨고 판매 단가 표시 · 특이사항 숨고 토큰 (2026-12-19) =====
+      function updateSomgoBadge() {
+        var el = document.getElementById('somgo-sale-status');
+        if (!el) return;
+        if (!state.modal.somgo || state.modal.vip) {
+          el.textContent = '공식몰 기준';
+          el.className = 'text-[10px] font-semibold text-sky-700 tabular-nums';
+          return;
+        }
+        if (!SOMGO_SHEET.loadedAt) {
+          el.textContent = '숨고 단가표 미연동 → 공식몰 단가';
+          el.className = 'text-[10px] font-semibold text-amber-600 tabular-nums';
+          return;
+        }
+        var m = state.modal.model;
+        var entry = null;
+        if (m) {
+          var pd = m.planDetail && m.planDetail[state.modal.carrier] ? m.planDetail[state.modal.carrier] : null;
+          var planPick = null;
+          if (pd && pd.plans) {
+            var selEl = document.getElementById('sel-base-plan');
+            var selText = (selEl && selEl.value) ? String(selEl.value) : (state.modal.basePlan || '');
+            planPick = resolvePlanDetailKey(pd, selText, getCarrierKey(state.modal.carrier));
+          }
+          entry = somgoEntryFor(m, state.modal.storage, state.modal.carrier, state.modal.joinType, planPick ? planPick.key : (pd ? pd.base : null));
+        }
+        if (!entry || typeof entry.price !== 'number') {
+          el.textContent = '숨고 단가 없음 → 공식몰 단가';
+          el.className = 'text-[10px] font-semibold text-amber-600 tabular-nums';
+          return;
+        }
+        el.textContent = '숨고 단가 적용 · 숨고 시트';
+        el.className = 'text-[10px] font-semibold text-sky-700 tabular-nums';
+      }
+
+      // 특이사항 맨 앞(색상 뒤)에 선 '숨고' 토큰만 지운다 — '숨고 · ...' / '숨고' / '[블랙] 숨고 · ...' (사용자 메모 속 '숨고 유입' 같은 문구는 건드리지 않는다)
+      function stripSomgoTag(memo) {
+        var s = String(memo || '');
+        if (!s) return '';
+        if (!/(^|\[[^\]]*\]\s*|·\s*)숨고(?=\s*(?:·|$))/.test(s)) return s.trim();
+        s = s.replace(/(^|\[[^\]]*\]\s*|·\s*)숨고\s*·\s*/g, '$1');
+        s = s.replace(/(^|\[[^\]]*\]\s*|·\s*)숨고\s*$/g, '$1');
+        s = s.replace(/\]\s*·\s*/g, '] ');
+        s = s.replace(/(\s*·\s*)+/g, ' · ');
+        s = s.replace(/^[\s·,\/]+|[\s·,\/]+$/g, '');
+        s = s.replace(/\s{2,}/g, ' ');
+        return s.trim();
+      }
+      function memoHasSomgoTag(memo) {
+        var s = String(memo || '').trim();
+        if (!s) return false;
+        return stripSomgoTag(s) !== s;
+      }
+
+      // 판매 특이사항(시트 비고) 문구 조립 — 색상·P/B·자동 안내문구·VIP/숨고 표시 + 사용자 메모
+      //  · VIP·숨고는 [색상] 바로 뒤에 가장 먼저 오게 해서 시트에서 바로 눈에 띄게 한다
+      //  · memoText 는 사용자가 쓴 메모만 (VIP·숨고 토큰 제외) — 다시 열어 수정할 때 중복되지 않게
       function composeSaleMemo(parts) {
         var p = parts || {};
-        var memoText = stripVipTag(p.memo || '');
+        var memoText = stripSomgoTag(stripVipTag(p.memo || ''));
         var guide = String(p.guide || '');
         var guideText = guide ? (guide + (memoText ? ' / ' : '')) : '';
         var colorPart = p.color ? ('[' + p.color + '] ') : '';
         var tail = String(p.pbText || '') + guideText + memoText;
-        var out = colorPart + (p.vip ? (tail ? 'VIP · ' : 'VIP') : '') + tail;
+        var token = p.vip ? 'VIP' : (p.somgo ? '숨고' : '');
+        var out = colorPart + (token ? (tail ? token + ' · ' : token) : '') + tail;
         return { memo: out.trim(), memoText: memoText };
       }
 
@@ -15591,6 +15808,7 @@ function somgoPost_(data, now) {
         // ★ 용량별 시세도 홈페이지 단가표 그대로 쓴다 (512GB·1TB는 R/B 자체가 다름) — 2026-12-12
         // ★ VIP 체크 시에는 지인몰(vip/index.html · 마진 15만) 기준 시세를 쓴다. 없는 칸만 공식몰 값으로 대체
         var vipOn = !!state.modal.vip;
+        var somgoOn = !!state.modal.somgo && !vipOn;   // 숨고 판매(숨고용 모바일 단가표) — VIP와 상호 배타
         var storagePrices = m[vipModeKey(vipOn, 'vipPriceByStorage', 'priceByStorage')]
           ? m[vipModeKey(vipOn, 'vipPriceByStorage', 'priceByStorage')][state.modal.storage] : null;
         var fallbackPrices = m.priceByStorage ? m.priceByStorage[state.modal.storage] : null;
@@ -15613,18 +15831,30 @@ function somgoPost_(data, now) {
         // ★ 기준 요금제가 아닌 요금제를 골랐으면 그 요금제 기준으로 공시지원금·추가지원금을 다시 계산한다 (2026-12-16)
         //   홈페이지 dbSub/dbStore 와 같은 식: 총리베(rbp + KT 100K↑ 7만 등) − 마진 → 매장 추가지원금, 할부원금은 원 단위 그대로(2026-12-19).
         var pd = m.planDetail ? m.planDetail[c] : null;
+        var planPick = null;
         if (pd && pd.plans) {
           var planSelEl = document.getElementById('sel-base-plan');
           var planSelText = (planSelEl && planSelEl.value) ? String(planSelEl.value) : (state.modal.basePlan || '');
-          var planPick = resolvePlanDetailKey(pd, planSelText, getCarrierKey(c));
-          if (planPick && planPick.matched && planPick.key !== pd.base && pd.plans[planPick.key]) {
-            var planObj = pd.plans[planPick.key];
-            var planSub = planObj.sub;
-            if (Array.isArray(planSub)) {
-              if (typeof planSub[typeIdx] === 'number') carrierSubBase = planSub[typeIdx];
-            } else if (typeof planSub === 'number') {
-              carrierSubBase = planSub;
-            }
+          planPick = resolvePlanDetailKey(pd, planSelText, getCarrierKey(c));
+        }
+        // ★ 숨고 판매 체크 시: '숨고용 모바일 단가표'의 할부원금을 그대로 쓴다 (2026-12-19). 칸이 없으면 아래 공식몰 계산 유지
+        var somgoPicked = false;
+        if (somgoOn) {
+          var sgEntry = somgoEntryFor(m, state.modal.storage, c, j, planPick ? planPick.key : (pd ? pd.base : null));
+          if (sgEntry && typeof sgEntry.price === 'number') {
+            targetPrice = sgEntry.price;
+            somgoPicked = true;
+          }
+        }
+        if (pd && pd.plans && planPick && planPick.matched && planPick.key !== pd.base && pd.plans[planPick.key]) {
+          var planObj = pd.plans[planPick.key];
+          var planSub = planObj.sub;
+          if (Array.isArray(planSub)) {
+            if (typeof planSub[typeIdx] === 'number') carrierSubBase = planSub[typeIdx];
+          } else if (typeof planSub === 'number') {
+            carrierSubBase = planSub;
+          }
+          if (!somgoPicked) {
             var planTotalRb = homeTotalRb(planObj, m.name, c, planPick.key, j, typeIdx);
             if (typeof planTotalRb === 'number' && isFinite(planTotalRb) && retail) {
               var planMargin = homeMarginWon(c, vipOn ? (HOMEPAGE_PRICING.vipSiteMargin || DEFAULT_VIP_SITE_MARGIN) : undefined, m.name);
@@ -15654,6 +15884,7 @@ function somgoPost_(data, now) {
         state.modal.extraSubsidy = Math.max(0, defaultExtra - addonFeeNow);
         document.getElementById('input-extra-subsidy').value = String(state.modal.extraSubsidy);
         updateVipBadge();
+        updateSomgoBadge();
         syncDefaultPolicy();
         updateSaleRealMargin();
       }
@@ -15694,8 +15925,28 @@ function somgoPost_(data, now) {
           var vType = (j === '신규가입') ? 'NEW' : (j === '기기변경' ? 'CHG' : 'MNP');
           if (vp && typeof vp[vType] === 'number') rawWon = vp[vType];
         }
+        // ★ 숨고 판매 체크 시: 숨고용 모바일 단가표의 '총리베'를 쓴다 (2026-12-19)
+        //   관리자의 정책 + 자동 히든/스팟 = 시트의 총리베 가 되도록, 자동으로 들어갈 히든·스팟만큼 빼서 정책 칸에 넣는다.
+        //   (그래서 예상 실마진 = 숨고 시트의 내마진 + 부가서비스 리베이트 로 맞는다)
+        if (state.modal.somgo && !state.modal.vip) {
+          var sgEntry = somgoEntryFor(m, state.modal.storage, c, j, pick ? pick.key : pd.base);
+          if (sgEntry && typeof sgEntry.rb === 'number') {
+            var autoU = autoMarginUnitsNow();
+            rawWon = Math.max(0, sgEntry.rb - ((autoU.hidden + autoU.spot) * 100));
+          }
+        }
         policyEl.value = String(Math.round(rawWon / 100));
         return pick;
+      }
+
+      // 지금 조건에서 sale-hidden · sale-spot 에 자동으로 들어갈 값(100원 단위) — syncKtHiddenAuto 와 같은 규칙
+      //  · 쓰는 곳: 숨고 판매 정책(정책 + 히든 + 스팟 = 숨고 시트 총리베)
+      function autoMarginUnitsNow() {
+        var c = getCarrierKey(normalizeCarrierKey(state.modal.carrier));
+        if (c === 'SKT' && isSktDecemberHiddenEligible()) return { hidden: SKT_HIDDEN_FREE_UNIT, spot: 0 };
+        if (c === 'KT' && isKtHighPlanHiddenEligible()) return { hidden: 700, spot: 0 };
+        if (c === 'LG' && isLgSpotAddonEligible()) return { hidden: 200, spot: (state.modal.joinType === '번호이동') ? 700 : 500 };
+        return { hidden: 0, spot: 0 };
       }
 
       // ===== KT 100K 이상 번호이동·기기변경 → 히든 700 자동 입력 (2026-12-16) =====
@@ -16529,10 +16780,12 @@ function somgoPost_(data, now) {
             var supCash = Math.abs(Number(s.cashPay) || 0);
             var supTotal = supExtra + supCash;
             var supTip = '추가지원금 ' + formatWon(supExtra) + ' + 현금수납 ' + formatWon(supCash);
-            // ★ 특이사항에 VIP 표시가 있는 판매는 목록에서도 배지로 보여 준다 (시트에서 불러온 내역 포함)
+            // ★ 특이사항에 VIP·숨고 표시가 있는 판매는 목록에서도 배지로 보여 준다 (시트에서 불러온 내역 포함)
             var vipBadge = (memoHasVipTag(s.memo || '') || (s.form && memoHasVipTag(s.form.memoText || '')))
               ? '<span class="px-1.5 py-0.5 rounded bg-fuchsia-100 text-fuchsia-800 text-[10px] font-bold mr-1">VIP</span>' : '';
-            modelCell = '<div class="font-semibold text-slate-800">' + vipBadge + escapeHtml(saleModelDisplayName(s)) + '</div>'
+            var somgoBadge = (!vipBadge && (memoHasSomgoTag(s.memo || '') || (s.form && memoHasSomgoTag(s.form.memoText || ''))))
+              ? '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold mr-1">숨고</span>' : '';
+            modelCell = '<div class="font-semibold text-slate-800">' + vipBadge + somgoBadge + escapeHtml(saleModelDisplayName(s)) + '</div>'
               + '<div class="text-[11px] text-slate-500">' + escapeHtml(saleStorageDisplayName(s)) + (s.color ? ' · ' + escapeHtml(s.color) : '') + '</div>';
             carrierCell = '<span class="font-semibold">' + escapeHtml(s.carrier || '') + '</span> · ' + escapeHtml(s.joinType || '');
             subCell = '<span class="font-semibold text-emerald-700 tabular-nums" title="' + escapeHtml(supTip) + '">' + formatWon(supTotal) + '</span>';
@@ -16693,15 +16946,36 @@ function somgoPost_(data, now) {
         });
 
         // ★ VIP 지인몰 단가 체크 (2026-12-12) — 체크 상태를 유지한 채 통신사·가입유형·용량을 바꿔도 VIP 기준으로 다시 계산
+        //   ★ 숨고 판매 체크(2026-12-19)와는 상호 배타 — 하나를 켜면 다른 하나는 자동으로 꺼진다
+        var somgoChkEl = document.getElementById('chk-somgo');
         var vipChkEl = document.getElementById('chk-vip');
         if (vipChkEl) {
           vipChkEl.addEventListener('change', function (e) {
             state.modal.vip = !!e.target.checked;
+            if (state.modal.vip) {
+              state.modal.somgo = false;
+              if (somgoChkEl) somgoChkEl.checked = false;
+            }
             syncDefaultExtraSubsidy();   // VIP/공식 시세로 추가지원금·할부원금 재계산 (정책·배지도 함께 갱신)
             recalcModal();
             showToast(state.modal.vip
               ? 'VIP 지인몰 단가로 다시 계산했습니다 · 특이사항에 VIP 표시가 남습니다.'
               : '공식 홈페이지 단가로 돌아왔습니다 · 특이사항의 VIP 표시도 빠집니다.');
+          });
+        }
+        if (somgoChkEl) {
+          somgoChkEl.addEventListener('change', function (e) {
+            state.modal.somgo = !!e.target.checked;
+            if (state.modal.somgo) {
+              state.modal.vip = false;
+              if (vipChkEl) vipChkEl.checked = false;
+            }
+            clearManualFinalPrice();      // 숨고/공식 단가로 할부원금을 다시 계산
+            syncDefaultExtraSubsidy();    // 숨고용 모바일 단가표(없으면 공식몰)로 추가지원금·할부원금 재계산 (정책·배지도 갱신)
+            recalcModal();
+            showToast(state.modal.somgo
+              ? '숨고 판매 단가로 다시 계산했습니다 · 특이사항에 숨고 표시가 남습니다.'
+              : '공식 홈페이지 단가로 돌아왔습니다 · 특이사항의 숨고 표시도 빠집니다.');
           });
         }
 
@@ -16928,10 +17202,11 @@ function somgoPost_(data, now) {
           // 이미 특이사항에 들어 있는 같은 종류의 자동 문구는 빼고 다시 쓴다 (문구가 둘 쌓여 약속이 중복되지 않게)
           if (hasAddonGuideChk) memoVal = stripGuideSentences(memoVal, 'addon');
           if (hasPlanGuideChk) memoVal = stripGuideSentences(memoVal, 'plan');
-          // ★ VIP 판매는 시트 특이사항에 VIP 를 남긴다 (사용자가 쓴 메모는 그대로 둔다)
+          // ★ VIP·숨고 판매는 시트 특이사항에 VIP / 숨고 를 남긴다 (사용자가 쓴 메모는 그대로 둔다)
           var composedMemo = composeSaleMemo({
             memo: memoVal,
             vip: state.modal.vip,
+            somgo: state.modal.somgo,
             guide: guideParts.join(' / '),
             color: colorVal,
             pbText: pbText
