@@ -2746,11 +2746,24 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
     }
     const SEL_TAG = "";   // 선택약정 폐지
     function dbCarrierTag(c) { return c === "SKT" ? "SK" : (c === "LG" ? "LG" : "KT"); }
-    // 진짜 통신사 단독 출시 전용 모델(와이드9·점프4/5·버디5·퀀텀7·키즈폰)만 true,
+    // 통신사 전용(단독) 모델 판별 — 해당 통신사만 출시·취급하는 모델만 true,
     // 아이폰·갤럭시 플래그십/A37/A18/스타일폴더2 등 공용 모델은 재고가 없는 통신사를 '재고없음'으로 표시
+    // ★ 2026-12-19: carrier/note의 "전용"·"단독" 표기(갤럭시 A185 ZEM·포켓몬, S26+ New KT 단독 등)까지 반영
     function isCarrierExclusiveModel(item) {
-      const m = String((item && (item.displayModel || item.model)) || "");
-      return /Wide9|Jump4|Jump5|버디5|퀀텀7|산리오|무너/.test(m);
+      if (!item) return false;
+      const carrierStr = String(item.carrier || "");
+      if (/전용|단독/.test(carrierStr)) {
+        // "SKT / KT 전용"처럼 2사 이상 표기된 행(A37·스타일폴더2 010신규 행)은 단일 통신사 전용이 아님
+        const cTokens = itemCarrierTokens({ carrier: carrierStr.replace(/전용|단독/g, " ") }).filter(t => t === "SKT" || t === "KT" || t === "LG");
+        if (cTokens.length === 1) return true;
+      }
+      const noteStr = String(item.note || "");
+      if (/전용|단독/.test(noteStr)) {
+        const nTokens = itemCarrierTokens({ carrier: noteStr.replace(/전용|단독/g, " ") }).filter(t => t === "SKT" || t === "KT" || t === "LG");
+        if (nTokens.length === 1) return true;
+      }
+      const m = String((item.displayModel || item.model) || "");
+      return /Wide9|Jump4|Jump5|버디5|퀀텀7|산리오|무너|A185|ZEM|포켓몬/i.test(m);
     }
     // 메인 시세표 뱃지 (번호이동 · 기기변경 · 010 신규)
     function isOutOfStockCarrier(item, c) {
@@ -4581,16 +4594,15 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
 
       // 1. 통신사 선택 버튼 렌더링
       const selectorEl = document.getElementById("pm-carrier-selector");
-      selectorEl.innerHTML = ["SKT", "KT", "LG"].map(c => {
-        const isSupported = itemSupportsCarrier(item, c);
-        const exclusive = isCarrierExclusiveModel(item);
+      // ★ 2026-12-19: 통신사 전용 모델은 전용 통신사 버튼만 표시 (타사 미취급 버튼 숨김)
+      const exclusiveModel = isCarrierExclusiveModel(item);
+      const modalCarrierList = ["SKT", "KT", "LG"].filter(c => itemSupportsCarrier(item, c) || !exclusiveModel);
+      selectorEl.className = "grid gap-2 " + (modalCarrierList.length === 1 ? "grid-cols-1" : (modalCarrierList.length === 2 ? "grid-cols-2" : "grid-cols-3"));
+      selectorEl.innerHTML = modalCarrierList.map(c => {
         const oos = isOutOfStockCarrier(item, c);
         const isSelected = activeModalCarrier === c;
         const label = c === "LG" ? "LG U+" : c;
 
-        if (!isSupported && exclusive) {
-          return `<button type="button" disabled class="py-2.5 px-3 rounded-xl border border-slate-100 bg-slate-50 text-slate-300 text-xs sm:text-sm font-bold cursor-not-allowed">${label} (미취급)</button>`;
-        }
         const activeStyle = oos
           ? "border-slate-600 bg-slate-100 text-slate-800"
           : (c === "SKT"
@@ -6141,7 +6153,11 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       function modelAnswer(item, idx) {
         var carrier = scState.ctx.carrier;
         var type = scState.ctx.type;
-        var carriers = carrier ? [carrier] : CARRIERS.slice();
+        // ★ 2026-12-19: 통신사 전용 모델은 전용 통신사만 표시 (타사 취급 안 함/재고 표시 없음)
+        var exclusive = isCarrierExclusiveModel(item);
+        var carriers = exclusive
+          ? CARRIERS.filter(function (c) { return itemSupportsCarrier(item, c); })
+          : (carrier ? [carrier] : CARRIERS.slice());
         var types = type ? [type] : ["MNP", "CHG", "NEW"];
         var rows = [];
         carriers.forEach(function (c) {
