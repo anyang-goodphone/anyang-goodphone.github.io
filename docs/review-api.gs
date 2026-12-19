@@ -15,7 +15,7 @@
 var SPREADSHEET_ID = '1J9SXW1HMg7Jq2xd-hfU38MnlV00YaZRDfFghu7FDDlI';
 var SHEET_NAME = '후기';
 var SETUP_SHEET = '설정';
-var CODE_VERSION = '2026-12-17-1';
+var CODE_VERSION = '2026-12-19-1';
 
 var MAX_NICK = 12;
 var MAX_BODY = 300;
@@ -110,8 +110,17 @@ function shortDate_(text) {
   return Number(m[1]) + '.' + Number(m[2]);
 }
 
+// 작성일시는 시트가 날짜 값(Date)으로 바꿔 저장한 경우가 있다(예: '2026-12-19 10:41' → 자동 변환).
+// 그때는 시트 시간대 기준으로 'yyyy-MM-dd HH:mm' 문자열로 되살린다 (Date.toString() 금지).
+function dateText_(v, tz) {
+  if (v instanceof Date) return Utilities.formatDate(v, tz || 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
+  return String(v == null ? '' : v).trim();
+}
+
 function rows_() {
   var sh = sheet_();
+  var tz = '';
+  try { tz = sh.getParent().getSpreadsheetTimeZone(); } catch (err) { tz = ''; }
   var last = sh.getLastRow();
   if (last < 2) return [];
   var values = sh.getRange(2, 1, last - 1, 7).getValues();
@@ -123,7 +132,7 @@ function rows_() {
     out.push({
       row: i + 2,
       id: id,
-      date: String(r[1] || '').trim(),
+      date: dateText_(r[1], tz),
       nick: String(r[2] || '').trim(),
       body: String(r[3] || '').trim(),
       model: String(r[4] || '').trim(),
