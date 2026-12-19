@@ -2469,19 +2469,15 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
     }
     const DB_MARGIN_MAN = 20;   // PRICE_DB는 마진 20만 기준으로 생성됨 (지인몰은 15만으로 다시 계산)
     const DB_TYPE_IDX = { NEW: 0, MNP: 1, CHG: 2 };
-    // 표시 규칙: 매장 추가지원금이 0원이면 원 단위 그대로, 있으면 만원 단위 올림(상한=출고가−공시지원금)
+    // 표시 규칙(2026-12-19 사장님 지시): 만원 단위 올림 없이 할부원금을 원 단위까지 정확 표시 (상한=출고가−공시지원금)
     // 부가서비스 미체크 가산(extraWon)은 0원(마진 20만 이상) 모델에서도 반드시 할부원금에 반영되도록
     // 실제 적용 추가지원금 상한을 capWon으로 먼저 자른 뒤 extraWon을 더한다.
     function dbDisplayPrice(msrp, sub, store, extraWon) {
       const capWon = Math.max(0, msrp - (sub || 0));
       const appliedStore = Math.min(store || 0, capWon);
       const extra = extraWon || 0;
-      const raw = Math.max(0, capWon - appliedStore + extra);
-      if (!appliedStore && !extra) return { won: raw, text: formatWon(raw) };
-      let up = Math.ceil(raw / 10000) * 10000;
-      if (up > capWon) up = capWon;
-      const text = up === 0 ? "0원" : (up % 10000 === 0 ? (up / 10000) + "만원" : formatWon(up));
-      return { won: up, text: text };
+      const raw = Math.max(0, Math.min(capWon, capWon - appliedStore + extra));
+      return { won: raw, text: raw <= 0 ? "0원" : formatWon(raw) };
     }
 
 
@@ -2662,21 +2658,18 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       if (sub === null) return null;
       return sub + store;
     }
+    // ★ 2026-12-19 사장님 지시: 만원 단위 올림 없이 시트·계산 금액 그대로 원 단위까지 정확 표시 ("1,161,000원")
     function fmtPriceWon(won) {
       if (won === null || won === undefined) return "상담 문의";
       if (won <= 0) return "0원";
-      if (won % 10000 === 0) return (won / 10000) + "만";
-      const up = Math.ceil(won / 10000) * 10000;
-      return (up === 0 ? "0원" : (up / 10000) + "만");
+      return formatWon(Math.round(won));
     }
     function dbPriceLabel(item, carrier, planId, kind, type) {
       const sheetWonLabel = sheetOverrideWon(item, carrier, type, planId, kind);
-      // ★ 시트에서 고친 금액도 다른 모델과 같은 "몇만" 표기로 고정 (만원 단위 올림, 0원은 0원)
+      // ★ 시트에서 고친 금액도 그대로 원 단위 정확 표시
       if (sheetWonLabel !== null) return fmtPriceWon(sheetWonLabel);
       const won = dbPrice(item, carrier, planId, kind, type);
       if (won === null) return "상담 문의";
-      const store = dbStore(item, carrier, planId, kind, type);
-      if (!store && won % 10000 !== 0) return formatWon(won); // 매장 추가지원금 0원이고 만원 단위로 안 떨어질 때만 원 단위 유지
       return fmtPriceWon(won);
     }
     // ★ 2026-12-12 선택약정 폐지 — 항상 공통지원금(공시) 기준
@@ -4703,9 +4696,9 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
         // ★ 시트에서 지정한 금액 — 부가서비스 미가입 가산만 더하고 상한(출고가−공시지원금)에서 자른다
         const sheetCap = (msrp || 0) - (subWon || 0);
         const sheetRaw = Math.max(0, Math.min(sheetModalWon + extraManwon * 10000, sheetCap > 0 ? sheetCap : (msrp || 0)));
-        // ★ 표시 방식 고정: 일반 모델(dbDisplayPrice)과 동일하게 만원 단위 올림 → "몇만원" (0원은 0원)
-        finalWon = sheetRaw <= 0 ? 0 : Math.ceil(sheetRaw / 10000) * 10000;
-        priceText = wonToManText(finalWon);
+        // ★ 2026-12-19 사장님 지시: 만원 단위 올림 없이 시트 금액 그대로 원 단위 정확 표시
+        finalWon = sheetRaw <= 0 ? 0 : sheetRaw;
+        priceText = finalWon <= 0 ? "0원" : formatWon(finalWon);
       } else if (msrp && storeWon !== null && (isChoice || subWon !== null)) {
         const shown = dbDisplayPrice(msrp, subWon, storeWon, extraManwon * 10000);
         finalWon = shown.won;
@@ -4728,7 +4721,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       // ★ STEP 5. 내 폰 중고보상 적용 — 고른 중고폰 예상 매입가를 최종 할부원금에서 추가 차감 (2026-12-17)
       const tradeinWon = baseFinalWon === null ? 0 : pmUsedSelectedValue();
       const displayFinalWon = baseFinalWon === null ? null : Math.max(0, baseFinalWon - cardDiscountWon - tradeinWon);
-      const displayFinalText = displayFinalWon === null ? priceText : wonToManText(displayFinalWon);
+      const displayFinalText = displayFinalWon === null ? priceText : (displayFinalWon <= 0 ? "0원" : formatWon(displayFinalWon));
       function animateWonText(el, targetWon, prefix, finalText) {
         if (!el) return;
         if (el._animRaf) { cancelAnimationFrame(el._animRaf); el._animRaf = null; }
@@ -4895,7 +4888,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
         const commText = (commMonthlyWon === null) ? "통신 상담 문의" : "통신 " + formatWon(commMonthlyWon);
         let deviceText;
         if (isLumpPay) {
-          deviceText = (displayFinalWon === null) ? "단말기 상담 문의" : "단말기 0원(일시납 " + wonToManText(displayFinalWon) + ")";
+          deviceText = (displayFinalWon === null) ? "단말기 상담 문의" : "단말기 0원(일시납 " + formatWon(displayFinalWon) + ")";
         } else {
           deviceText = (deviceMonthlyWon === null) ? "단말기 상담 문의" : "단말기 " + formatWon(deviceMonthlyWon);
         }
@@ -5180,7 +5173,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
         ].filter(Boolean).join("");
         const noteText = baseFinalWon === null
           ? "할부원금 확인 후 선택할 수 있습니다"
-          : (disabled ? `최소 할부원금 ${minMan}만원 이상 필요 (현재 ${wonToManText(baseFinalWon)})` : "");
+          : (disabled ? `최소 할부원금 ${minMan}만원 이상 필요 (현재 ${formatWon(baseFinalWon)})` : "");
         const clickAttr = disabled
           ? 'aria-disabled="true"'
           : `tabindex="0" onclick="selectPartnerCard('${c.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectPartnerCard('${c.id}');}"`;

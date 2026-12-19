@@ -9527,13 +9527,11 @@ function listSales_(params) {
         }
         return Number(rb);
       }
-      // 홈페이지 dbDisplayPrice(msrp, sub, store, 0) — 매장 추가지원금이 있으면 만원 단위 올림 (상한 = 출고가 − 공시지원금)
+      // 홈페이지 dbDisplayPrice(msrp, sub, store, 0) — 2026-12-19 원 단위 정확 표시: 만원 단위 올림 없이 그대로 (상한 = 출고가 − 공시지원금)
       function homeDisplayWon(msrp, sub, store) {
         var capWon = Math.max(0, msrp - (sub || 0));
         var appliedStore = Math.min(store || 0, capWon);
-        var raw = Math.max(0, capWon - appliedStore);
-        if (!appliedStore) return raw;
-        return Math.min(Math.ceil(raw / 10000) * 10000, capWon);
+        return Math.max(0, capWon - appliedStore);
       }
       // 홈페이지 시세표가 보여 주는 최종 할부원금 (매장 추가지원금 = max(0, 총리베 − 통신사별 마진))
       function homepageDisplayWon(msrp, sub, plan, base, carrier, planId, joinType, siteMargin) {
@@ -14728,7 +14726,7 @@ function listSales_(params) {
           : (m.carrierSub[c] || 0);
 
         // ★ 기준 요금제가 아닌 요금제를 골랐으면 그 요금제 기준으로 공시지원금·추가지원금을 다시 계산한다 (2026-12-16)
-        //   홈페이지 dbSub/dbStore 와 같은 식: 총리베(rbp + KT 100K↑ 7만 등) − 마진 → 매장 추가지원금, 할부원금은 만원 단위 올림.
+        //   홈페이지 dbSub/dbStore 와 같은 식: 총리베(rbp + KT 100K↑ 7만 등) − 마진 → 매장 추가지원금, 할부원금은 원 단위 그대로(2026-12-19).
         var pd = m.planDetail ? m.planDetail[c] : null;
         if (pd && pd.plans) {
           var planSelEl = document.getElementById('sel-base-plan');
