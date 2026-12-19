@@ -141,6 +141,13 @@
   .opt { font-size: 10.5px; font-weight: 700; color: var(--muted); background: var(--surface-2); padding: 2px 6px; border-radius: 6px; }
   .hint { margin: 7px 2px 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
   .err { margin: 7px 2px 0; font-size: 12.5px; font-weight: 700; color: var(--err); line-height: 1.4; }
+  .rule-note {
+    display: flex; gap: 8px; align-items: flex-start;
+    margin: 0 0 16px; padding: 11px 13px; border-radius: 13px;
+    background: var(--warn-bg); border: 1px solid rgba(138, 82, 0, 0.18);
+    font-size: 12.5px; font-weight: 800; color: var(--warn-ink); line-height: 1.5;
+  }
+  .rule-note svg { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 1px; }
 
   .input, .select {
     width: 100%; min-height: 48px; padding: 12px 14px;
@@ -150,6 +157,8 @@
     transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
   }
   .input::placeholder { color: #9aa1ab; font-size: 14.5px; }
+  .input[readonly] { background: var(--surface-2); color: var(--ink); font-weight: 700; cursor: default; }
+  .input[readonly]:focus { border-color: var(--line); box-shadow: none; }
   .input:focus, .select:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(27, 77, 216, 0.12); }
   .select {
     padding-right: 40px;
@@ -509,8 +518,13 @@
         <div class="step-head">
           <span class="step-count">5 / 7</span>
           <h2 id="step5-title" tabindex="-1">납부정보</h2>
-          <p>개통 후 요금이 납부될 방법을 선택하고 정보를 입력해 주세요.</p>
+          <p>개통 후 요금이 납부될 방법을 선택하고 정보를 입력해 주세요. 납부자는 가입 명의자 본인만 가능합니다.</p>
         </div>
+
+        <p class="rule-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+          <span>요금 납부자(예금주·카드 명의자)는 반드시 가입 명의자 본인과 동일해야 합니다. (가족·타인 명의 불가)</span>
+        </p>
 
         <div class="field" id="f-payment-method">
           <div class="field-label">납부방법 <span class="req">필수</span></div>
@@ -534,8 +548,9 @@
         </div>
 
         <div class="field" id="f-payer-name">
-          <label class="field-label" for="payerName">납부자 성함 <span class="req">필수</span></label>
-          <input class="input" id="payerName" name="payer_name" type="text" placeholder="신청인 본인 또는 가족 성함" />
+          <label class="field-label" for="payerName">납부자 성함 (가입 명의자 본인) <span class="req">필수</span></label>
+          <input class="input" id="payerName" name="payer_name" type="text" placeholder="3단계 가입 명의자 성명 자동 입력" readonly aria-readonly="true" />
+          <p class="hint">3단계 고객 정보에 입력하신 가입 명의자 성명이 자동으로 입력됩니다.</p>
           <p class="err" hidden></p>
         </div>
 
@@ -558,8 +573,13 @@
         <div class="step-head">
           <span class="step-count">6 / 7</span>
           <h2 id="step6-title" tabindex="-1">사은품 수령계좌</h2>
-          <p>사은품을 받으실 계좌를 입력해 주세요. 신청인 또는 납부자 명의 계좌만 수령 가능합니다.</p>
+          <p>사은품을 받으실 계좌를 입력해 주세요. 예금주는 가입 명의자 본인으로 자동 입력됩니다.</p>
         </div>
+
+        <p class="rule-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+          <span>사은품 수령 계좌는 반드시 가입 명의자 본인 명의 계좌만 가능합니다. (가족·타인 계좌 불가)</span>
+        </p>
 
         <div class="field" id="f-gift-bank">
           <label class="field-label" for="giftBank">수령은행 <span class="req">필수</span></label>
@@ -574,17 +594,10 @@
         </div>
 
         <div class="field" id="f-gift-holder">
-          <label class="field-label" for="giftHolder">예금주 <span class="req">필수</span></label>
-          <input class="input" id="giftHolder" name="gift_holder" type="text" placeholder="예금주 성함" />
+          <label class="field-label" for="giftHolder">예금주 (가입 명의자 본인) <span class="req">필수</span></label>
+          <input class="input" id="giftHolder" name="gift_holder" type="text" placeholder="3단계 가입 명의자 성명 자동 입력" readonly aria-readonly="true" />
+          <p class="hint">3단계 고객 정보에 입력하신 가입 명의자 성명이 자동으로 입력됩니다.</p>
           <p class="err" hidden></p>
-        </div>
-
-        <div class="field" id="f-gift-relation">
-          <div class="field-label">예금주 관계 <span class="opt">선택</span></div>
-          <div class="choices" role="radiogroup" aria-label="예금주 관계 선택">
-            <label class="choice"><input type="radio" name="gift_relation" value="신청인 본인" checked /><span>신청인 본인</span></label>
-            <label class="choice"><input type="radio" name="gift_relation" value="납부자" /><span>납부자</span></label>
-          </div>
         </div>
       </section>
 
@@ -689,6 +702,15 @@
     return el ? el.value.trim() : "";
   }
   function digitsOnly(v) { return String(v || "").replace(/\D/g, ""); }
+
+  /* ---------- 명의자 일치 자동 연동 (납부자·사은품 예금주 = 가입 명의자) ---------- */
+  function syncHolderNames() {
+    var name = fieldVal("customerName");
+    ["payerName", "giftHolder"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && el.value !== name) el.value = name;
+    });
+  }
 
   /* ---------- 에러 표시 ---------- */
   function setError(fieldId, msg) {
@@ -936,7 +958,10 @@
         setError("f-payment-account", (method === "카드 자동납부" ? "카드번호" : "계좌번호") + "를 정확히 입력해 주세요."); ok = false;
       }
 
-      if (!fieldVal("payerName")) { setError("f-payer-name", "납부자 성함을 입력해 주세요."); ok = false; }
+      var signupName = fieldVal("customerName");
+      if (!signupName || fieldVal("payerName") !== signupName) {
+        setError("f-payer-name", "납부자 성함은 가입 명의자 본인 성명과 동일해야 합니다. 3단계 성명을 확인해 주세요."); ok = false;
+      }
 
       if (method === "카드 자동납부") {
         var exp = fieldVal("cardExpiry");
@@ -947,7 +972,10 @@
     } else if (step === 6) {
       if (!fieldVal("giftBank")) { setError("f-gift-bank", "수령은행을 입력해 주세요."); ok = false; }
       if (digitsOnly(fieldVal("giftAccount")).length < 6) { setError("f-gift-account", "수령계좌번호를 정확히 입력해 주세요."); ok = false; }
-      if (!fieldVal("giftHolder")) { setError("f-gift-holder", "예금주 성함을 입력해 주세요."); ok = false; }
+      var giftSignupName = fieldVal("customerName");
+      if (!giftSignupName || fieldVal("giftHolder") !== giftSignupName) {
+        setError("f-gift-holder", "예금주는 가입 명의자 본인 성명과 동일해야 합니다. (가족·타인 명의 불가)"); ok = false;
+      }
     } else if (step === 7) {
       if (!document.getElementById("consent").checked) {
         setError("f-consent", "개인정보 수집·이용에 동의해 주세요."); ok = false;
@@ -974,7 +1002,6 @@
     var giftBank = fieldVal("giftBank");
     var giftAccount = fieldVal("giftAccount");
     var giftHolder = fieldVal("giftHolder");
-    var giftRelation = radioVal("gift_relation") || "신청인 본인";
     var carrier = radioVal("carrier");
     var speed = radioVal("speed");
     var product = radioVal("product_type");
@@ -1013,7 +1040,7 @@
       + '<div class="kv"><b>납부방법</b><span>' + esc(method) + '</span></div>'
       + '<div class="kv"><b>' + (isCard ? "카드사" : "은행") + '</b><span>' + esc(bank) + '</span></div>'
       + '<div class="kv"><b>' + (isCard ? "카드번호" : "계좌번호") + '</b><span>' + esc(account) + '</span></div>'
-      + '<div class="kv"><b>납부자</b><span>' + esc(payer) + '</span></div>'
+      + '<div class="kv"><b>납부자</b><span>' + esc(payer) + ' (가입 명의자 본인)</span></div>'
       + (isCard ? '<div class="kv"><b>유효기간</b><span>' + esc(expiry) + '</span></div>' : '')
       + '</div></div>';
 
@@ -1022,7 +1049,7 @@
       + '<div class="sum-val">'
       + '<div class="kv"><b>은행</b><span>' + esc(giftBank) + '</span></div>'
       + '<div class="kv"><b>계좌번호</b><span>' + esc(giftAccount) + '</span></div>'
-      + '<div class="kv"><b>예금주</b><span>' + esc(giftHolder) + ' (' + esc(giftRelation) + ')</span></div>'
+      + '<div class="kv"><b>예금주</b><span>' + esc(giftHolder) + ' (가입 명의자 본인)</span></div>'
       + '</div></div>';
 
     summaryEl.innerHTML = html;
@@ -1031,6 +1058,7 @@
   /* ---------- 단계 이동 ---------- */
   function goToStep(n) {
     if (n < 1 || n > TOTAL_STEPS) return;
+    syncHolderNames();
     currentStep = n;
 
     steps.forEach(function (el) {
@@ -1109,7 +1137,7 @@
       "gift_bank": fieldVal("giftBank"),
       "gift_account": fieldVal("giftAccount"),
       "gift_holder": fieldVal("giftHolder"),
-      "gift_relation": radioVal("gift_relation") || "신청인 본인",
+      "gift_relation": "본인",
       "agree_terms": consent ? "동의" : "미동의",
       "agree_privacy": consent ? "동의" : "미동의"
     };
@@ -1230,10 +1258,6 @@
     if (t.name === "speed") updatePlanSummary();
     if (t.name === "tv_plan") updatePlanSummary();
     if (t.name === "payment_method") updatePaymentMethod();
-    if (t.name === "gift_relation") {
-      var wrap = document.getElementById("f-gift-relation");
-      if (wrap) clearError(wrap);
-    }
     if (t.type === "radio" || t.type === "checkbox") {
       var stepEl = t.closest(".step");
       var wrapEl = t.closest(".field");
@@ -1245,6 +1269,7 @@
     var t = e.target;
     var wrap = t.closest(".field");
     if (wrap && wrap.classList.contains("has-error")) clearError(wrap);
+    if (t.name === "customer_name") syncHolderNames();
     if (t.name === "customer_phone") formatPhone();
     if (t.name === "card_expiry") formatExpiry();
     if (t.name === "payment_account" || t.name === "gift_account") cleanAccount(t);
@@ -1256,6 +1281,7 @@
   function init() {
     updateTvPlan();
     updatePaymentMethod();
+    syncHolderNames();
     goToStep(1);
   }
   init();
