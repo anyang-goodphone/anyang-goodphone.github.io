@@ -1726,9 +1726,12 @@ var ALL_SHEET_NAMES = SHEET_NAMES.concat(MVNO_SHEETS);
 var SHEET_MAP = { 'SKT': 'PS&amp;M', 'KT': '뉴스타', 'LG U+': '여담', '모빙': '모빙', '유피 마루나': '유피 마루나' };
 var DATA_ROW_START = 2;            // 헤더(1행)는 건드리지 않음
 var DATA_ROW_END = 101;            // 기존 코드가 쓰던 데이터 행 범위
-var SOMGO_SHEET_NAME = '숨고';      // 2026-12-19: 숨고 유선 접수 탭 (14열 A~N · 금액은 원 단위 · N열 접수 상세 2026-12-21)
+var SOMGO_SHEET_NAME = '숨고';      // 2026-12-19: 숨고 유선 접수 탭 (14열 A~N · 금액은 원 단위 · N열은 비워 둠 2026-12-21-2)
 var SOMGO_COLS = 14;
-var CODE_VERSION = '2026-12-21-1'; // 배포본 확인용 — 연결 테스트 응답에 표시된다 (관리자페이지의 EXPECTED_CODE_VERSION과 같아야 최신)
+var SOMGO_DETAIL_SHEET_NAME = '숨고상세';   // 2026-12-21-2: 숨고 접수 상세 전용 숨김 시트 (접수키·고객명·연락처·수정시각·접수 상세)
+var SOMGO_DETAIL_COLS = 5;
+var SOMGO_DETAIL_HEADERS = ['접수키', '고객명', '연락처', '수정시각', '접수 상세'];
+var CODE_VERSION = '2026-12-21-2'; // 배포본 확인용 — 연결 테스트 응답에 표시된다 (관리자페이지의 EXPECTED_CODE_VERSION과 같아야 최신)
 
 function doGet(e) {
   // action=list : 사장님 모드의 [시트 정산] 탭에서 월별 시트 전체를 JSON으로 읽어간다
@@ -1754,7 +1757,7 @@ function doGet(e) {
       return jsonOut_({ result: 'error', msg: String((err &amp;&amp; err.message) || err) });
     }
   }
-  // ★ 2026-12-19: 숨고 유선 접수 목록 — '숨고' 탭을 JSON으로 돌려준다 (action=listSomgo · 2026-12-21 N열 접수 상세 포함)
+  // ★ 2026-12-19: 숨고 유선 접수 목록 — '숨고' 탭을 JSON으로 돌려준다 (action=listSomgo · 2026-12-21-2 숨고상세 숨김 시트의 접수 상세 병합)
   if (action === 'listSomgo' || action === 'somgoList') {
     try {
       return jsonOut_(listSomgo_(e.parameter || {}));
@@ -1849,6 +1852,14 @@ function resolveTargetSpreadsheet_(data, now, allowCreate) {
       if (String(sgSheet.getRange(sgr, 2).getValue() || '').trim()) {
         sgSheet.getRange(sgr, 1, 1, Math.min(SOMGO_COLS, sgSheet.getMaxColumns())).clearContent();
       }
+    }
+  }
+  // 숨고상세 숨김 시트(2026-12-21-2): 새 달 복사본에 지난달 접수 상세 행이 남지 않게 데이터 행을 비운다
+  var sgDetailSheet = newSs.getSheetByName(SOMGO_DETAIL_SHEET_NAME);
+  if (sgDetailSheet) {
+    var sgDetailLast = Math.min(sgDetailSheet.getLastRow(), DATA_ROW_END, sgDetailSheet.getMaxRows());
+    if (sgDetailLast &gt;= DATA_ROW_START) {
+      sgDetailSheet.getRange(DATA_ROW_START, 1, sgDetailLast - DATA_ROW_START + 1, Math.min(SOMGO_DETAIL_COLS, sgDetailSheet.getMaxColumns())).clearContent();
     }
   }
   return { ss: newSs, name: targetName, created: true };
@@ -2387,6 +2398,9 @@ function listSales_(params) {
  *    A 개통일 | B 고객명 | C 연락처 | D 지역 | E 통신사 | F 구분 | G 상품명 | H 속도
  *    I 정책(도매수수료) | J 페이백(사은품) | K 추가/차감 | L 총(내 마진) | M 비고
  *  ★ 2026-12-21: N열 '접수 상세' 추가(14열 A~N) — 접수 페이지 전체 항목 + 주민번호 뒷자리(수기 입력)
+ *  ★ 2026-12-21-2: 접수 상세를 별도 숨김 시트 '숨고상세'로 분리 — 보이는 숨고 탭 N열은 비워 둔다
+ *    · 숨고상세: A 접수키(고객명|연락처숫자) | B 고객명 | C 연락처 | D 수정시각 | E 접수 상세
+ *    · 목록(listSomgo)은 접수키로 숨고 탭 행과 숨고상세를 합쳐 돌려주고, 숨고상세가 없으면 N열 값을 폴백으로 읽는다.
  *    · O~P열 요약 박스와 L열 수식, 기존 A~M열은 그대로 둔다.
  *    · 금액은 원 단위 그대로 기록한다 (다른 판매 시트의 100원 단위와 다름).
  *    · L열은 시트 수식(=IF(I="","",I-N(J)+N(K)))으로 써서 시트에서 고쳐도 바로 반영되게 둔다.
@@ -2402,6 +2416,81 @@ function somgoPhoneText_(v) {
   if (d.length === 10 &amp;&amp; d.indexOf('010') === 0) return '010-' + d.slice(3, 6) + '-' + d.slice(6);
   if (d.length === 8) return '010-' + d.slice(0, 4) + '-' + d.slice(4);
   return s;
+}
+
+/** 숨고 접수키 — 고객명|연락처숫자. 숨고 탭 행과 숨고상세 숨김 시트 행을 잇는다 */
+function somgoKey_(name, phone) {
+  var n = String(name == null ? '' : name).replace(/\s+/g, ' ').trim();
+  var d = String(phone == null ? '' : phone).replace(/[^0-9]/g, '');
+  return n + '|' + d;
+}
+
+/** 수정시각 문자열 (Asia/Seoul) */
+function somgoNowText_() {
+  try {
+    if (typeof Utilities !== 'undefined' &amp;&amp; Utilities.formatDate) {
+      return Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss');
+    }
+  } catch (e) {}
+  return String(new Date().toISOString()).replace('T', ' ').slice(0, 19);
+}
+
+/**
+ * 숨고상세 숨김 시트 확보 (2026-12-21-2)
+ *  · 없으면 새로 만들고 헤더(접수키·고객명·연락처·수정시각·접수 상세)를 쓴다.
+ *  · 있으면 그대로 두고, 보이는 상태이면 hideSheet()로 다시 숨긴다.
+ */
+function ensureSomgoDetailSheet_(ss) {
+  if (!ss) return null;
+  var sheet = ss.getSheetByName(SOMGO_DETAIL_SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SOMGO_DETAIL_SHEET_NAME);
+  }
+  try {
+    var head = sheet.getRange(1, 1, 1, SOMGO_DETAIL_COLS).getValues()[0];
+    if (!String(head[0] || '').trim()) sheet.getRange(1, 1, 1, SOMGO_DETAIL_COLS).setValues([SOMGO_DETAIL_HEADERS]);
+  } catch (e) {}
+  try { if (sheet.isSheetHidden &amp;&amp; !sheet.isSheetHidden()) sheet.hideSheet(); } catch (e) {}
+  return sheet;
+}
+
+/** 숨고상세 시트에서 접수키가 같은 행을 찾는다 (1-based, 없으면 -1) */
+function findSomgoDetailRow_(detailSheet, key) {
+  if (!detailSheet || !key) return -1;
+  var last = detailSheet.getLastRow();
+  if (last &lt; DATA_ROW_START) return -1;
+  var keys = detailSheet.getRange(DATA_ROW_START, 1, last - DATA_ROW_START + 1, 1).getValues();
+  for (var i = keys.length - 1; i &gt;= 0; i--) {
+    if (String(keys[i][0] || '').trim() === key) return DATA_ROW_START + i;
+  }
+  return -1;
+}
+
+/** 숨고상세 시트의 모든 상세를 { 접수키: 접수 상세 } 맵으로 읽는다 */
+function readSomgoDetailMap_(detailSheet) {
+  var map = {};
+  if (!detailSheet) return map;
+  var last = detailSheet.getLastRow();
+  if (last &lt; DATA_ROW_START) return map;
+  var width = Math.min(SOMGO_DETAIL_COLS, detailSheet.getMaxColumns());
+  var values = detailSheet.getRange(DATA_ROW_START, 1, last - DATA_ROW_START + 1, width).getValues();
+  for (var i = 0; i &lt; values.length; i++) {
+    var key = String(values[i][0] || '').trim();
+    if (!key) continue;
+    map[key] = String(values[i][4] || '');
+  }
+  return map;
+}
+
+/** 숨고상세 시트에 접수 상세를 저장(접수키가 있으면 갱신, 없으면 새 행) */
+function writeSomgoDetail_(ss, key, name, phoneText, detail) {
+  if (!key) return -1;
+  var detailSheet = ensureSomgoDetailSheet_(ss);
+  if (!detailSheet) return -1;
+  var row = findSomgoDetailRow_(detailSheet, key);
+  if (row === -1) row = Math.max(detailSheet.getLastRow() + 1, DATA_ROW_START);
+  detailSheet.getRange(row, 1, 1, SOMGO_DETAIL_COLS).setValues([[key, String(name || '').trim(), phoneText, somgoNowText_(), String(detail == null ? '' : detail)]]);
+  return row;
 }
 
 /** 숨고 한 행의 A~K 값 (L열 수식, M열 비고는 writeSomgoRow_에서 따로 쓴다) */
@@ -2429,10 +2518,8 @@ function writeSomgoRow_(sheet, row, data, phoneText) {
   sheet.getRange(row, 1, 1, 11).setValues([somgoRowValues_(data, phoneText)]);
   sheet.getRange(row, 12).setFormula(somgoTotalFormula_(row));
   sheet.getRange(row, 13).setValue(String(data.memo || ''));
-  // 2026-12-21: N열 '접수 상세' — 보내온 경우에만 기록한다(수정 요청에 detail이 없으면 기존 값 보존)
-  if (data.detail !== undefined &amp;&amp; data.detail !== null &amp;&amp; sheet.getMaxColumns() &gt;= 14) {
-    sheet.getRange(row, 14).setValue(String(data.detail));
-  }
+  // 2026-12-21-2: 접수 상세는 '숨고상세' 숨김 시트에만 저장한다 — 보이는 숨고 탭 N열은 비워 둔다
+  if (sheet.getMaxColumns() &gt;= 14) sheet.getRange(row, 14).clearContent();
   return row;
 }
 
@@ -2480,7 +2567,9 @@ function findMonthlySpreadsheet_(year, month, autoTag) {
   return ss;
 }
 
-/** doGet action=listSomgo — 숨고 탭의 접수 내역(2~마지막 행, 14열 A~N)을 JSON으로 돌려준다 */
+/** doGet action=listSomgo — 숨고 탭의 접수 내역(2~마지막 행, 14열 A~N)을 JSON으로 돌려준다.
+ *  2026-12-21-2: 접수 상세(detail)는 숨고상세 숨김 시트에서 접수키로 찾아 병합하고,
+ *  미이관 레거시 행의 숨고 탭 N열 값이 남아 있으면 폴백으로 읽는다. */
 function listSomgo_(params) {
   var now = new Date();
   var year = now.getFullYear(), month = now.getMonth() + 1;
@@ -2494,6 +2583,7 @@ function listSomgo_(params) {
   if (!ss) return { result: 'error', msg: '해당 월 파일을 찾지 못했습니다: ' + formatMonthFileName_(year, month, autoTag) };
   var sheet = ss.getSheetByName(SOMGO_SHEET_NAME);
   if (!sheet) return { result: 'error', msg: "시트에 '" + SOMGO_SHEET_NAME + "' 탭이 없습니다: " + ss.getName() };
+  var detailMap = readSomgoDetailMap_(ss.getSheetByName(SOMGO_DETAIL_SHEET_NAME));
   var rows = [];
   var last = Math.min(Math.max(sheet.getLastRow(), DATA_ROW_START), sheet.getMaxRows());
   if (last &gt;= DATA_ROW_START) {
@@ -2513,6 +2603,10 @@ function listSomgo_(params) {
       } else {
         totalVal = policy - payback + adjust;
       }
+      var legacyDetail = (width &gt;= 14 ? String(r[13] || '') : '');
+      var detailKey = somgoKey_(nameVal, r[2]);
+      var detailVal = Object.prototype.hasOwnProperty.call(detailMap, detailKey) ? String(detailMap[detailKey] || '') : '';
+      if (!detailVal) detailVal = legacyDetail;   // 미이관 레거시 N열 값 폴백
       rows.push({
         row: i + DATA_ROW_START,
         day: String(r[0] || ''),
@@ -2528,7 +2622,7 @@ function listSomgo_(params) {
         adjust: adjust,
         total: totalVal,
         memo: String(r[12] || ''),
-        detail: (width &gt;= 14 ? String(r[13] || '') : '')
+        detail: detailVal
       });
     }
   }
@@ -2565,7 +2659,16 @@ function somgoPost_(data, now) {
   if (isDelete) {
     var delRow = findSomgoRow_(sheet, data);
     if (delRow === -1) return jsonOut_({ result: 'error', ver: CODE_VERSION, msg: '삭제할 행을 숨고 탭에서 찾지 못했습니다.' });
+    var delName = String(sheet.getRange(delRow, 2).getValue() || '').trim();
+    var delPhone = String(sheet.getRange(delRow, 3).getValue() || '');
     sheet.getRange(delRow, 1, 1, Math.min(SOMGO_COLS, sheet.getMaxColumns())).clearContent();
+    // 2026-12-21-2: 숨고상세 숨김 시트의 같은 접수키 행도 함께 비운다
+    var delDetailSheet = ss.getSheetByName(SOMGO_DETAIL_SHEET_NAME);
+    if (delDetailSheet) {
+      var delDetailRow = findSomgoDetailRow_(delDetailSheet, somgoKey_(delName, delPhone));
+      if (delDetailRow !== -1) delDetailSheet.getRange(delDetailRow, 1, 1, Math.min(SOMGO_DETAIL_COLS, delDetailSheet.getMaxColumns())).clearContent();
+      try { if (delDetailSheet.isSheetHidden &amp;&amp; !delDetailSheet.isSheetHidden()) delDetailSheet.hideSheet(); } catch (e) {}
+    }
     return jsonOut_({ result: 'ok', ver: CODE_VERSION, action: 'delete', file: fileName, sheet: SOMGO_SHEET_NAME, row: delRow });
   }
 
@@ -2576,7 +2679,37 @@ function somgoPost_(data, now) {
   if (action === 'update') {
     var upRow = findSomgoRow_(sheet, data);
     if (upRow === -1) return jsonOut_({ result: 'error', ver: CODE_VERSION, msg: '수정할 행을 숨고 탭에서 찾지 못했습니다.' });
+    var prevName = String(sheet.getRange(upRow, 2).getValue() || '').trim();
+    var prevPhone = String(sheet.getRange(upRow, 3).getValue() || '');
+    var prevKey = somgoKey_(prevName, prevPhone);
+    var newName = String(data.customerName || '').trim();
+    var newKey = somgoKey_(newName, phoneText);
     writeSomgoRow_(sheet, upRow, data, phoneText);
+    var detailSheet = ensureSomgoDetailSheet_(ss);
+    var hasDetail = (data.detail !== undefined &amp;&amp; data.detail !== null);
+    var detailText = hasDetail ? String(data.detail) : '';
+    if (prevKey !== newKey) {
+      // 고객명·연락처가 바뀌면 예전 접수키의 상세를 새 접수키로 옮긴다
+      var oldRow = findSomgoDetailRow_(detailSheet, prevKey);
+      if (oldRow !== -1) {
+        var keptDetail = hasDetail ? detailText : String(detailSheet.getRange(oldRow, 5).getValue() || '');
+        if (String(keptDetail).trim() !== '') {
+          detailSheet.getRange(oldRow, 1, 1, SOMGO_DETAIL_COLS).setValues([[newKey, newName, phoneText, somgoNowText_(), keptDetail]]);
+        } else {
+          detailSheet.getRange(oldRow, 1, 1, Math.min(SOMGO_DETAIL_COLS, detailSheet.getMaxColumns())).clearContent();
+        }
+      } else if (hasDetail &amp;&amp; detailText.trim() !== '') {
+        writeSomgoDetail_(ss, newKey, newName, phoneText, detailText);
+      }
+    } else if (hasDetail) {
+      // detail이 있으면 숨고상세 갱신(빈 값이면 비움), detail이 없으면 기존 상세 보존
+      if (detailText.trim() !== '') {
+        writeSomgoDetail_(ss, newKey, newName, phoneText, detailText);
+      } else {
+        var clearRow = findSomgoDetailRow_(detailSheet, newKey);
+        if (clearRow !== -1) detailSheet.getRange(clearRow, 1, 1, Math.min(SOMGO_DETAIL_COLS, detailSheet.getMaxColumns())).clearContent();
+      }
+    }
     return jsonOut_({ result: 'ok', ver: CODE_VERSION, action: 'update', file: fileName, sheet: SOMGO_SHEET_NAME, row: upRow, created: false });
   }
 
@@ -2586,13 +2719,19 @@ function somgoPost_(data, now) {
     return jsonOut_({ result: 'error', ver: CODE_VERSION, msg: '숨고 탭에 빈 행이 없습니다 (2~' + Math.min(DATA_ROW_END, sheet.getMaxRows()) + '행).' });
   }
   writeSomgoRow_(sheet, targetRow, data, phoneText);
+  ensureSomgoDetailSheet_(ss);
+  if (data.detail !== undefined &amp;&amp; data.detail !== null) {
+    var newDetailText = String(data.detail);
+    var newName = String(data.customerName || '').trim();
+    if (newDetailText.trim() !== '') writeSomgoDetail_(ss, somgoKey_(newName, phoneText), newName, phoneText, newDetailText);
+  }
   return jsonOut_({ result: 'ok', ver: CODE_VERSION, action: 'create', file: fileName, sheet: SOMGO_SHEET_NAME, row: targetRow, created: !!resolved.created });
 }
 </pre>
             <ol class="text-[11px] text-slate-600 list-decimal list-inside space-y-1.5 leading-relaxed">
               <li>구글 드라이브의 <strong>다옴 모바일 26년 12월</strong> 시트(또는 아무 시트)에서 <strong>확장 프로그램 &gt; Apps Script</strong>를 엽니다.</li>
               <li>위 코드를 붙여넣고 저장한 뒤 우측 상단 <strong>배포 &gt; 새 배포 &gt; 유형: 웹 앱</strong>을 선택합니다. (실행 계정: 본인 / 액세스 권한: <strong>모든 사용자</strong>)</li>
-              <li>이미 배포한 적이 있다면 <strong>배포 관리 → 연필(편집) → 버전: <u>새 버전</u> → 배포</strong>로 올려 주세요. 코드만 붙여넣고 새 버전을 만들지 않으면 예전 코드가 계속 동작합니다. (지금 화면의 코드 버전: <strong>2026-12-21-1</strong> — 알뜰폰 1행 헤더 이름 방식 + <u>숨고 유선 접수</u>(<code>숨고</code> 탭 등록·조회·수정·삭제 · <u>N열 접수 상세·주민번호 뒷자리</u>) 추가본. <b>숨고 유선 접수는 이 버전을 배포해야 저장됩니다.</b>)</li>
+              <li>이미 배포한 적이 있다면 <strong>배포 관리 → 연필(편집) → 버전: <u>새 버전</u> → 배포</strong>로 올려 주세요. 코드만 붙여넣고 새 버전을 만들지 않으면 예전 코드가 계속 동작합니다. (지금 화면의 코드 버전: <strong>2026-12-21-2</strong> — 알뜰폰 1행 헤더 이름 방식 + <u>숨고 유선 접수</u>(<code>숨고</code> 탭 등록·조회·수정·삭제 · <u>접수 상세는 숨김 시트 <code>숨고상세</code>에 보관</u>, <code>숨고</code> 탭 N열은 비움) 추가본. <b>숨고 유선 접수는 이 버전을 배포해야 저장됩니다.</b>)</li>
               <li><strong>처음 한 번 권한 승인</strong>이 필요합니다. [액세스 승인] → 계정 선택 → <strong>고급 &gt; (안전하지 않음)으로 이동 &gt; 허용</strong>을 눌러 주세요.
                 <span class="block text-slate-500">※ 이번 버전은 새 달 파일을 복사·생성하므로 <code>DriveApp</code> 권한이 추가되었습니다. 기존 코드를 붙여넣은 경우에도 다시 배포 후 한 번 더 승인해 주세요.</span></li>
               <li>배포가 끝나면 나온 <strong>웹 앱 URL</strong>(.../exec)을 위 입력칸에 붙여넣고 <strong>URL 저장</strong> → <strong>연결 테스트</strong>로 <code>OK</code> 응답을 확인합니다.</li>
@@ -2796,9 +2935,10 @@ function somgoPost_(data, now) {
       //   새 URL GET 확인: "OK - 연결된 시트: 다옴 모바일 26년 12월 / 폴더: 내 드라이브 / 월 자동 생성: ON / 코드 버전: 2026-12-19-1", action=auth result ok
       // 2026-12-21 Code.gs(코드 버전 2026-12-21-1): 숨고 탭 N열 '접수 상세' 저장·조회 추가 — 사용자가 새 주소로 재배포(2026-12-21)
       //   새 URL GET 확인: "OK - 연결된 시트: 다옴 모바일 26년 12월 / 월 자동 생성: ON / 코드 버전: 2026-12-21-1"
+      // 2026-12-21-2 Code.gs(코드 버전 2026-12-21-2): 접수 상세를 숨김 시트 '숨고상세'로 분리(숨고 탭 N열 비움) — Apps Script 재배포 필요
       var DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzNRs_Z5Gs-CGt8EXHOiTpYVU6YmKqt08bHIf1atmALPJXhrFYrvHt80jnbTB97pQVr/exec';
       // 배포된 Code.gs의 CODE_VERSION과 같아야 최신. 연결 테스트가 이 값과 비교해 구버전 배포를 알려 준다.
-      var EXPECTED_CODE_VERSION = '2026-12-21-1';
+      var EXPECTED_CODE_VERSION = '2026-12-21-2';
       // 예전 기본 주소(구 배포판)를 기기에 저장해 둔 경우, 새 배포판 주소로 자동 전환한다.
       // (010 연락처·유피 마루나 10열을 고친 Code.gs는 새 배포판에만 들어 있어서 구 주소를 계속 쓰면 안 된다)
       var LEGACY_SHEET_URLS = [
@@ -9472,7 +9612,7 @@ function somgoPost_(data, now) {
         somgoFile: '',            // 마지막으로 불러온 숨고 월별 파일 이름 (다옴 모바일 YY년 M월)
         somgoLoading: false,
         somgoEditingRow: -1,      // 수정 중인 숨고 탭 행 번호 (-1이면 신규 등록)
-        somgoEditingDetail: '',   // 수정 중인 숨고 행의 N열 접수 상세 원문 (폼 저장 시 보존)
+        somgoEditingDetail: '',   // 수정 중인 숨고 행의 접수 상세 원문(숨고상세 숨김 시트, 폼 저장 시 보존)
         somgoDetailIdx: -1,       // 상세 팝업으로 보고 있는 숨고 행 index
         sales: lsGet(STORAGE_KEYS.SALES, []),
         sheetUrl: resolveSheetUrl(),
@@ -12503,7 +12643,7 @@ function somgoPost_(data, now) {
         return '다옴 모바일 ' + String(now.getFullYear()).slice(-2) + '년 ' + (now.getMonth() + 1) + '월' + (state.testMode ? ' 자동입력' : '');
       }
 
-      // 숨고 시트에 보낼 payload — '숨고' 탭 14열(A~N) 구조에 대응한다 (N열 detail은 수정 시 기존 값 보존).
+      // 숨고 시트에 보낼 payload — '숨고' 탭 14열(A~N) 구조에 대응한다 (detail은 숨고상세 숨김 시트에 저장, 수정 시 기존 값 보존).
       //  (고객 계좌번호·예금주·은행·입금일은 받지 않는다 — 사용자 지시 2026-12-19)
       function buildSomgoPayload(editingRow) {
         var f = readSomgoForm();
@@ -12536,7 +12676,7 @@ function somgoPost_(data, now) {
           adjust: adjust,
           margin: policy - payback + adjust,
           memo: memo,
-          // 수정 저장이면 기존 N열 접수 상세(전체 접수 정보·주민번호 뒷자리)를 그대로 보존한다
+          // 수정 저장이면 기존 접수 상세(숨고상세 숨김 시트 — 전체 접수 정보·주민번호 뒷자리)를 그대로 보존한다
           detail: (row > 0 ? String(state.somgoEditingDetail || '') : undefined)
         };
       }
@@ -12565,7 +12705,7 @@ function somgoPost_(data, now) {
           if (json && json.result === 'ok') {
             return { ok: true, file: json.file, sheet: json.sheet, row: json.row, created: !!json.created, action: json.action || payload.action };
           }
-          return { ok: false, msg: (json && json.msg) ? json.msg : 'Apps Script 응답이 JSON이 아닙니다. [시트 연동·설정]에서 새 Code.gs(2026-12-21-1)를 배포했는지 확인해 주세요.' };
+          return { ok: false, msg: (json && json.msg) ? json.msg : 'Apps Script 응답이 JSON이 아닙니다. [시트 연동·설정]에서 새 Code.gs(2026-12-21-2)를 배포했는지 확인해 주세요.' };
         } catch (err) {
           return { ok: false, msg: 'Apps Script 연결 실패 (' + ((err && err.message) || err) + ')' };
         }
@@ -12638,7 +12778,7 @@ function somgoPost_(data, now) {
             state.somgoFile = json.file || '';
             setSomgoStatus((json.file ? '[' + json.file + '] ' : '') + '숨고 탭에서 ' + state.somgoRows.length + '건을 불러왔습니다.', 'ok');
           } else {
-            var errMsg = (json && json.msg) ? json.msg : '응답이 JSON이 아닙니다. [시트 연동·설정]에서 새 Code.gs(2026-12-21-1)를 배포했는지 확인해 주세요.';
+            var errMsg = (json && json.msg) ? json.msg : '응답이 JSON이 아닙니다. [시트 연동·설정]에서 새 Code.gs(2026-12-21-2)를 배포했는지 확인해 주세요.';
             setSomgoStatus('시트 조회 실패: ' + errMsg, 'warn');
           }
         } catch (err) {
@@ -12658,9 +12798,9 @@ function somgoPost_(data, now) {
       }
 
       // ===== 숨고 접수 상세(전체 정보) — 2026-12-21 =================================
-      //  · 접수 페이지(/internet-apply/)에서 입력한 전체 항목이 숨고 탭 N열(접수 상세)에
-      //    '라벨: 값' 줄로 저장된다. 목록 행을 누르면 그 상세를 팝업 모달로 전부 보여 준다.
-      //  · N열이 비어 있는 예전 자동 저장 행은 M열 비고의 '[접수대기]' 상세 줄에서 되도록 읽는다.
+      //  · 접수 페이지(/internet-apply/)에서 입력한 전체 항목이 숨고상세 숨김 시트(접수 상세)에
+      //    '라벨: 값' 줄로 저장되고, listSomgo가 접수키로 병합해 돌려준다. 목록 행을 누르면 그 상세를 팝업 모달로 전부 보여 준다.
+      //  · 접수 상세가 비어 있는 예전 자동 저장 행은 M열 비고의 '[접수대기]' 상세 줄에서 되도록 읽는다.
       //  · 사장님 수기 입력용 '주민번호 뒷자리'도 이 상세에 함께 저장된다.
       function somgoSplitLabelLine(line) {
         var s = String(line == null ? '' : line).trim();
@@ -12782,26 +12922,46 @@ function somgoPost_(data, now) {
         if (!changed) out.push(label + ': ' + String(value == null ? '' : value));
         return out.join('\n');
       }
-      // 목록 비고 칸에 보여 줄 짧은 요약(접수 상세에서 뽑는다)
-      //  ★ 2026-12-21: 설치 주소·상세 주소는 목록 비고에서 뺀다(상세 팝업에서만 전체 표시).
-      //    통신사 · 상품명 · 희망일만 짧게 1줄로 보여 주고, 수기 자유 메모가 있으면 뒤에 덧붙인다.
+      // 접수 상세의 희망일('2026-12-30' · '2026-12-22 / 오후 …')을 숨고 시트 M열 비고 형식('12월 30일 설치희망')으로 줄인다
+      function somgoInstallDateSummary(text) {
+        var s = String(text == null ? '' : text).trim();
+        if (!s) return '';
+        var m = s.match(/(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})/);
+        if (m) {
+          var mo = Number(m[2]), dd = Number(m[3]);
+          if (mo >= 1 && mo <= 12 && dd >= 1 && dd <= 31) return mo + '월 ' + dd + '일 설치희망';
+        }
+        if (/빠른\s*설치/.test(s)) return '빠른 설치 희망';
+        return s;
+      }
+      // 목록 비고 칸에 보여 줄 짧은 요약 — 설치 예정/희망일 + 수기 메모만 1줄로 보여 준다.
+      //  ★ 2026-12-21-2: 통신사·상품명·주소 등 다른 내용은 목록 비고에서 빼고(상세 팝업에서만 전체 표시),
+      //    숨고 시트 M열 비고(예: '12월 22일 설치예정')와 같은 설치 예정/희망일만 짧게 보여 준다.
       function somgoRowSummary(r) {
+        var memoBody = stripSomgoPendingToken((r && r.memo) || '').trim();
         var d = somgoDetailMap(r);
         var parts = [];
-        // 접수 상세(또는 예전 비고 상세)가 있는 자동 접수 행만 통신사·상품명·희망일을 요약한다
-        if (d.hasDetail) {
-          var carrier = d.carrier || String((r && r.carrier) || '').trim();
-          var productName = (d.tvPlan && d.tvPlan !== '해당 없음(단독)') ? d.tvPlan : d.productType;
-          if (!productName) productName = String((r && r.product) || '').trim();
-          var product = [carrier, productName].filter(function (x) { return x; }).join(' ');
-          if (product) parts.push(product);
-          var when = d.desiredDate || String(d.desiredWhen || '').split(' / ')[0].trim();
-          if (when) parts.push('희망 ' + when);
+        var dateLabel = '';
+        var freeMemo = '';
+        // 예전 자동 저장 비고(긴 접수 상세)는 목록에 표시하지 않는다
+        var isLegacyAutoMemo = /^숨고 인터넷·TV 가입 접수\s+\d{4}-\d{2}-\d{2}/.test(memoBody);
+        if (!isLegacyAutoMemo && memoBody) {
+          memoBody.split(/\r?\n/).forEach(function (line) {
+            var t = String(line || '').trim();
+            if (!t) return;
+            // M열 비고에 설치 예정/희망일 한 줄이 있으면 그대로 쓰고, 나머지 줄은 수기 메모로 덧붙인다
+            if (!dateLabel && /^(?:\d{1,2}월\s*\d{1,2}일\s*설치(?:예정|희망)|빠른\s*설치)/.test(t)) { dateLabel = t; return; }
+            freeMemo = freeMemo ? (freeMemo + ' ' + t) : t;
+          });
         }
-        var memoFree = somgoMemoFreeText(r).replace(/\s*\r?\n\s*/g, ' ').trim();
-        if (memoFree) parts.push(memoFree);
-        if (parts.length) return parts.join(' · ');
-        return stripSomgoPendingToken((r && r.memo) || '').trim().split(/\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) { return s; }).join(' · ');
+        // M열에 날짜가 없으면 접수 상세의 가입 희망일/희망 설치일시에서 만든다
+        if (!dateLabel) {
+          var when = d.desiredDate || String(d.desiredWhen || '').split(' / ')[0].trim();
+          dateLabel = somgoInstallDateSummary(when);
+        }
+        if (dateLabel) parts.push(dateLabel);
+        if (freeMemo) parts.push(freeMemo);
+        return parts.join(' · ');
       }
       // 자유 메모만 돌려준다 — 자동 접수 표시줄이나 예전 자동 저장 비고(라벨: 값 줄)는 상세로 이미 보여 주므로 뺀다
       function somgoMemoFreeText(r) {
@@ -12811,7 +12971,7 @@ function somgoPost_(data, now) {
         if (!String((r && r.detail) || '').trim() && /(^|\n)\s*(생년월일|주소|가입유형)\s*:/.test(m)) return '';
         return m;
       }
-      // 저장할 때 N열 '접수 상세'에 넣을 원문 — N열이 비어 있는 예전 자동 저장 행은 M열 비고의 상세 줄을 정리해 옮긴다
+      // 저장할 때 숨고상세 '접수 상세'에 넣을 원문 — 접수 상세가 비어 있는 예전 자동 저장 행은 M열 비고의 상세 줄을 정리해 옮긴다
       function somgoRowDetailTextForSave(r) {
         var raw = String((r && r.detail) || '');
         if (raw.trim()) return raw;
@@ -13074,7 +13234,7 @@ function somgoPost_(data, now) {
           + '<input id="somgo-detail-rrn" type="text" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="숫자 7자리" value="' + escapeHtml(d.rrnBack || '') + '" class="w-full px-2.5 py-1.5 rounded-xl border border-amber-300 bg-white text-xs font-semibold tabular-nums tracking-wider focus:outline-none focus:ring-2 focus:ring-amber-500" />'
           + '<button id="btn-somgo-detail-rrn-save" type="button" class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white text-[11px] font-bold">저장</button>'
           + '</div></div></div>'
-          + '<p class="mt-1.5 text-[10px] text-amber-800/80 leading-snug">저장하면 숨고 시트 <b>접수 상세(N열)</b>에 기록되고 다시 불러올 때 여기에 표시됩니다.</p>'
+          + '<p class="mt-1.5 text-[10px] text-amber-800/80 leading-snug">저장하면 숨고상세 <b>숨김 시트</b>에 기록되고 다시 불러올 때 여기에 표시됩니다.</p>'
           + '</div>';
 
         var phoneHtml = phone
@@ -17847,7 +18007,7 @@ function somgoPost_(data, now) {
       // Send to Google Sheets via Apps Script (verifies real response)
       // 단말 판매는 정책/추가지원금을 헤더 기준으로 쓰는 새 Code.gs(2026-12-14-1)가 필요하다.
       //  구버전 배포면 엉뚝한 열에 저장되므로 저장 전에 버전을 확인한다(한 세션에 한 번만 조회).
-      var DEVICE_CODE_VERSION = '2026-12-21-1';
+      var DEVICE_CODE_VERSION = '2026-12-21-2';
       async function fetchSheetCodeVersion() {
         if (state.sheetCodeVersion) return state.sheetCodeVersion;
         if (!state.sheetUrl || state.sheetUrl.indexOf('https://') !== 0) { state.sheetCodeVersion = 'no-url'; return state.sheetCodeVersion; }
