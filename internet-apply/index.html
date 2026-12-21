@@ -1394,7 +1394,8 @@
   function buildSomgoMemo(payload) {
     // 2026-12-21-2: M열 '비고'에는 긴 접수 상세를 넣지 않고 설치 예정/희망일만 짧게 적는다.
     //  · 예: '2026-12-30' → '[접수대기] 12월 30일 설치희망' (시트 임채민 님 행 '12월 22일 설치예정' 형식)
-    //  · [접수대기] 토큰은 /admin/ 목록에서 접수대기 여부(정산 합계 제외)를 판별하는 표시다.
+    //  · [접수대기] 토큰은 /admin/ 에서 진행 상태(접수대기→접수완료→개통완료)를 판별하는 표시다.
+    //    (2026-12-21: 상태와 무관하게 접수 즉시 매출에 반영 — 접수대기여도 합계에서 빼지 않는다)
     //  · 전체 접수 상세(28줄)는 detail 필드로만 보내 '숨고상세' 숨김 시트에 저장된다(buildSomgoDetail).
     return SOMGO_PENDING_PREFIX + buildSomgoShortInstallMemo(payload && payload.desired_date);
   }
