@@ -68,6 +68,14 @@
 
         <p id="login-error" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
 
+        <label for="login-public-pc" class="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 cursor-pointer select-none">
+          <input id="login-public-pc" type="checkbox" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+          <span class="text-xs text-slate-700 leading-snug">
+            <span class="font-semibold">공용 PC (창을 닫으면 자동 로그아웃)</span>
+            <span class="block text-[11px] text-slate-500 mt-0.5">체크하면 이 탭·창을 닫을 때 로그인이 자동으로 해제됩니다. 개인 기기·관리자 앱은 체크하지 않으면 계속 유지됩니다.</span>
+          </span>
+        </label>
+
         <button type="submit"
           class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold text-sm transition flex items-center justify-center gap-2 shadow-sm">
           <i data-lucide="log-in" class="w-4 h-4"></i>
@@ -2892,7 +2900,7 @@ function somgoPost_(data, now) {
   </div>
 
   <!-- MODAL 3: ACTION CONFIRMATION (RESEND DUPLICATE / DELETE PASSWORD) -->
-  <div id="action-confirm-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="action-confirm-modal" class="hidden fixed inset-0 z-[80] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
         <h3 id="confirm-modal-title" class="text-sm font-bold">확인</h3>
@@ -2939,6 +2947,22 @@ function somgoPost_(data, now) {
         try {
           localStorage.setItem(key, JSON.stringify(val));
         } catch (e) {}
+      }
+      function lsRemove(key) {
+        try { localStorage.removeItem(key); } catch (e) {}
+      }
+      // 공용 PC 로그인은 sessionStorage에만 저장한다 — 브라우저 탭·창을 닫으면 자동으로 사라져 로그아웃된다.
+      function ssGet(key, fallback) {
+        try {
+          var v = sessionStorage.getItem(key);
+          return v !== null ? JSON.parse(v) : fallback;
+        } catch (e) { return fallback; }
+      }
+      function ssSet(key, val) {
+        try { sessionStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      }
+      function ssRemove(key) {
+        try { sessionStorage.removeItem(key); } catch (e) {}
       }
 
 
@@ -3011,11 +3035,11 @@ function somgoPost_(data, now) {
       var STORAGE_KEYS = {
         AUTH: 'goodphone_admin_auth_v2',
         STAFF_AUTH: 'goodphone_staff_auth_v1',
-        SESSION: 'goodphone_admin_session_v3',
+        SESSION: 'goodphone_admin_session_v3',                 // 개인 기기·앱은 localStorage, 공용 PC는 같은 키 이름으로 sessionStorage에만 저장
         SHEET_URL: 'goodphone_sheet_url_v4',
         TEST_MODE: 'goodphone_sheet_test_mode_v2',
         SALES: 'goodphone_offline_sales_v1',
-        LAST_ACTIVITY: 'goodphone_admin_last_activity_v1',
+        LAST_ACTIVITY: 'goodphone_admin_last_activity_v1',   // daom-admin.apk v1.2 호환용 키 (2026-12-21 자동 로그아웃 타이머 제거, 키 이름 유지)
         NOTICE_DONE: 'goodphone_notice_done_v1',             // 전체 안내완료 영구 기록 (시트 재불러오기 시 리셋 방지)
         PAST_NOTICE_DONE: 'goodphone_past_notices_done_v1',   // 지난 3개월 약속 '안내 완료' 체크 (localStorage)
         NOTICE_DONE_TS: 'goodphone_notice_done_ts_v1',       // 2026-12-20: 항목별 수정 시각(ms) — 기기 간 병합용
@@ -9673,6 +9697,8 @@ function somgoPost_(data, now) {
         somgoEditingRow: -1,      // 수정 중인 숨고 탭 행 번호 (-1이면 신규 등록)
         somgoEditingDetail: '',   // 수정 중인 숨고 행의 접수 상세 원문(숨고상세 숨김 시트, 폼 저장 시 보존)
         somgoDetailIdx: -1,       // 상세 팝업으로 보고 있는 숨고 행 index
+        somgoRrnRevealed: false,  // 주민번호 뒷자리 보기 잠금 해제 상태 (기본 가림)
+        somgoRrnSaved: '',        // 현재 상세 팝업에 저장된 주민번호 뒷자리 7자리 (가림 상태에서도 보관)
         sales: lsGet(STORAGE_KEYS.SALES, []),
         sheetUrl: resolveSheetUrl(),
         testMode: lsGet(STORAGE_KEYS.TEST_MODE, false),
@@ -9693,7 +9719,6 @@ function somgoPost_(data, now) {
         pastNoticesAt: 0,          // 마지막으로 지난 3개월 시트를 불러온 시각(ms) — 5분 스로틀
         pastNoticesMonths: [],     // 마지막으로 불러온 월 목록 (최신 → 과거)
         pastNoticeLoading: false,  // 중복 요청 방지
-        lastActivityAt: 0,         // 마지막 조작 시각(ms) — 5분 무조작 자동 로그아웃 기준
         settleRows: null,
         settleMonth: '',
         settleFilter: 'ALL',
@@ -9838,11 +9863,43 @@ function somgoPost_(data, now) {
         return hashPassword(pw) === owner.pwHash;
       }
 
-      function getSessionRole() {
+      // 로그인된 계정(사장님이면 사장님, 직원용이면 직원용)의 로그인 암호인지 확인한다.
+      function verifySessionAccountPassword(pw) {
+        var role = getSessionRole();
+        var accounts = getAccounts();
+        var hash = hashPassword(pw);
+        for (var i = 0; i < accounts.length; i++) {
+          if (role && accounts[i].role === role) return accounts[i].pwHash === hash;
+        }
+        return false;
+      }
+
+      function getSessionRecord() {
+        // 공용 PC 로그인은 sessionStorage에만 있으므로 이 탭에서만 유효하고, 탭·창을 닫으면 사라진다.
+        var ss = ssGet(STORAGE_KEYS.SESSION, null);
+        if (ss === true || (ss && ss.role)) return ss;
         var s = lsGet(STORAGE_KEYS.SESSION, false);
+        if (s === true || (s && s.role)) return s;
+        return false;
+      }
+
+      function getSessionRole() {
+        var s = getSessionRecord();
         if (s === true) return 'owner';
         if (s && s.role) return s.role;
         return null;
+      }
+      // 로그인 세션 저장: 공용 PC는 sessionStorage에만(창을 닫으면 자동 로그아웃), 개인 기기·앱은 localStorage에 유지
+      function saveLoginSession(account, isPublicPc) {
+        var sessionObj = { role: account.role, at: new Date().toISOString() };
+        if (isPublicPc) {
+          // 공용 PC: localStorage에는 세션을 남기지 않는다 — 탭·창을 닫으면 sessionStorage가 사라져 자동 로그아웃
+          lsRemove(STORAGE_KEYS.SESSION);
+          ssSet(STORAGE_KEYS.SESSION, sessionObj);
+        } else {
+          ssRemove(STORAGE_KEYS.SESSION);
+          lsSet(STORAGE_KEYS.SESSION, sessionObj);
+        }
       }
       function isOwner() { return getSessionRole() === 'owner'; }
       // 숨고 유선 접수(목록·상세·고객 정보·설치 가능 여부 100M/500M/1G)는 사장님(owner)·직원용(admin/staff)
@@ -9850,41 +9907,8 @@ function somgoPost_(data, now) {
       //  · 삭제 버튼/삭제 요청만 사장님 전용으로 남긴다 (기존 유지)
       function canAccessSomgo() { return !!getSessionRole(); }
 
-      // ===== 5분 무조작 자동 로그아웃 =====
-      // 매장 계산대·직원 폰을 켜 둔 채 자리를 비울 수 있어, 마지막 조작 시각을 localStorage에도
-      // 남겨 두고 5분이 지나면 자동으로 로그아웃한다. 휴대폰에서 브라우저를 백그라운드로
-      // 보냈다 돌아온 경우(visibilitychange)와 새로고침(checkSession)에서도 같은 기준으로 확인한다.
-      var IDLE_LIMIT_MS = 5 * 60 * 1000;
-      var IDLE_CHECK_MS = 20 * 1000;
-      var idleWatching = false;
-      var idleTimer = null;
-      var idleLastPersist = 0;
-
-      function readLastActivity() {
-        var v = Number(lsGet(STORAGE_KEYS.LAST_ACTIVITY, 0));
-        return isFinite(v) && v > 0 ? v : 0;
-      }
-
-      function idleLastAt() {
-        return Math.max(Number(state.lastActivityAt) || 0, readLastActivity());
-      }
-
-      function touchActivity() {
-        if (!idleWatching) return;
-        var now = Date.now();
-        state.lastActivityAt = now;
-        if (now - idleLastPersist > 15000) {   // 저장은 15초에 한 번만 (스크롤·이동 이벤트 폭주 방지)
-          idleLastPersist = now;
-          lsSet(STORAGE_KEYS.LAST_ACTIVITY, now);
-        }
-      }
-
-      function isIdleExpired() {
-        var last = idleLastAt();
-        if (!last) return true;   // 마지막 활동 시각이 없으면 만료로 간주해 재로그인 요구
-        return (Date.now() - last) >= IDLE_LIMIT_MS;
-      }
-
+      // 2026-12-21: 5분 무조작 자동 로그아웃 제거 — 한 번 로그인하면 수동 로그아웃(#btn-logout) 전까지 로그인을 유지한다.
+      //  · daom-admin.apk v1.2 호환을 위해 STORAGE_KEYS.SESSION·LAST_ACTIVITY 키와 이름은 그대로 둔다.
       function closeOpenModals() {
         ['quote-modal', 'wired-modal', 'mvno-modal', 'settings-modal', 'action-confirm-modal'].forEach(function (id) {
           var el = document.getElementById(id);
@@ -9893,46 +9917,6 @@ function somgoPost_(data, now) {
         state.editingIndex = -1;
         state.editingWiredIndex = -1;
         state.editingMvnoIndex = -1;
-      }
-
-      function autoLogoutForIdle() {
-        if (!getSessionRole()) return;
-        idleWatching = false;
-        state.lastActivityAt = 0;
-        idleLastPersist = 0;
-        lsSet(STORAGE_KEYS.LAST_ACTIVITY, 0);
-        closeOpenModals();
-        lsSet(STORAGE_KEYS.SESSION, false);
-        var pw = document.getElementById('login-pw');
-        if (pw) pw.value = '';
-        checkSession();
-        showToast('보안을 위해 5분 이상 동작이 없어 자동 로그아웃되었습니다.', 'warn');
-      }
-
-      function setupIdleWatch() {
-        if (idleTimer) return;
-        var events = ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'wheel', 'scroll'];
-        events.forEach(function (name) {
-          try {
-            document.addEventListener(name, touchActivity, name === 'scroll' ? { passive: true, capture: true } : { passive: true });
-          } catch (e) {
-            document.addEventListener(name, touchActivity);
-          }
-        });
-        document.addEventListener('visibilitychange', function () {
-          if (!getSessionRole()) return;
-          if (document.hidden) {
-            var last = idleLastAt();   // 화면을 가린 시점까지의 조작 시각을 남긴다
-            if (last) lsSet(STORAGE_KEYS.LAST_ACTIVITY, last);
-            return;
-          }
-          if (isIdleExpired()) autoLogoutForIdle();
-          else touchActivity();
-        });
-        idleTimer = setInterval(function () {
-          if (!getSessionRole()) return;
-          if (isIdleExpired()) autoLogoutForIdle();
-        }, IDLE_CHECK_MS);
       }
 
       function applyRoleUI(role) {
@@ -9979,11 +9963,6 @@ function somgoPost_(data, now) {
 
       function checkSession() {
         var role = getSessionRole();
-        if (role && isIdleExpired()) {   // 새로고침·백그라운드 복귀 시 5분 경과 확인
-          autoLogoutForIdle();
-          return;
-        }
-        idleWatching = !!role;
         if (role) {
           document.getElementById('login-screen').classList.add('hidden');
           document.getElementById('app-shell').classList.remove('hidden');
@@ -10053,14 +10032,12 @@ function somgoPost_(data, now) {
 
         if (account) {
           errEl.classList.add('hidden');
-          lsSet(STORAGE_KEYS.SESSION, { role: account.role, at: new Date().toISOString() });
-          var nowTs = Date.now();
-          state.lastActivityAt = nowTs;
-          idleLastPersist = nowTs;
-          lsSet(STORAGE_KEYS.LAST_ACTIVITY, nowTs);
+          var publicPcEl = document.getElementById('login-public-pc');
+          var isPublicPc = !!(publicPcEl && publicPcEl.checked);
+          saveLoginSession(account, isPublicPc);
+          lsSet(STORAGE_KEYS.LAST_ACTIVITY, Date.now());   // daom-admin.apk v1.2 호환용 기록 (자동 로그아웃 판정에는 쓰지 않음)
           document.getElementById('login-pw').value = '';
           checkSession();
-          touchActivity();   // 로그인 시점부터 무조작 시간을 잰다
           showToast(account.role === 'staff' ? '직원용으로 로그인했습니다.' : '사장님으로 로그인했습니다.', 'success');
         } else {
           errEl.textContent = '아이디 또는 비밀번호가 일치하지 않습니다.';
@@ -10070,10 +10047,8 @@ function somgoPost_(data, now) {
 
       document.getElementById('btn-logout').addEventListener('click', function () {
         lsSet(STORAGE_KEYS.SESSION, false);
+        ssRemove(STORAGE_KEYS.SESSION);
         lsSet(STORAGE_KEYS.LAST_ACTIVITY, 0);
-        state.lastActivityAt = 0;
-        idleLastPersist = 0;
-        idleWatching = false;
         state.editingIndex = -1;
         closeOpenModals();
         checkSession();
@@ -13275,13 +13250,14 @@ function somgoPost_(data, now) {
           + '<h4 class="text-[11px] font-bold text-slate-700 mb-2.5 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>' + escapeHtml(title) + '</h4>'
           + '<div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5">' + (extraHtml || '') + itemsHtml + '</div></section>';
       }
-      function somgoCopyAllText(r, d) {
+      function somgoCopyAllText(r, d, rrnText) {
         var lines = [];
         var st = somgoRowStatus(r);
         var notDone = st !== 'done';
         var amt = somgoRowAmounts(r);
+        var rrnVal = (typeof rrnText === 'string') ? rrnText : String(d.rrnBack || '');
         lines.push('[숨고 유선 접수] ' + (r.customerName || '') + ' / ' + (r.phone || ''));
-        if (d.birthDate || d.rrnBack) lines.push('생년월일: ' + d.birthDate + (d.rrnBack ? ' / 주민번호 뒷자리: ' + d.rrnBack : ''));
+        if (d.birthDate || rrnVal) lines.push('생년월일: ' + d.birthDate + (rrnVal ? ' / 주민번호 뒷자리: ' + rrnVal : ''));
         if (d.receivedAt) lines.push('접수시각: ' + d.receivedAt);
         if (d.carrier || d.speed || d.productType || d.tvPlan) lines.push('신청 상품: ' + [d.carrier, d.speed, d.productType, d.tvPlan].filter(Boolean).join(' / '));
         var covCopyText = somgoCoverageSummaryText(somgoParseCoverage(r.memo));
@@ -13428,12 +13404,90 @@ function somgoPost_(data, now) {
           + '</section>';
       }
 
+      // ===== 숨고 상세 주민번호 뒷자리 가림 · 로그인 비밀번호 확인 후 10초 보기 (2026-12-21) =====
+      //  · 저장된 값은 기본 '*******'로 가리고(readonly), [뒷자리 보기] → 로그인 계정 비밀번호 확인 → 10초간 실제 숫자 표시 후 자동 재가림.
+      //  · 모달을 닫거나 다른 건을 열면 즉시 기본 가림 상태로 돌아간다. 전체 캡처에도 현재 화면 상태 그대로(가림이면 *******) 반영된다.
+      var SOMGO_RRN_REVEAL_MS = 10 * 1000;
+      var somgoRrnHideTimer = null;
+      function clearSomgoRrnHideTimer() {
+        if (somgoRrnHideTimer) { clearTimeout(somgoRrnHideTimer); somgoRrnHideTimer = null; }
+      }
+      function somgoRrnDigits(v) {
+        return String(v == null ? '' : v).replace(/[^0-9]/g, '').slice(0, 7);
+      }
+      function somgoRrnUiApply(revealed) {
+        var input = document.getElementById('somgo-detail-rrn');
+        var revealBtn = document.getElementById('btn-somgo-detail-rrn-reveal');
+        var saveBtn = document.getElementById('btn-somgo-detail-rrn-save');
+        if (!input) return;
+        var val = somgoRrnDigits(state.somgoRrnSaved);
+        state.somgoRrnRevealed = !!revealed;
+        clearSomgoRrnHideTimer();
+        // '전체 복사' 텍스트에도 현재 화면 상태 그대로(가림이면 *******) 반영해 우회 노출을 막는다
+        var copyAllBtn = document.getElementById('somgo-detail-copy-all');
+        if (copyAllBtn) {
+          var rv = (state.somgoRows || [])[state.somgoDetailIdx];
+          if (rv) copyAllBtn.setAttribute('data-copy', somgoCopyAllText(rv, somgoDetailMap(rv), val ? (revealed ? val : '*******') : ''));
+        }
+        if (!revealed) {
+          input.setAttribute('data-rrn-masked', val ? '1' : '0');
+          if (val) {
+            input.value = '*******';
+            input.readOnly = true;
+            if (saveBtn) saveBtn.classList.add('hidden');
+            if (revealBtn) { revealBtn.textContent = '뒷자리 보기'; revealBtn.classList.remove('hidden'); }
+          } else {
+            input.value = '';
+            input.readOnly = false;
+            if (saveBtn) saveBtn.classList.remove('hidden');
+            if (revealBtn) revealBtn.classList.add('hidden');
+          }
+          return;
+        }
+        input.value = val;
+        input.readOnly = false;
+        input.setAttribute('data-rrn-masked', '0');
+        if (saveBtn) saveBtn.classList.remove('hidden');
+        if (revealBtn) { revealBtn.textContent = '가리기'; revealBtn.classList.remove('hidden'); }
+        somgoRrnHideTimer = setTimeout(function () {
+          if (!state.somgoRrnRevealed) return;
+          somgoRrnUiApply(false);
+          showToast('10초가 지나 주민번호 뒷자리를 다시 가렸습니다.', 'warn');
+        }, SOMGO_RRN_REVEAL_MS);
+      }
+      async function revealSomgoDetailRrn() {
+        var idx = state.somgoDetailIdx;
+        var r = (state.somgoRows || [])[idx];
+        if (!r) return;
+        var saved = somgoRrnDigits(state.somgoRrnSaved);
+        if (!saved) { showToast('저장된 주민번호 뒷자리가 없습니다.', 'warn'); return; }
+        var ok = await openActionConfirm({
+          title: '주민번호 뒷자리 보기',
+          desc: '저장된 주민번호 뒷자리 7자리를 보려면 로그인 비밀번호를 입력하세요. 확인 후 10초 동안만 표시되고 자동으로 다시 가려집니다.',
+          okText: '보기',
+          requirePassword: true,
+          verify: verifySessionAccountPassword
+        });
+        if (!ok) return;
+        if (state.somgoDetailIdx !== idx) return;   // 그 사이 모달을 닫거나 다른 건으로 바뀌었으면 표시하지 않는다
+        if (somgoRrnDigits(state.somgoRrnSaved) !== saved) return;
+        somgoRrnUiApply(true);
+        showToast('주민번호 뒷자리를 10초 동안 표시합니다.', 'success');
+      }
+      function toggleSomgoDetailRrnReveal() {
+        if (state.somgoRrnRevealed) { somgoRrnUiApply(false); return; }
+        revealSomgoDetailRrn();
+      }
       function openSomgoDetail(idx) {
         var all = state.somgoRows || [];
         var r = all[idx];
         if (!r) return;
         state.somgoDetailIdx = idx;
+        clearSomgoRrnHideTimer();
+        state.somgoRrnRevealed = false;
         var d = somgoDetailMap(r);
+        var rrnSavedDigits = somgoRrnDigits(d.rrnBack);
+        state.somgoRrnSaved = rrnSavedDigits;
         var st = somgoRowStatus(r);
         var notDone = st !== 'done';
         var badgeHtml = somgoStatusBadgeHtml(r, 'px-2');
@@ -13454,6 +13508,7 @@ function somgoPost_(data, now) {
         if (!d.hasDetail) {
           html += '<div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-500 leading-relaxed">이 건에는 접수 페이지에서 자동 저장된 상세 정보가 없습니다(수기 등록 건). 아래 정산 정보와 비고를 확인하고, 통화 후 받은 주민번호 뒷자리는 여기서 입력해 저장할 수 있습니다.</div>';
         }
+        var rrnStored = !!rrnSavedDigits;
         var birthBlock = '<div class="sm:col-span-2 rounded-xl border border-amber-200 bg-amber-50/70 p-3">'
           + '<div class="flex flex-wrap items-end gap-x-3 gap-y-2">'
           + '<div><div class="text-[10px] font-semibold text-amber-800/80 mb-0.5">생년월일 6자리</div>'
@@ -13461,10 +13516,11 @@ function somgoPost_(data, now) {
           + '<span class="text-slate-400 font-bold pb-1.5">−</span>'
           + '<div class="flex-1 min-w-[170px]"><label for="somgo-detail-rrn" class="block text-[10px] font-semibold text-amber-800 mb-0.5">주민번호 뒷자리 <span class="font-normal text-amber-700/70">(통화 후 사장님 수기 입력)</span></label>'
           + '<div class="flex items-center gap-1.5">'
-          + '<input id="somgo-detail-rrn" type="text" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="숫자 7자리" value="' + escapeHtml(d.rrnBack || '') + '" class="w-full px-2.5 py-1.5 rounded-xl border border-amber-300 bg-white text-xs font-semibold tabular-nums tracking-wider focus:outline-none focus:ring-2 focus:ring-amber-500" />'
-          + '<button id="btn-somgo-detail-rrn-save" type="button" class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white text-[11px] font-bold">저장</button>'
+          + '<input id="somgo-detail-rrn" type="text" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="숫자 7자리" value="' + (rrnStored ? '*******' : '') + '" data-rrn-masked="' + (rrnStored ? '1' : '0') + '"' + (rrnStored ? ' readonly' : '') + ' class="w-full px-2.5 py-1.5 rounded-xl border border-amber-300 bg-white text-xs font-semibold tabular-nums tracking-wider focus:outline-none focus:ring-2 focus:ring-amber-500" />'
+          + '<button id="btn-somgo-detail-rrn-reveal" type="button" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white border border-amber-300 hover:bg-amber-100 text-amber-800 text-[11px] font-bold' + (rrnStored ? '' : ' hidden') + '">뒷자리 보기</button>'
+          + '<button id="btn-somgo-detail-rrn-save" type="button" class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white text-[11px] font-bold' + (rrnStored ? ' hidden' : '') + '">저장</button>'
           + '</div></div></div>'
-          + '<p class="mt-1.5 text-[10px] text-amber-800/80 leading-snug">저장하면 숨고상세 <b>숨김 시트</b>에 기록되고 다시 불러올 때 여기에 표시됩니다.</p>'
+          + '<p class="mt-1.5 text-[10px] text-amber-800/80 leading-snug">저장하면 숨고상세 <b>숨김 시트</b>에 기록됩니다. 저장된 뒷자리는 기본 가림 처리되며, <b>[뒷자리 보기]</b>로 로그인 비밀번호를 확인하면 <b>10초 동안만</b> 표시된 뒤 다시 가려집니다.</p>'
           + '</div>';
 
         var phoneHtml = phone
@@ -13573,7 +13629,7 @@ function somgoPost_(data, now) {
         if (fullAddr) {
           footer += '<button type="button" class="somgo-copy-btn inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold" data-copy="' + escapeHtml(fullAddr) + '" data-copy-label="설치 주소">주소 복사</button>';
         }
-        footer += '<button type="button" class="somgo-copy-btn inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold" data-copy="' + escapeHtml(somgoCopyAllText(r, d)) + '" data-copy-label="전체 접수 정보">전체 복사</button>';
+        footer += '<button type="button" id="somgo-detail-copy-all" class="somgo-copy-btn inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold" data-copy="' + escapeHtml(somgoCopyAllText(r, d, rrnSavedDigits ? '*******' : '')) + '" data-copy-label="전체 접수 정보">전체 복사</button>';
         footer += '<button type="button" id="somgo-detail-edit" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-xs font-bold">' + (notDone ? '개통·수정' : '수정') + '</button>';
         footer += '<button type="button" data-somgo-detail-close="1" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold">닫기</button>';
         var footerEl = document.getElementById('somgo-detail-footer');
@@ -13587,6 +13643,20 @@ function somgoPost_(data, now) {
         var m = somgoFormEl('somgo-detail-modal');
         if (m) m.classList.add('hidden');
         state.somgoDetailIdx = -1;
+        state.somgoRrnRevealed = false;
+        state.somgoRrnSaved = '';
+        clearSomgoRrnHideTimer();
+        var rrnInput = document.getElementById('somgo-detail-rrn');
+        if (rrnInput) {
+          rrnInput.value = '';
+          rrnInput.setAttribute('data-rrn-masked', '0');
+          rrnInput.readOnly = false;
+        }
+        // 닫은 뒤 숨겨진 모달 DOM에 실제 주민번호·복사용 텍스트가 남지 않게 비운다 (다음에 열 때 다시 그림)
+        var detailBodyEl = document.getElementById('somgo-detail-body');
+        if (detailBodyEl) detailBodyEl.innerHTML = '';
+        var detailFooterEl = document.getElementById('somgo-detail-footer');
+        if (detailFooterEl) detailFooterEl.innerHTML = '';
       }
       function openSomgoFormModal() {
         somgoRenderSkbAuth();
@@ -13608,6 +13678,10 @@ function somgoPost_(data, now) {
         var r = (state.somgoRows || [])[idx];
         if (!r) return;
         var input = document.getElementById('somgo-detail-rrn');
+        if (input && input.getAttribute('data-rrn-masked') === '1') {
+          showToast('먼저 [뒷자리 보기]로 로그인 비밀번호를 확인해 주세요.', 'warn');
+          return;
+        }
         var digits = String(input ? input.value : '').replace(/[^0-9]/g, '').slice(0, 7);
         if (input) input.value = digits;
         if (digits && digits.length !== 7) {
@@ -13678,7 +13752,7 @@ function somgoPost_(data, now) {
         var rect = dialog.getBoundingClientRect ? dialog.getBoundingClientRect() : { width: 0 };
         var width = Math.max(320, Math.round(rect.width || dialog.offsetWidth || 640));
         var clone = dialog.cloneNode(true);
-        ['#somgo-detail-footer', '#btn-close-somgo-detail', '#btn-somgo-detail-capture', '#btn-somgo-detail-rrn-save', '.somgo-copy-btn'].forEach(function (sel) {
+        ['#somgo-detail-footer', '#btn-close-somgo-detail', '#btn-somgo-detail-capture', '#btn-somgo-detail-rrn-reveal', '#btn-somgo-detail-rrn-save', '.somgo-copy-btn'].forEach(function (sel) {
           var nodes = clone.querySelectorAll(sel);
           for (var i = nodes.length - 1; i >= 0; i--) {
             if (nodes[i] && nodes[i].parentNode) nodes[i].parentNode.removeChild(nodes[i]);
@@ -14038,6 +14112,7 @@ function somgoPost_(data, now) {
             copyText(copyVal).then(function () { showToast((copyLabel ? copyLabel + ' ' : '') + '복사했습니다.', 'success'); });
             return;
           }
+          if (t && t.closest && t.closest('#btn-somgo-detail-rrn-reveal')) { toggleSomgoDetailRrnReveal(); return; }
           if (t && t.closest && t.closest('#btn-somgo-detail-rrn-save')) { saveSomgoDetailRrn(); return; }
           if (t && t.closest && t.closest('#somgo-detail-edit')) {
             var edIdx = state.somgoDetailIdx;
@@ -16814,7 +16889,8 @@ function somgoPost_(data, now) {
 
           function onOk() {
             if (opts.requirePassword) {
-              if (!verifyPassword(pwInput.value)) {
+              var checkPw = opts.verify || verifyPassword;
+              if (!checkPw(pwInput.value)) {
                 pwErr.textContent = '비밀번호가 일치하지 않습니다.';
                 pwErr.classList.remove('hidden');
                 pwInput.focus();
@@ -19885,7 +19961,6 @@ function somgoPost_(data, now) {
       }
 
       // Initialize
-      setupIdleWatch();
       authSyncPromise = syncAuthFromSheet();
       checkSession();
       if (window.lucide) window.lucide.createIcons();
