@@ -1391,25 +1391,63 @@
   }
   function buildSomgoMemo(payload) {
     var k = kstNowParts();
-    var lines = [SOMGO_PENDING_PREFIX + " 숨고 인터넷·TV 가입 접수 " + k.text];
-    var birth = String(payload.birth_date || "").trim();
-    if (birth) lines.push("생년월일: " + birth);
-    var addr = [payload.install_address, payload.install_address_detail].filter(function (x) { return x && String(x).trim(); }).join(" ").trim();
-    if (addr) lines.push("주소: " + addr);
-    if (payload.signup_type) lines.push("가입유형: " + payload.signup_type);
-    var wish = [];
-    if (payload.carrier) wish.push("통신사 " + payload.carrier);
-    if (payload.product_type) wish.push(payload.product_type);
-    if (payload.speed) wish.push(payload.speed);
-    if (payload.tv_plan && payload.tv_plan !== "해당 없음(단독)") wish.push("TV " + payload.tv_plan);
-    if (wish.length) lines.push("희망 조건: " + wish.join(" · "));
-    if (payload.mobile_carrier) lines.push("휴대폰 통신사: " + payload.mobile_carrier);
-    if (payload.prev_internet_carrier) lines.push("기존 인터넷: " + payload.prev_internet_carrier);
-    if (payload.family_bundle) lines.push("가족결합: " + payload.family_bundle);
-    var dt = [payload.desired_date, payload.desired_time, payload.desired_time_detail].filter(function (x) { return x && String(x).trim(); }).join(" / ");
-    if (dt) lines.push("희망 설치일시: " + dt);
-    if (payload.contact_time) lines.push("해피콜 가능시간: " + payload.contact_time);
-    if (payload.customer_email) lines.push("이메일: " + payload.customer_email);
+    // 2026-12-21: 비고(M열)는 짧은 접수 표시만 남기고, 전체 항목은 N열 '접수 상세'(buildSomgoDetail)로 보낸다.
+    return SOMGO_PENDING_PREFIX + " 숨고 인터넷·TV 가입 접수 " + k.text;
+  }
+  // 숨고 탭 N열 '접수 상세' — 접수 폼에서 입력받은 모든 항목을 '라벨: 값' 줄로 정리한다.
+  //  (관리자 페이지 '숨고 유선 접수' 상세 팝업이 이 줄을 그대로 읽어 보여 준다)
+  function buildSomgoDetail(payload) {
+    var k = kstNowParts();
+    var lines = [];
+    function add(label, value) {
+      var v = String(value == null ? "" : value).trim();
+      if (!v) return;
+      lines.push(label + ": " + v);
+    }
+    var method = String(payload.payment_method || "").trim();
+    var isCard = method === "카드 자동납부";
+    var cardRaw = String(payload.payment_card || "").trim();
+    var cardParts = cardRaw.split(/\s+/);
+    var cardCo = cardParts.length > 1 ? cardParts[0] : "";
+    var cardNo = cardParts.length > 1 ? cardParts.slice(1).join(" ") : cardRaw;
+    var agree = (payload.agree_terms === "동의" && payload.agree_privacy === "동의")
+      ? "동의"
+      : (String(payload.agree_terms || "") || String(payload.agree_privacy || ""));
+
+    lines.push("접수시각: " + k.text);
+    add("접수 경로", payload.source);
+    add("신청 통신사", payload.carrier);
+    add("속도", payload.speed);
+    add("상품 유형", payload.product_type);
+    add("TV 요금제", payload.tv_plan);
+    add("가입 유형", payload.signup_type);
+    add("가족결합", payload.family_bundle);
+    add("이전 인터넷", payload.prev_internet_carrier);
+    add("가입 희망일", payload.desired_date);
+    add("가입 희망 시간", payload.desired_time);
+    add("희망 시간 세부", payload.desired_time_detail);
+    add("생년월일", payload.birth_date);
+    add("휴대폰 통신사", payload.mobile_carrier);
+    add("이메일", payload.customer_email);
+    add("설치 주소", payload.install_address);
+    add("상세 주소", payload.install_address_detail);
+    add("인증가능 시간", payload.contact_time);
+    add("납부 방법", method);
+    if (isCard) {
+      add("카드사", cardCo);
+      add("카드번호", cardNo);
+      add("카드 유효기간", payload.payment_card_expiry);
+    } else {
+      add("납부 은행", payload.payment_bank);
+      add("납부 계좌", payload.payment_account);
+    }
+    add("납부자", payload.payment_holder);
+    add("사은품 수령 은행", payload.gift_bank);
+    add("사은품 수령 계좌", payload.gift_account);
+    add("사은품 예금주", payload.gift_holder);
+    add("사은품 예금주 관계", payload.gift_relation);
+    add("약관 동의", agree);
+    lines.push("주민번호 뒷자리: ");
     return lines.join("\n");
   }
   function buildSomgoSheetPayload(payload) {
@@ -1436,7 +1474,8 @@
       payback: 0,
       adjust: 0,
       margin: 0,
-      memo: buildSomgoMemo(payload)
+      memo: buildSomgoMemo(payload),
+      detail: buildSomgoDetail(payload)
     };
   }
   // 시트 저장은 실패해도 접수(메일)를 막지 않는다 — 1회 재시도 후 결과만 돌려준다.
