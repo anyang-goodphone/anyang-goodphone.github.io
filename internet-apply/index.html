@@ -740,6 +740,7 @@
   //  · admin 쪽 Apps Script(Code.gs 2026-12-21-2, productType 'somgo')의 create 를 그대로 쓴다.
   //  · 2026-12-21: 새 배포 URL(2026-12-21-1 — 숨고 탭 N열 '접수 상세' 저장)로 교체. 구 URL(2026-12-19-1)은 N열을 저장하지 못해 상세 팝업에 생년월일 등이 비었다.
   //  · 2026-12-21-2: M열 비고는 설치 희망일만 짧게, 전체 접수 상세는 detail로 보내 '숨고상세' 숨김 시트에 저장 — 2026-12-21 18:48 새 배포 URL(버전 12, 코드 버전 2026-12-21-2)로 교체.
+  //  · 2026-12-21-3: 공개 고객 접수는 서버 인증키 없이 addSomgo 액션으로 보낸다 (Code.gs 2026-12-21-3 — addSomgo만 토큰 없이 허용).
   var SOMGO_SHEET_ENDPOINT = "https://script.google.com/macros/s/AKfycbxQrwo6m2TnTE3aJ_5O3C2Ox0YKkkTFO-PPJtUyJUja-q7vGV3a4Ihsdpi4pEqM29nu/exec";
   var SOMGO_PENDING_PREFIX = "[접수대기]";
   var TOTAL_STEPS = 7;
@@ -1475,7 +1476,7 @@
     var k = kstNowParts();
     var targetName = "다옴 모바일 " + String(k.y).slice(-2) + "년 " + k.mo + "월";
     return {
-      action: "create",
+      action: "addSomgo",
       productType: "somgo",
       sheetName: "숨고",
       targetFileName: targetName,
