@@ -184,6 +184,7 @@
             <span id="kpi-total-sales" class="text-2xl font-bold text-emerald-600 tabular-nums">0</span>
             <span class="text-xs text-slate-500">건</span>
           </div>
+          <div id="kpi-total-sales-note" class="text-[10px] text-slate-400 mt-1"></div>
         </div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
           <div class="text-xs font-medium text-slate-500">시트 전송 완료</div>
@@ -191,11 +192,13 @@
             <span id="kpi-synced-sales" class="text-2xl font-bold text-blue-600 tabular-nums">0</span>
             <span class="text-xs text-slate-500">건</span>
           </div>
+          <div id="kpi-synced-sales-note" class="text-[10px] text-slate-400 mt-1"></div>
         </div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
           <div class="text-xs font-medium text-slate-500">통신사별 개통 실적</div>
           <div id="kpi-carrier-counts" class="mt-1.5 flex flex-wrap gap-1 text-[11px] font-bold"></div>
-          <div class="text-[10px] text-slate-400 mt-1">전체 <span id="kpi-carrier-total" class="tabular-nums font-semibold text-slate-600">0</span>건 (저장된 판매 기준)</div>
+          <div class="text-[10px] text-slate-400 mt-1">전체 <span id="kpi-carrier-total" class="tabular-nums font-semibold text-slate-600">0</span>건 (저장된 판매 + 숨고 유선 포함)</div>
+          <div id="kpi-somgo-breakdown" class="text-[10px] text-slate-400 mt-0.5 hidden"></div>
         </div>
       </section>
 
@@ -10311,7 +10314,11 @@ function somgoPublicAdd_(data) {
         if (name === 'notice') { autoLoadPastNotices(); renderNoticeView(); syncNoticeDoneWithServer({}); }
         if (name === 'reviews' && typeof window.loadReviewAdmin === 'function') window.loadReviewAdmin();
         if (name === 'settle') loadSettlement();
-        if (name === 'sales') autoImportSalesFromSheet();   // 다른 기기(PC)에서 등록한 내역을 시트에서 가져온다
+        if (name === 'sales') {                              // 다른 기기(PC)에서 등록한 내역을 시트에서 가져온다
+          autoImportSalesFromSheet();
+          // 숨고 유선 접수 건이 KPI(저장된 판매 건수·통신사별 개통 실적)에 포함되도록 아직 안 불러왔으면 함께 불러온다
+          if (state.somgoRows === null && sheetUrlReady() && canAccessSomgo()) loadSomgoList();
+        }
         if (name === 'somgo') loadSomgoList();               // 숨고 유선 접수: 시트 '숨고' 탭에서 내역을 불러온다
       }
 
@@ -10330,27 +10337,61 @@ function somgoPublicAdd_(data) {
       function updateKPIs() {
         // 이번 달(현재 월) 판매만 센다 — 지난 달 시트에서 불러온 예전 건은 이번 달 목록·숫자에 섮이지 않는다
         var monthSales = state.sales.filter(isCurrentMonthSale);
-        var total = monthSales.length;
-        var synced = monthSales.filter(function (s) { return s.synced; }).length;
-        var counts = { SKT: 0, KT: 0, 'LG U+': 0, '모빙': 0, '유피 마루나': 0 };
+        // ★ 2026-12-21 지시: 숨고 유선 접수 건도 '저장된 판매 건수'·'시트 전송 완료'·'통신사별 개통 실적'에 포함한다.
+        //   · 시트 정산(somgoRowsToSettleRows)과 같은 기준 — 상태(접수대기·접수완료·개통완료)와 무관하게
+        //     '숨고' 탭에 남아 있는 모든 접수 행을 센다 (삭제하면 listSomgo가 빼므로 목록에서 빠진다).
+        //   · 시트 '숨고' 탭에서 읽어 온 행이므로 시트 전송 완료 건으로도 센다.
+        var monthSomgo = (state.somgoRows || []).filter(isCurrentMonthSomgo);
+        var somgoCount = monthSomgo.length;
+        var total = monthSales.length + somgoCount;
+        var synced = monthSales.filter(function (s) { return s.synced; }).length + somgoCount;
+        var counts = { SKT: 0, KT: 0, 'LG U+': 0, '모빙': 0, '유피 마루나': 0, '숨고': somgoCount };
         monthSales.forEach(function (s) {
           var c = (s.carrier === 'LG') ? 'LG U+' : (s.carrier || '');
           if (counts[c] === undefined) counts[c] = 0;
           counts[c]++;
         });
+        // 숨고 유선 접수의 통신사 분포 — SKB(SK) / KT / LG U+ (숨고 폼 통신사 키와 같은 표기)
+        var somgoByCarrier = { 'SKB': 0, 'KT': 0, 'LG U+': 0 };
+        monthSomgo.forEach(function (r) {
+          var fam = somgoCarrierFamily(r && r.carrier) || '기타';
+          if (somgoByCarrier[fam] === undefined) somgoByCarrier[fam] = 0;
+          somgoByCarrier[fam]++;
+        });
         var countsEl = document.getElementById('kpi-carrier-counts');
         if (countsEl) {
           var colorMap = {
             'SKT': 'bg-rose-50 text-rose-700', 'KT': 'bg-sky-50 text-sky-700', 'LG U+': 'bg-fuchsia-50 text-fuchsia-700',
-            '모빙': 'bg-violet-50 text-violet-700', '유피 마루나': 'bg-indigo-50 text-indigo-700'
+            '모빙': 'bg-violet-50 text-violet-700', '유피 마루나': 'bg-indigo-50 text-indigo-700',
+            '숨고': 'bg-cyan-50 text-cyan-700'
           };
-          countsEl.innerHTML = RVC_CARRIERS.map(function (c) {
+          var kpiCarrierList = RVC_CARRIERS.concat(['숨고']);
+          countsEl.innerHTML = kpiCarrierList.map(function (c) {
             var color = colorMap[c] || 'bg-slate-100 text-slate-600';
-            return '<span class="px-2 py-0.5 rounded-md ' + color + ' tabular-nums">' + c + ' ' + (counts[c] || 0) + '건</span>';
+            var title = c === '숨고'
+              ? ' title="숨고 유선 접수: SKB ' + somgoByCarrier['SKB'] + '건 · KT ' + somgoByCarrier['KT'] + '건 · LG U+ ' + somgoByCarrier['LG U+'] + '건"'
+              : '';
+            return '<span class="px-2 py-0.5 rounded-md ' + color + ' tabular-nums"' + title + '>' + c + ' ' + (counts[c] || 0) + '건</span>';
           }).join('');
+        }
+        var somgoBreak = document.getElementById('kpi-somgo-breakdown');
+        if (somgoBreak) {
+          if (somgoCount > 0) {
+            var breakParts = ['SKB', 'KT', 'LG U+', '기타'].filter(function (k) { return somgoByCarrier[k] > 0; })
+              .map(function (k) { return k + ' ' + somgoByCarrier[k] + '건'; });
+            somgoBreak.textContent = '숨고 유선: ' + breakParts.join(' · ');
+            somgoBreak.classList.remove('hidden');
+          } else {
+            somgoBreak.textContent = '';
+            somgoBreak.classList.add('hidden');
+          }
         }
         var totalEl = document.getElementById('kpi-carrier-total');
         if (totalEl) totalEl.textContent = String(total);
+        var totalNote = document.getElementById('kpi-total-sales-note');
+        if (totalNote) totalNote.textContent = somgoCount ? ('숨고 유선 ' + somgoCount + '건 포함') : '';
+        var syncedNote = document.getElementById('kpi-synced-sales-note');
+        if (syncedNote) syncedNote.textContent = somgoCount ? ('숨고 유선 ' + somgoCount + '건 포함') : '';
         document.getElementById('sales-count-badge').textContent = String(total);
         document.getElementById('kpi-total-sales').textContent = String(total);
         document.getElementById('kpi-synced-sales').textContent = String(synced);
@@ -10362,6 +10403,14 @@ function somgoPublicAdd_(data) {
       function isCurrentMonthSale(s) {
         var ym = String((s && s.soldAt) || '').slice(0, 7);
         if (!ym) return true;                       // 개통일이 비어 있는 건은 이번 달 목록에 남긴다
+        var now = new Date();
+        return ym === now.getFullYear() + '-' + pad2(now.getMonth() + 1);
+      }
+
+      // 숨고 유선 접수일(day, YYYY-MM-DD)의 달이 이번 달인지 — 날짜가 비어 있는 건은 이번 달로 본다(isCurrentMonthSale과 같은 규칙)
+      function isCurrentMonthSomgo(r) {
+        var ym = String(somgoDateToYmd(r && r.day) || '').slice(0, 7);
+        if (!ym) return true;
         var now = new Date();
         return ym === now.getFullYear() + '-' + pad2(now.getMonth() + 1);
       }
@@ -13183,6 +13232,7 @@ function somgoPublicAdd_(data) {
         } finally {
           state.somgoLoading = false;
           renderSomgoTable();
+          updateKPIs();   // 숨고 유선 접수 건을 KPI(저장된 판매 건수·통신사별 개통 실적)에 바로 반영
         }
       }
 
