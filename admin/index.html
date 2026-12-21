@@ -731,6 +731,9 @@
         </div>
       </div>
 
+      <!-- SKB 상품 인증 코드 · SK 인터넷 단독 접수 링크 (2026-12-21 · 통신사 SK/SKB 선택 시 실시간 표시) -->
+      <div id="somgo-skb-auth" class="hidden rounded-xl border border-rose-200 bg-rose-50/70 p-3"></div>
+
       <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
         <div class="text-[11px] font-bold text-slate-700">정책 · 페이백 · 추가/차감 (원 단위 · 자동 입력 후 직접 수정 가능)</div>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -9352,6 +9355,76 @@ function somgoPost_(data, now) {
         return list ? list.slice() : ['인터넷 단독'];
       }
 
+      // ===== SKB 상품 인증 코드 · SK 인터넷 단독 접수 링크 (2026-12-21) =====
+      //  · 통신사가 SK(SKB·SKT·SK브로드밴드 등 SK 계열)일 때만 표시한다.
+      //  · 광랜/ 기가 단독 (수도권) = EH0102 / 광랜/ 기가 단독 (그외) = E20864
+      //  · 지역(수도권/전국권)이 정해져 있으면 해당 코드를 강조하고, 두 코드 모두 복사할 수 있다.
+      var SOMGO_SKB_AUTH_CODES = [
+        { key: 'metro', short: '수도권', label: '광랜/ 기가 단독 (수도권)', code: 'EH0102' },
+        { key: 'other', short: '그외', label: '광랜/ 기가 단독 (그외)', code: 'E20864' }
+      ];
+      var SOMGO_SKB_AUTH_URL = 'https://yes.skbroadband.com/normal.do?serviceId=S_DUMY0001&viewId=V_COMM0065';
+      var SOMGO_SKB_AUTH_LINK_LABEL = 'SK 인터넷 단독 접수 링크';
+
+      function somgoIsSkCarrier(carrier) {
+        var s = String(carrier == null ? '' : carrier).replace(/\s+/g, '').toUpperCase();
+        if (!s) return false;
+        if (s.indexOf('SK') >= 0) return true;            // SK · SKB · SKT · SK브로드밴드 · SKBroadband
+        if (s.indexOf('브로드') >= 0) return true;        // SK 표기를 뺀 '브로드밴드' 표기 대비
+        if (s.indexOf('에스케이') >= 0) return true;
+        return false;
+      }
+      // 지역 값 → 강조할 코드 키 ('수도권' → metro, '전국권'·'그외' → other, 그 밖·빈 값 → '')
+      function somgoSkbAuthKey(region) {
+        var rg = String(region == null ? '' : region).trim();
+        if (!rg) return '';
+        if (rg.indexOf('수도권') >= 0) return 'metro';
+        if (rg.indexOf('전국') >= 0 || rg.indexOf('그외') >= 0 || rg.indexOf('그 외') >= 0 || rg.indexOf('지방') >= 0) return 'other';
+        return '';
+      }
+      function somgoSkbAuthHtml(region) {
+        var activeKey = somgoSkbAuthKey(region);
+        var cards = SOMGO_SKB_AUTH_CODES.map(function (c) {
+          var hi = activeKey === c.key;
+          return '<div class="rounded-xl border p-2.5 ' + (hi
+              ? 'somgo-skb-code-active border-rose-400 bg-white ring-2 ring-rose-300'
+              : 'border-slate-200 bg-white/70')
+            + '" data-skb-auth-key="' + c.key + '" data-skb-auth-active="' + (hi ? '1' : '0') + '">'
+            + '<div class="flex items-center justify-between gap-1.5">'
+            + '<span class="text-[10px] font-semibold ' + (hi ? 'text-rose-800' : 'text-slate-500') + '">' + escapeHtml(c.label) + '</span>'
+            + (hi ? '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-bold whitespace-nowrap">해당 지역</span>' : '')
+            + '</div>'
+            + '<div class="mt-1 flex items-center justify-between gap-2">'
+            + '<span class="somgo-skb-code text-base font-extrabold tracking-widest tabular-nums ' + (hi ? 'text-rose-700' : 'text-slate-800') + '">' + c.code + '</span>'
+            + somgoCopyBtn(c.code, 'SKB 인증코드(' + c.short + ')')
+            + '</div></div>';
+        }).join('');
+        var hint = activeKey === 'metro'
+          ? '지역이 수도권이라 <b>EH0102</b>를 강조했습니다. 두 코드 모두 복사할 수 있습니다.'
+          : (activeKey === 'other'
+            ? '지역이 수도권 외(그외)라 <b>E20864</b>를 강조했습니다. 두 코드 모두 복사할 수 있습니다.'
+            : '지역이 정해지면 해당하는 코드가 강조됩니다. 두 코드 모두 복사할 수 있습니다.');
+        return '<div class="flex flex-wrap items-center justify-between gap-2">'
+          + '<div class="text-[11px] font-bold text-rose-900 flex items-center gap-1.5"><span aria-hidden="true">🔑</span><span>SKB 상품 인증 코드</span></div>'
+          + '<a href="' + SOMGO_SKB_AUTH_URL + '" target="_blank" rel="noopener noreferrer" data-skb-auth-link="1" class="somgo-skb-auth-link inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white text-[11px] font-bold whitespace-nowrap">' + SOMGO_SKB_AUTH_LINK_LABEL + '</a>'
+          + '</div>'
+          + '<div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">' + cards + '</div>'
+          + '<p class="mt-1.5 text-[10px] text-rose-800/80 leading-snug">' + hint + '</p>';
+      }
+      // 등록·수정 팝업(#somgo-form-modal): 통신사 선택이 SK/SKB일 때 실시간 표시/숨김
+      function somgoRenderSkbAuth() {
+        var box = somgoFormEl('somgo-skb-auth');
+        if (!box) return;
+        var carrierEl = somgoFormEl('somgo-carrier');
+        var regionEl = somgoFormEl('somgo-region');
+        var carrier = carrierEl ? carrierEl.value : '';
+        var region = regionEl ? regionEl.value : '';
+        var show = somgoIsSkCarrier(carrier);
+        box.classList.toggle('hidden', !show);
+        if (show) box.innerHTML = somgoSkbAuthHtml(region);
+        else box.innerHTML = '';
+      }
+
       // App State
       var state = {
         cat: '전체',
@@ -12316,6 +12389,7 @@ function somgoPost_(data, now) {
           hint.textContent = '단가표에 없는 조합입니다 — 정책·페이백을 직접 입력해 주세요.';
         }
         somgoUpdateMargin();
+        somgoRenderSkbAuth();
       }
 
       function somgoUpdateMargin() {
@@ -12849,6 +12923,13 @@ function somgoPost_(data, now) {
         prodItems += somgoDetailItem('접수 경로', somgoDetailValueHtml(d.source));
         html += somgoDetailSection('신청 상품', '', prodItems);
 
+        // SK(SKB·SKT·SK브로드밴드 등) 접수 건이면 SKB 상품 인증 코드 + SK 인터넷 단독 접수 링크를 표시한다
+        if (somgoIsSkCarrier(d.carrier) || somgoIsSkCarrier(r.carrier)) {
+          var authRegion = r.region || '';
+          html += '<section id="somgo-detail-skb-auth" class="rounded-2xl border border-rose-200 bg-rose-50/70 p-3.5 sm:p-4" data-skb-auth-region="' + escapeHtml(authRegion) + '">'
+            + somgoSkbAuthHtml(authRegion) + '</section>';
+        }
+
         var payItems = somgoDetailItem('납부 방법', somgoDetailValueHtml(d.paymentMethod));
         if (d.cardCompany || d.cardNumber || d.cardExpiry) {
           payItems += somgoDetailItem('카드사', somgoDetailValueHtml(d.cardCompany))
@@ -12908,6 +12989,7 @@ function somgoPost_(data, now) {
         state.somgoDetailIdx = -1;
       }
       function openSomgoFormModal() {
+        somgoRenderSkbAuth();
         var m = somgoFormEl('somgo-form-modal');
         if (m) m.classList.remove('hidden');
         if (window.lucide) window.lucide.createIcons();
@@ -13077,6 +13159,7 @@ function somgoPost_(data, now) {
         var hint = somgoFormEl('somgo-rate-hint');
         if (hint) hint.textContent = pending ? '접수대기 건 · 지역 확인 후 [개통완료]로 바꾸면 단가가 자동 입력됩니다' : '저장된 값을 불러왔습니다 · 직접 수정 가능';
         somgoUpdateMargin();
+        somgoRenderSkbAuth();
         openSomgoFormModal();
         var formEl = somgoFormEl('somgo-form');
         if (formEl) formEl.scrollTop = 0;
@@ -13150,7 +13233,17 @@ function somgoPost_(data, now) {
           if (el) el.addEventListener('click', function () { closeSomgoFormModal(); });
         });
         var formModal = somgoFormEl('somgo-form-modal');
-        if (formModal) formModal.addEventListener('click', function (e) { if (e.target === formModal) closeSomgoFormModal(); });
+        if (formModal) formModal.addEventListener('click', function (e) {
+          var t = e.target;
+          if (t === formModal) { closeSomgoFormModal(); return; }
+          var cp = (t && t.closest) ? t.closest('.somgo-copy-btn') : null;
+          if (cp) {
+            var copyVal = cp.getAttribute('data-copy') || '';
+            var copyLabel = cp.getAttribute('data-copy-label') || '';
+            copyText(copyVal).then(function () { showToast((copyLabel ? copyLabel + ' ' : '') + '복사했습니다.', 'success'); });
+            return;
+          }
+        });
         var detailModal = somgoFormEl('somgo-detail-modal');
         if (detailModal) detailModal.addEventListener('click', function (e) {
           var t = e.target;
