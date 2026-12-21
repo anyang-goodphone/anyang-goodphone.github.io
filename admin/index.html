@@ -15634,7 +15634,10 @@ function somgoPublicAdd_(data) {
           var ym = taskMonthYm(t);
           if (ym) monthCounts[ym] = (monthCounts[ym] || 0) + 1;
         });
-        var monthKeys = Object.keys(monthCounts).sort(function (a, b) { return a < b ? 1 : (a > b ? -1 : 0); });
+        // 예정 보기: 가까운 달부터 오름차순(27년 1월 → 6월). 완료건 보기: 최근 완료 월부터 내림차순 유지
+        var monthKeys = Object.keys(monthCounts).sort(function (a, b) {
+          return (filter === 'done') ? (a < b ? 1 : (a > b ? -1 : 0)) : (a < b ? -1 : (a > b ? 1 : 0));
+        });
         var monthFilter = (filter === 'done') ? (state.noticeDoneMonthFilter || 'all') : (state.noticeMonthFilter || 'all');
         if (monthFilter !== 'all' && !monthCounts[monthFilter]) {
           monthFilter = 'all';
