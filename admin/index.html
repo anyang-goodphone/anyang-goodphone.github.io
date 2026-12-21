@@ -556,7 +556,7 @@
               <i data-lucide="wifi" class="w-4 h-4 text-indigo-600"></i>
               <span>숨고 유선 접수</span>
             </h2>
-            <p class="text-xs text-slate-500 mt-0.5">숨고로 들어온 인터넷·TV 접수 건을 <strong>다옴 모바일 시트의 ‘숨고’ 탭</strong>에 기록합니다. <strong>인터넷 접수 페이지(<code>/internet-apply/</code>)로 들어온 건은 여기에 <span class="text-amber-700 font-semibold">접수대기</span>로 자동 저장</strong>됩니다. 진행 상태는 <strong>접수대기 → 접수완료 → 개통완료</strong> 3가지이며, <strong>어떤 상태여도 접수 등록 즉시 시트·정산·매출 합계에 반영</strong>됩니다. 지역·통신사·구분·상품명·속도를 고르면 통합 단가표 기준으로 <strong>정책(도매수수료)·페이백(사은품)</strong>이 자동으로 채워지고, 직접 고칠 수 있습니다. 목록에서 <strong>행을 누르면</strong> 고객이 접수 페이지에 입력한 <strong>전체 접수 정보</strong>와 사장님 수기 입력용 <strong>주민번호 뒷자리</strong>가 상세 팝업으로 열립니다.</p>
+            <p class="text-xs text-slate-500 mt-0.5">숨고로 들어온 인터넷·TV 접수 건을 <strong>다옴 모바일 시트의 ‘숨고’ 탭</strong>에 기록합니다. <strong>인터넷 접수 페이지(<code>/internet-apply/</code>)로 들어온 건은 여기에 <span class="text-amber-700 font-semibold">접수대기</span>로 자동 저장</strong>됩니다. 진행 상태는 <strong>접수대기 → 접수완료 → 개통완료</strong> 3가지이며, <strong>어떤 상태여도 접수 등록 즉시 시트·정산·매출 합계에 반영</strong>됩니다. 지역·통신사·구분·상품명·속도를 고르면 통합 단가표 기준으로 <strong>정책(도매수수료)·페이백(사은품)</strong>이 자동으로 채워지고, 직접 고칠 수 있습니다. 목록에서 <strong>행을 누르면</strong> 고객이 접수 페이지에 입력한 <strong>전체 접수 정보</strong>와 사장님 수기 입력용 <strong>주민번호 뒷자리</strong>가 상세 팝업으로 열립니다. <strong>사장님·직원용(<code>admin</code>) 계정 모두</strong> 숨고 접수 목록·고객 정보·설치 가능 여부(100M/500M/1G)를 똑같이 볼 수 있습니다(삭제만 사장님 전용).</p>
             <p id="somgo-status" class="text-[11px] text-slate-400 mt-0.5"></p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -735,6 +735,45 @@
             <option value="1G">1G</option>
           </select>
         </div>
+      </div>
+
+      <!-- 설치 가능 여부 (100M / 500M / 1G) · 통신사별 설치 조회 바로가기 (2026-12-21) -->
+      <div id="somgo-coverage-box" class="rounded-xl border border-sky-200 bg-sky-50/60 p-3 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-[11px] font-bold text-slate-700">설치 가능 여부 <span class="font-normal text-slate-500">(100M / 500M / 1G · 통신사 조회 결과)</span></div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <a href="https://www.bworld.co.kr/support/guide/service-availability" target="_blank" rel="noopener" class="inline-flex items-center px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-[10px] font-bold text-slate-700 whitespace-nowrap">SK 조회 ↗</a>
+            <a href="https://help.kt.com/serviceinfo/SearchHomePhone.do" target="_blank" rel="noopener" class="inline-flex items-center px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-[10px] font-bold text-slate-700 whitespace-nowrap">KT 조회 ↗</a>
+            <a href="https://www.lguplus.com/support/online/coverage-check" target="_blank" rel="noopener" class="inline-flex items-center px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-[10px] font-bold text-slate-700 whitespace-nowrap">LG 조회 ↗</a>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label for="somgo-cov-100m" class="block text-[10px] font-semibold text-slate-500 mb-0.5">100M</label>
+            <select id="somgo-cov-100m" class="somgo-cov-select w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="">미조회</option>
+              <option value="가능">가능</option>
+              <option value="불가">불가</option>
+            </select>
+          </div>
+          <div>
+            <label for="somgo-cov-500m" class="block text-[10px] font-semibold text-slate-500 mb-0.5">500M</label>
+            <select id="somgo-cov-500m" class="somgo-cov-select w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="">미조회</option>
+              <option value="가능">가능</option>
+              <option value="불가">불가</option>
+            </select>
+          </div>
+          <div>
+            <label for="somgo-cov-1g" class="block text-[10px] font-semibold text-slate-500 mb-0.5">1G</label>
+            <select id="somgo-cov-1g" class="somgo-cov-select w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="">미조회</option>
+              <option value="가능">가능</option>
+              <option value="불가">불가</option>
+            </select>
+          </div>
+        </div>
+        <p class="text-[10px] text-slate-500 leading-snug">조회 결과를 고르면 숨고 시트 M열 비고에 <code class="text-slate-600">[설치조회 100M:가능 500M:불가 1G:불가]</code> 형식으로 함께 저장됩니다. (미조회 항목은 토큰에서 생략)</p>
       </div>
 
       <!-- SKB 상품 인증 코드 · SK 인터넷 단독 접수 링크 (2026-12-21 · 통신사 SK/SKB 선택 시 실시간 표시) -->
@@ -9787,6 +9826,10 @@ function somgoPost_(data, now) {
         return null;
       }
       function isOwner() { return getSessionRole() === 'owner'; }
+      // 숨고 유선 접수(목록·상세·고객 정보·설치 가능 여부 100M/500M/1G)는 사장님(owner)·직원용(admin/staff)
+      // 어느 로그인에서도 똑같이 본다. (2026-12-21 사장님 지시: admin ID로 로그인해도 접수 내용이 보여야 접수 처리 가능)
+      //  · 삭제 버튼/삭제 요청만 사장님 전용으로 남긴다 (기존 유지)
+      function canAccessSomgo() { return !!getSessionRole(); }
 
       // ===== 5분 무조작 자동 로그아웃 =====
       // 매장 계산대·직원 폰을 켜 둔 채 자리를 비울 수 있어, 마지막 조작 시각을 localStorage에도
@@ -9903,6 +9946,9 @@ function somgoPost_(data, now) {
         }
         var settingsBtn = document.getElementById('btn-open-settings');
         var statusBtn = document.getElementById('btn-sheet-status');
+        // 숨고 유선 접수는 직원용(admin) 계정도 그대로 볼 수 있게 항상 노출한다 (2026-12-21)
+        var somgoTab = document.getElementById('nav-tab-somgo');
+        if (somgoTab) { somgoTab.classList.remove('hidden'); somgoTab.style.display = ''; }
         if (role === 'staff') {
           if (settingsBtn) { settingsBtn.classList.add('hidden'); settingsBtn.style.display = 'none'; }
           if (statusBtn) statusBtn.style.display = 'none';
@@ -10031,6 +10077,8 @@ function somgoPost_(data, now) {
         updateKPIs();
         renderNoticeView();
         autoImportSalesFromSheet();   // 로그인 직후 이번 달 시트 내역과 병합 (직원용 포함)
+        // 숨고 유선 접수: 사장님·직원용(admin) 모두 로그인 직후 미리 불러와 탭 배지·목록을 바로 보여 준다 (2026-12-21)
+        if (canAccessSomgo()) loadSomgoList();
         autoLoadPastNotices();        // 로그인 직후 지난 3개월 약속일도 한 번 불러온다 (5분 스로틀)
         syncNoticeDoneWithServer({});  // 2026-12-20: PC·모바일·APK 공용 안내완료 이력 동기화
         if (window.lucide) window.lucide.createIcons();
@@ -10057,6 +10105,11 @@ function somgoPost_(data, now) {
       function switchView(name) {
         if (name === 'settle' && !isOwner()) {
           showToast('시트 정산·마진은 사장님 계정에서만 볼 수 있습니다.', 'warn');
+          return;
+        }
+        // 숨고 유선 접수 탭은 사장님·직원용(admin) 모두 볼 수 있다 (2026-12-21)
+        if (name === 'somgo' && !canAccessSomgo()) {
+          showToast('숨고 유선 접수는 로그인 후 볼 수 있습니다.', 'warn');
           return;
         }
         state.activeNav = name;
@@ -12533,6 +12586,98 @@ function somgoPost_(data, now) {
         var token = status === 'pending' ? SOMGO_PENDING_TOKEN : (status === 'received' ? SOMGO_RECEIVED_TOKEN : '');
         return (token ? (token + (body ? ' ' : '')) : '') + body;
       }
+      // ===== 숨고 유선 설치 가능 여부(100M / 500M / 1G) 토큰 (2026-12-21) =====
+      //  · 시트 '숨고' 탭 M(비고)의 상태 토큰([접수대기]/[접수완료]) 뒤에 [설치조회 100M:가능 500M:불가 1G:불가] 형식으로 저장한다.
+      //  · Apps Script 재배포 없이 기존 memo 문자열에만 토큰을 넣는다 (Code.gs는 memo를 그대로 M열에 저장/반환).
+      //  · 각 속도 상태: ''(미조회) / '가능' / '불가' — 하나도 조회하지 않았으면 토큰을 만들지 않는다.
+      var SOMGO_COVERAGE_SPEEDS = ['100M', '500M', '1G'];
+      var SOMGO_COVERAGE_INPUT_IDS = { '100M': 'somgo-cov-100m', '500M': 'somgo-cov-500m', '1G': 'somgo-cov-1g' };
+      var SOMGO_COVERAGE_LINKS = [
+        { key: 'SK', label: 'SK 조회', url: 'https://www.bworld.co.kr/support/guide/service-availability' },
+        { key: 'KT', label: 'KT 조회', url: 'https://help.kt.com/serviceinfo/SearchHomePhone.do' },
+        { key: 'LG', label: 'LG 조회', url: 'https://www.lguplus.com/support/online/coverage-check' }
+      ];
+      var SOMGO_COVERAGE_TOKEN_SRC = '\\[\\s*설치조회(?:\\s+(?:100M|500M|1G)\\s*:\\s*(?:가능|불가|미조회))*\\s*\\]';
+      function somgoCoverageEmpty() { return { '100M': '', '500M': '', '1G': '' }; }
+      function somgoCoverageNorm(v) {
+        var s = String(v == null ? '' : v).trim();
+        if (s === '가능' || s === '불가') return s;
+        return '';
+      }
+      // M열 비고에서 [설치조회 ...] 토큰을 읽는다 — 미조회만 있거나 토큰이 없으면 모두 빈 값
+      function somgoParseCoverage(memo) {
+        var cov = somgoCoverageEmpty();
+        var s = String(memo || '');
+        var m = s.match(new RegExp(SOMGO_COVERAGE_TOKEN_SRC));
+        if (!m) return cov;
+        var re = /(100M|500M|1G)\s*:\s*(가능|불가|미조회)/g;
+        var mm;
+        while ((mm = re.exec(m[0])) !== null) cov[mm[1]] = somgoCoverageNorm(mm[2]);
+        return cov;
+      }
+      function somgoCoverageHas(cov) {
+        return SOMGO_COVERAGE_SPEEDS.some(function (k) { return !!somgoCoverageNorm(cov && cov[k]); });
+      }
+      // 하나라도 가능/불가가 있으면 [설치조회 100M:가능 500M:불가] 토큰을 만든다 (미조회 항목은 생략)
+      function somgoCoverageToken(cov) {
+        var parts = [];
+        SOMGO_COVERAGE_SPEEDS.forEach(function (k) {
+          var v = somgoCoverageNorm(cov && cov[k]);
+          if (v) parts.push(k + ':' + v);
+        });
+        return parts.length ? ('[설치조회 ' + parts.join(' ') + ']') : '';
+      }
+      function somgoStripCoverageToken(memo) {
+        var re = new RegExp('[ \\t]*' + SOMGO_COVERAGE_TOKEN_SRC + '[ \\t]*', 'g');
+        return String(memo || '').replace(re, ' ').replace(/^ +/, '');
+      }
+      // 상태 토큰 + 설치조회 토큰을 모두 떼어낸 순수 비고 본문 (기존 비고 파서는 전부 이걸 쓴다)
+      function somgoStripMemoTokens(memo) {
+        return somgoStripCoverageToken(stripSomgoPendingToken(memo)).replace(/^\s+/, '');
+      }
+      // 비고 문자열 조립: [접수대기] [설치조회 100M:가능 ...] 본문
+      function somgoMemoCompose(status, cov, memoBody) {
+        var statusTok = status === 'pending' ? SOMGO_PENDING_TOKEN : (status === 'received' ? SOMGO_RECEIVED_TOKEN : '');
+        var covTok = somgoCoverageToken(cov);
+        var body = String(memoBody == null ? '' : memoBody).replace(/^\s+/, '');
+        return [statusTok, covTok, body].filter(function (x) { return !!x; }).join(' ');
+      }
+      function somgoCoverageBadgeHtml(cov, padCls, opts) {
+        var pad = padCls || 'px-1.5';
+        var o = opts || {};
+        var c = cov || somgoCoverageEmpty();
+        var parts = [];
+        SOMGO_COVERAGE_SPEEDS.forEach(function (k) {
+          var v = somgoCoverageNorm(c[k]);
+          if (v === '가능') parts.push('<span class="inline-flex items-center ' + pad + ' py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold whitespace-nowrap">' + k + ' 가능</span>');
+          else if (v === '불가') parts.push('<span class="inline-flex items-center ' + pad + ' py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold whitespace-nowrap">' + k + ' 불가</span>');
+        });
+        if (!parts.length) {
+          if (o.hideEmpty) return '';
+          return '<span class="inline-flex items-center ' + pad + ' py-0.5 rounded bg-slate-100 text-slate-400 text-[10px] font-semibold whitespace-nowrap">설치 미조회</span>';
+        }
+        return parts.join('');
+      }
+      function somgoCoverageLinksHtml(cls) {
+        var c = cls || 'px-2 py-1 text-[10px]';
+        return SOMGO_COVERAGE_LINKS.map(function (l) {
+          return '<a href="' + escapeHtml(l.url) + '" target="_blank" rel="noopener" class="inline-flex items-center rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-bold text-slate-700 whitespace-nowrap ' + c + '">' + escapeHtml(l.label) + ' ↗</a>';
+        }).join('');
+      }
+      function somgoCoverageSummaryText(cov) {
+        var parts = [];
+        SOMGO_COVERAGE_SPEEDS.forEach(function (k) {
+          var v = somgoCoverageNorm(cov && cov[k]);
+          if (v) parts.push(k + ' ' + v);
+        });
+        return parts.join(' / ');
+      }
+      function somgoSetCoverageForm(cov) {
+        SOMGO_COVERAGE_SPEEDS.forEach(function (k) {
+          var el = somgoFormEl(SOMGO_COVERAGE_INPUT_IDS[k]);
+          if (el) el.value = somgoCoverageNorm(cov && cov[k]);
+        });
+      }
       // 행의 매출 반영 금액 — 상태와 무관하게 모든 행을 합산한다.
       //  · 시트에 저장된 정책·페이백·추가/차감이 있으면 그대로 쓰고, 아직 0인 자동 접수 행은
       //    통합 단가표 기준 예상 금액(somgoRatePreview)으로 채워 접수 즉시 매출에 잡히게 한다.
@@ -12643,6 +12788,7 @@ function somgoPost_(data, now) {
         somgoFormEl('somgo-speed').value = '100M';
         somgoFormEl('somgo-adjust').value = '0';
         somgoFormEl('somgo-memo').value = '';
+        somgoSetCoverageForm(somgoCoverageEmpty());
         if (somgoFormEl('somgo-state')) somgoFormEl('somgo-state').value = 'done';
         toggleSomgoStateUi();
         somgoFormEl('somgo-edit-banner').classList.add('hidden');
@@ -12677,12 +12823,18 @@ function somgoPost_(data, now) {
         var policy = Math.max(0, Math.round(Number(somgoFormEl('somgo-policy').value) || 0));
         var payback = Math.max(0, Math.round(Number(somgoFormEl('somgo-payback').value) || 0));
         var adjust = Math.round(Number(somgoFormEl('somgo-adjust').value) || 0);
+        var coverage = somgoCoverageEmpty();
+        SOMGO_COVERAGE_SPEEDS.forEach(function (k) {
+          var covEl = somgoFormEl(SOMGO_COVERAGE_INPUT_IDS[k]);
+          coverage[k] = somgoCoverageNorm(covEl ? covEl.value : '');
+        });
         return {
           saleDay: day, customerName: name, customerPhone: phoneForRecord(phone),
           region: region, carrier: carrier, kind: kind, product: product, speed: speed,
           policy: policy, payback: payback, adjust: adjust,
           margin: policy - payback + adjust,
           memo: somgoFormEl('somgo-memo').value.trim(),
+          coverage: coverage,
           status: statusVal
         };
       }
@@ -12701,8 +12853,8 @@ function somgoPost_(data, now) {
         var row = (typeof editingRow === 'number' && editingRow > 0) ? editingRow
           : ((typeof state.somgoEditingRow === 'number' && state.somgoEditingRow > 0) ? state.somgoEditingRow : -1);
         var status = f.status || 'done';
-        var memoBody = stripSomgoPendingToken(f.memo);
-        var memo = somgoMemoWithStatusToken(status, memoBody);
+        var memoBody = somgoStripMemoTokens(f.memo);
+        var memo = somgoMemoCompose(status, f.coverage, memoBody);
         // ★ 2026-12-21 지시: 상태와 무관하게 접수 즉시 매출에 반영 — 접수대기·접수완료도 금액을 그대로 저장한다.
         var policy = f.policy;
         var payback = f.payback;
@@ -12787,6 +12939,11 @@ function somgoPost_(data, now) {
       }
 
       async function loadSomgoList() {
+        if (!canAccessSomgo()) {
+          setSomgoStatus('숨고 유선 접수 내역은 로그인 후 볼 수 있습니다.', 'warn');
+          renderSomgoTable();
+          return;
+        }
         if (!sheetUrlReady()) {
           setSomgoStatus('시트 URL이 설정되지 않아 숨고 접수 내역을 불러올 수 없습니다. [시트 연동·설정]에서 URL을 저장해 주세요.', 'warn');
           renderSomgoTable();
@@ -12841,7 +12998,7 @@ function somgoPost_(data, now) {
 
       // 접수대기 상세 메모 — 첫 줄(접수 시각)을 빼고 '생년월일: ...' 같은 상세 줄만 돌려준다
       function somgoDetailLines(memo) {
-        var body = stripSomgoPendingToken(memo);
+        var body = somgoStripMemoTokens(memo);
         var lines = body.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) { return s; });
         if (lines.length <= 1) return lines;
         return lines.slice(1);
@@ -12899,7 +13056,7 @@ function somgoPost_(data, now) {
         var map = {};
         if (raw.trim()) map = somgoParseDetailText(raw);
         // 예전 자동 저장 행 호환: M열 비고의 상세 줄('생년월일: …' 등)을 빈 항목에만 채운다
-        var memoBody = somgoExpandInlineLabels(stripSomgoPendingToken((r && r.memo) || ''));
+        var memoBody = somgoExpandInlineLabels(somgoStripMemoTokens((r && r.memo) || ''));
         var lines = memoBody.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) { return s; });
         if (lines.length) {
           var legacy = {};
@@ -12988,7 +13145,7 @@ function somgoPost_(data, now) {
       //  ★ 2026-12-21-2: 통신사·상품명·주소 등 다른 내용은 목록 비고에서 빼고(상세 팝업에서만 전체 표시),
       //    숨고 시트 M열 비고(예: '12월 22일 설치예정')와 같은 설치 예정/희망일만 짧게 보여 준다.
       function somgoRowSummary(r) {
-        var memoBody = stripSomgoPendingToken((r && r.memo) || '').trim();
+        var memoBody = somgoStripMemoTokens((r && r.memo) || '').trim();
         var d = somgoDetailMap(r);
         var parts = [];
         var dateLabel = '';
@@ -13015,7 +13172,7 @@ function somgoPost_(data, now) {
       }
       // 자유 메모만 돌려준다 — 자동 접수 표시줄이나 예전 자동 저장 비고(라벨: 값 줄)는 상세로 이미 보여 주므로 뺀다
       function somgoMemoFreeText(r) {
-        var m = stripSomgoPendingToken((r && r.memo) || '').trim();
+        var m = somgoStripMemoTokens((r && r.memo) || '').trim();
         if (!m) return '';
         if (/^숨고 인터넷·TV 가입 접수\s+\d{4}-\d{2}-\d{2}/.test(m)) return '';
         if (!String((r && r.detail) || '').trim() && /(^|\n)\s*(생년월일|주소|가입유형)\s*:/.test(m)) return '';
@@ -13025,7 +13182,7 @@ function somgoPost_(data, now) {
       function somgoRowDetailTextForSave(r) {
         var raw = String((r && r.detail) || '');
         if (raw.trim()) return raw;
-        var body = somgoExpandInlineLabels(stripSomgoPendingToken((r && r.memo) || '').trim());
+        var body = somgoExpandInlineLabels(somgoStripMemoTokens((r && r.memo) || '').trim());
         if (!body) return '';
         var lines = body.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(function (x) { return x; });
         if (lines.length <= 1) return '';
@@ -13051,8 +13208,8 @@ function somgoPost_(data, now) {
       // 상세 팝업에서 저장할 때 쓰는 update payload — 폼을 거치지 않고 행 값 그대로 보낸다
       function somgoRowToUpdatePayload(r, detailText) {
         var status = somgoRowStatus(r);
-        var memoBody = stripSomgoPendingToken(r.memo || '');
-        var memo = somgoMemoWithStatusToken(status, memoBody);
+        var memoBody = somgoStripMemoTokens(r.memo || '');
+        var memo = somgoMemoCompose(status, somgoParseCoverage(r.memo), memoBody);
         // ★ 2026-12-21: 상태와 무관하게 금액을 그대로 보낸다. 시트 금액이 0인 자동 접수 행은 단가표 자동값으로 채운다.
         var amt = somgoRowAmounts(r);
         var policy = amt.policy;
@@ -13108,6 +13265,8 @@ function somgoPost_(data, now) {
         if (d.birthDate || d.rrnBack) lines.push('생년월일: ' + d.birthDate + (d.rrnBack ? ' / 주민번호 뒷자리: ' + d.rrnBack : ''));
         if (d.receivedAt) lines.push('접수시각: ' + d.receivedAt);
         if (d.carrier || d.speed || d.productType || d.tvPlan) lines.push('신청 상품: ' + [d.carrier, d.speed, d.productType, d.tvPlan].filter(Boolean).join(' / '));
+        var covCopyText = somgoCoverageSummaryText(somgoParseCoverage(r.memo));
+        if (covCopyText) lines.push('설치 가능 여부: ' + covCopyText);
         if (d.signupType) lines.push('가입 유형: ' + d.signupType);
         if (d.familyBundle) lines.push('가족결합: ' + d.familyBundle);
         if (d.prevInternet) lines.push('이전 인터넷: ' + d.prevInternet);
@@ -13322,6 +13481,18 @@ function somgoPost_(data, now) {
         if (d.wishRaw) prodItems += somgoDetailItem('희망 조건', somgoDetailValueHtml(d.wishRaw));
         prodItems += somgoDetailItem('접수 경로', somgoDetailValueHtml(d.source));
         html += somgoDetailSection('신청 상품', '', prodItems);
+
+        // 설치 가능 여부 (100M / 500M / 1G) — 시트 M열 [설치조회 ...] 토큰 + 통신사 조회 바로가기 (2026-12-21)
+        var rowCov = somgoParseCoverage(r.memo);
+        html += '<section id="somgo-detail-coverage" class="rounded-2xl border border-sky-200 bg-sky-50/70 p-3.5 sm:p-4 space-y-2">'
+          + '<h4 class="text-[11px] font-bold text-sky-900 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>설치 가능 여부 (100M / 500M / 1G)</h4>'
+          + '<div class="flex flex-wrap items-center gap-1.5">' + somgoCoverageBadgeHtml(rowCov, 'px-2') + '</div>'
+          + '<div class="flex flex-wrap items-center gap-1.5">'
+          + '<span class="text-[10px] font-semibold text-slate-500 mr-0.5">통신사 설치 조회</span>'
+          + somgoCoverageLinksHtml('px-2 py-1 text-[10px]')
+          + '</div>'
+          + '<p class="text-[10px] text-slate-500 leading-snug">조회 결과는 [수정]에서 고르고 저장하면 숨고 시트 M열 비고에 <code class="text-slate-600">[설치조회 ...]</code> 토큰으로 기록됩니다.</p>'
+          + '</section>';
 
         // SK(SKB·SKT·SK브로드밴드 등) 접수 건이면 SKB 상품 인증 코드 + SK 인터넷 단독 접수 링크를 표시한다
         if (somgoIsSkCarrier(d.carrier) || somgoIsSkCarrier(r.carrier)) {
@@ -13667,16 +13838,14 @@ function somgoPost_(data, now) {
             ? '<a href="tel:' + escapeHtml(phoneDigits || r.phone) + '" class="text-[11px] text-indigo-600 hover:text-indigo-800 underline underline-offset-2 tabular-nums">' + escapeHtml(r.phone) + '</a>'
             : '<span class="text-[11px] text-slate-400">연락처 없음</span>';
           var badgeHtml = somgoStatusBadgeHtml(r);
-          // 비고 칸: 주소를 뺀 짧은 요약(통신사 · 상품명 · 희망일 · 수기 메모)만 1줄로 표시
+          // 비고 칸: 설치 가능 여부 배지 + 주소를 뺀 짧은 요약(희망 설치일 · 수기 메모) 1줄
           var summaryText = somgoRowSummary(r);
-          var memoHtml;
+          var memoHtml = '<div class="mb-1 flex flex-wrap items-center gap-1">' + somgoCoverageBadgeHtml(somgoParseCoverage(r.memo)) + '</div>';
           if (summaryText) {
-            memoHtml = '<div class="max-w-[240px] text-[11px] text-slate-700 leading-snug break-words">' + escapeHtml(summaryText) + '</div>'
+            memoHtml += '<div class="max-w-[240px] text-[11px] text-slate-700 leading-snug break-words">' + escapeHtml(summaryText) + '</div>'
               + (notDone ? '<div class="mt-1 text-[10px] text-indigo-500 font-semibold">눌러서 상세 보기</div>' : '');
           } else if (notDone) {
-            memoHtml = '<span class="text-[11px] text-indigo-500 font-semibold">눌러서 상세 보기</span>';
-          } else {
-            memoHtml = '<span class="text-slate-300">—</span>';
+            memoHtml += '<span class="text-[11px] text-indigo-500 font-semibold">눌러서 상세 보기</span>';
           }
           var dashHtml = '<span class="text-slate-300">—</span>';
           var autoMark = amt.auto ? '<span class="block text-[9px] font-normal text-indigo-500">단가표 자동</span>' : '';
@@ -13726,6 +13895,7 @@ function somgoPost_(data, now) {
         somgoFormEl('somgo-payback').value = String(savedPayback);
         somgoFormEl('somgo-adjust').value = String(Number(r.adjust) || 0);
         somgoFormEl('somgo-memo').value = somgoMemoFreeText(r);
+        somgoSetCoverageForm(somgoParseCoverage(r.memo));
         if (somgoFormEl('somgo-state')) somgoFormEl('somgo-state').value = st;
         toggleSomgoStateUi();
         // 금액이 비어 있는(0) 건은 통합 단가표 기준으로 정책·페이백(고객 사은품)을 자동 기입한다.
