@@ -414,7 +414,7 @@
               <span>시트 정산 조회</span>
               <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">사장님 전용</span>
             </h2>
-            <p class="text-xs text-slate-500 mt-0.5">구글 시트(다옴 모바일)의 판매 행 전체(숨고 유선 접수 ‘숨고’ 탭 포함)와 시트가 계산한 총 마진을 읽어옵니다. 총 마진은 <strong>부가세 제외 금액</strong>을 먼저 보여 주고 괄호 안에 부가세 포함 금액만 표시합니다. 시트가 연결되지 않았으면 오프라인 기록으로 추정합니다.</p>
+            <p class="text-xs text-slate-500 mt-0.5">구글 시트(다옴 모바일)의 판매 행 전체(숨고 유선 접수 ‘숨고’ 탭 포함)와 시트가 계산한 총 마진을 읽어옵니다. 총 마진은 <strong>부가세 제외 금액</strong>을 먼저 보여 주고 괄호 안에 부가세 포함 금액만 표시합니다. 오른쪽 카드는 연·월·일로 고른 <strong>하루의 마진</strong>과 건수를 같은 기준으로 보여 줍니다. 시트가 연결되지 않았으면 오프라인 기록으로 추정합니다.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input id="settle-month" type="month"
@@ -451,8 +451,24 @@
             <div id="settle-total-note" class="text-[10px] text-slate-400 mt-0.5"></div>
           </div>
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-            <div class="text-[11px] font-medium text-slate-500">판매 건수</div>
-            <div id="settle-count" class="mt-1 text-2xl font-bold text-slate-900 tabular-nums">0</div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-[11px] font-medium text-slate-500">날짜별 일일 마진 (부가세 제외 금액)</div>
+              <span id="settle-day-count" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold tabular-nums whitespace-nowrap">0건</span>
+            </div>
+            <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+              <select id="settle-day-year" aria-label="연도 선택"
+                class="px-2 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+              <select id="settle-day-month" aria-label="월 선택"
+                class="px-2 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+              <select id="settle-day-day" aria-label="일 선택"
+                class="px-2 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+              <button id="btn-settle-day-today" type="button"
+                class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold whitespace-nowrap">
+                <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i><span>오늘</span>
+              </button>
+            </div>
+            <div id="settle-day-margin" class="mt-2 text-2xl font-extrabold text-slate-900 tabular-nums">0원</div>
+            <div id="settle-day-note" class="text-[10px] text-slate-400 mt-0.5">날짜를 고르면 그날 마진이 표시됩니다.</div>
           </div>
         </div>
 
@@ -9680,6 +9696,7 @@ function somgoPost_(data, now) {
         settleMonth: '',
         settleFilter: 'ALL',
         settleAllRows: null,
+        settleFilteredRows: null,
         settleNote: '',
         noticeFilter: 'all',
         preview: null,
@@ -16874,6 +16891,208 @@ function somgoPost_(data, now) {
         } catch (e) { return []; }
       }
 
+      // ===== 시트 정산 · 날짜별 일일 마진 카드 (2026-12-21) =====
+      //  · 기존 '판매 건수' 카드를 대신해, 연·월·일을 고르면 그 하루의 시트 마진 합계를 보여 준다.
+      //  · 총 마진 카드와 같은 기준: 부가세 = (총 마진 + P/B) ÷ 11 (숨고 유선은 부가세 0원),
+      //    부가세 제외 금액을 크게, 부가세 포함 금액을 괄호 안에 표시한다.
+      //  · 시트 가입일 표기는 '21일'(현재 월별 시트), '12/21', '2026-12-21', '2026.12.21' 등
+      //    어떤 형식이 들어와도 'YYYY-MM-DD'로 맞춰 비교한다.
+      var SETTLE_DAY_MONTH_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      function settleYmdParts(y, mo, d) {
+        y = Number(y); mo = Number(mo); d = Number(d);
+        if (!(y >= 2000 && y <= 2100) || !(mo >= 1 && mo <= 12) || !(d >= 1 && d <= 31)) return '';
+        var maxD = new Date(y, mo, 0).getDate();
+        if (d > maxD) return '';
+        return y + '-' + pad2(mo) + '-' + pad2(d);
+      }
+      // 시트 정산 행의 날짜 문자열 → 'YYYY-MM-DD' (연·월이 없는 표기는 시트 기준 연·월 사용)
+      function settleDateToYmd(v, monthStr) {
+        var s = String(v == null ? '' : v).trim();
+        if (!s) return '';
+        var ms = /^\d{4}-\d{2}/.test(String(monthStr || '')) ? String(monthStr) : todayStr().slice(0, 7);
+        var baseYear = Number(ms.slice(0, 4)), baseMonth = Number(ms.slice(5, 7));
+        // 1) 2026-12-21 · 2026.12.21 · 2026/12/21 · 2026년 12월 21일 · 2026-12-21T00:00:00
+        var a = s.match(/(?:^|[^0-9])((?:19|20)\d{2})\s*(?:[-.\/]|년)\s*(\d{1,2})\s*(?:[-.\/]|월)\s*(\d{1,2})\s*(?:일)?/);
+        if (a) { var ra = settleYmdParts(a[1], a[2], a[3]); if (ra) return ra; }
+        // 2) 12/21 · 12.21 · 12-21 · 12월 21일 (월이 시트 월보다 작으면 다음 해 — 예: 12월 시트의 '1/2' = 2027-01-02)
+        var b = s.match(/^(\d{1,2})\s*(?:월|[\/.\-])\s*(\d{1,2})\s*(?:일)?\s*(?:\([^)]*\))?\s*$/);
+        if (b) {
+          var bm = Number(b[1]);
+          if (bm >= 1 && bm <= 12) {
+            var rb = settleYmdParts(bm < baseMonth ? baseYear + 1 : baseYear, bm, b[2]);
+            if (rb) return rb;
+          }
+        }
+        // 3) 21일 · 21 (시트 월의 그날)
+        var c = s.match(/^(\d{1,2})\s*일?$/);
+        if (c) { var rc = settleYmdParts(baseYear, baseMonth, c[1]); if (rc) return rc; }
+        // 4) 구글 시트 Date 문자열 ('Mon Dec 21 2026 00:00:00 GMT+0900 …')
+        var dm = s.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{1,2}),?\s+(\d{4})\b/);
+        if (dm) {
+          var rdm = settleYmdParts(dm[3], SETTLE_DAY_MONTH_EN.indexOf(dm[1]) + 1, dm[2]);
+          if (rdm) return rdm;
+        }
+        // 5) 엑셀/구글 시트 일련번호 (예: 46377 = 2026-12-21)
+        if (/^\d{5}$/.test(s)) {
+          var n = Number(s);
+          if (n >= 30000 && n <= 60000) {
+            var serial = new Date(Date.UTC(1899, 11, 30) + n * 86400000);
+            var rs = settleYmdParts(serial.getUTCFullYear(), serial.getUTCMonth() + 1, serial.getUTCDate());
+            if (rs) return rs;
+          }
+        }
+        // 6) 그 외는 기존 가입일 파서(약속일 안내와 같은 규칙)에 맡기고, 날짜 유효성도 확인한다
+        var fb = sheetSaleDayToYmd(ms, s) || '';
+        if (!fb) return '';
+        var fp = fb.split('-');
+        return fp.length === 3 ? settleYmdParts(fp[0], fp[1], fp[2]) : '';
+      }
+      function settleRowYmd(r, monthStr) {
+        return r ? settleDateToYmd(r.saleDay, monthStr) : '';
+      }
+      // 고른 날짜 하루의 마진을 기존 '총 마진'과 같은 부가세 기준으로 합산한다.
+      function settleDayStats(rows, ymd, monthStr) {
+        var st = { ymd: ymd, count: 0, undated: 0, totalIncluded: 0, vatBase: 0, vat: 0, totalExcluded: 0 };
+        (rows || []).forEach(function (r) {
+          var d = settleRowYmd(r, monthStr);
+          if (!d) { st.undated++; return; }
+          if (ymd && d !== ymd) return;
+          var t = Number(r.total) || 0;
+          var p = Number(r.pb) || 0;
+          st.count++;
+          st.totalIncluded += t;
+          if (!isSomgoWiredRow(r)) st.vatBase += (t + p);
+        });
+        st.vat = Math.round(st.vatBase / 11);
+        st.totalExcluded = st.totalIncluded - st.vat;
+        return st;
+      }
+      function settleViewMonth() {
+        var m = String(state.settleMonth || '');
+        if (/^\d{4}-\d{2}$/.test(m)) return m;
+        return settlementMonthValue();
+      }
+      function settleDaysInMonth(y, mo) { return new Date(Number(y) || 2000, Number(mo) || 1, 0).getDate(); }
+      function settleEnsureDayPickers() {
+        var yEl = document.getElementById('settle-day-year');
+        var mEl = document.getElementById('settle-day-month');
+        if (!yEl || !mEl) return false;
+        var nowY = Number(todayStr().slice(0, 4)) || new Date().getFullYear();
+        if (!yEl.innerHTML) {
+          var yHtml = '';
+          for (var y = nowY - 2; y <= nowY + 2; y++) yHtml += '<option value="' + y + '">' + y + '년</option>';
+          yEl.innerHTML = yHtml;
+        }
+        if (!mEl.innerHTML) {
+          var mHtml = '';
+          for (var mo = 1; mo <= 12; mo++) mHtml += '<option value="' + mo + '">' + mo + '월</option>';
+          mEl.innerHTML = mHtml;
+        }
+        return true;
+      }
+      function settleRebuildDayOptions(keepDay) {
+        var yEl = document.getElementById('settle-day-year');
+        var mEl = document.getElementById('settle-day-month');
+        var dEl = document.getElementById('settle-day-day');
+        if (!dEl || !yEl || !mEl) return;
+        var max = settleDaysInMonth(yEl.value, mEl.value);
+        var d = Math.min(Math.max(Number(keepDay) || Number(dEl.value) || 1, 1), max);
+        var html = '';
+        for (var i = 1; i <= max; i++) html += '<option value="' + i + '">' + i + '일</option>';
+        dEl.innerHTML = html;
+        dEl.value = String(d);
+      }
+      function settleSelectedYmd() {
+        var yEl = document.getElementById('settle-day-year');
+        var mEl = document.getElementById('settle-day-month');
+        var dEl = document.getElementById('settle-day-day');
+        if (!yEl || !mEl || !dEl) return '';
+        return settleYmdParts(yEl.value, mEl.value, dEl.value);
+      }
+      function settleSetDayPickers(ymd) {
+        var p = String(ymd || '').split('-');
+        if (p.length !== 3) return;
+        var yEl = document.getElementById('settle-day-year');
+        var mEl = document.getElementById('settle-day-month');
+        var dEl = document.getElementById('settle-day-day');
+        if (!yEl || !mEl || !dEl) return;
+        var ys = String(Number(p[0]));
+        // 연도 선택지에 없는 해가 들어오면 그 해 옵션을 맨 앞에 추가한다
+        var hasYear = false;
+        for (var i = 0; i < (yEl.options || []).length; i++) {
+          if (String(yEl.options[i].value) === ys) { hasYear = true; break; }
+        }
+        if (!hasYear) yEl.innerHTML = '<option value="' + ys + '">' + ys + '년</option>' + (yEl.innerHTML || '');
+        yEl.value = ys;
+        mEl.value = String(Number(p[1]));
+        settleRebuildDayOptions(Number(p[2]));
+      }
+      function settleDefaultDayYmd(monthStr, rows) {
+        var today = todayStr();
+        var vm = /^\d{4}-\d{2}$/.test(String(monthStr || '')) ? String(monthStr) : today.slice(0, 7);
+        if (vm === today.slice(0, 7)) return today;
+        var latest = '';
+        (rows || []).forEach(function (r) {
+          var d = settleRowYmd(r, vm);
+          if (d && d.slice(0, 7) === vm && d > latest) latest = d;
+        });
+        return latest || (vm + '-01');
+      }
+      function settleWeekdayKo(ymd) {
+        var p = String(ymd || '').split('-');
+        if (p.length !== 3) return '';
+        var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        if (isNaN(d.getTime())) return '';
+        return ['일', '월', '화', '수', '목', '금', '토'][d.getDay()] || '';
+      }
+      // 선택한 날짜의 마진을 카드에 그린다. (rows = 현재 시트 필터까지 적용된 행 목록)
+      function updateSettleDayCard(rows, viewMonth) {
+        var marginEl = document.getElementById('settle-day-margin');
+        if (!marginEl) return;
+        var vm = String(viewMonth || settleViewMonth());
+        var ymd = settleSelectedYmd();
+        var countEl = document.getElementById('settle-day-count');
+        var noteEl = document.getElementById('settle-day-note');
+        if (!ymd) {
+          marginEl.textContent = '—';
+          if (countEl) countEl.textContent = '0건';
+          if (noteEl) noteEl.textContent = '날짜를 골라 주세요.';
+          return;
+        }
+        var st = settleDayStats(rows || [], ymd, vm);
+        var wd = settleWeekdayKo(ymd);
+        if (countEl) countEl.textContent = st.count + '건';
+        marginEl.innerHTML = formatWon(st.totalExcluded)
+          + ' <span class="text-xs font-semibold text-slate-400 whitespace-nowrap">(부가세 포함 ' + formatWon(st.totalIncluded) + ')</span>';
+        marginEl.className = 'mt-2 text-2xl font-extrabold tabular-nums ' + (st.totalExcluded < 0 ? 'text-rose-500' : (st.count ? 'text-emerald-600' : 'text-slate-900'));
+        var parts = [];
+        if (st.count) parts.push('부가세 ' + formatWon(st.vat));
+        else parts.push('이 날짜에는 판매 기록이 없습니다');
+        if (st.undated) parts.push('날짜 미확인 ' + st.undated + '건 제외');
+        if (ymd.slice(0, 7) !== vm) parts.push('불러온 시트는 ' + vm);
+        parts.push(ymd + (wd ? ' (' + wd + ')' : ''));
+        if (noteEl) noteEl.textContent = parts.join(' · ');
+      }
+      // 시트 로드·필터 변경 때 카드를 최신 행 목록으로 다시 계산하고,
+      // 선택 날짜가 보던 달과 다르면 그 달의 기본 날짜(오늘 또는 그 달 최신 기록일)로 맞춘다.
+      function syncSettleDayCard(rows, viewMonth) {
+        if (!settleEnsureDayPickers()) return;
+        var vm = String(viewMonth || settleViewMonth());
+        var cur = settleSelectedYmd();
+        if (!cur || cur.slice(0, 7) !== vm) {
+          settleSetDayPickers(settleDefaultDayYmd(vm, rows));
+        } else {
+          settleRebuildDayOptions(Number(cur.slice(8, 10)));
+        }
+        updateSettleDayCard(rows, vm);
+      }
+      // 연·월·일 드롭다운을 바꿀 때: 일 옵션을 다시 채우고(말일 보정) 그 날짜의 마진을 계산한다.
+      function onSettleDayPickerChange() {
+        if (!settleEnsureDayPickers()) return;
+        settleRebuildDayOptions(Number(document.getElementById('settle-day-day').value) || 1);
+        updateSettleDayCard(state.settleFilteredRows || state.settleAllRows || [], settleViewMonth());
+      }
+
       function renderSettlement(rows, meta) {
         var tbody = document.getElementById('settle-table-body');
         var empty = document.getElementById('empty-settle-msg');
@@ -16885,6 +17104,7 @@ function somgoPost_(data, now) {
         if (filter !== 'ALL') {
           rows = rows.filter(function (r) { return String(r.sheet || '') === filter; });
         }
+        state.settleFilteredRows = rows;
         // ★ 총 마진은 부가세 제외 금액을 주 금액으로 보여 준다 (2026-12-19)
         //   · 다옴 시트 '전체 정산'·'통신사별 매출 정산'과 같은 식: 부가세 = (총 마진 + P/B) ÷ 11
         //   · 부가세 제외 금액이 이미 주 금액이므로 괄호 안에는 부가세 포함 금액만 적는다.
@@ -16907,7 +17127,9 @@ function somgoPost_(data, now) {
         marginEl.className = 'mt-1 text-2xl font-extrabold tabular-nums ' + (totalExcluded < 0 ? 'text-rose-400' : 'text-emerald-400');
         var vatNote = '부가세 ' + formatWon(totalVat);
         document.getElementById('settle-total-note').textContent = vatNote + (meta && meta.note ? ' · ' + meta.note : '');
-        document.getElementById('settle-count').textContent = String(rows.length);
+
+        // 날짜별 일일 마진 카드: 지금 필터까지 적용된 행 목록에서 고른 날짜 하루만 합산한다.
+        syncSettleDayCard(rows, settleViewMonth());
 
         if (!rows.length) {
           tbody.innerHTML = '';
@@ -16978,6 +17200,7 @@ function somgoPost_(data, now) {
         if (!isOwner()) { showToast('시트 정산·마진은 사장님 계정에서만 볼 수 있습니다.', 'warn'); return; }
         var month = settlementMonthValue();
         document.getElementById('settle-month').value = month;
+        state.settleMonth = month;
         var statusEl = document.getElementById('settle-status');
         var btn = document.getElementById('btn-load-settle');
         var jsonBtn = document.getElementById('btn-open-sheet-json');
@@ -17120,9 +17343,28 @@ function somgoPost_(data, now) {
           if (state.settleAllRows && state.settleAllRows.length) {
             renderSettlement(state.settleAllRows, { note: state.settleNote || '' });
           } else {
-            renderSettlement(localSettlementRows(settlementMonthValue()), { note: '시트 미연결 · 오프라인 기록 기준 추정' });
+            state.settleMonth = settlementMonthValue();
+            renderSettlement(localSettlementRows(state.settleMonth), { note: '시트 미연결 · 오프라인 기록 기준 추정' });
           }
         });
+        // 날짜별 일일 마진 카드: 연·월·일 선택과 [오늘] 버튼
+        ['settle-day-year', 'settle-day-month', 'settle-day-day'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el && !el.dataset.settleDayBound) {
+            el.dataset.settleDayBound = '1';
+            el.addEventListener('change', onSettleDayPickerChange);
+          }
+        });
+        var dayTodayBtn = document.getElementById('btn-settle-day-today');
+        if (dayTodayBtn && !dayTodayBtn.dataset.settleDayBound) {
+          dayTodayBtn.dataset.settleDayBound = '1';
+          dayTodayBtn.addEventListener('click', function () {
+            if (!settleEnsureDayPickers()) return;
+            settleSetDayPickers(todayStr());
+            updateSettleDayCard(state.settleFilteredRows || state.settleAllRows || [], settleViewMonth());
+          });
+        }
+        syncSettleDayCard(state.settleFilteredRows || [], settlementMonthValue());
       }
 
       function bindNoticeEvents() {
