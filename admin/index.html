@@ -12679,12 +12679,37 @@ function somgoPost_(data, now) {
         });
         return map;
       }
+      // 2026-12-21: 줄바꿈이 사라진 한 줄 비고 폴백 — 알려진 '라벨:' 앞에 줄바꿈을 다시 넣는다.
+      //  · 접수 상세가 시트 M열 비고에 줄바꿈 없이 한 줄로 저장된 기존/구버전 건도 '생년월일: …' 등 항목을 읽게 한다.
+      //  · 이미 줄바꿈으로 나뉜 정상 텍스트는 라벨이 줄 맨 앞에 있으므로 그대로 둔다(멱등).
+      //  · 값 안에 라벨과 같은 낱말이 있어도 바로 뒤에 콜론(:)이 없으면 자르지 않는다(예: '가족결합 있음').
+      var SOMGO_INLINE_LABELS = '접수시각|접수 경로|신청 통신사|속도|상품 유형|TV 요금제|가입 유형|가족결합|이전 인터넷|가입 희망일|가입 희망 시간|희망 시간 세부|생년월일|휴대폰 통신사|이메일|설치 주소|상세 주소|인증가능 시간|납부 방법|카드사|카드번호|카드 유효기간|납부자|사은품[^:：\n]{0,16}?|약관 동의|주민번호 뒷자리';
+      function somgoExpandInlineLabels(text) {
+        return String(text == null ? '' : text).split(/\r?\n/).map(function (line) {
+          var s = String(line);
+          if (!s.trim()) return s;
+          var re = new RegExp('(?:' + SOMGO_INLINE_LABELS + ')\\s*[:：]', 'g');
+          var out = '';
+          var last = 0;
+          var m;
+          while ((m = re.exec(s)) !== null) {
+            var idx = m.index;
+            var between = s.slice(last, idx);
+            if (between.trim() !== '') out += between + '\n';
+            else out += between;
+            out += m[0];
+            last = idx + m[0].length;
+          }
+          out += s.slice(last);
+          return out;
+        }).join('\n');
+      }
       function somgoDetailMap(r) {
         var raw = String((r && r.detail) || '');
         var map = {};
         if (raw.trim()) map = somgoParseDetailText(raw);
         // 예전 자동 저장 행 호환: M열 비고의 상세 줄('생년월일: …' 등)을 빈 항목에만 채운다
-        var memoBody = stripSomgoPendingToken((r && r.memo) || '');
+        var memoBody = somgoExpandInlineLabels(stripSomgoPendingToken((r && r.memo) || ''));
         var lines = memoBody.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) { return s; });
         if (lines.length) {
           var legacy = {};
@@ -12781,7 +12806,7 @@ function somgoPost_(data, now) {
       function somgoRowDetailTextForSave(r) {
         var raw = String((r && r.detail) || '');
         if (raw.trim()) return raw;
-        var body = stripSomgoPendingToken((r && r.memo) || '').trim();
+        var body = somgoExpandInlineLabels(stripSomgoPendingToken((r && r.memo) || '').trim());
         if (!body) return '';
         var lines = body.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(function (x) { return x; });
         if (lines.length <= 1) return '';
@@ -12796,6 +12821,8 @@ function somgoPost_(data, now) {
           else if (label === '가입유형') label = '가입 유형';
           else if (label === '기존 인터넷') label = '이전 인터넷';
           else if (label === '해피콜 가능시간') label = '인증가능 시간';
+          // 첫 줄(접수 표시줄)에서 이미 접수시각을 뽑았으면 같은 라벨 줄이 중복되지 않게 한 줄만 둔다
+          if (label === '접수시각' && out.length && /^접수시각\s*:/.test(out[0])) { out[0] = '접수시각: ' + p.value; return; }
           out.push(label + ': ' + p.value);
         });
         if (!out.length) return '';
