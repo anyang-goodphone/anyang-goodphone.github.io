@@ -1391,8 +1391,10 @@
   }
   function buildSomgoMemo(payload) {
     var k = kstNowParts();
-    // 2026-12-21: 비고(M열)는 짧은 접수 표시만 남기고, 전체 항목은 N열 '접수 상세'(buildSomgoDetail)로 보낸다.
-    return SOMGO_PENDING_PREFIX + " 숨고 인터넷·TV 가입 접수 " + k.text;
+    // 2026-12-21: 전체 항목은 N열 '접수 상세'(buildSomgoDetail)로 보낸다.
+    //  · 비고(M열)에는 첫 줄 접수 표시 + 같은 상세를 함께 남긴다 — 새 Code.gs(2026-12-21-1) 재배포 전에도
+    //    관리자 페이지가 M열의 상세 줄을 읽어 보여 줄 수 있고(호환), 재배포 후에는 N열을 우선 읽는다.
+    return SOMGO_PENDING_PREFIX + " 숨고 인터넷·TV 가입 접수 " + k.text + "\n" + buildSomgoDetail(payload);
   }
   // 숨고 탭 N열 '접수 상세' — 접수 폼에서 입력받은 모든 항목을 '라벨: 값' 줄로 정리한다.
   //  (관리자 페이지 '숨고 유선 접수' 상세 팝업이 이 줄을 그대로 읽어 보여 준다)

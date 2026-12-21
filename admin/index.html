@@ -12666,6 +12666,31 @@ function somgoPost_(data, now) {
         if (!String((r && r.detail) || '').trim() && /(^|\n)\s*(생년월일|주소|가입유형)\s*:/.test(m)) return '';
         return m;
       }
+      // 저장할 때 N열 '접수 상세'에 넣을 원문 — N열이 비어 있는 예전 자동 저장 행은 M열 비고의 상세 줄을 정리해 옮긴다
+      function somgoRowDetailTextForSave(r) {
+        var raw = String((r && r.detail) || '');
+        if (raw.trim()) return raw;
+        var body = stripSomgoPendingToken((r && r.memo) || '').trim();
+        if (!body) return '';
+        var lines = body.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(function (x) { return x; });
+        if (lines.length <= 1) return '';
+        var out = [];
+        var mTime = lines[0].match(/(\d{4}-\d{2}-\d{2}\s+\d{1,2}:\d{2})/);
+        if (mTime) out.push('접수시각: ' + mTime[1]);
+        lines.slice(1).forEach(function (line) {
+          var p = somgoSplitLabelLine(line);
+          if (!p) return;
+          var label = p.label;
+          if (label === '주소') label = '설치 주소';
+          else if (label === '가입유형') label = '가입 유형';
+          else if (label === '기존 인터넷') label = '이전 인터넷';
+          else if (label === '해피콜 가능시간') label = '인증가능 시간';
+          out.push(label + ': ' + p.value);
+        });
+        if (!out.length) return '';
+        if (!/^주민번호 뒷자리\s*:/m.test(out.join('\n'))) out.push('주민번호 뒷자리: ');
+        return out.join('\n');
+      }
       // 상세 팝업에서 저장할 때 쓰는 update payload — 폼을 거치지 않고 행 값 그대로 보낸다
       function somgoRowToUpdatePayload(r, detailText) {
         var pending = somgoRowIsPending(r);
@@ -12907,7 +12932,7 @@ function somgoPost_(data, now) {
           showToast('주민번호 뒷자리는 숫자 7자리로 입력해 주세요. (예: 1234567)', 'warn');
           return;
         }
-        var newDetail = somgoSetDetailField(String(r.detail || ''), '주민번호 뒷자리', digits);
+        var newDetail = somgoSetDetailField(somgoRowDetailTextForSave(r), '주민번호 뒷자리', digits);
         var payload = somgoRowToUpdatePayload(r, newDetail);
         var btn = document.getElementById('btn-somgo-detail-rrn-save');
         if (btn) { btn.disabled = true; btn.textContent = '저장 중...'; }
@@ -13024,7 +13049,7 @@ function somgoPost_(data, now) {
         if (!r) return;
         var pending = somgoRowIsPending(r);
         state.somgoEditingRow = Number(r.row) || -1;
-        state.somgoEditingDetail = String(r.detail || '');
+        state.somgoEditingDetail = somgoRowDetailTextForSave(r);
         somgoFormEl('somgo-day').value = r.day || '';
         somgoFormEl('somgo-name').value = r.customerName || '';
         somgoFormEl('somgo-phone').value = r.phone || '';
@@ -13038,7 +13063,7 @@ function somgoPost_(data, now) {
         somgoFormEl('somgo-policy').value = String(Number(r.policy) || 0);
         somgoFormEl('somgo-payback').value = String(Number(r.payback) || 0);
         somgoFormEl('somgo-adjust').value = String(Number(r.adjust) || 0);
-        somgoFormEl('somgo-memo').value = stripSomgoPendingToken(r.memo || '');
+        somgoFormEl('somgo-memo').value = somgoMemoFreeText(r);
         if (somgoFormEl('somgo-state')) somgoFormEl('somgo-state').value = pending ? 'pending' : 'done';
         toggleSomgoStateUi();
         var banner = somgoFormEl('somgo-edit-banner');
