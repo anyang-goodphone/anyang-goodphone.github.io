@@ -12783,16 +12783,25 @@ function somgoPost_(data, now) {
         return out.join('\n');
       }
       // 목록 비고 칸에 보여 줄 짧은 요약(접수 상세에서 뽑는다)
+      //  ★ 2026-12-21: 설치 주소·상세 주소는 목록 비고에서 뺀다(상세 팝업에서만 전체 표시).
+      //    통신사 · 상품명 · 희망일만 짧게 1줄로 보여 주고, 수기 자유 메모가 있으면 뒤에 덧붙인다.
       function somgoRowSummary(r) {
         var d = somgoDetailMap(r);
         var parts = [];
-        var product = [d.carrier, (d.tvPlan && d.tvPlan !== '해당 없음(단독)') ? d.tvPlan : d.productType].filter(function (x) { return x; }).join(' ');
-        if (product) parts.push(product);
-        var when = [d.desiredDate || d.desiredWhen, d.desiredTime].filter(function (x) { return x; }).join(' ');
-        if (when) parts.push('희망 ' + when);
-        if (d.address) parts.push(d.address + (d.addressDetail ? ' ' + d.addressDetail : ''));
+        // 접수 상세(또는 예전 비고 상세)가 있는 자동 접수 행만 통신사·상품명·희망일을 요약한다
+        if (d.hasDetail) {
+          var carrier = d.carrier || String((r && r.carrier) || '').trim();
+          var productName = (d.tvPlan && d.tvPlan !== '해당 없음(단독)') ? d.tvPlan : d.productType;
+          if (!productName) productName = String((r && r.product) || '').trim();
+          var product = [carrier, productName].filter(function (x) { return x; }).join(' ');
+          if (product) parts.push(product);
+          var when = d.desiredDate || String(d.desiredWhen || '').split(' / ')[0].trim();
+          if (when) parts.push('희망 ' + when);
+        }
+        var memoFree = somgoMemoFreeText(r).replace(/\s*\r?\n\s*/g, ' ').trim();
+        if (memoFree) parts.push(memoFree);
         if (parts.length) return parts.join(' · ');
-        return stripSomgoPendingToken((r && r.memo) || '').trim().split(/\r?\n/).join(' · ');
+        return stripSomgoPendingToken((r && r.memo) || '').trim().split(/\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) { return s; }).join(' · ');
       }
       // 자유 메모만 돌려준다 — 자동 접수 표시줄이나 예전 자동 저장 비고(라벨: 값 줄)는 상세로 이미 보여 주므로 뺀다
       function somgoMemoFreeText(r) {
@@ -13440,15 +13449,16 @@ function somgoPost_(data, now) {
             : (confirmed
               ? '<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold whitespace-nowrap">개통완료</span>'
               : '<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-bold whitespace-nowrap">미정산</span>');
-          var memoFreeText = somgoMemoFreeText(r);
-          var summary = pending ? somgoRowSummary(r) : '';
+          // 비고 칸: 주소를 뺀 짧은 요약(통신사 · 상품명 · 희망일 · 수기 메모)만 1줄로 표시
+          var summaryText = somgoRowSummary(r);
           var memoHtml;
-          if (pending) {
-            memoHtml = summary
-              ? '<div class="max-w-[260px] text-[11px] text-slate-700 leading-snug break-words">' + escapeHtml(summary) + '</div><div class="mt-1 text-[10px] text-indigo-500 font-semibold">눌러서 상세 보기</div>'
-              : '<span class="text-[11px] text-indigo-500 font-semibold">눌러서 상세 보기</span>';
+          if (summaryText) {
+            memoHtml = '<div class="max-w-[240px] text-[11px] text-slate-700 leading-snug break-words">' + escapeHtml(summaryText) + '</div>'
+              + (pending ? '<div class="mt-1 text-[10px] text-indigo-500 font-semibold">눌러서 상세 보기</div>' : '');
+          } else if (pending) {
+            memoHtml = '<span class="text-[11px] text-indigo-500 font-semibold">눌러서 상세 보기</span>';
           } else {
-            memoHtml = '<div class="max-w-[220px] text-[11px] text-slate-600 leading-snug whitespace-pre-wrap break-words">' + (memoFreeText ? escapeHtml(memoFreeText) : '<span class="text-slate-300">—</span>') + '</div>';
+            memoHtml = '<span class="text-slate-300">—</span>';
           }
           var money = function (v) { return pending ? '<span class="text-slate-300">—</span>' : formatWon(v); };
           return '<tr class="hover:bg-slate-50 cursor-pointer" data-somgo-idx="' + idx + '" title="눌러서 전체 접수 상세 보기">' +
