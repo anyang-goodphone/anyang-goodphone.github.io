@@ -2992,8 +2992,9 @@ function somgoPost_(data, now) {
       //   새 URL GET 확인: "OK - 연결된 시트: 다옴 모바일 26년 12월 / 폴더: 내 드라이브 / 월 자동 생성: ON / 코드 버전: 2026-12-19-1", action=auth result ok
       // 2026-12-21 Code.gs(코드 버전 2026-12-21-1): 숨고 탭 N열 '접수 상세' 저장·조회 추가 — 사용자가 새 주소로 재배포(2026-12-21)
       //   새 URL GET 확인: "OK - 연결된 시트: 다옴 모바일 26년 12월 / 월 자동 생성: ON / 코드 버전: 2026-12-21-1"
-      // 2026-12-21-2 Code.gs(코드 버전 2026-12-21-2): 접수 상세를 숨김 시트 '숨고상세'로 분리(숨고 탭 N열 비움) — Apps Script 재배포 필요
-      var DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzNRs_Z5Gs-CGt8EXHOiTpYVU6YmKqt08bHIf1atmALPJXhrFYrvHt80jnbTB97pQVr/exec';
+      // 2026-12-21-2 Code.gs(코드 버전 2026-12-21-2): 접수 상세를 숨김 시트 '숨고상세'로 분리(숨고 탭 N열 비움) — 사용자가 새 URL로 재배포(2026-12-21 18:48, 버전 12)
+      //   새 URL GET 확인: "OK - 연결된 시트: 다옴 모바일 26년 12월 / 폴더: 내 드라이브 / 월 자동 생성: ON / 코드 버전: 2026-12-21-2" · action=listSomgo 전서희 님 detail = 숨고상세 시트 원문과 일치(28줄)
+      var DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxQrwo6m2TnTE3aJ_5O3C2Ox0YKkkTFO-PPJtUyJUja-q7vGV3a4Ihsdpi4pEqM29nu/exec';
       // 배포된 Code.gs의 CODE_VERSION과 같아야 최신. 연결 테스트가 이 값과 비교해 구버전 배포를 알려 준다.
       var EXPECTED_CODE_VERSION = '2026-12-21-2';
       // 예전 기본 주소(구 배포판)를 기기에 저장해 둔 경우, 새 배포판 주소로 자동 전환한다.
@@ -3003,7 +3004,8 @@ function somgoPost_(data, now) {
         'https://script.google.com/macros/s/AKfycbzOEUxV8E30f4fE_8pBk60-sYt3S3qCBeNe-4Vala9fLkVRhJCv51BG_p4lDI5_Y6OW/exec',
         'https://script.google.com/macros/s/AKfycbyhsFiA4crsm3AsO8sSyBJ6HJpbJJ94E6QX1yvF4IHv1XEsCiAb4FUjUgS9H1mi6Rwm/exec',
         'https://script.google.com/macros/s/AKfycbxqUBqqUT-86hYgPWsEDNLjcrDVYyE5vqzubM8K2CZsTuewj6gao3y_WHUsacu4-FOI/exec',
-        'https://script.google.com/macros/s/AKfycbzVWfUBgb1S84SNMiThyO4oyXYu6wLQ_KlnSz0SAJv0kYmpPcFzQwhjj57MdSjTL4Mo/exec'
+        'https://script.google.com/macros/s/AKfycbzVWfUBgb1S84SNMiThyO4oyXYu6wLQ_KlnSz0SAJv0kYmpPcFzQwhjj57MdSjTL4Mo/exec',
+        'https://script.google.com/macros/s/AKfycbzNRs_Z5Gs-CGt8EXHOiTpYVU6YmKqt08bHIf1atmALPJXhrFYrvHt80jnbTB97pQVr/exec'
       ];
 
       var STORAGE_KEYS = {
