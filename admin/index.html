@@ -425,7 +425,7 @@
               <span>시트 정산 조회</span>
               <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">사장님 전용</span>
             </h2>
-            <p class="text-xs text-slate-500 mt-0.5">구글 시트(다옴 모바일)의 판매 행 전체(숨고 유선 접수 ‘숨고’ 탭 포함)와 시트가 계산한 총 마진을 읽어옵니다. 총 마진은 <strong>부가세 제외 금액</strong>을 먼저 보여 주고 괄호 안에 부가세 포함 금액만 표시합니다. 오른쪽 카드는 연·월·일로 고른 <strong>하루의 마진</strong>과 건수를 같은 기준으로 보여 줍니다. 시트가 연결되지 않았으면 오프라인 기록으로 추정합니다.</p>
+            <p class="text-xs text-slate-500 mt-0.5">구글 시트(다옴 모바일)의 판매 행 전체(숨고 유선 접수 ‘숨고’ 탭 포함)와 시트가 계산한 총 마진을 읽어옵니다. 왼쪽 카드는 시트 ‘전체 정산’과 같은 기준으로 <strong>총 매출 · 총 페이백 · 부가세 · 총 마진(부가세 제외)</strong> 4가지를 보여 주고, 총 마진은 부가세 제외 금액을 크게, 괄호 안에 부가세 포함 금액만 표시합니다. 오른쪽 카드는 연·월·일로 고른 <strong>하루의 마진</strong>과 건수를 같은 기준으로 보여 줍니다. 시트가 연결되지 않았으면 오프라인 기록으로 추정합니다.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input id="settle-month" type="month"
@@ -455,11 +455,31 @@
 
         <div id="settle-status" class="text-[11px] text-slate-500 px-1"></div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
           <div class="bg-slate-900 text-white rounded-2xl p-4 border border-slate-900 shadow-sm">
-            <div class="text-[11px] font-medium text-slate-300">총 마진 (부가세 제외 금액)</div>
-            <div id="settle-total-margin" class="mt-1 text-2xl font-extrabold text-emerald-400 tabular-nums">0원</div>
-            <div id="settle-total-note" class="text-[10px] text-slate-400 mt-0.5"></div>
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <div class="text-[11px] font-bold text-slate-200">시트 정산 합계 <span class="font-medium text-slate-400">(전체 정산 기준)</span></div>
+              <div id="settle-total-note" class="text-[10px] text-slate-400 text-right"></div>
+            </div>
+            <div class="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-3 sm:gap-2">
+              <div class="flex items-baseline justify-between gap-2 rounded-xl bg-white/5 px-3 py-1.5 sm:block sm:py-2">
+                <div class="text-[11px] font-medium text-slate-300">총 매출</div>
+                <div id="settle-total-sales" class="text-[13px] sm:text-lg font-extrabold text-sky-300 tabular-nums whitespace-nowrap">0원</div>
+              </div>
+              <div class="flex items-baseline justify-between gap-2 rounded-xl bg-white/5 px-3 py-1.5 sm:block sm:py-2">
+                <div class="text-[11px] font-medium text-slate-300">총 페이백</div>
+                <div id="settle-total-payback" class="text-[13px] sm:text-lg font-extrabold text-amber-300 tabular-nums whitespace-nowrap">0원</div>
+              </div>
+              <div class="flex items-baseline justify-between gap-2 rounded-xl bg-white/5 px-3 py-1.5 sm:block sm:py-2">
+                <div class="text-[11px] font-medium text-slate-300">부가세</div>
+                <div id="settle-total-vat" class="text-[13px] sm:text-lg font-extrabold text-rose-300 tabular-nums whitespace-nowrap">0원</div>
+              </div>
+            </div>
+            <div class="mt-3 pt-3 border-t border-white/10">
+              <div class="text-[11px] font-medium text-slate-300">총 마진 (부가세 제외 금액)</div>
+              <div id="settle-total-margin" class="mt-1 text-2xl font-extrabold text-emerald-400 tabular-nums">0원</div>
+              <div class="text-[10px] text-slate-400 mt-1 leading-relaxed">총 마진 = 총 매출 − 총 페이백 − 부가세 · 부가세 = (총 매출 중 숨고 유선 제외) ÷ 11, 숨고 유선은 부가세 0원</div>
+            </div>
           </div>
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -17422,6 +17442,30 @@ function somgoPublicAdd_(data) {
         updateSettleDayCard(state.settleFilteredRows || state.settleAllRows || [], settleViewMonth());
       }
 
+      // ===== 시트 정산 4분할 요약 (2026-12-21) =====
+      //  · 다옴 시트 '전체 정산' 표와 같은 기준을 그대로 따른다.
+      //    - 총 매출  = 각 행 (시트 '총' 열 + P/B) 합계 = 시트 '정산금액'
+      //    - 총 페이백 = 각 행 P/B 합계 = 시트 '페이백'
+      //    - 부가세   = (총 매출 중 숨고 유선 제외) ÷ 11, 반올림 (숨고 유선은 부가세 0원)
+      //    - 총 마진  = Σ 시트 '총' 열 − 부가세 = 총 매출 − 총 페이백 − 부가세 = 시트 '실 수령'
+      //  · 숨고 유선('숨고' 탭) 행은 부가세 0원 — 차액(policy − 페이백 ± 추가/차감) 전액이 실수령(2026-12-20).
+      function settleSummaryStats(rows) {
+        var st = { count: 0, totalIncluded: 0, totalSales: 0, totalPayback: 0, vatBase: 0, vat: 0, totalExcluded: 0 };
+        (rows || []).forEach(function (r) {
+          var t = Number(r.total) || 0;
+          var p = Number(r.pb) || 0;
+          var rowSales = t + p;
+          st.count++;
+          st.totalIncluded += t;
+          st.totalSales += rowSales;
+          st.totalPayback += p;
+          if (!isSomgoWiredRow(r)) st.vatBase += rowSales;
+        });
+        st.vat = Math.round(st.vatBase / 11);
+        st.totalExcluded = st.totalIncluded - st.vat;
+        return st;
+      }
+
       function renderSettlement(rows, meta) {
         var tbody = document.getElementById('settle-table-body');
         var empty = document.getElementById('empty-settle-msg');
@@ -17438,24 +17482,21 @@ function somgoPublicAdd_(data) {
         //   · 다옴 시트 '전체 정산'·'통신사별 매출 정산'과 같은 식: 부가세 = (총 마진 + P/B) ÷ 11
         //   · 부가세 제외 금액이 이미 주 금액이므로 괄호 안에는 부가세 포함 금액만 적는다.
         //   · ★ 2026-12-20: 숨고 유선('숨고' 탭) 행은 부가세 0원 — 차액(policy − 페이백 ± 추가/차감) 전액이 실수령.
-        //     부가세 과세표준(totalVatBase)에서 숨고 유선 행을 빼고 계산한다(휴대폰·알뜰폰·유선 3사 판매는 그대로 ÷ 11).
-        var totalIncluded = 0, totalSales = 0, totalVatBase = 0;
-        rows.forEach(function (r) {
-          var t = Number(r.total) || 0;
-          var p = Number(r.pb) || 0;
-          var rowSales = t + p;
-          totalIncluded += t;
-          totalSales += rowSales;
-          if (!isSomgoWiredRow(r)) totalVatBase += rowSales;
-        });
-        var totalVat = Math.round(totalVatBase / 11);
-        var totalExcluded = totalIncluded - totalVat;
+        //   · ★ 2026-12-21: 같은 카드에 ① 총 매출 ② 총 페이백 ③ 부가세 ④ 총 마진 4분할 표시 (settleSummaryStats).
+        var sum = settleSummaryStats(rows);
+        var totalIncluded = sum.totalIncluded, totalSales = sum.totalSales, totalPayback = sum.totalPayback;
+        var totalVat = sum.vat, totalExcluded = sum.totalExcluded;
+        var salesEl = document.getElementById('settle-total-sales');
+        if (salesEl) salesEl.textContent = formatWon(totalSales);
+        var pbEl = document.getElementById('settle-total-payback');
+        if (pbEl) pbEl.textContent = formatWon(totalPayback);
+        var vatEl = document.getElementById('settle-total-vat');
+        if (vatEl) vatEl.textContent = formatWon(totalVat);
         var marginEl = document.getElementById('settle-total-margin');
         marginEl.innerHTML = formatWon(totalExcluded)
           + ' <span class="text-xs font-semibold text-slate-300 whitespace-nowrap">(부가세 포함 ' + formatWon(totalIncluded) + ')</span>';
         marginEl.className = 'mt-1 text-2xl font-extrabold tabular-nums ' + (totalExcluded < 0 ? 'text-rose-400' : 'text-emerald-400');
-        var vatNote = '부가세 ' + formatWon(totalVat);
-        document.getElementById('settle-total-note').textContent = vatNote + (meta && meta.note ? ' · ' + meta.note : '');
+        document.getElementById('settle-total-note').textContent = (meta && meta.note) ? meta.note : '';
 
         // 날짜별 일일 마진 카드: 지금 필터까지 적용된 행 목록에서 고른 날짜 하루만 합산한다.
         syncSettleDayCard(rows, settleViewMonth());
