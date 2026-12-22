@@ -18744,7 +18744,8 @@ function moveAssistantTask_(data, now) {
       }
 
       // 지금 조건에서 sale-hidden · sale-spot 에 자동으로 들어갈 값(100원 단위) — syncKtHiddenAuto 와 같은 규칙
-      //  · 쓰는 곳: 숨고 판매 정책(정책 + 히든 + 스팟 = 숨고 시트 총리베)
+      //  · 쓰는 곳: 숨고 판매 정책 — KT·LG 는 시트 총리베에 포함된 자동 히든·스팟만큼 정책에서 빼고(정책 + 히든 + 스팟 = 총리베),
+      //    SKT 12월 히든 3만은 시트 총리베(정책표 금액)에 미포함이라 빼지 않는다(정책 = 총리베, 정책 + 히든 = 총리베 + 3만).
       function autoMarginUnitsNow() {
         var c = getCarrierKey(normalizeCarrierKey(state.modal.carrier));
         if (c === 'SKT' && isSktDecemberHiddenEligible()) return { hidden: SKT_HIDDEN_FREE_UNIT, spot: 0 };
