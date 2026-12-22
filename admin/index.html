@@ -18583,6 +18583,9 @@ function moveAssistantTask_(data, now) {
           planPick = resolvePlanDetailKey(pd, planSelText, getCarrierKey(c));
         }
         // ★ 숨고 판매 체크 시: '숨고용 모바일 단가표'의 할부원금을 그대로 쓴다 (2026-12-19). 칸이 없으면 아래 공식몰 계산 유지
+        //   ★ 2026-12-22 SKT 안 A — SKT 12월 히든 3만은 시트 할부원금 수식이 이미 빼 둔 값
+        //     (MAX(0, 총리베 − 기본 마진 10,000 − 30,000))이라 여기서 targetPrice 를 더 올리거나
+        //     추가지원금을 또 깎지 않는다 (admin 코드는 시트 값을 그대로 쓴다 · 중복 차감 금지).
         var somgoPicked = false;
         if (somgoOn) {
           var sgEntry = somgoEntryFor(m, state.modal.storage, c, j, planPick ? planPick.key : (pd ? pd.base : null));
@@ -18673,6 +18676,10 @@ function moveAssistantTask_(data, now) {
         // ★ 숨고 판매 체크 시: 숨고용 모바일 단가표의 '총리베'를 쓴다 (2026-12-19)
         //   관리자의 정책 + 자동 히든/스팟 = 시트의 총리베 가 되도록, 자동으로 들어갈 히든·스팟만큼 빼서 정책 칸에 넣는다.
         //   (그래서 예상 실마진 = 숨고 시트의 내마진 + 부가서비스 리베이트 로 맞는다)
+        //   ★ 2026-12-22 SKT 안 A — SKT 12월 히든 3만은 시트 할부원금 수식에 이미 반영(총리베−1만−3만)돼 있어
+        //     총리베 열은 그대로(62만 = 정책 59만 + 히든 3만)다. 여기서는 총리베를 정책과 히든으로 나누기만 하고
+        //     추가지원금·할부원금에서 30,000을 다시 빼지 않는다(이중 차감 금지). KT(100K↑ 7만)·LG(스팟+히든)는
+        //     시트 총리베 안에 이미 포함돼 있어 기존대로 동작한다.
         if (state.modal.somgo && !state.modal.vip) {
           var sgEntry = somgoEntryFor(m, state.modal.storage, c, j, pick ? pick.key : pd.base);
           if (sgEntry && typeof sgEntry.rb === 'number') {
