@@ -2137,12 +2137,6 @@ var ASSIST_OWNERS = ['비서1', '비서2', '비서3'];
 var ASSIST_STATUSES = ['진행중', '다음예정', '완료'];
 var ASSIST_COLS = 7;
 
-// ★ 2026-12-22-1: 잠실점·의정부점 단골 안부 문자 명단 ('잠실단골' / '의정부단골' 탭 · 사장님 전용 메뉴)
-var REG_SHEET_NAMES = { jamsil: '잠실단골', uijeongbu: '의정부단골' };
-var REG_COLS = 14;
-var REG_SETTINGS_SHEET_NAME = '단골설정';
-var REG_DAILY_SAFE_LIMIT = 150;   // 잠실+의정부 합산 일일 안전 한도 (SKT 일 200건 제한 대비)
-
 /* ============================================================
  *  ★ 2026-12-21-3: 서버 인증 토큰 (ADMIN_API_TOKEN)
  *    · ScriptProperties의 ADMIN_API_TOKEN과 요청 토큰(e.parameter.token 또는 POST data.token)이
@@ -3574,8 +3568,8 @@ function moveAssistantTask_(data, now) {
  *    · '단골설정' 탭(키·값)의 TEST_PHONES(쉼표 구분)로 테스트 발송 번호를 내려 준다(공개 HTML에 번호를 넣지 않기 위함).
  * ============================================================ */
 var REG_SHEET_NAMES = { jamsil: '잠실단골', uijeongbu: '의정부단골' };
-var REG_HEADERS = ['고객ID', '이름', '연락처', '마지막개통일', '마지막기종', '통신사', '개통횟수', '상태', '1차발송일', 'VIP발송일', '메모', '출처시트', '과거이력요약', '가입유형'];
-var REG_COLS = 14;
+var REG_HEADERS = ['고객ID', '이름', '연락처', '마지막개통일', '마지막기종', '통신사', '개통횟수', '상태', '1차발송일', 'VIP발송일', '메모', '출처시트', '과거이력요약', '가입유형', '발송이력'];
+var REG_COLS = 15;   // ★ 2026-12-22: O열(15) 발송이력 — 보낼 때마다 날짜가 쉼표로 누적된다 ('2026-12-23, 2027-03-15')
 var REG_SETTINGS_SHEET_NAME = '단골설정';
 var REG_DAILY_SAFE_LIMIT = 150;   // 잠실+의정부 합산 일일 안전 한도 (SKT 일 200건 제한 대비)
 
@@ -3630,8 +3624,17 @@ function regRowToObj_(rowIdx, r) {
     memo: String(r[10] == null ? '' : r[10]),
     source: String(r[11] == null ? '' : r[11]).trim(),
     history: String(r[12] == null ? '' : r[12]).trim(),
-    joinType: String(r[13] == null ? '' : r[13]).trim()
+    joinType: String(r[13] == null ? '' : r[13]).trim(),
+    sendHistory: String(r[14] == null ? '' : r[14]).trim()   // O열: 보낸 날짜 누적 ('2026-12-23, 2027-03-15')
   };
+}
+
+/** 발송이력 문자열에 날짜를 쉼표로 누적 추가 — 이미 들어 있는 날짜면 중복 추가하지 않는다 */
+function regAddSendHistory_(curStr, date) {
+  var list = String(curStr == null ? '' : curStr).split(',').map(function (s) { return String(s).trim(); }).filter(function (s) { return !!s; });
+  var d = String(date == null ? '' : date).trim();
+  if (d &amp;&amp; list.indexOf(d) &lt; 0) list.push(d);
+  return list.join(', ');
 }
 
 /** '잠실단골' / '의정부단골' 탭을 읽어 2행~ 행 배열로 돌려준다 (이름 없는 빈 행은 건너뜀) */
@@ -3772,11 +3775,19 @@ function updateRegular_(data, now) {
     if (has('firstSentAt')) nextFirst = regDateText_(patch.firstSentAt);
     if (has('vipSentAt')) nextVip = regDateText_(patch.vipSentAt);
     if (has('memo')) nextMemo = String(patch.memo);
+    var today = regTodayKST_(now || new Date());
+    var sendDate = regDateText_(data.date) || today;
+    var nextHistory = cur.sendHistory;
+    // ★ 2026-12-22: 발송완료로 표시하면 1차발송일(비어 있을 때만) + 발송이력(O열)에 보낸 날짜를 쉼표로 누적한다
+    if (nextStatus === '발송완료') {
+      if (!nextFirst) nextFirst = sendDate;
+      nextHistory = regAddSendHistory_(cur.sendHistory, sendDate);
+    }
     // 1차발송일(I)·VIP발송일(J) 열은 'YYYY-MM-DD' 문자열이 날짜로 자동 변환되지 않게 텍스트 서식으로 먼저 바꾼다
     try { sheet.getRange(rowIdx, 9, 1, 2).setNumberFormat('@'); } catch (e1) {}
     sheet.getRange(rowIdx, 8, 1, 4).setValues([[nextStatus, nextFirst, nextVip, nextMemo]]);
+    try { sheet.getRange(rowIdx, 15).setValue(nextHistory); } catch (e2) {}
     var updated = regRowToObj_(rowIdx, sheet.getRange(rowIdx, 1, 1, REG_COLS).getValues()[0]);
-    var today = regTodayKST_(now || new Date());
     return jsonOut_({ result: 'ok', ver: CODE_VERSION, action: 'updateRegular', store: store, sheet: sheetName, row: rowIdx, rowData: updated, today: today, todayCount: regTodayCount_(ss, today) });
   } catch (err) {
     return jsonOut_({ result: 'error', ver: CODE_VERSION, msg: '단골 상태 저장 오류: ' + String(err &amp;&amp; err.message ? err.message : err) });
@@ -3811,11 +3822,22 @@ function batchMarkRegulars_(data, now) {
       if (!id) continue;
       var rIdx = rowById[id];
       if (!rIdx) { notFound.push(id); continue; }
-      var curStatus = String(sheet.getRange(rIdx, 8).getValue() || '').trim();
+      // H~O (8~15열)를 한 번에 읽어 기존 1차발송일·VIP발송일·메모·출처·이력·가입유형·발송이력을 보존한다
+      var curRow = sheet.getRange(rIdx, 8, 1, 8).getValues()[0];
+      var curStatus = String(curRow[0] == null ? '' : curRow[0]).trim();
       // 원래 '제외(...)'(청소년/키즈·중고가입·지정제외 등) 또는 '거부'인 고객은 발송완료로 바꾸지 않는다
       if (curStatus.indexOf('제외(') === 0 || curStatus === '거부') { skipped.push(id); continue; }
-      try { sheet.getRange(rIdx, 9, 1, 1).setNumberFormat('@'); } catch (e1) {}
-      sheet.getRange(rIdx, 8, 1, 2).setValues([[status, date]]);
+      var curFirst = regDateText_(curRow[1]);
+      var curVip = regDateText_(curRow[2]);
+      var curMemo = curRow[3] == null ? '' : curRow[3];
+      var curSource = curRow[4] == null ? '' : curRow[4];
+      var curSummary = curRow[5] == null ? '' : curRow[5];
+      var curJoin = curRow[6] == null ? '' : curRow[6];
+      var curHistory = curRow[7] == null ? '' : curRow[7];
+      var nextFirst = curFirst || date;                         // 1차발송일은 비어 있을 때만 기록 (기존 값은 유지)
+      var nextHistory = regAddSendHistory_(curHistory, date);   // 발송이력(O열)에 보낸 날짜를 쉼표로 누적 (이미 있는 날짜는 중복 추가 안 함)
+      try { sheet.getRange(rIdx, 9, 1, 2).setNumberFormat('@'); } catch (e1) {}
+      sheet.getRange(rIdx, 8, 1, 8).setValues([[status, nextFirst, curVip, curMemo, curSource, curSummary, curJoin, nextHistory]]);
       updated++;
     }
     var today = regTodayKST_(now || new Date());
@@ -20765,7 +20787,8 @@ function batchMarkRegulars_(data, now) {
           memo: String(r.memo || ''),
           source: String(r.source || ''),
           history: String(r.history || ''),
-          joinType: String(r.joinType || '')
+          joinType: String(r.joinType || ''),
+          sendHistory: String(r.sendHistory || '')
         };
       }
       async function regFetchList(store) {
@@ -21045,6 +21068,16 @@ function batchMarkRegulars_(data, now) {
         var nChk = document.getElementById('reg-' + store + '-filter-new');
         if (nChk) nChk.checked = !!regGetFilter(store).newOnly;
       }
+      function regSendHistoryList(r) {
+        return String((r && r.sendHistory) || '').split(',').map(function (s) { return String(s).trim(); }).filter(function (s) { return !!s; });
+      }
+      function regSendHistoryBadgeHtml(r) {
+        var list = regSendHistoryList(r);
+        if (!list.length) return '';
+        var last = list[list.length - 1];
+        return '<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold" title="발송이력: ' + escapeHtml(list.join(', ')) + '">발송이력 ' + list.length + '회</span>' +
+          '<span class="text-[10px] text-slate-400">마지막 발송 ' + escapeHtml(last) + '</span>';
+      }
       function regStatusBadgeClass(st) {
         if (st === '대기') return 'bg-amber-50 text-amber-800 border-amber-200';
         if (st === '발송완료') return 'bg-emerald-50 text-emerald-800 border-emerald-200';
@@ -21085,6 +21118,7 @@ function batchMarkRegulars_(data, now) {
                 ((Number(r.visits) || 0) >= 2 ? '<span class="px-1.5 py-0.5 rounded bg-violet-100 text-violet-800 text-[10px] font-bold">' + (Number(r.visits) || 0) + '회 찐단골</span>' : '') +
                 (r.joinType === '신' ? '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">신규(010)</span>' : '') +
                 (r.firstSentAt ? '<span class="text-[10px] text-slate-400">1차 ' + escapeHtml(r.firstSentAt) + '</span>' : '') +
+                regSendHistoryBadgeHtml(r) +
               '</div>' +
               '<div class="text-[11px] text-slate-500 mt-0.5 break-words">마지막 개통 ' + escapeHtml(r.lastDate || '-') + (r.lastModel ? ' · ' + escapeHtml(r.lastModel) : '') + (r.source ? ' · ' + escapeHtml(r.source) : '') + (r.history ? ' · ' + escapeHtml(r.history) : '') + '</div>' +
               (r.memo ? '<div class="text-[10px] text-slate-400 mt-0.5 break-words">메모: ' + escapeHtml(r.memo) + '</div>' : '') +
@@ -21163,7 +21197,7 @@ function batchMarkRegulars_(data, now) {
         var today = regTodayKstStr();
         var patch = { status: nextStatus };
         if (nextStatus === '발송완료' && !r.firstSentAt) patch.firstSentAt = today;
-        var res = await regularApiPost({ action: 'updateRegular', store: store, row: r.row, id: r.id, patch: patch });
+        var res = await regularApiPost({ action: 'updateRegular', store: store, row: r.row, id: r.id, patch: patch, date: today });
         if (!res.ok) { showToast(res.msg || '상태를 바꾸지 못했습니다.', 'warn'); return; }
         if (res.json.rowData) {
           var upd = regNormalizeRow(res.json.rowData);
