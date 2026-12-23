@@ -432,7 +432,7 @@
             <strong>실 매출</strong> = 총 매출 − 부가세 − P/B.
             유선(인터넷·TV)은 3사 시트의 <strong>총 + P/B</strong>에 그대로 반영되고,
             알뜰폰은 <strong>총 열(=정책 − 추가지원금 − P/B)</strong>이 그대로 반영됩니다(페이백은 유피 마루나 I열·특이사항에 기록).
-            <strong>숨고 유선 접수</strong>는 시트 ‘숨고’ 탭의 정책(도매수수료)·페이백(사은품)을 그대로 <strong>숨고</strong> 행에 합산하고 <strong>부가세 0원</strong>(정책 − 페이백 ± 추가/차감 차액 전액 실수령)으로 계산합니다.
+            <strong>숨고 유선 접수</strong>는 업체가 고객 페이백(사은품)을 <strong>직지급</strong>하고 매장은 차액(마진)만 입금받으므로 <strong>총 매출·누적 페이백에서 제외</strong>하고, 차액만 <strong>실 매출</strong>에 반영합니다(<strong>부가세 0원</strong>). 숨고 행의 ‘업체 직지급’ 보조 표기는 참고용입니다.
             시트를 불러오면 시트 값 기준, 아니면 오프라인 판매기록 기준 추정입니다.
           </p>
         </section>
@@ -444,7 +444,7 @@
               <span>시트 정산 조회</span>
               <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">사장님 전용</span>
             </h2>
-            <p class="text-xs text-slate-500 mt-0.5">구글 시트(다옴 모바일)의 판매 행 전체(숨고 유선 접수 ‘숨고’ 탭 포함)와 시트가 계산한 총 마진을 읽어옵니다. 왼쪽 카드는 시트 ‘전체 정산’과 같은 기준으로 <strong>총 매출 · 총 페이백 · 부가세 · 총 마진(부가세 제외)</strong> 4가지를 보여 주고, 총 마진은 부가세 제외 금액을 크게, 괄호 안에 부가세 포함 금액만 표시합니다. 오른쪽 카드는 연·월·일로 고른 <strong>하루의 마진</strong>과 건수를 같은 기준으로 보여 줍니다. 시트가 연결되지 않았으면 오프라인 기록으로 추정합니다.</p>
+            <p class="text-xs text-slate-500 mt-0.5">구글 시트(다옴 모바일)의 판매 행 전체(숨고 유선 접수 ‘숨고’ 탭 포함)와 시트가 계산한 총 마진을 읽어옵니다. 왼쪽 카드는 시트 ‘전체 정산’과 같은 기준으로 <strong>총 매출 · 총 페이백 · 부가세 · 총 마진(부가세 제외)</strong> 4가지를 보여 주고, 총 마진은 부가세 제외 금액을 크게, 괄호 안에 부가세 포함 금액만 표시합니다. <strong>숨고 유선</strong>은 업체가 고객 페이백을 직지급해 매장이 정책금을 거치지 않으므로 <strong>총 매출·총 페이백에서 제외</strong>하고, 실제 입금되는 마진 차액만 <strong>총 마진</strong>에 더합니다(부가세 0원). 오른쪽 카드는 연·월·일로 고른 <strong>하루의 마진</strong>과 건수를 같은 기준으로 보여 줍니다. 시트가 연결되지 않았으면 오프라인 기록으로 추정합니다.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input id="settle-month" type="month"
@@ -497,8 +497,9 @@
             <div class="mt-3 pt-3 border-t border-white/10">
               <div class="text-[11px] font-medium text-slate-300">총 마진 (부가세 제외 금액)</div>
               <div id="settle-total-margin" class="mt-1 text-2xl font-extrabold text-emerald-400 tabular-nums">0원</div>
-              <div class="text-[10px] text-slate-400 mt-1 leading-relaxed">총 마진 = 총 매출 − 총 페이백 − 부가세 · 부가세 = (총 매출 중 숨고 유선 제외) ÷ 11, 숨고 유선은 부가세 0원</div>
+              <div class="text-[10px] text-slate-400 mt-1 leading-relaxed">총 마진 = 총 매출 − 총 페이백 − 부가세 + 숨고 유선 입금 마진 · 부가세 = 총 매출 ÷ 11, 숨고 유선은 매출·페이백 제외 · 부가세 0원</div>
             </div>
+            <div id="settle-somgo-note" class="hidden mt-2 rounded-xl bg-white/5 px-3 py-2 text-[10px] text-slate-300 leading-relaxed"></div>
           </div>
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -622,7 +623,7 @@
               <i data-lucide="wifi" class="w-4 h-4 text-indigo-600"></i>
               <span>숨고 유선 접수</span>
             </h2>
-            <p class="text-xs text-slate-500 mt-0.5">숨고로 들어온 인터넷·TV 접수 건을 <strong>다옴 모바일 시트의 ‘숨고’ 탭</strong>에 기록합니다. <strong>인터넷 접수 페이지(<code>/internet-apply/</code>)로 들어온 건은 여기에 <span class="text-amber-700 font-semibold">접수대기</span>로 자동 저장</strong>됩니다. 진행 상태는 <strong>접수대기 → 접수완료 → 개통완료</strong> 3가지이며, <strong>어떤 상태여도 접수 등록 즉시 시트·정산·매출 합계에 반영</strong>됩니다. 지역·통신사·구분·상품명·속도를 고르면 통합 단가표 기준으로 <strong>정책(도매수수료)·페이백(사은품)</strong>이 자동으로 채워지고, 직접 고칠 수 있습니다. 목록에서 <strong>행을 누르면</strong> 고객이 접수 페이지에 입력한 <strong>전체 접수 정보</strong>와 사장님 수기 입력용 <strong>주민번호 뒷자리</strong>가 상세 팝업으로 열립니다. <strong>사장님·직원용(<code>admin</code>) 계정 모두</strong> 숨고 접수 목록·고객 정보·설치 가능 여부(100M/500M/1G)를 똑같이 볼 수 있습니다(삭제만 사장님 전용).</p>
+            <p class="text-xs text-slate-500 mt-0.5">숨고로 들어온 인터넷·TV 접수 건을 <strong>다옴 모바일 시트의 ‘숨고’ 탭</strong>에 기록합니다. <strong>인터넷 접수 페이지(<code>/internet-apply/</code>)로 들어온 건은 여기에 <span class="text-amber-700 font-semibold">접수대기</span>로 자동 저장</strong>됩니다. 진행 상태는 <strong>접수대기 → 접수완료 → 개통완료</strong> 3가지이며, <strong>어떤 상태여도 접수 등록 즉시 시트·정산·매출 합계에 반영</strong>됩니다. 지역·통신사·구분·상품명·속도를 고르면 통합 단가표 기준으로 <strong>정책(도매수수료)·페이백(사은품)</strong>이 자동으로 채워지고, 직접 고칠 수 있습니다. 정책 중 고객 <strong>페이백(사은품)은 업체가 고객에게 직지급</strong>하고 매장은 차액(마진)만 입금받습니다(부가세 0원 · 정산 합계에서 매출·페이백 제외). 목록에서 <strong>행을 누르면</strong> 고객이 접수 페이지에 입력한 <strong>전체 접수 정보</strong>와 사장님 수기 입력용 <strong>주민번호 뒷자리</strong>가 상세 팝업으로 열립니다. <strong>사장님·직원용(<code>admin</code>) 계정 모두</strong> 숨고 접수 목록·고객 정보·설치 가능 여부(100M/500M/1G)를 똑같이 볼 수 있습니다(삭제만 사장님 전용).</p>
             <p id="somgo-status" class="text-[11px] text-slate-400 mt-0.5"></p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -651,7 +652,7 @@
                 <option value="done">개통완료</option>
               </select>
             </div>
-            <div class="text-[11px] text-slate-500">숨고 유선 마진 합계 (전체 상태 · 부가세 0원, 실수령) <span id="somgo-total-margin-net" class="font-bold text-emerald-700 tabular-nums">0원</span> <span class="text-slate-400">(부가세 포함 <span id="somgo-total-margin" class="font-bold text-indigo-700 tabular-nums">0원</span>)</span></div>
+            <div class="text-[11px] text-slate-500">숨고 유선 마진 합계 (전체 상태 · 업체 직지급 후 실 입금 · 부가세 0원) <span id="somgo-total-margin-net" class="font-bold text-emerald-700 tabular-nums">0원</span> <span class="text-slate-400">(부가세 포함 <span id="somgo-total-margin" class="font-bold text-indigo-700 tabular-nums">0원</span>)</span></div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -11388,10 +11389,12 @@ function batchMarkRegulars_(data, now) {
         return ym === now.getFullYear() + '-' + pad2(now.getMonth() + 1);
       }
 
-      function blankRevenue() { return { count: 0, sales: 0, payback: 0, vatBase: 0, vat: 0, net: 0, wired: 0, mobile: 0, mvno: 0, somgo: 0 }; }
+      function blankRevenue() { return { count: 0, sales: 0, payback: 0, vatBase: 0, vat: 0, net: 0, wired: 0, mobile: 0, mvno: 0, somgo: 0, somgoMargin: 0, somgoPolicy: 0, somgoPayback: 0 }; }
 
       // ★ 2026-12-20: 숨고 유선('숨고' 탭)은 부가세 0원 — 정책−페이백±추가/차감 차액 전액이 실수령(세금계산서 미발행 별도 수입).
-      //   휴대폰·알뜰폰 판매 행은 기존처럼 부가세 = (총 마진 + P/B) ÷ 11 그대로 계산한다.
+      // ★ 2026-12-23 지시: 숨고 유선은 업체가 고객 페이백(사은품)을 직지급하고 매장은 차액(마진)만 입금받는다.
+      //   → 정산 합계(4분할 카드·통신사별 매출)에서 숨고 유선은 매출·페이백에 넣지 않고(업체 직지급 파악용 pb·policy는 보존),
+      //     입금 마진(total)만 총 마진에 더한다. 휴대폰·알뜰폰·유선(인) 행 계산식은 종전과 동일하다.
       function isSomgoWiredRow(r) { return rowProductType(r) === 'somgo'; }
 
       function rowProductType(r) {
@@ -11408,27 +11411,39 @@ function batchMarkRegulars_(data, now) {
           var c = r.carrier || SHEET_TO_CARRIER[r.sheet] || '';
           if (!agg[c]) agg[c] = blankRevenue();
           var payback = Number(r.pb) || 0;
+          var type = rowProductType(r);
+          // ★ 2026-12-23 지시: 숨고 유선은 업체가 고객 페이백을 직지급하고 매장은 차액(마진)만 입금받는다.
+          //   → 정책(매출)·직지급 페이백은 합계에서 제외(+0원), 입금 마진만 '실 매출'에 더한다(부가세 0원).
+          //   참고로 정책·업체 직지급 페이백은 숨고 행 보조 표시용(somgoPolicy·somgoPayback)으로만 쓴다.
+          if (type === 'somgo') {
+            [agg[c], agg['전체']].forEach(function (a) {
+              a.count++;
+              a.somgo++;
+              a.somgoPolicy += (Number(r.policy) || 0) + (Number(r.extraPlus) || 0);
+              a.somgoPayback += payback;
+              a.somgoMargin += (Number(r.total) || 0);
+            });
+            return;
+          }
           var sales = (r.total !== undefined && r.total !== null)
             ? ((Number(r.total) || 0) + payback)
             : ((Number(r.policy) || 0) + (Number(r.addon1) || 0) + (Number(r.addon2) || 0)
               + (Number(r.addon3) || 0) + (Number(r.card) || 0)
               + (Number(r.hidden) || 0) + (Number(r.spot) || 0) + (Number(r.usim) || 0)
               - Math.abs(Number(r.extraSubsidy) || 0) + (Number(r.extraPlus) || 0) - (Number(r.cash) || 0));
-          var type = rowProductType(r);
           [agg[c], agg['전체']].forEach(function (a) {
             a.count++;
             a.sales += sales;
             a.payback += payback;
-            if (type !== 'somgo') a.vatBase += sales;   // 숨고 유선은 부가세 과세표준에서 제외
+            a.vatBase += sales;
             if (type === 'wired') a.wired++;
             else if (type === 'mvno') a.mvno++;
-            else if (type === 'somgo') a.somgo++;
             else a.mobile++;
           });
         });
         Object.keys(agg).forEach(function (k) {
           agg[k].vat = Math.round(agg[k].vatBase / 11);
-          agg[k].net = agg[k].sales - agg[k].payback - agg[k].vat;
+          agg[k].net = agg[k].sales - agg[k].payback - agg[k].vat + agg[k].somgoMargin;
         });
         return agg;
       }
@@ -11481,13 +11496,25 @@ function batchMarkRegulars_(data, now) {
           var nameCell = c;
           if (c === '모빙' || c === '유피 마루나') nameCell = '<span class="text-violet-800">📱 ' + c + '</span>';
           if (c === '숨고') nameCell = '<span class="text-indigo-800">🌐 ' + c + ' (유선)</span>';
+          // 숨고 유선은 매출·페이백 합계에서 빠지고(업체 직지급) 입금 마진만 실 매출에 들어간다
+          var isSomgoRow = c === '숨고';
+          var salesCell;
+          var payCell;
+          if (isSomgoRow) {
+            salesCell = '<span class="text-slate-400">—</span><div class="text-[10px] font-normal text-slate-400 whitespace-nowrap">매출 미합산(업체 직지급)</div>';
+            payCell = '<span class="text-slate-400">—</span><div class="text-[10px] font-normal text-slate-400 whitespace-nowrap">업체 직지급 ' + formatWon(a.somgoPayback) + '</div>';
+          } else {
+            salesCell = formatWon(a.sales) + (a.somgo ? '<div class="text-[10px] font-normal text-slate-400 whitespace-nowrap">숨고 ' + a.somgo + '건 제외(업체 직지급)</div>' : '');
+            payCell = formatWon(a.payback) + (a.somgo ? '<div class="text-[10px] font-normal text-slate-400 whitespace-nowrap">업체 직지급 ' + formatWon(a.somgoPayback) + ' 별도</div>' : '');
+          }
+          var netCell = formatWon(a.net) + (a.somgo ? '<div class="text-[10px] font-normal ' + (isSomgoRow ? 'text-slate-500' : 'text-emerald-600') + ' whitespace-nowrap">' + (isSomgoRow ? '입금 마진(차액)' : '숨고 입금 마진 ' + formatWon(a.somgoMargin) + ' 포함') + '</div>' : '');
           return '<tr class="' + cls + '">'
             + '<td class="py-2.5 px-4 ' + nameCls + ' font-semibold">' + nameCell + '</td>'
             + '<td class="py-2.5 px-4 tabular-nums text-slate-600">' + countHtml + '</td>'
-            + '<td class="py-2.5 px-4 tabular-nums text-slate-800">' + formatWon(a.sales) + '</td>'
-            + '<td class="py-2.5 px-4 tabular-nums text-amber-700">' + formatWon(a.payback) + '</td>'
+            + '<td class="py-2.5 px-4 tabular-nums text-slate-800">' + salesCell + '</td>'
+            + '<td class="py-2.5 px-4 tabular-nums text-amber-700">' + payCell + '</td>'
             + '<td class="py-2.5 px-4 tabular-nums text-rose-600">' + formatWon(a.vat) + '</td>'
-            + '<td class="py-2.5 px-4 tabular-nums ' + (a.net < 0 ? 'text-rose-600' : 'text-emerald-700') + ' font-bold">' + formatWon(a.net) + '</td>'
+            + '<td class="py-2.5 px-4 tabular-nums ' + (a.net < 0 ? 'text-rose-600' : 'text-emerald-700') + ' font-bold">' + netCell + '</td>'
             + '</tr>';
         }).join('');
       }
@@ -18154,6 +18181,10 @@ function batchMarkRegulars_(data, now) {
       // 숨고 탭 행 → 시트 정산 행과 같은 모양 중복
       //   숨고의 총(내 마진) = 정책(도매수수료) − 페이백(사은품) + 추가/차감
       //   → 추가/차감은 여담의 '추가지원 플러스'와 같은 수입(+) 항목이라 extraPlus로 넣는다(음수면 차감).
+      // ★ 2026-12-23 지시: 숨고 유선은 업체가 고객 페이백(사은품)을 직지급하고 매장은 차액(마진=total)만 입금받는다.
+      //   · pb에는 시트의 '업체 직지급 페이백'을 참고 표시용으로 그대로 담지만, 매출·페이백 합계에서는 제외한다
+      //     (settleSummaryStats·computeRevenue가 isSomgoWiredRow 행을 매출/페이백에서 빼고 total만 총 마진에 더한다).
+      //   · 부가세 0원 · 숨고 탭 개별 행의 정책·페이백·추가차감·마진 원본 값은 그대로 보존한다.
       function somgoRowsToSettleRows(rows) {
         // ★ 2026-12-21 지시: 어떤 상태(접수대기·접수완료·개통완료)여도 접수 등록 즉시 매출·정산·건수에 반영한다.
         //  · '취소' 상태는 따로 없다 — 삭제하면 시트 행이 비워지고 listSomgo가 고객명 없는 행을 빼므로 목록에서 빠진다.
@@ -18399,24 +18430,35 @@ function batchMarkRegulars_(data, now) {
         updateSettleDayCard(state.settleFilteredRows || state.settleAllRows || [], settleViewMonth());
       }
 
-      // ===== 시트 정산 4분할 요약 (2026-12-21) =====
+      // ===== 시트 정산 4분할 요약 (2026-12-21 · 2026-12-23 숨고 유선 기준 수정) =====
       //  · 다옴 시트 '전체 정산' 표와 같은 기준을 그대로 따른다.
-      //    - 총 매출  = 각 행 (시트 '총' 열 + P/B) 합계 = 시트 '정산금액'
-      //    - 총 페이백 = 각 행 P/B 합계 = 시트 '페이백'
-      //    - 부가세   = (총 매출 중 숨고 유선 제외) ÷ 11, 반올림 (숨고 유선은 부가세 0원)
-      //    - 총 마진  = Σ 시트 '총' 열 − 부가세 = 총 매출 − 총 페이백 − 부가세 = 시트 '실 수령'
-      //  · 숨고 유선('숨고' 탭) 행은 부가세 0원 — 차액(policy − 페이백 ± 추가/차감) 전액이 실수령(2026-12-20).
+      //    - 총 매출  = 각 행 (시트 '총' 열 + P/B) 합계 = 시트 '정산금액' (숨고 유선은 제외 = +0원)
+      //    - 총 페이백 = 각 행 P/B 합계 = 시트 '페이백' (숨고 유선의 업체 직지급 페이백은 제외 = +0원)
+      //    - 부가세   = 총 매출 ÷ 11, 반올림 (숨고 유선은 부가세 0원 · 과세표준 제외)
+      //    - 총 마진  = Σ 시트 '총' 열 − 부가세 = 총 매출 − 총 페이백 − 부가세 + 숨고 유선 입금 마진 = 시트 '실 수령'
+      //  · ★ 2026-12-23 지시: 숨고 유선은 업체가 고객 페이백(사은품)을 직지급하고 매장은 정책금을 거치지 않고 차액(마진)만 입금받는다.
+      //    → 총 매출(정책)·총 페이백(직지급)에 넣지 않고, 실제 입금되는 마진 차액만 총 마진에 더한다(부가세 0원).
+      //    정책(도매수수료)·업체 직지급 페이백은 투명 표시용으로 somgoPolicy·somgoDirectPayback에만 따로 합산한다.
       function settleSummaryStats(rows) {
-        var st = { count: 0, totalIncluded: 0, totalSales: 0, totalPayback: 0, vatBase: 0, vat: 0, totalExcluded: 0 };
+        var st = { count: 0, totalIncluded: 0, totalSales: 0, totalPayback: 0, vatBase: 0, vat: 0, totalExcluded: 0,
+          somgoCount: 0, somgoPolicy: 0, somgoDirectPayback: 0, somgoMargin: 0 };
         (rows || []).forEach(function (r) {
           var t = Number(r.total) || 0;
           var p = Number(r.pb) || 0;
-          var rowSales = t + p;
           st.count++;
           st.totalIncluded += t;
+          if (isSomgoWiredRow(r)) {
+            // 숨고 유선: 매출·페이백 합계 제외 — 입금 마진(차액)만 총 마진에 포함
+            st.somgoCount++;
+            st.somgoPolicy += (Number(r.policy) || 0) + (Number(r.extraPlus) || 0);   // = 총 + 페이백 (정책 ± 추가/차감)
+            st.somgoDirectPayback += p;
+            st.somgoMargin += t;
+            return;
+          }
+          var rowSales = t + p;
           st.totalSales += rowSales;
           st.totalPayback += p;
-          if (!isSomgoWiredRow(r)) st.vatBase += rowSales;
+          st.vatBase += rowSales;
         });
         st.vat = Math.round(st.vatBase / 11);
         st.totalExcluded = st.totalIncluded - st.vat;
@@ -18440,6 +18482,7 @@ function batchMarkRegulars_(data, now) {
         //   · 부가세 제외 금액이 이미 주 금액이므로 괄호 안에는 부가세 포함 금액만 적는다.
         //   · ★ 2026-12-20: 숨고 유선('숨고' 탭) 행은 부가세 0원 — 차액(policy − 페이백 ± 추가/차감) 전액이 실수령.
         //   · ★ 2026-12-21: 같은 카드에 ① 총 매출 ② 총 페이백 ③ 부가세 ④ 총 마진 4분할 표시 (settleSummaryStats).
+        //   · ★ 2026-12-23: 숨고 유선은 총 매출·총 페이백에서 제외(업체 직지급) — 입금 마진만 총 마진에 더한다.
         var sum = settleSummaryStats(rows);
         var totalIncluded = sum.totalIncluded, totalSales = sum.totalSales, totalPayback = sum.totalPayback;
         var totalVat = sum.vat, totalExcluded = sum.totalExcluded;
@@ -18454,6 +18497,19 @@ function batchMarkRegulars_(data, now) {
           + ' <span class="text-xs font-semibold text-slate-300 whitespace-nowrap">(부가세 포함 ' + formatWon(totalIncluded) + ')</span>';
         marginEl.className = 'mt-1 text-2xl font-extrabold tabular-nums ' + (totalExcluded < 0 ? 'text-rose-400' : 'text-emerald-400');
         document.getElementById('settle-total-note').textContent = (meta && meta.note) ? meta.note : '';
+        // 숨고 유선 투명 안내 — 정책 중 업체 직지급 페이백을 빼고 실제 입금 마진만 총 마진에 더해짐을 한눈에 보여 준다.
+        var somgoNoteEl = document.getElementById('settle-somgo-note');
+        if (somgoNoteEl) {
+          if (sum.somgoCount > 0) {
+            somgoNoteEl.innerHTML = '🌐 숨고 유선 ' + sum.somgoCount + '건은 업체가 고객 페이백을 <strong>직지급</strong>(매장 미경유) → <strong>총 매출·총 페이백에서 제외</strong> · 부가세 0원. '
+              + '정책(도매수수료) ' + formatWon(sum.somgoPolicy) + ' 중 업체 직지급 페이백 ' + formatWon(sum.somgoDirectPayback)
+              + ' → 실제 입금(마진) <strong>' + formatWon(sum.somgoMargin) + '</strong>만 총 마진에 포함';
+            somgoNoteEl.classList.remove('hidden');
+          } else {
+            somgoNoteEl.textContent = '';
+            somgoNoteEl.classList.add('hidden');
+          }
+        }
 
         // 날짜별 일일 마진 카드: 지금 필터까지 적용된 행 목록에서 고른 날짜 하루만 합산한다.
         syncSettleDayCard(rows, settleViewMonth());
@@ -18498,11 +18554,15 @@ function batchMarkRegulars_(data, now) {
             + '<td class="py-2 px-3 whitespace-nowrap">' + settleWonCell(r.policy) + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap" title="' + escapeHtml(extraTip || '세부 내역 없음') + '">' + settleWonCell(extraSettleSum) + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap">' + (extraSubVal !== 0 ? ('<span class="tabular-nums font-semibold text-rose-600">' + formatWon(extraSubVal) + '</span>') : '<span class="text-slate-300">—</span>') + '</td>'
-            + '<td class="py-2 px-3 whitespace-nowrap">' + settleWonCell(r.pb) + '</td>'
+            + '<td class="py-2 px-3 whitespace-nowrap">' + (rowIsSomgo
+              ? (settleWonCell(r.pb) + '<div class="text-[10px] text-slate-400 whitespace-nowrap">업체 직지급</div>')
+              : settleWonCell(r.pb)) + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap">' + settleWonCell(r.cash) + '</td>'
             + '<td class="py-2 px-3 whitespace-nowrap">'
               + '<div class="font-bold tabular-nums ' + totalCls + '">' + formatWon(rowTotalExcluded) + '</div>'
-              + '<div class="text-[10px] text-slate-400 tabular-nums whitespace-nowrap" title="부가세 포함 ' + formatWon(rowTotalVal) + ' · 부가세 ' + formatWon(rowTotalVat) + '">(부가세 포함 ' + formatWon(rowTotalVal) + ')</div>'
+              + (rowIsSomgo
+                ? '<div class="text-[10px] text-slate-400 tabular-nums whitespace-nowrap" title="업체 직지급 페이백 ' + formatWon(Number(r.pb) || 0) + ' · 부가세 0원 · 매출 합계 제외">(실 입금 · 매출 제외)</div>'
+                : '<div class="text-[10px] text-slate-400 tabular-nums whitespace-nowrap" title="부가세 포함 ' + formatWon(rowTotalVal) + ' · 부가세 ' + formatWon(rowTotalVat) + '">(부가세 포함 ' + formatWon(rowTotalVal) + ')</div>')
             + '</td>'
             + '<td class="py-2 px-3"><div class="max-w-[240px] text-[10px] text-slate-600 leading-snug whitespace-pre-wrap break-words">' + (r.memo ? escapeHtml(r.memo) : '<span class="text-slate-300">—</span>') + '</div></td>'
             + '<td class="py-2 px-3 text-right whitespace-nowrap">' + (canDelSettle
