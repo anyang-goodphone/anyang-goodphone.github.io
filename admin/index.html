@@ -112,6 +112,12 @@
             <span id="sheet-status-text">시트 연동 확인</span>
           </button>
 
+          <button id="btn-hard-refresh" type="button" title="새로고침 (캐시 무시 · 최신 페이지 다시 불러오기)" aria-label="새로고침"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-semibold transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">새로고침</span>
+          </button>
+
           <button id="btn-open-settings" type="button"
             class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
             <i data-lucide="settings" class="w-3.5 h-3.5"></i>
@@ -11212,6 +11218,17 @@ function batchMarkRegulars_(data, now) {
         document.getElementById('login-pw').value = '';
         showToast('로그아웃 되었습니다.');
       });
+
+      // 2026-12-23: 헤더 [새로고침] — 로그인 세션·localStorage는 그대로 두고, 쿼리만 새로 붙여 최신 HTML·시트를 강제로 다시 불러온다.
+      //  (APK v1.3 SwipeRefreshLayout 당겨서 새로고침과 같은 목적 · 캐시 무시용 타임스탬프만 바뀜)
+      (function bindHardRefresh() {
+        var btn = document.getElementById('btn-hard-refresh');
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+          var url = location.pathname + '?r=' + Date.now() + (location.hash || '');
+          location.replace(url);
+        });
+      })();
 
       // App Initialization after login
       var appInitialized = false;
