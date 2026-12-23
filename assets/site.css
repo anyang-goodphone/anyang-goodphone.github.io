@@ -489,6 +489,12 @@ button.cap-chip.is-active{ background:linear-gradient(135deg,#1B3E9E,#12295F); c
   font-size:.625rem; font-weight:900; letter-spacing:-.01em;
   color:#8A3A00; background:linear-gradient(135deg,#FFE8A8,#FFD469); border:1px solid #F2C24C;
 }
+.stock-badge{
+  display:inline-flex; align-items:center; gap:.15rem;
+  padding:.1rem .34rem; border-radius:5px;
+  font-size:.625rem; font-weight:900; letter-spacing:-.01em;
+  color:#9A1B1B; background:linear-gradient(135deg,#FFE1E1,#FFC7C7); border:1px solid #F29A9A;
+}
 .month-badge{ font-size:.625rem; font-weight:700; color:var(--muted-2); white-space:nowrap; }
 .month-badge b{ color:var(--brand); font-weight:900; }
 
