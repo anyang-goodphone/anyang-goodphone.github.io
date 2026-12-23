@@ -1392,3 +1392,18 @@ body.vip .rv-card--shop{ border-color:#F0E2C2; }
 body.vip .rv-card--shop .rv-tag{ background:#F3F8EE; color:#3F6B2A; }
 .rv-stars--shop{ color:#3157A4; font-size:.7rem; }
 body.vip .rv-stars--shop{ color:#7A5A14; }
+
+/* ---------- 크리스마스 휴무 안내 배너 (2026-12-24~25 한정 노출) ---------- */
+.xmas-notice{ display:none; position:relative; z-index:2; background:linear-gradient(90deg,#7A1325 0%,#A81E36 50%,#7A1325 100%); border-bottom:1px solid rgba(233,200,124,.8); color:#FFF6DE; }
+.xmas-notice.is-on{ display:block; }
+.xmas-notice-in{ max-width:1200px; margin:0 auto; padding:.58rem 1.25rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.15rem .55rem; text-align:center; font-size:.84rem; font-weight:800; line-height:1.5; letter-spacing:-.01em; word-break:keep-all; }
+.xmas-notice-ico{ font-size:1.05rem; line-height:1; flex:0 0 auto; }
+.xmas-notice-in b{ font-weight:900; color:#FFE08A; }
+.xmas-notice-sub{ font-weight:800; color:#FFF3D6; }
+.xmas-notice-sub::before{ content:"·"; margin-right:.5rem; color:#E9C87C; }
+@media (max-width:640px){
+  .xmas-notice-in{ padding:.55rem .9rem; font-size:.8rem; gap:.05rem .4rem; }
+  .xmas-notice-ico{ font-size:1rem; }
+  .xmas-notice-sub{ flex-basis:100%; }
+  .xmas-notice-sub::before{ display:none; }
+}
