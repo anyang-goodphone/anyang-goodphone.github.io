@@ -438,6 +438,7 @@
             <strong>실 매출</strong> = 총 매출 − 부가세 − P/B.
             유선(인터넷·TV)은 3사 시트의 <strong>총 + P/B</strong>에 그대로 반영되고,
             알뜰폰은 <strong>총 열(=정책 − 추가지원금 − P/B)</strong>이 그대로 반영됩니다(페이백은 유피 마루나 I열·특이사항에 기록).
+            알뜰폰 <strong>유피 마루나</strong>는 가입통신사 기준으로 <strong>유피</strong>(KT M모바일만)와 <strong>마루나</strong>(SK 세븐모바일·U+ 유모바일·LG 헬로모바일·KT 스카이라이프) 두 줄로 나눠 표시하며, 시트 탭은 기존 <strong>유피 마루나</strong> 하나를 그대로 씁니다(시트 전체 정산도 유피·마루나 2열로 분리).
             <strong>숨고 유선 접수</strong>는 업체가 고객 페이백(사은품)을 <strong>직지급</strong>하고 매장은 차액(마진)만 입금받으므로 <strong>총 매출·누적 페이백에서 제외</strong>하고, 차액만 <strong>실 매출</strong>에 반영합니다(<strong>부가세 0원</strong>). 숨고 행의 ‘업체 직지급’ 보조 표기는 참고용입니다.
             시트를 불러오면 시트 값 기준, 아니면 오프라인 판매기록 기준 추정입니다.
           </p>
@@ -11313,11 +11314,31 @@ function batchMarkRegulars_(data, now) {
         if (name === 'uijeongbu') loadRegulars('uijeongbu'); // 2026-12-22: 의정부점 단골 — 시트 '의정부단골' 탭에서 불러온다 (사장님 전용)
       }
 
-      var RVC_CARRIERS = ['SKT', 'KT', 'LG U+', '모빙', '유피 마루나'];
+      // ★ 2026-12-23 지시: 거래처 정산 분리 — '유피'(UP)는 KT M모바일만, '마루나'는 나머지(세븐모바일·유모바일·헬로모바일·스카이라이프).
+      //   · 개별 판매 시트 탭은 기존 '유피 마루나' 하나를 그대로 쓰고(Apps Script·드롭다운 변경 없음),
+      //     매출·정산 화면에서만 가입통신사(E열, subCarrier) 기준으로 유피/마루나 두 줄로 나눠 집계한다.
+      //   · 구글 시트 '전체 정산' 탭도 같은 기준(SUMIFS 'KT M mobile' / 나머지)으로 유피·마루나 2열 분리.
+      var RVC_CARRIERS = ['SKT', 'KT', 'LG U+', '모빙', '유피', '마루나'];
       var SHEET_TO_CARRIER = { 'PS&M': 'SKT', '뉴스타': 'KT', '여담': 'LG U+', '모빙': '모빙', '유피 마루나': '유피 마루나', '숨고': '숨고' };
       var CARRIER_TO_SHEET = { 'SKT': 'PS&M', 'KT': '뉴스타', 'LG U+': '여담', '모빙': '모빙', '유피 마루나': '유피 마루나', '숨고': '숨고' };
       var MVNO_SHEET_NAMES = ['모빙', '유피 마루나'];
-      var REVENUE_ORDER = ['SKT', 'KT', 'LG U+', '모빙', '유피 마루나', '숨고', '전체'];
+      var REVENUE_ORDER = ['SKT', 'KT', 'LG U+', '모빙', '유피', '마루나', '숨고', '전체'];
+
+      // 유피(UP) 가입통신사 판정 — KT M모바일만 유피. 시트 드롭다운 값 'KT M mobile' · 앱 UI 값 'KT엠모바일' 둘 다 인식한다.
+      function isMvnoUpSubCarrier(subCarrier) {
+        var s = String(subCarrier == null ? '' : subCarrier).replace(/\s+/g, '').toLowerCase();
+        if (!s) return false;
+        return s.indexOf('엠모바일') >= 0 || s.indexOf('ktmmobile') >= 0;
+      }
+
+      // 정산 행의 통신사 키 — '유피 마루나' 시트(알뜰폰) 행은 가입통신사로 유피/마루나를 가른다.
+      function revenueCarrierOfRow(r) {
+        var c = (r && r.carrier) || SHEET_TO_CARRIER[r && r.sheet] || '';
+        if (rowProductType(r) === 'mvno' && String((r && r.sheet) || '') === '유피 마루나') {
+          return isMvnoUpSubCarrier(r.subCarrier) ? '유피' : '마루나';
+        }
+        return c;
+      }
 
       function recordProductType(rec) {
         if (!rec) return 'mobile';
@@ -11336,9 +11357,11 @@ function batchMarkRegulars_(data, now) {
         var somgoCount = monthSomgo.length;
         var total = monthSales.length + somgoCount;
         var synced = monthSales.filter(function (s) { return s.synced; }).length + somgoCount;
-        var counts = { SKT: 0, KT: 0, 'LG U+': 0, '모빙': 0, '유피 마루나': 0, '숨고': somgoCount };
+        var counts = { SKT: 0, KT: 0, 'LG U+': 0, '모빙': 0, '유피': 0, '마루나': 0, '숨고': somgoCount };
         monthSales.forEach(function (s) {
           var c = (s.carrier === 'LG') ? 'LG U+' : (s.carrier || '');
+          // ★ 2026-12-23: 알뜰폰 '유피 마루나'는 가입통신사 기준으로 유피(KT M모바일)·마루나 두 칩으로 나눠 센다
+          if (c === '유피 마루나') c = isMvnoUpSubCarrier(s.subCarrier) ? '유피' : '마루나';
           if (counts[c] === undefined) counts[c] = 0;
           counts[c]++;
         });
@@ -11353,7 +11376,7 @@ function batchMarkRegulars_(data, now) {
         if (countsEl) {
           var colorMap = {
             'SKT': 'bg-rose-50 text-rose-700', 'KT': 'bg-sky-50 text-sky-700', 'LG U+': 'bg-fuchsia-50 text-fuchsia-700',
-            '모빙': 'bg-violet-50 text-violet-700', '유피 마루나': 'bg-indigo-50 text-indigo-700',
+            '모빙': 'bg-violet-50 text-violet-700', '유피': 'bg-indigo-50 text-indigo-700', '마루나': 'bg-purple-50 text-purple-700',
             '숨고': 'bg-cyan-50 text-cyan-700'
           };
           var kpiCarrierList = RVC_CARRIERS.concat(['숨고']);
@@ -11425,7 +11448,7 @@ function batchMarkRegulars_(data, now) {
         var agg = { '전체': blankRevenue() };
         RVC_CARRIERS.forEach(function (c) { agg[c] = blankRevenue(); });
         rows.forEach(function (r) {
-          var c = r.carrier || SHEET_TO_CARRIER[r.sheet] || '';
+          var c = revenueCarrierOfRow(r);
           if (!agg[c]) agg[c] = blankRevenue();
           var payback = Number(r.pb) || 0;
           var type = rowProductType(r);
@@ -11511,7 +11534,9 @@ function batchMarkRegulars_(data, now) {
             countHtml += '<div class="text-[10px] font-normal text-slate-400">' + parts.join(' · ') + '</div>';
           }
           var nameCell = c;
-          if (c === '모빙' || c === '유피 마루나') nameCell = '<span class="text-violet-800">📱 ' + c + '</span>';
+          if (c === '모빙') nameCell = '<span class="text-violet-800">📱 모빙</span>';
+          if (c === '유피') nameCell = '<span class="text-violet-800">📱 유피</span><div class="text-[10px] font-normal text-slate-400 whitespace-nowrap">UP · KT M모바일</div>';
+          if (c === '마루나') nameCell = '<span class="text-violet-800">📱 마루나</span><div class="text-[10px] font-normal text-slate-400 whitespace-nowrap">세븐모바일·유모바일·헬로모바일·스카이라이프</div>';
           if (c === '숨고') nameCell = '<span class="text-indigo-800">🌐 ' + c + ' (유선)</span>';
           // 숨고 유선은 매출·페이백 합계에서 빠지고(업체 직지급) 입금 마진만 실 매출에 들어간다
           var isSomgoRow = c === '숨고';
