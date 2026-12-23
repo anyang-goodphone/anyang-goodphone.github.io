@@ -4096,7 +4096,9 @@ function batchMarkRegulars_(data, now) {
       //   새 URL GET 확인: "OK - 연결된 시트: 다옴 모바일 26년 12월 / 월 자동 생성: ON / 코드 버전: 2026-12-21-1"
       // 2026-12-21-2 Code.gs(코드 버전 2026-12-21-2): 접수 상세를 숨김 시트 '숨고상세'로 분리(숨고 탭 N열 비움) — 사용자가 새 URL로 재배포(2026-12-21 18:48, 버전 12)
       //   새 URL GET 확인: "OK - 연결된 시트: 다옴 모바일 26년 12월 / 폴더: 내 드라이브 / 월 자동 생성: ON / 코드 버전: 2026-12-21-2" · action=listSomgo 전서희 님 detail = 숨고상세 시트 원문과 일치(28줄)
-      var DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxQrwo6m2TnTE3aJ_5O3C2Ox0YKkkTFO-PPJtUyJUja-q7vGV3a4Ihsdpi4pEqM29nu/exec';
+      // 2026-12-22-1 Code.gs(코드 버전 2026-12-22-1): 단골 문자 발송이력(O열) 누적·잠실/의정부 단골 안부 문자(VIEW 8·9) 반영 — 사용자가 새 URL로 재배포(2026-12-22)
+      //   새 URL GET 확인: "OK - 연결된 시트: 다옴 모바일 26년 12월 / 폴더: 내 드라이브 / 월 자동 생성: ON / 코드 버전: 2026-12-22-1"
+      var DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxNJs5wNtNEfTVBXPB13c_6MwXTApXTQ5WZsCedj0MIJme0BIvCzRd9zmn1Us5OX8Lb/exec';
       // 배포된 Code.gs의 CODE_VERSION과 같아야 최신. 연결 테스트가 이 값과 비교해 구버전 배포를 알려 준다.
       // 2026-12-21-3 Code.gs(코드 버전 2026-12-21-3): 서버 인증 토큰(ADMIN_API_TOKEN) 검사 추가 — ScriptProperties의 토큰과 일치해야 관리자 조회·쓰기·삭제·설정 처리 · 공개 고객 접수(addSomgo)와 헬스체크는 토큰 없이 허용
       // 2026-12-21-4 Code.gs(코드 버전 2026-12-21-4): 비서 1·2·3 업무 현황판('비서현황' 탭) — listAssistantTasks / upsertAssistantTask / moveAssistantTask 추가 (ADMIN_API_TOKEN 검증 유지)
@@ -4109,7 +4111,8 @@ function batchMarkRegulars_(data, now) {
         'https://script.google.com/macros/s/AKfycbyhsFiA4crsm3AsO8sSyBJ6HJpbJJ94E6QX1yvF4IHv1XEsCiAb4FUjUgS9H1mi6Rwm/exec',
         'https://script.google.com/macros/s/AKfycbxqUBqqUT-86hYgPWsEDNLjcrDVYyE5vqzubM8K2CZsTuewj6gao3y_WHUsacu4-FOI/exec',
         'https://script.google.com/macros/s/AKfycbzVWfUBgb1S84SNMiThyO4oyXYu6wLQ_KlnSz0SAJv0kYmpPcFzQwhjj57MdSjTL4Mo/exec',
-        'https://script.google.com/macros/s/AKfycbzNRs_Z5Gs-CGt8EXHOiTpYVU6YmKqt08bHIf1atmALPJXhrFYrvHt80jnbTB97pQVr/exec'
+        'https://script.google.com/macros/s/AKfycbzNRs_Z5Gs-CGt8EXHOiTpYVU6YmKqt08bHIf1atmALPJXhrFYrvHt80jnbTB97pQVr/exec',
+        'https://script.google.com/macros/s/AKfycbxQrwo6m2TnTE3aJ_5O3C2Ox0YKkkTFO-PPJtUyJUja-q7vGV3a4Ihsdpi4pEqM29nu/exec'
       ];
 
       var STORAGE_KEYS = {
