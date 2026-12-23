@@ -3234,7 +3234,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       { category: "중저가", model: "갤럭시 Jump4", carrier: "KT 전용", mnp: "", chg: "", note: "KT 전용 · 베이직30GB(월 61,000원) 기준 · 특가 행사" },
       { category: "중저가", model: "갤럭시 A18", carrier: "SKT / KT / LG", mnp: "", chg: "", note: "효도·학생폰 · SKT T플랜 세이브 / KT 베이직30GB·베이직4GB(37K) / LG 데이터플랜9GB 기준" },
       { category: "중저가", model: "갤럭시 A185 ZEM (포켓몬 파이리 에디션)", carrier: "SKT 전용", mnp: "", chg: "", note: "SKT 전용 · 포켓몬 파이리 에디션 · T플랜 세이브(월 33,000원) 기준" },
-      { category: "키즈/효도", model: "ZEM폰 포켓몬에디션3", carrier: "SKT 전용", mnp: "", chg: "", note: "SKT 전용 · 포켓몬 에디션3(M150) · 재고 1대 한정 · T플랜 세이브(월 33,000원) 기준" },
+      { category: "키즈/효도", model: "ZEM폰 포켓몬에디션3", carrier: "SKT 전용", mnp: "", chg: "", note: "SKT 전용 · 포켓몬 에디션3(M150) · T플랜 세이브(월 33,000원) 기준", stockBadge: "재고 1대 한정" },
       { category: "중저가", model: "갤럭시 버디5", carrier: "LG 전용", mnp: "", chg: "", note: "LG 전용 · 데이터플랜9GB(월 47,000원) 기준" },
       { category: "중저가", model: "갤럭시 퀀텀7", carrier: "SKT 전용", mnp: "", chg: "", note: "SKT 전용 · T플랜 세이브(월 33,000원) 기준" },
       { category: "키즈/효도", model: "산리오캐릭터즈 키즈폰", carrier: "KT 전용", mnp: "", chg: "", note: "KT 전용 · LTE 키즈폰 · 키즈28(월 28,000원) 기준" },
@@ -3246,7 +3246,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       { category: "010신규", model: "갤럭시 Jump4", carrier: "KT 전용", mnp: "", chg: "", note: "010 신규가입 기준(KT 베이직30GB) · 번이/기변 아님" },
       { category: "010신규", model: "갤럭시 A18", carrier: "SKT / KT / LG", mnp: "", chg: "", note: "010 신규가입 기준(SKT 라이트39 · KT 베이직30GB·베이직4GB · LG 데이터플랜9GB) · 번이/기변 아님" },
       { category: "010신규", model: "갤럭시 A185 ZEM (포켓몬 파이리 에디션)", carrier: "SKT 전용", mnp: "", chg: "", note: "010 신규가입 기준(SKT T플랜 세이브) · 번이/기변 아님" },
-      { category: "010신규", model: "ZEM폰 포켓몬에디션3", carrier: "SKT 전용", mnp: "", chg: "", note: "010 신규가입 기준(SKT T플랜 세이브) · 재고 1대 한정 · 번이/기변 아님" },
+      { category: "010신규", model: "ZEM폰 포켓몬에디션3", carrier: "SKT 전용", mnp: "", chg: "", note: "010 신규가입 기준(SKT T플랜 세이브) · 번이/기변 아님", stockBadge: "재고 1대 한정" },
       { category: "010신규", model: "갤럭시 버디5", carrier: "LG 전용", mnp: "", chg: "", note: "010 신규가입 기준(LG 데이터플랜9GB) · 번이/기변 아님" },
       { category: "010신규", model: "산리오캐릭터즈 키즈폰", carrier: "KT 전용", mnp: "", chg: "", note: "010 신규가입 기준(KT 키즈28) · 번이/기변 아님" },
       { category: "010신규", model: "무너키즈폰2", carrier: "LG 전용", mnp: "", chg: "", note: "010 신규가입 기준(LG 키즈22) · 번이/기변 아님" },
@@ -3710,8 +3710,8 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
     }
     function listStockBadge(item) {
       const src = (typeof item.originalIndex === "number" && phoneData[item.originalIndex]) ? phoneData[item.originalIndex] : item;
-      const note = String((src && src.note) || "");
-      return /재고\s*1대\s*한정/.test(note) ? `<span class="stock-badge">재고 1대 한정</span>` : "";
+      const badge = String((src && src.stockBadge) || "").trim();
+      return badge ? `<span class="stock-badge">${badge}</span>` : "";
     }
     const selectedCardChips = {};
     // 연 5.9% 원리금균등상환 월 납입액 (개월수 지정)
@@ -4037,7 +4037,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       activeModalIndex = newIndex;
       activeModalPlan = getDefaultPlanId(item, getPlanOptions(item, activeModalCarrier, activeModalType), activeModalCarrier);
       document.getElementById("pm-category").innerText = item.category;
-      document.getElementById("pm-note").innerText = item.note || item.carrier;
+      document.getElementById("pm-note").innerText = (item.note || item.carrier) + (item.stockBadge ? " · " + item.stockBadge : "");
       document.getElementById("pm-model").innerText = item.model;
       const availableCarriers = [];
       const cUpper = item.carrier.toUpperCase();
@@ -4177,7 +4177,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       setPmUsedAccordion(false);
 
       document.getElementById("pm-category").innerText = item.category;
-      document.getElementById("pm-note").innerText = item.note || item.carrier;
+      document.getElementById("pm-note").innerText = (item.note || item.carrier) + (item.stockBadge ? " · " + item.stockBadge : "");
       document.getElementById("pm-model").innerText = item.model;
 
       // 사용 가능한 통신사 판별
