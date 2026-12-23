@@ -5773,7 +5773,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
         var subEl = document.getElementById("ob-sub");
         if (!track) return;
 
-        var zeros = zeroDeals(9);   // 2026-12-23: 무너키즈폰3 추가로 0원 기종 9종(VIP)까지 모두 노출
+        var zeros = zeroDeals(12);   // 2026-12-23: 무너키즈폰3 추가로 0원 기종(공식 8종·VIP 11종)까지 모두 노출
         var kbs = kbDeals();
         var kbCard = kbCardOf("SKT") || kbCardOf("KT") || kbCardOf("LG");
         var kbMan = kbCard ? Math.round(kbCard.total / 10000) : 0;
