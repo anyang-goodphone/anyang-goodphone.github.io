@@ -720,7 +720,7 @@
               <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">사장님 전용</span>
             </h2>
             <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
-              구글 시트 <code>다옴 모바일</code>의 <strong>‘잠실단골’ 탭</strong> 명단으로 <strong>A안 안부 문자</strong>(VIP 링크 포함)를 보냅니다. 전화번호·명단은 이 페이지 HTML에 저장하지 않고 <code>ADMIN_API_TOKEN</code> 인증된 Apps Script로만 불러옵니다. 하루 <strong>3그룹(50명×3 = 150명)</strong> 날짜 잠금 스케줄 · <strong>일요일 자동 건너뜀</strong> · SKT 일 200건 제한 대비 <strong>합산 안전 카운터(150명)</strong>가 작동합니다. <strong>그룹 채팅(단톡방) 절대 금지</strong> — 문자 앱에서 ‘그룹 메시지 → 개별 메시지로 보내기’ 설정을 먼저 확인하세요.
+              구글 시트 <code>다옴 모바일</code>의 <strong>‘잠실단골’ 탭</strong> 명단으로 <strong>A안 안부 문자</strong>(VIP 링크 포함)를 보냅니다. 전화번호·명단은 이 페이지 HTML에 저장하지 않고 <code>ADMIN_API_TOKEN</code> 인증된 Apps Script로만 불러옵니다. 하루 <strong>3그룹(50명×3 = 150명)</strong> 날짜 잠금 스케줄 · <strong>일요일·지정 휴무일 자동 건너뜀</strong> · SKT 일 200건 제한 대비 <strong>합산 안전 카운터(150명)</strong>가 작동합니다. <strong>그룹 채팅(단톡방) 절대 금지</strong> — 문자 앱에서 ‘그룹 메시지 → 개별 메시지로 보내기’ 설정을 먼저 확인하세요.
             </p>
             <p id="reg-jamsil-status" class="text-[11px] text-slate-400 mt-0.5"></p>
           </div>
@@ -849,7 +849,7 @@
               <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">사장님 전용</span>
             </h2>
             <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
-              구글 시트 <code>다옴 모바일</code>의 <strong>‘의정부단골’ 탭</strong> 명단으로 <strong>A안 안부 문자</strong>(VIP 링크 포함)를 보냅니다. 전화번호·명단은 이 페이지 HTML에 저장하지 않고 <code>ADMIN_API_TOKEN</code> 인증된 Apps Script로만 불러옵니다. 하루 <strong>3그룹(50명×3 = 150명)</strong> 날짜 잠금 스케줄 · <strong>일요일 자동 건너뜀</strong> · SKT 일 200건 제한 대비 <strong>합산 안전 카운터(150명)</strong>가 작동합니다. <strong>그룹 채팅(단톡방) 절대 금지</strong> — 문자 앱에서 ‘그룹 메시지 → 개별 메시지로 보내기’ 설정을 먼저 확인하세요.
+              구글 시트 <code>다옴 모바일</code>의 <strong>‘의정부단골’ 탭</strong> 명단으로 <strong>A안 안부 문자</strong>(VIP 링크 포함)를 보냅니다. 전화번호·명단은 이 페이지 HTML에 저장하지 않고 <code>ADMIN_API_TOKEN</code> 인증된 Apps Script로만 불러옵니다. 하루 <strong>3그룹(50명×3 = 150명)</strong> 날짜 잠금 스케줄 · <strong>일요일·지정 휴무일 자동 건너뜀</strong> · SKT 일 200건 제한 대비 <strong>합산 안전 카운터(150명)</strong>가 작동합니다. <strong>그룹 채팅(단톡방) 절대 금지</strong> — 문자 앱에서 ‘그룹 메시지 → 개별 메시지로 보내기’ 설정을 먼저 확인하세요.
             </p>
             <p id="reg-uijeongbu-status" class="text-[11px] text-slate-400 mt-0.5"></p>
           </div>
@@ -20633,7 +20633,7 @@ function batchMarkRegulars_(data, now) {
       // ===== 2026-12-22: 잠실점·의정부점 단골 안부 문자 명단 (사장님 전용 · VIEW 8·9) =====
       //  · 데이터: 구글 시트 '잠실단골' / '의정부단골' 탭 (고객 명단은 공개 HTML·JS에 넣지 않는다)
       //  · 서버 액션: GET listRegulars(store) / POST updateRegular·batchMarkRegulars (ADMIN_API_TOKEN 필요)
-      //  · 하루 3그룹(50명×3=150명) 날짜 잠금 스케줄 · 일요일 건너뜀 · 합산 일일 안전 카운터(150/200)
+      //  · 하루 3그룹(50명×3=150명) 날짜 잠금 스케줄 · 일요일·지정 휴무일 건너뜀 · 합산 일일 안전 카운터(150/200)
       var REG_STORES = ['jamsil', 'uijeongbu'];
       var REG_LABELS = { jamsil: '잠실점 단골', uijeongbu: '의정부점 단골' };
       var REG_SHEET_LABELS = { jamsil: '잠실단골', uijeongbu: '의정부단골' };
@@ -20642,6 +20642,8 @@ function batchMarkRegulars_(data, now) {
       var REG_GROUPS_PER_DAY = 3;
       var REG_GROUP_SIZE = 50;
       var REG_DEFAULT_START_DATE = '2026-12-23';   // (수) — 화면에서 사장님이 변경 가능
+      // 2026-12-24: 매장 지정 휴무일 — 이 날짜는 영업시간 아님 + 그룹 스케줄 날짜에서 자동 건너뜀 (12/25 크리스마스)
+      var REG_CLOSED_DATES = { '2026-12-25': '크리스마스 휴무' };
       var REG_STORAGE = {
         VIP_URL: 'goodphone_reg_vip_url_v1',
         START_DATE: 'goodphone_reg_sched_start_v1',
@@ -20747,9 +20749,16 @@ function batchMarkRegulars_(data, now) {
         var p = regKstNow();
         return p.y + '-' + regPad2(p.m) + '-' + regPad2(p.d);
       }
+      function regIsClosedDate(ymd) {
+        return !!(ymd && Object.prototype.hasOwnProperty.call(REG_CLOSED_DATES, String(ymd)));
+      }
+      function regClosedDateLabel(ymd) {
+        return regIsClosedDate(ymd) ? String(REG_CLOSED_DATES[String(ymd)] || '휴무') : '';
+      }
       function regIsBusinessHours() {
         var p = regKstNow();
         if (p.wd === 0) return false;   // 일요일 휴무
+        if (regIsClosedDate(regTodayKstStr())) return false;   // 지정 휴무일 (예: 12/25 크리스마스)
         var mins = p.hh * 60 + p.mm;
         return mins >= 600 && mins < 1200;   // 월~토 10:00~20:00
       }
@@ -20768,7 +20777,8 @@ function batchMarkRegulars_(data, now) {
         var d = regParseYmd(startYmd) || regParseYmd(REG_DEFAULT_START_DATE);
         var n = Math.max(0, Number(idx) || 0), c = 0;
         for (var guard = 0; guard < 400; guard++) {
-          if (d.getUTCDay() !== 0) {   // 일요일 건너뜀 (월~토 영업일)
+          var ymd = d.getUTCFullYear() + '-' + regPad2(d.getUTCMonth() + 1) + '-' + regPad2(d.getUTCDate());
+          if (d.getUTCDay() !== 0 && !regIsClosedDate(ymd)) {   // 일요일·지정 휴무일 건너뜀 (월~토 영업일)
             if (c === n) break;
             c++;
           }
@@ -21038,6 +21048,9 @@ function batchMarkRegulars_(data, now) {
           if (inBiz) {
             el.textContent = '영업시간 중 (' + nowStr + ' KST · 월~토 10:00~20:00) — 발송 가능';
             el.className = 'rounded-xl border px-3 py-2 text-[11px] font-semibold border-emerald-200 bg-emerald-50 text-emerald-800';
+          } else if (regIsClosedDate(regTodayKstStr())) {
+            el.textContent = '⛔ 오늘은 휴무일 (' + regClosedDateLabel(regTodayKstStr()) + ' · ' + nowStr + ' KST) — 문자 발송을 쉬어 주세요.';
+            el.className = 'rounded-xl border px-3 py-2 text-[11px] font-semibold border-amber-300 bg-amber-50 text-amber-900';
           } else {
             el.textContent = '⚠ 영업시간 외 (' + nowStr + ' KST · 월~토 10:00~20:00) — 문자 발송 주의! 가급적 영업시간에 보내 주세요.';
             el.className = 'rounded-xl border px-3 py-2 text-[11px] font-semibold border-amber-300 bg-amber-50 text-amber-900';
@@ -21051,6 +21064,7 @@ function batchMarkRegulars_(data, now) {
         var stateKey, badgeText, badgeCls;
         if (isDone) { stateKey = 'done'; }
         else if (isFuture) { stateKey = 'locked'; }
+        else if (regIsClosedDate(today)) { stateKey = 'closed'; }
         else if (limitReached) { stateKey = 'limit'; }
         else { stateKey = 'ready'; }
         if (stateKey === 'done') {
@@ -21058,6 +21072,9 @@ function batchMarkRegulars_(data, now) {
           badgeCls = 'bg-emerald-100 text-emerald-800 border-emerald-200';
         } else if (stateKey === 'locked') {
           badgeText = '🔒 ' + g.date + ' (' + regWeekdayKor(g.date) + ')에 열림';
+          badgeCls = 'bg-slate-100 text-slate-600 border-slate-200';
+        } else if (stateKey === 'closed') {
+          badgeText = '🔒 오늘은 휴무일 (' + regClosedDateLabel(today) + ')';
           badgeCls = 'bg-slate-100 text-slate-600 border-slate-200';
         } else if (stateKey === 'limit') {
           badgeText = '오늘 한도 150명 완료! 내일 이어서';
@@ -21074,6 +21091,7 @@ function batchMarkRegulars_(data, now) {
         }).join(', ');
         var footNote = '';
         if (stateKey === 'locked') footNote = '🔒 예정일에 열립니다 (' + g.date + ' ' + regWeekdayKor(g.date) + ')';
+        else if (stateKey === 'closed') footNote = '🔒 오늘은 휴무일(' + regClosedDateLabel(today) + ')입니다 — 다음 영업일에 보내 주세요';
         else if (stateKey === 'limit') footNote = '오늘 합산 150명 도달 — 내일 이어 보내세요';
         else if (stateKey === 'ready' && !checkboxChecked) footNote = '위 필수 안전 체크박스를 체크해야 [50명 묶음 문자 열기]가 열립니다';
         return '<div class="reg-group-card rounded-xl border border-slate-200 bg-white p-3" data-store="' + g.store + '" data-group="' + g.index + '" data-date="' + g.date + '" data-gstate="' + stateKey + '">' +
@@ -21132,7 +21150,7 @@ function batchMarkRegulars_(data, now) {
           var last = list.length ? list[list.length - 1].date : '';
           var dayCount = list.length ? (list[list.length - 1].dayNo - list[0].dayNo + 1) : 0;
           var startAll = regGetStartDate();
-          summaryEl.textContent = '전체 ' + list.length + '그룹 · ' + dayCount + '영업일 (' + first + ' ~ ' + last + ') · 3그룹/일 = 하루 150명 · 일요일 자동 건너뜀 (시작일 ' + startAll + ' ' + regWeekdayKor(startAll) + ')';
+          summaryEl.textContent = '전체 ' + list.length + '그룹 · ' + dayCount + '영업일 (' + first + ' ~ ' + last + ') · 3그룹/일 = 하루 150명 · 일요일·휴무일 자동 건너뜀 (시작일 ' + startAll + ' ' + regWeekdayKor(startAll) + ')';
         }
       }
       function regFilterDefaults() { return { status: 'pending', year: 'all', q: '', newOnly: false }; }
@@ -21333,6 +21351,7 @@ function batchMarkRegulars_(data, now) {
         var today = regTodayKstStr();
         var tc = regTodayCounts();
         if (g.date > today) { showToast('🔒 ' + g.date + ' (' + regWeekdayKor(g.date) + ')에 열리는 그룹입니다.', 'warn'); return; }
+        if (regIsClosedDate(today)) { showToast('🔒 오늘은 휴무일(' + regClosedDateLabel(today) + ')입니다. 다음 영업일에 보내 주세요.', 'warn'); return; }
         if (g.pending.length === 0) { showToast('이 그룹은 이미 모두 발송완료입니다.', 'warn'); return; }
         if (tc.total >= REG_DAILY_SAFE_LIMIT) { showToast('오늘 합산 150명 한도에 도달했습니다. 내일 이어서 보내 주세요.', 'warn'); return; }
         var chk = document.getElementById('reg-' + store + '-batch-check');
@@ -21360,6 +21379,7 @@ function batchMarkRegulars_(data, now) {
         var today = regTodayKstStr();
         var tc = regTodayCounts();
         if (g.date > today) { showToast('🔒 예정일 전에는 완료 표시할 수 없습니다.', 'warn'); return; }
+        if (regIsClosedDate(today)) { showToast('🔒 오늘은 휴무일(' + regClosedDateLabel(today) + ')입니다. 다음 영업일에 보내 주세요.', 'warn'); return; }
         if (!g.pending.length) { showToast('이미 발송완료된 그룹입니다.', 'warn'); return; }
         if (tc.total >= REG_DAILY_SAFE_LIMIT) { showToast('오늘 합산 150명 한도에 도달했습니다. 내일 이어서 보내 주세요.', 'warn'); return; }
         var ids = g.pending.map(function (m) { return m.id; });
