@@ -4097,6 +4097,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       "galaxy-quantum7": "../assets/phones/galaxy-quantum7.webp?v=20261209",
       "sanrio-kids-phone": "../assets/phones/sanrio-kids-phone.webp?v=20261209",
       "moono-kids-phone2": "../assets/phones/moono-kids-phone2.webp?v=20261209",
+      "moono-kids-phone3": "../assets/phones/moono-kids-phone3.webp?v=20261223",
       "style-folder2": "../assets/phones/style-folder2.webp?v=20261209"
     };
     function devicePhotoSlug(model) {
@@ -4126,6 +4127,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       if (/갤럭시\s*A37/.test(m)) return "galaxy-a37";
       if (/갤럭시\s*A18/.test(m)) return "galaxy-a18";
       if (/산리오/.test(m)) return "sanrio-kids-phone";
+      if (/무너\s*키즈폰\s*3|무너3/.test(m)) return "moono-kids-phone3";
       if (/무너/.test(m)) return "moono-kids-phone2";
       if (/스타일폴더/.test(m)) return "style-folder2";
       return "";
@@ -5729,7 +5731,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
         var subEl = document.getElementById("ob-sub");
         if (!track) return;
 
-        var zeros = zeroDeals(8);
+        var zeros = zeroDeals(9);   // 2026-12-23: 무너키즈폰3 추가로 0원 기종 9종(VIP)까지 모두 노출
         var kbs = kbDeals();
         var kbCard = kbCardOf("SKT") || kbCardOf("KT") || kbCardOf("LG");
         var kbMan = kbCard ? Math.round(kbCard.total / 10000) : 0;
