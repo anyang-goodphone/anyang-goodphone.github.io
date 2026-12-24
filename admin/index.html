@@ -1225,6 +1225,16 @@
             <div id="opt-carrier" class="grid grid-cols-3 gap-2"></div>
           </div>
 
+          <!-- ★ SKT 거래처 선택 (PS / 고려) — 2026-12-24 추가 · SKT일 때만 노출 -->
+          <div id="wrap-vendor-step" class="hidden">
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">2-1. SKT 거래처 선택</label>
+            <div id="opt-vendor" class="grid grid-cols-2 gap-2">
+              <button type="button" data-vendor="PS" class="vendor-btn py-2 px-2 rounded-xl border text-xs font-extrabold transition"><span class="block">PS</span><span class="block text-[10px] font-semibold opacity-80">기본 · 기존 정책</span></button>
+              <button type="button" data-vendor="고려" class="vendor-btn py-2 px-2 rounded-xl border text-xs font-extrabold transition"><span class="block">고려</span><span class="block text-[10px] font-semibold opacity-80">고려 12/24 · 스팟 자동</span></button>
+            </div>
+            <p id="vendor-hint" class="mt-1.5 text-[10px] leading-snug font-semibold text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 tabular-nums"></p>
+          </div>
+
           <!-- Join Type -->
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">3. 가입 유형</label>
@@ -10859,6 +10869,7 @@ function batchMarkRegulars_(data, now) {
           extraSubsidy: 0,
           vip: false,           // 지인몰 VIP 단가 사용 여부 (가격·정책 계산에만 영향 · 시트 열은 그대로)
           somgo: false,         // 숨고 판매 단가 사용 여부 (숨고용 모바일 단가표 · VIP와 상호 배타, 2026-12-19)
+          vendor: 'PS',         // SKT 거래처: 'PS'(기본 · 기존 시세표 R/B) | '고려'(고려 12/24 단가표 R/B + 고려 스팟) — 2026-12-24
           appliedAddonFee: 0,  // 매장 추가지원금에 이미 반영해 둔 부가서비스 미가입 가산금 (2026-12-12)
           hiddenAuto: false,    // sale-hidden 자동 입력 상태 (SKT 2026-12 전 기종·전 판매유형 3만 300 / KT 100K↑ 번이·기변 7만 700 / LG 스팟 85↑ 번이·기변 히든 2만 200, 2026-12-18 · 2026-12-23 기변 스팟 3만)
           hiddenUserEdited: false, // 사용자가 sale-hidden 을 직접 고친 경우 자동 규칙이 덮어쓰지 않도록
@@ -12666,6 +12677,8 @@ function batchMarkRegulars_(data, now) {
         state.modal.joinType = formVal(rec, 'joinType', rec.joinType) || '번호이동';
         var support = formVal(rec, 'supportType', rec.supportType) || '공시지원금';
         state.modal.supportType = (support === '선택약정') ? '선택약정' : '공시지원금';
+        // ★ SKT 거래처(PS/고려) 복원 — 예전에 저장한 건(값 없음)은 PS
+        state.modal.vendor = (String(formVal(rec, 'vendor', 'PS') || '').trim() === '고려') ? '고려' : 'PS';
 
         // ★ 특이사항에 VIP·숨고 표시가 있던 판매는 그 단가로 다시 열고, 토큰은 메모 입력칸에서 분리한다
         var vipMemoSource = String((rec.form && rec.form.memoText) || rec.memo || '');
@@ -12854,6 +12867,7 @@ function batchMarkRegulars_(data, now) {
         state.modal.supportType = '공시지원금';
         state.modal.vip = false;   // 새 판매는 공식몰 단가로 시작 (기존 내역을 열면 applySaleFields 가 VIP 표시를 보고 다시 켠다)
         state.modal.somgo = false; // 새 판매는 숨고 판매도 꺼진 상태로 시작 (기존 내역을 열면 applySaleFields 가 숨고 표시를 보고 다시 켠다)
+        state.modal.vendor = 'PS';  // 새 판매는 SKT 거래처 PS로 시작 (기존 내역을 열면 applySaleFields 가 저장된 거래처를 복원)
         state.modal.hiddenAuto = false;
         state.modal.hiddenUserEdited = false;
         state.modal.spotAuto = false;
@@ -19413,6 +19427,204 @@ function batchMarkRegulars_(data, now) {
       // VIP 체크 상태에 따라 읽을 시세 맵을 고른다 (모델에 두 벌로 계산해 둠)
       function vipModeKey(isVip, vipKey, officialKey) { return isVip ? vipKey : officialKey; }
 
+      // ===== 고려 SKT 단가표·스팟 (2026-12-24) =====
+      //  · 원본: 고려 '12월24일 단가표'(적용 12월24일 개통~, P_119 / I_100 / F_79 / L_69 / M_50 / R_43 / S_33 구간)
+      //  · 각 셀 [010공, 010선, MNP공, MNP선, 기변공, 기변선] — 단위: 만원 (예: 62 = 62만원)
+      //    '공' = 공시지원금 기준 R/B(정책금액) · '선' = 선택약정 기준 R/B
+      //  · 추후 단가표가 바뀌어도 이 블록의 숫자만 교체하면 된다.
+      var KOREA_SKT_DB = {
+        "SM-S942N": { "P_119":[11,41,62,52,60,50], "I_100":[4,34,39,29,37,27], "F_79":[4,29,4,4,9,9], "L_69":[4,29,4,4,9,9], "M_50":[4,29,4,4,9,9], "R_43":[4,29,4,4,9,9], "S_33":[4,29,4,4,9,9] },
+        "SM-S942N_NEW": { "P_119":[11,41,62,52,60,50], "I_100":[4,34,39,29,37,27], "F_79":[4,29,4,4,9,9], "L_69":[4,29,4,4,9,9], "M_50":[4,29,4,4,9,9], "R_43":[4,29,4,4,9,9], "S_33":[4,29,4,4,9,9] },
+        "SM-S948N": { "P_119":[11,41,62,52,60,50], "I_100":[4,34,39,29,37,27], "F_79":[4,29,4,4,9,9], "L_69":[4,29,4,4,9,9], "M_50":[4,29,4,4,9,9], "R_43":[4,29,4,4,9,9], "S_33":[4,29,4,4,9,9] },
+        "SM-S948N_NEW": { "P_119":[11,41,62,52,60,50], "I_100":[4,34,39,29,37,27], "F_79":[4,29,4,4,9,9], "L_69":[4,29,4,4,9,9], "M_50":[4,29,4,4,9,9], "R_43":[4,29,4,4,9,9], "S_33":[4,29,4,4,9,9] },
+        "SM-S741N": { "P_119":[9,39,45,45,25,20], "I_100":[4,34,29,29,9,4], "F_79":[4,29,19,19,4,4], "L_69":[4,29,4,4,4,4], "M_50":[4,29,4,4,4,4], "R_43":[4,29,4,4,4,4], "S_33":[4,29,4,4,4,4] },
+        "SM-S931N": { "P_119":[19,49,50,80,45,75], "I_100":[14,44,39,54,34,54], "F_79":[14,39,39,44,34,44], "L_69":[14,39,9,34,9,24], "M_50":[14,39,9,34,9,24], "R_43":[14,39,9,34,9,24], "S_33":[14,39,9,34,9,24] },
+        "SM-S937N": { "P_119":[9,39,45,35,71,61], "I_100":[4,34,24,14,50,40], "F_79":[4,29,4,4,12,12], "L_69":[4,29,4,4,12,12], "M_50":[4,29,4,4,12,12], "R_43":[4,29,4,4,12,12], "S_33":[4,29,4,4,12,12] },
+        "SM-S937N_512G": { "P_119":[9,39,45,35,71,61], "I_100":[4,34,24,14,50,40], "F_79":[4,29,4,4,12,12], "L_69":[4,29,4,4,12,12], "M_50":[4,29,4,4,12,12], "R_43":[4,29,4,4,12,12], "S_33":[4,29,4,4,12,12] },
+        "SM-S731N": { "P_119":[9,39,44,44,24,19], "I_100":[5,35,30,30,10,5], "F_79":[5,30,20,20,5,5], "L_69":[5,30,5,5,5,5], "M_50":[5,30,5,5,5,5], "R_43":[5,30,5,5,5,5], "S_33":[5,30,5,5,5,5] },
+        "SM-F776N": { "P_119":[11,41,72,62,60,50], "I_100":[4,34,49,39,37,27], "F_79":[4,29,4,4,4,4], "L_69":[4,29,4,4,4,4], "M_50":[4,29,4,4,4,4], "R_43":[4,29,4,4,4,4], "S_33":[4,29,4,4,4,4] },
+        "SM-F776N_512G": { "P_119":[11,41,72,62,65,55], "I_100":[4,34,49,39,42,32], "F_79":[4,29,4,4,4,4], "L_69":[4,29,4,4,4,4], "M_50":[4,29,4,4,4,4], "R_43":[4,29,4,4,4,4], "S_33":[4,29,4,4,4,4] },
+        "SM-F971N": { "P_119":[11,41,57,47,75,65], "I_100":[4,34,34,24,52,42], "F_79":[4,29,4,4,7,7], "L_69":[4,29,4,4,7,7], "M_50":[4,29,4,4,7,7], "R_43":[4,29,4,4,7,7], "S_33":[4,29,4,4,7,7] },
+        "SM-F971N_512G": { "P_119":[11,41,57,47,75,65], "I_100":[4,34,34,24,52,42], "F_79":[4,29,4,4,7,7], "L_69":[4,29,4,4,7,7], "M_50":[4,29,4,4,7,7], "R_43":[4,29,4,4,7,7], "S_33":[4,29,4,4,7,7] },
+        "SM-F976N": { "P_119":[11,41,72,62,60,50], "I_100":[4,34,49,39,37,27], "F_79":[4,29,4,4,4,4], "L_69":[4,29,4,4,4,4], "M_50":[4,29,4,4,4,4], "R_43":[4,29,4,4,4,4], "S_33":[4,29,4,4,4,4] },
+        "SM-F976N_512G": { "P_119":[11,41,72,62,65,55], "I_100":[4,34,49,39,42,32], "F_79":[4,29,4,4,4,4], "L_69":[4,29,4,4,4,4], "M_50":[4,29,4,4,4,4], "R_43":[4,29,4,4,4,4], "S_33":[4,29,4,4,4,4] },
+        "SM-F976N_1T": { "P_119":[11,41,72,62,65,55], "I_100":[4,34,49,39,42,32], "F_79":[4,29,4,4,4,4], "L_69":[4,29,4,4,4,4], "M_50":[4,29,4,4,4,4], "R_43":[4,29,4,4,4,4], "S_33":[4,29,4,4,4,4] },
+        "SM-F766N": { "P_119":[9,39,44,24,24,24], "I_100":[5,35,30,5,5,5], "F_79":[5,30,5,5,5,5], "L_69":[5,30,5,5,5,5], "M_50":[5,30,5,5,5,5], "R_43":[5,30,5,5,5,5], "S_33":[5,30,5,5,5,5] },
+        "SM-F766N_512G": { "P_119":[9,39,44,24,24,24], "I_100":[5,35,30,5,5,5], "F_79":[5,30,5,5,5,5], "L_69":[5,30,5,5,5,5], "M_50":[5,30,5,5,5,5], "R_43":[5,30,5,5,5,5], "S_33":[5,30,5,5,5,5] },
+        "SM-A576S": { "P_119":[7,37,21,31,3,28], "I_100":[7,37,20,30,2,17], "F_79":[7,32,20,30,2,10], "L_69":[7,32,20,30,2,8], "M_50":[7,32,20,30,2,7], "R_43":[7,32,20,30,2,6], "S_33":[7,32,20,30,2,5] },
+        "SM-A376N": { "P_119":[7,37,21,26,3,23], "I_100":[7,37,20,25,2,17], "F_79":[7,32,20,25,2,10], "L_69":[7,32,20,25,2,8], "M_50":[7,32,20,25,2,7], "R_43":[7,32,20,25,2,6], "S_33":[7,32,20,15,2,5] },
+        "SM-M176S": { "P_119":[5,35,20,30,2,22], "I_100":[5,35,20,30,2,17], "F_79":[5,30,20,30,2,10], "L_69":[5,30,20,30,2,8], "M_50":[5,30,20,30,2,7], "R_43":[5,30,20,30,2,6], "S_33":[5,30,20,30,2,5] },
+        "SM-M166S": { "P_119":[5,35,19,29,2,22], "I_100":[5,35,19,29,2,17], "F_79":[5,30,19,29,2,10], "L_69":[5,30,19,29,2,8], "M_50":[5,30,19,29,2,7], "R_43":[5,30,19,29,2,6], "S_33":[5,30,19,29,2,5] },
+        "IP18P_256GB": { "P_119":[13,30,55,42,43,30], "I_100":[7,24,36,23,24,11], "F_79":[4,19,4,4,4,4], "L_69":[4,19,4,4,4,4], "M_50":[4,19,4,4,4,4], "R_43":[4,19,4,4,4,4], "S_33":[4,19,4,4,4,4] },
+        "IP18P_512GB": { "P_119":[13,30,55,42,43,30], "I_100":[7,24,36,23,24,11], "F_79":[4,19,4,4,4,4], "L_69":[4,19,4,4,4,4], "M_50":[4,19,4,4,4,4], "R_43":[4,19,4,4,4,4], "S_33":[4,19,4,4,4,4] },
+        "IP18P_1TB": { "P_119":[13,30,55,42,43,30], "I_100":[7,24,36,23,24,11], "F_79":[4,19,4,4,4,4], "L_69":[4,19,4,4,4,4], "M_50":[4,19,4,4,4,4], "R_43":[4,19,4,4,4,4], "S_33":[4,19,4,4,4,4] },
+        "IP18PM_256GB": { "P_119":[10,30,13,42,8,55], "I_100":[4,24,4,23,4,36], "F_79":[4,19,4,4,4,4], "L_69":[4,19,4,4,4,4], "M_50":[4,19,4,4,4,4], "R_43":[4,19,4,4,4,4], "S_33":[4,19,4,4,4,4] },
+        "IP18PM_512GB": { "P_119":[10,30,13,42,8,55], "I_100":[4,24,4,23,4,36], "F_79":[4,19,4,4,4,4], "L_69":[4,19,4,4,4,4], "M_50":[4,19,4,4,4,4], "R_43":[4,19,4,4,4,4], "S_33":[4,19,4,4,4,4] },
+        "IP_DUO_256GW": { "P_119":[17,17,37,37,17,17], "I_100":[7,7,22,22,7,7], "F_79":[4,4,4,4,4,4], "L_69":[4,4,4,4,4,4], "M_50":[4,4,4,4,4,4], "R_43":[4,4,4,4,4,4], "S_33":[4,4,4,4,4,4] },
+        "IP_DUO_512GW": { "P_119":[17,17,37,37,17,17], "I_100":[7,7,22,22,7,7], "F_79":[4,4,4,4,4,4], "L_69":[4,4,4,4,4,4], "M_50":[4,4,4,4,4,4], "R_43":[4,4,4,4,4,4], "S_33":[4,4,4,4,4,4] },
+        "IP_DUO_1TW": { "P_119":[17,17,37,37,17,17], "I_100":[7,7,22,22,7,7], "F_79":[4,4,4,4,4,4], "L_69":[4,4,4,4,4,4], "M_50":[4,4,4,4,4,4], "R_43":[4,4,4,4,4,4], "S_33":[4,4,4,4,4,4] },
+        "IP17_256GB_NEW": { "P_119":[7,27,42,29,47,34], "I_100":[4,24,34,11,29,16], "F_79":[4,19,4,4,4,4], "L_69":[4,19,4,4,4,4], "M_50":[4,19,4,4,4,4], "R_43":[4,19,4,4,4,4], "S_33":[4,19,4,4,4,4] },
+        "IP17_512GB_NEW": { "P_119":[7,27,42,29,47,34], "I_100":[4,24,34,11,29,16], "F_79":[4,19,4,4,4,4], "L_69":[4,19,4,4,4,4], "M_50":[4,19,4,4,4,4], "R_43":[4,19,4,4,4,4], "S_33":[4,19,4,4,4,4] },
+        "IPA_256GB": { "P_119":[10,30,55,65,55,65], "I_100":[10,30,55,65,55,65], "F_79":[10,25,55,65,55,65], "L_69":[10,25,10,10,10,10], "M_50":[10,25,10,10,10,10], "R_43":[10,25,10,10,10,10], "S_33":[10,25,10,10,10,10] },
+        "IPA_512GB": { "P_119":[18,38,63,73,63,73], "I_100":[18,38,63,73,63,73], "F_79":[18,33,63,73,63,73], "L_69":[18,33,18,18,18,18], "M_50":[18,33,18,18,18,18], "R_43":[18,33,18,18,18,18], "S_33":[18,33,18,18,18,18] },
+        "IPA_1TB": { "P_119":[33,53,78,88,78,88], "I_100":[33,53,78,88,78,88], "F_79":[33,48,78,88,78,88], "L_69":[33,48,33,33,33,33], "M_50":[33,48,33,33,33,33], "R_43":[33,48,33,33,33,33], "S_33":[33,48,33,33,33,33] },
+        "IP17E_256GB": { "P_119":[8,28,8,13,8,13], "I_100":[5,25,5,5,5,5], "F_79":[5,20,5,5,5,5], "L_69":[5,20,5,5,5,5], "M_50":[5,20,5,5,5,5], "R_43":[5,20,5,5,5,5], "S_33":[5,20,5,5,5,5] },
+        "SM-A185N": { "P_119":[20,35,20,30,2,15], "I_100":[20,35,20,30,2,15], "F_79":[20,30,20,30,2,10], "L_69":[20,30,20,30,2,5], "M_50":[20,30,20,30,2,5], "R_43":[20,30,20,30,2,2], "S_33":[20,30,20,30,2,2] },
+        "SM-A185N_ZEM": { "P_119":[20,35,20,30,2,15], "I_100":[20,35,20,30,2,15], "F_79":[20,30,20,30,2,10], "L_69":[20,30,20,30,2,5], "M_50":[20,30,20,30,2,5], "R_43":[20,30,20,30,2,2], "S_33":[20,30,20,30,2,2] },
+        "AT-M150S": { "P_119":[30,35,20,50,2,15], "I_100":[30,35,20,50,2,15], "F_79":[30,30,20,50,2,10], "L_69":[30,30,20,50,2,5], "M_50":[30,30,20,50,2,5], "R_43":[30,30,20,40,2,2], "S_33":[30,30,20,40,2,2] },
+        "AT-M140S": { "P_119":[20,35,20,30,2,15], "I_100":[20,35,20,30,2,15], "F_79":[20,30,20,30,2,10], "L_69":[20,30,20,30,2,5], "M_50":[20,30,20,30,2,5], "R_43":[20,30,20,30,2,2], "S_33":[20,30,20,30,2,2] },
+      };
+      //  · 고려 스팟 정책(12/24~, P코드 기준) — 지급요금제 P_119 이상(베스트 Max/Pro/109) & MNP·기변 유치건만 적용
+      //    (010 신규 · 베스트 99 이하 저요금제 · 그 외 기종은 0원) — 원 단위
+      var KOREA_SKT_SPOT = {
+        "SM-S942N": 180000, "SM-S942N_NEW": 180000, "SM-S948N": 180000, "SM-S948N_NEW": 180000,                          // S26류 (고려 단가표에 S26+(SM-S947N) 행은 없음)
+        "SM-S931N": 60000, "SM-S937N": 60000, "SM-S937N_512G": 60000, "SM-S741N": 60000, "SM-S731N": 60000,             // S25(엣지,FE포함) — S26 FE·S25 FE 포함
+        "SM-F776N": 180000, "SM-F776N_512G": 180000,                                                                      // F776
+        "SM-F971N": 180000, "SM-F971N_512G": 180000, "SM-F976N": 180000, "SM-F976N_512G": 180000, "SM-F976N_1T": 180000, // F971/F976
+        "IP17_256GB_NEW": 20000, "IP17_512GB_NEW": 20000, "IPA_256GB": 20000, "IPA_512GB": 20000, "IPA_1TB": 20000, "IP17E_256GB": 20000, // IP17(AIR,E포함)
+        "IP18P_256GB": 70000, "IP18P_512GB": 70000, "IP18P_1TB": 70000, "IP18PM_256GB": 70000, "IP18PM_512GB": 70000  // IP18 PRO / MAX
+      };
+      //  · 시세표 모델명 → 고려 단가표 기종 코드 (화면에서 고른 기종·용량 그대로 1:1)
+      //    주1: 고려 표의 S26 계열 행(SM-S942N·_NEW·SM-S948N·_NEW)은 7개 요금제 구간 전부 R/B가 같다.
+      //         '갤럭시 S26 512GB'는 고려 표에 용량별 별도 행이 없어 같은 모델(SM-S942N) 행을 쓰고,
+      //         '갤럭시 S26 울트라 512GB'는 고려 표의 해당 출고가(2,050,400) 행 SM-S948N_NEW 코드를 쓴다.
+      //    주2: '갤럭시 S26+'(SM-S947N)·'아이폰 17 프로'·'아이폰 15 프로'는 고려 12/24 표에 행이 없어 자동 기입하지 않는다(힌트에 표시).
+      var KOREA_SKT_CODE_BY_MODEL = {
+        '갤럭시 S26 256GB': 'SM-S942N', '갤럭시 S26 512GB': 'SM-S942N', '갤럭시 S26 New 256GB': 'SM-S942N_NEW',
+        '갤럭시 S26 울트라 256GB': 'SM-S948N', '갤럭시 S26 울트라 512GB': 'SM-S948N_NEW',
+        '갤럭시 S26 FE': 'SM-S741N', '갤럭시 S25 FE': 'SM-S731N',
+        '갤럭시 S25 256GB': 'SM-S931N', '갤럭시 S25 엣지 256GB': 'SM-S937N', '갤럭시 S25 엣지 512GB': 'SM-S937N_512G',
+        '갤럭시 Z 플립8 256GB': 'SM-F776N', '갤럭시 Z 플립8 512GB': 'SM-F776N_512G',
+        '갤럭시 Z 플립7 256GB': 'SM-F766N', '갤럭시 Z 플립7 512GB': 'SM-F766N_512G',
+        '갤럭시 Z 폴드8 256GB': 'SM-F971N', '갤럭시 Z 폴드8 512GB': 'SM-F971N_512G',
+        '갤럭시 Z 폴드8 울트라 256GB': 'SM-F976N', '갤럭시 Z 폴드8 울트라 512GB': 'SM-F976N_512G', '갤럭시 Z 폴드8 울트라 1TB': 'SM-F976N_1T',
+        '갤럭시 퀀텀7': 'SM-A576S', '갤럭시 A37': 'SM-A376N', '갤럭시 Wide9': 'SM-M176S', '갤럭시 Wide8': 'SM-M166S',
+        '아이폰 18 프로 256GB': 'IP18P_256GB', '아이폰 18 프로 512GB': 'IP18P_512GB', '아이폰 18 프로 1TB': 'IP18P_1TB',
+        '아이폰 18 프로 맥스 256GB': 'IP18PM_256GB', '아이폰 18 프로 맥스 512GB': 'IP18PM_512GB',
+        '아이폰 Duo 256GB': 'IP_DUO_256GW', '아이폰 Duo 512GB': 'IP_DUO_512GW', '아이폰 Duo 1TB': 'IP_DUO_1TW',
+        '아이폰 17 256GB': 'IP17_256GB_NEW', '아이폰 17 512GB': 'IP17_512GB_NEW',
+        '아이폰 에어 256GB': 'IPA_256GB', '아이폰 에어 512GB': 'IPA_512GB', '아이폰 에어 1TB': 'IPA_1TB',
+        '아이폰 17e 256GB': 'IP17E_256GB',
+        '갤럭시 A18': 'SM-A185N', '갤럭시 A185 ZEM (포켓몬 파이리 에디션)': 'SM-A185N_ZEM',
+        'ZEM폰 포켓몬에디션3': 'AT-M150S', '스타일폴더2 (폴더폰2)': 'AT-M140S'
+      };
+
+      // 화면에서 고른 기종명 → 고려 단가표 코드 (용량 표기를 뗀 패밀리 이름으로 한 번 더 찾는다)
+      function koreaSktCodeForModel(modelName) {
+        var n = String(modelName || '').trim();
+        if (!n) return '';
+        if (KOREA_SKT_CODE_BY_MODEL[n]) return KOREA_SKT_CODE_BY_MODEL[n];
+        var base = n.replace(/\s*(128GB|256GB|512GB|1TB|2TB)\s*$/i, '').trim();
+        if (KOREA_SKT_CODE_BY_MODEL[base]) return KOREA_SKT_CODE_BY_MODEL[base];
+        return '';
+      }
+
+      // 화면에서 고른 요금제 → 고려 단가표 구간(P_119~S_33). 이름 우선, 이름으로 못 찾으면 월 요금으로 판정
+      function koreaSktTierForPlan(selText) {
+        var t = normPlanLabel(selText);
+        if (!t) return '';
+        if (/베스트(max|pro|109)/.test(t)) return 'P_119';
+        if (/베스트99/.test(t)) return 'I_100';
+        if (/베스트89/.test(t)) return 'F_79';
+        if (/라이트(79|69)/.test(t)) return 'L_69';
+        if (/라이트59/.test(t)) return /(75|50)gb/.test(t) ? 'L_69' : 'M_50';
+        if (/라이트(55|49|45|39)/.test(t)) return 'R_43';
+        if (/zem(플랜)?퍼펙트/.test(t)) return 'M_50';
+        if (/zem(플랜)?베스트/.test(t)) return 'R_43';
+        if (/zem(플랜)?스마트/.test(t)) return 'S_33';
+        if (/t플랜세이브/.test(t)) return 'S_33';
+        var fee = saleSelectedPlanMonthlyWon('SKT', selText);
+        if (fee >= 109000) return 'P_119';
+        if (fee >= 99000) return 'I_100';
+        if (fee >= 89000) return 'F_79';
+        if (fee >= 66000) return 'L_69';
+        if (fee >= 59000) return 'M_50';
+        if (fee >= 39000) return 'R_43';
+        return 'S_33';
+      }
+
+      // 지금 모달 상태(SKT · 선택 요금제 · 가입유형 · 지원유형) 기준 고려 정책금액·스팟
+      function koreaSktQuoteForCurrent() {
+        var m = state.modal.model;
+        if (!m) return null;
+        var selEl = document.getElementById('sel-base-plan');
+        var selText = (selEl && selEl.value) ? String(selEl.value) : (state.modal.basePlan || '');
+        var tier = koreaSktTierForPlan(selText);
+        var code = koreaSktCodeForModel(m.name);
+        var row = (code && tier && KOREA_SKT_DB[code]) ? KOREA_SKT_DB[code][tier] : null;
+        if (!row) return { code: code || '', tier: tier || '', found: false, policyWon: 0, spotWon: 0 };
+        var j = state.modal.joinType;
+        var typeIdx = (j === '신규가입') ? 0 : (j === '기기변경' ? 2 : 1);
+        var val = (state.modal.supportType === '공시지원금') ? row[typeIdx * 2] : row[typeIdx * 2 + 1];
+        var policyWon = Math.round((Number(val) || 0) * 10000);
+        var spotWon = (tier === 'P_119' && (j === '번호이동' || j === '기기변경')) ? (Number(KOREA_SKT_SPOT[code]) || 0) : 0;
+        return { code: code, tier: tier, found: true, policyWon: policyWon, spotWon: spotWon };
+      }
+
+      // 지금 모달 상태의 PS(기존 시세표 R/B) 정책금액 (원) — 고려와 비교용
+      function psSktPolicyWonNow() {
+        var m = state.modal.model;
+        if (!m || !m.planDetail) return null;
+        var pd = m.planDetail['SKT'];
+        if (!pd || !pd.plans) return null;
+        var selEl = document.getElementById('sel-base-plan');
+        var selText = (selEl && selEl.value) ? String(selEl.value) : (state.modal.basePlan || '');
+        var pick = resolvePlanDetailKey(pd, selText, 'SKT');
+        if (!pick) return null;
+        var pObj = pd.plans[pick.key] || pd.plans[pd.base];
+        if (!pObj) return null;
+        var j = state.modal.joinType;
+        var typeIdx = (j === '신규가입') ? 0 : (j === '기기변경' ? 2 : 1);
+        var arr = (state.modal.supportType === '공시지원금') ? pObj.rbp : pObj.rbs;
+        var raw = Number(arr && arr[typeIdx]) || 0;
+        var isBasePick = !pick.matched || !pd.base || pick.key === pd.base;
+        if (state.modal.vip && m.vipPolicy && isBasePick) {
+          var vp = m.vipPolicy['SKT'];
+          var vType = (j === '신규가입') ? 'NEW' : (j === '기기변경' ? 'CHG' : 'MNP');
+          if (vp && typeof vp[vType] === 'number') raw = vp[vType];
+        }
+        return raw;
+      }
+
+      function vendorHintManWon(w) {
+        var n = Math.round(Number(w) || 0);
+        if (!n) return '0';
+        if (n % 10000 === 0) return (n / 10000).toLocaleString('ko-KR') + '만';
+        return formatWon(n);
+      }
+
+      // SKT 거래처(PS/고려) 예상 합계(정책+히든+스팟 · 부가 제외) 한 줄 힌트
+      function updateVendorHint() {
+        var hint = document.getElementById('vendor-hint');
+        if (!hint) return;
+        if (normalizeCarrierKey(state.modal.carrier) !== 'SKT' || !state.modal.model) { hint.textContent = ''; return; }
+        var supportLbl = state.modal.supportType === '공시지원금' ? '공시 기준' : '선택약정 기준';
+        var hiddenWon = isSktDecemberHiddenEligible() ? (SKT_HIDDEN_FREE_UNIT * 100) : 0;
+        var psPol = psSktPolicyWonNow();
+        var kq = koreaSktQuoteForCurrent();
+        if (!kq || !kq.found) {
+          var noCodeTxt = '고려 12/24 단가표에 이 기종 코드 없음'
+            + (psPol !== null ? ' · PS 정책 ' + vendorHintManWon(psPol) + (hiddenWon ? ' + 히든 ' + vendorHintManWon(hiddenWon) : '') : '');
+          hint.textContent = noCodeTxt;
+          hint.className = 'mt-1.5 text-[10px] leading-snug font-semibold tabular-nums rounded-lg px-2 py-1.5 border ' + (state.modal.vendor === '고려'
+            ? 'text-amber-700 bg-amber-50 border-amber-200'
+            : 'text-slate-500 bg-slate-50 border-slate-200');
+          return;
+        }
+        if (psPol === null) { hint.textContent = 'PS 정책 데이터 없음'; return; }
+        var psTotal = psPol + hiddenWon;
+        var kTotal = kq.policyWon + hiddenWon + kq.spotWon;
+        var diff = kTotal - psTotal;
+        var left = 'PS 정책 ' + vendorHintManWon(psPol) + (hiddenWon ? ' + 히든 ' + vendorHintManWon(hiddenWon) : '') + ' = ' + vendorHintManWon(psTotal);
+        var right = '고려 정책 ' + vendorHintManWon(kq.policyWon) + (kq.spotWon ? ' + 스팟 ' + vendorHintManWon(kq.spotWon) : '') + (hiddenWon ? ' + 히든 ' + vendorHintManWon(hiddenWon) : '') + ' = ' + vendorHintManWon(kTotal);
+        var verdict = diff > 0 ? ('고려 +' + vendorHintManWon(diff) + ' 유리') : (diff < 0 ? ('PS +' + vendorHintManWon(-diff) + ' 유리') : '동일');
+        hint.textContent = left + ' ↔ ' + right + ' → ' + verdict + ' (' + supportLbl + ' · 부가 제외)';
+        hint.className = 'mt-1.5 text-[10px] leading-snug font-semibold tabular-nums rounded-lg px-2 py-1.5 border ' +
+          (diff > 0 ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+            : diff < 0 ? 'text-sky-700 bg-sky-50 border-sky-200'
+            : 'text-slate-600 bg-slate-50 border-slate-200');
+      }
+
       // 선택한 요금제 기준으로 '정책'(R/B) 입력칸을 다시 채운다. 결과({matched,key,baseKey})를 돌려준다.
       //  · 2026-12-16: 수정 모드(기존 내역 편집)에서도 요금제를 바꾸면 정책이 따라 바뀌도록 막던 가드를 없앴다.
       //    (모달을 열 때 저장값은 applySalePlanAndExtra 가 마지막에 그대로 되돌려 놓는다)
@@ -19449,7 +19661,14 @@ function batchMarkRegulars_(data, now) {
         // ★ 숨고 판매(2026-12-24 수정): 정책금액 칸은 일반 판매와 같은 최신 시세표 R/B를 그대로 쓴다.
         //   (이전에는 숨고용 모바일 단가표의 총리베로 덮어써서 체크 한 번에 정책금액이 달라졌다)
         //   숨고 판매의 고객가·추가지원금은 syncDefaultExtraSubsidy()에서 숨고 단가표 가격을 그대로 쓴다(안 A 유지).
+        // ★ 2026-12-24: SKT 거래처 '고려' — 고려 12/24 단가표(공시/선택 × 신규/번호이동/기기변경) 정책금액으로 채운다.
+        //   고려 단가표에 없는 기종 코드(아이폰 17 프로·15 프로 등)는 0으로 두고 힌트에 '단가표에 없음'을 표시한다.
+        if (getCarrierKey(normalizeCarrierKey(c)) === 'SKT' && state.modal.vendor === '고려') {
+          var kqPol = koreaSktQuoteForCurrent();
+          rawWon = (kqPol && kqPol.found) ? kqPol.policyWon : 0;
+        }
         policyEl.value = String(Math.round(rawWon / 100));
+        updateVendorHint();
         return pick;
       }
 
@@ -19457,7 +19676,15 @@ function batchMarkRegulars_(data, now) {
       //  (2026-12-24부터 숨고 판매의 정책금액은 일반 판매와 같은 R/B를 쓰므로 정책 차감에는 쓰지 않는다)
       function autoMarginUnitsNow() {
         var c = getCarrierKey(normalizeCarrierKey(state.modal.carrier));
-        if (c === 'SKT' && isSktDecemberHiddenEligible()) return { hidden: SKT_HIDDEN_FREE_UNIT, spot: 0 };
+        if (c === 'SKT') {
+          var sktHidden = isSktDecemberHiddenEligible() ? SKT_HIDDEN_FREE_UNIT : 0;
+          var sktSpot = 0;
+          if (state.modal.vendor === '고려') {
+            var kqNow = koreaSktQuoteForCurrent();
+            sktSpot = (kqNow && kqNow.found) ? Math.round(kqNow.spotWon / 100) : 0;   // 고려 스팟(P_119↑ · 번이/기변)
+          }
+          return { hidden: sktHidden, spot: sktSpot };
+        }
         if (c === 'KT' && isKtHighPlanHiddenEligible()) return { hidden: 700, spot: 0 };
         if (c === 'LG' && isLgSpotAddonEligible()) return { hidden: 200, spot: (state.modal.joinType === '번호이동') ? 700 : 300 };
         return { hidden: 0, spot: 0 };
@@ -19582,9 +19809,17 @@ function batchMarkRegulars_(data, now) {
       function syncKtHiddenAuto() {
         var c = getCarrierKey(normalizeCarrierKey(state.modal.carrier));
         // SKT: 2026년 12월까지만 전 기종·전 판매유형 히든 3만(300) — 2027년 1월부터는 들어가지 않는다
-        if (c === 'SKT' && isSktDecemberHiddenEligible()) {
-          setAutoMarginUnit('sale-hidden', SKT_HIDDEN_FREE_UNIT, 'hiddenAuto', 'hiddenUserEdited', true);
-          setAutoMarginUnit('sale-spot', 0, 'spotAuto', 'spotUserEdited', false);
+        //  ★ 2026-12-24: SKT 거래처가 '고려'면 스팟 칸에 고려 12/24 스팟(기종별 · P_119 이상 · 번이/기변)을 자동 기입
+        if (c === 'SKT') {
+          var sktDecOk = isSktDecemberHiddenEligible();
+          setAutoMarginUnit('sale-hidden', sktDecOk ? SKT_HIDDEN_FREE_UNIT : 0, 'hiddenAuto', 'hiddenUserEdited', sktDecOk);
+          var koreaSpotUnit = 0;
+          if (state.modal.vendor === '고려') {
+            var kqSpot = koreaSktQuoteForCurrent();
+            koreaSpotUnit = (kqSpot && kqSpot.found) ? Math.round(kqSpot.spotWon / 100) : 0;
+          }
+          setAutoMarginUnit('sale-spot', koreaSpotUnit, 'spotAuto', 'spotUserEdited', koreaSpotUnit > 0);
+          updateVendorHint();
           return;
         }
         // KT: 100K↑ 번이·기변 히든 7만(700)만 — KT에는 히든 2만(200)을 절대 넣지 않는다
@@ -19747,6 +19982,19 @@ function batchMarkRegulars_(data, now) {
           return '<button type="button" data-carrier="' + c + '" class="carrier-opt-btn py-2 px-2 rounded-xl border text-xs font-semibold transition ' +
             (active ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50') + '">' + label + '</button>';
         }).join('');
+
+        // ★ SKT 거래처 버튼(PS / 고려) — SKT가 선택됐을 때만 노출하고, 지금 거래처를 강조한다 (2026-12-24)
+        var vWrap = document.getElementById('wrap-vendor-step');
+        if (vWrap) vWrap.classList.toggle('hidden', activeCarrier !== 'SKT');
+        document.querySelectorAll('.vendor-btn').forEach(function (btn) {
+          var active = (btn.dataset.vendor === state.modal.vendor);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          var vBase = 'vendor-btn py-2 px-2 rounded-xl border text-xs font-extrabold transition ';
+          btn.className = vBase + (active
+            ? (btn.dataset.vendor === '고려' ? 'bg-amber-500 text-slate-900 border-amber-500 shadow-sm' : 'bg-emerald-600 text-white border-emerald-600 shadow-sm')
+            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50');
+        });
+        updateVendorHint();
 
         // Join type
         document.querySelectorAll('.join-btn').forEach(function (btn) {
@@ -21587,6 +21835,25 @@ function batchMarkRegulars_(data, now) {
           recalcModal();
         });
 
+        // ★ SKT 거래처 선택(PS / 고려) — 고객가(추가지원금)는 그대로 두고 정책·스팟·마진만 새 거래처 기준으로 다시 채운다 (2026-12-24)
+        var optVendorEl = document.getElementById('opt-vendor');
+        if (optVendorEl) {
+          optVendorEl.addEventListener('click', function (e) {
+            var btn = e.target.closest('.vendor-btn');
+            if (!btn) return;
+            var nextVendor = (btn.dataset.vendor === '고려') ? '고려' : 'PS';
+            if (state.modal.vendor === nextVendor) return;
+            state.modal.vendor = nextVendor;
+            syncDefaultPolicy();     // 고려면 고려 12/24 단가표 R/B, PS면 기존 시세표 R/B로 정책 칸 재기입
+            syncKtHiddenAuto();      // 고려 스팟 자동 기입 / PS 복귀 시 자동 스팟 0
+            renderModalOptions();    // 버튼 강조 + 힌트 갱신
+            recalcModal();           // 예상 실마진 · 할부원금 미리보기 갱신
+            showToast(nextVendor === '고려'
+              ? 'SKT 거래처를 고려로 바꿨습니다 · 고려 12/24 정책·스팟을 자동 기입했습니다.'
+              : 'SKT 거래처를 PS로 되돌렸습니다.');
+          });
+        }
+
         document.getElementById('opt-join-type').addEventListener('click', function (e) {
           var btn = e.target.closest('.join-btn');
           if (!btn) return;
@@ -21953,6 +22220,7 @@ function batchMarkRegulars_(data, now) {
               carrier: state.modal.carrier,
               joinType: state.modal.joinType,
               supportType: state.modal.supportType,
+              vendor: (normalizeCarrierKey(state.modal.carrier) === 'SKT') ? state.modal.vendor : 'PS',
               plan: document.getElementById('sel-base-plan').value || '',
               addon1: !!state.modal.addon1,
               addon2: !!state.modal.addon2,
