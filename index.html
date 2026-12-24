@@ -31,6 +31,12 @@
   <meta name="twitter:image" content="https://anyang-goodphone.github.io/assets/og-cover.jpg" />
   <meta name="theme-color" content="#0B1633" />
   <meta name="format-detection" content="telephone=yes" />
+  <!-- PWA(홈 화면 설치형 웹앱, 2026-12-24) -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="착한휴대폰" />
   <meta name="google-site-verification" content="vceh2G4zPen8YvQxMPDZAYFs7e_nG5Zd_4tCBtbIE9Q" />
   <meta name="google-site-verification" content="8p8tdkpdjBaUbvDs-fE8Cc7vNAUqlv7Nd5OEsuhADFI" />
   <meta name="naver-site-verification" content="9e7e7cad9a76a0558f7a12aff8f41f6744b0559d" />
@@ -56,10 +62,50 @@
     .price-card .pc-label{font-weight:800;font-size:11px;line-height:1.2}
     .price-card .pc-cat{display:inline-block;background:#EEF3FF;color:#3157A4;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;line-height:1.2}
     .price-card .pc-row .price-chip{margin-left:auto}
+
+    /* PWA 앱 설치 버튼·안내 모달 (2026-12-24) */
+    .head-actions .btn-install{
+      display:inline-flex; align-items:center; gap:.3rem;
+      background:linear-gradient(135deg,#1B2C5C,#0B1633); color:#fff;
+      font-weight:800; font-family:inherit; border:1px solid rgba(11,22,51,.28);
+      box-shadow:0 8px 18px -12px rgba(11,22,51,.9); cursor:pointer;
+      white-space:nowrap; transition:.18s ease; line-height:1.2;
+      font-size:.75rem; padding:.42rem .6rem; border-radius:9px;
+    }
+    .head-actions .btn-install:hover{ transform:translateY(-1px); filter:brightness(1.12); }
+    .head-actions .btn-install .ic{ font-size:1em; line-height:1; }
+    @media (min-width:768px) and (max-width:1179px){
+      .head-actions .btn-install{ padding:.45rem .65rem; font-size:.75rem; border-radius:10px; }
+    }
+    @media (min-width:1180px){
+      .head-actions .btn-install{ padding:.45rem .7rem; font-size:.76rem; border-radius:10px; }
+    }
+    html.pwa-standalone .btn-install, html.pwa-installed .btn-install{ display:none !important; }
+    .pwa-modal{ position:fixed; inset:0; z-index:88; display:none; align-items:center; justify-content:center; padding:1rem; background:rgba(3,7,18,.62); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); }
+    .pwa-modal.is-on{ display:flex; }
+    .pwa-modal-card{ width:100%; max-width:410px; max-height:90vh; overflow-y:auto; background:#fff; border-radius:22px; border:1px solid rgba(255,255,255,.4); box-shadow:0 30px 70px -30px rgba(2,6,23,.75); }
+    .pwa-modal-head{ position:relative; background:linear-gradient(140deg,#101F45,#0A1330); color:#fff; padding:1rem 1.1rem .95rem; display:flex; align-items:flex-start; justify-content:space-between; gap:.6rem; }
+    .pwa-modal-head h3{ color:#fff !important; font-size:1.05rem; font-weight:850; line-height:1.3; margin:0; }
+    .pwa-modal-head p{ margin:.25rem 0 0; font-size:.75rem; font-weight:600; color:#B9C6E6; line-height:1.45; }
+    .pwa-modal-x{ flex:none; border:0; background:transparent; color:#B9C6E6; font-size:1.5rem; line-height:1; font-weight:700; cursor:pointer; padding:0 .1rem; }
+    .pwa-modal-x:hover{ color:#fff; }
+    .pwa-modal-body{ padding:1rem 1.1rem 1.05rem; }
+    .pwa-steps{ display:grid; gap:.45rem; }
+    .pwa-step{ display:flex; align-items:flex-start; gap:.6rem; background:#F4F7FE; border:1px solid #E5E9F3; border-radius:14px; padding:.62rem .7rem; font-size:.84rem; font-weight:700; color:#25314C; line-height:1.5; }
+    .pwa-step .n{ flex:none; width:22px; height:22px; border-radius:999px; background:linear-gradient(135deg,#FFD863,#FFC629); color:#2A2100; display:grid; place-items:center; font-size:.75rem; font-weight:900; }
+    .pwa-step b{ font-weight:850; color:#0B1633; }
+    .pwa-lead{ margin:0 0 .7rem; font-size:.86rem; font-weight:700; color:#25314C; line-height:1.55; }
+    .pwa-note{ margin:.8rem 0 0; font-size:.75rem; color:#5C6577; line-height:1.55; }
+    .pwa-actions{ display:flex; gap:.5rem; margin-top:.9rem; }
+    .pwa-btn{ flex:1; padding:.72rem .8rem; border-radius:12px; font-weight:800; font-size:.86rem; font-family:inherit; cursor:pointer; border:0; transition:.15s ease; }
+    .pwa-btn.primary{ background:linear-gradient(135deg,#FFD863,#FFC629); color:#2A2100; box-shadow:0 8px 18px -12px rgba(180,130,0,.9); }
+    .pwa-btn.ghost{ background:#EEF3FF; color:#1B2E6E; border:1px solid #D6DFF5; }
+    .pwa-btn:hover{ transform:translateY(-1px); filter:brightness(1.03); }
+    .pwa-btn:disabled{ opacity:.85; cursor:default; transform:none; }
 </style>
   <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
   <link rel="icon" type="image/png" href="favicon.png?v=2" />
-  <link rel="apple-touch-icon" href="favicon.png?v=2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png" />
   <!-- 구조화 데이터 : 지역 업체(매장) 정보 — 구글·네이버 지역 검색 노출용 -->
   <script type="application/ld+json">
   {
@@ -143,6 +189,7 @@
         <a href="#guide" data-tab="guide" onclick="switchTab(event, 'guide')" class="tab-nav-btn border-b-2 border-transparent transition">개통·오시는 길</a>
       </nav>
       <div class="head-actions">
+        <button type="button" class="btn-install" id="pwa-install-btn" onclick="openPwaInstall()" aria-label="앱 설치 안내 열기"><span class="ic" aria-hidden="true">📲</span> 앱 설치</button>
         <a href="https://open.kakao.com/o/sYeCrVYi" target="_blank" rel="noopener noreferrer" class="btn-gold head-kakao">
           <svg class="icon" style="width:15px;height:15px"><use href="#i-chat"></use></svg> 카톡 상담
         </a>
@@ -2096,6 +2143,24 @@ SKT 갤럭시 Z폴드8 개통하시면서 궁금하셨던 부분들도 알기 �
     <a href="#price" onclick="scrollToSection(event, 'price')" class="fb-main">시세표 보기</a>
     <a href="https://open.kakao.com/o/sYeCrVYi" target="_blank" rel="noopener noreferrer" class="fb-kakao">카톡</a>
     <button type="button" class="fb-close" onclick="document.getElementById('float-bar').classList.remove('is-on');" aria-label="닫기">×</button>
+  </div>
+
+  <!-- PWA 앱 설치 안내 모달 (2026-12-24) -->
+  <div id="pwa-modal" class="pwa-modal" role="dialog" aria-modal="true" aria-labelledby="pwa-modal-title" onclick="if(event.target===this) closePwaModal()">
+    <div class="pwa-modal-card">
+      <div class="pwa-modal-head">
+        <div style="min-width:0">
+          <h3 id="pwa-modal-title">📲 홈 화면에 앱으로 설치</h3>
+          <p id="pwa-modal-sub">별도 앱스토어 없이 홈 화면에 바로 추가</p>
+        </div>
+        <button type="button" class="pwa-modal-x" onclick="closePwaModal()" aria-label="닫기">×</button>
+      </div>
+      <div class="pwa-modal-body">
+        <div id="pwa-modal-content"></div>
+        <p class="pwa-note">별도 스토어 다운로드·업데이트 없이 열기만 하면 항상 최신 시세가 반영돼요.</p>
+        <div class="pwa-actions" id="pwa-modal-actions"></div>
+      </div>
+    </div>
   </div>
 
   <!-- ★ 매장 전용 스마트 상담 챗봇 (2026-12-12) : 외부 유료 API 없이 페이지 데이터로 답변 -->
@@ -9749,6 +9814,194 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
         }
       };
       window.renderPmAcc = function (modelName) { PM_ACC.render(modelName); };
+    })();
+  </script>
+
+  <script>
+    /* PWA(홈 화면 설치형 웹앱) 설치 버튼·안내 모달·서비스 워커 등록 (2026-12-24) */
+    (function () {
+      var root = document.documentElement;
+      var modal = document.getElementById("pwa-modal");
+      var contentEl = document.getElementById("pwa-modal-content");
+      var actionsEl = document.getElementById("pwa-modal-actions");
+      var titleEl = document.getElementById("pwa-modal-title");
+      var subEl = document.getElementById("pwa-modal-sub");
+      var deferredPrompt = null;
+
+      function isStandaloneMode() {
+        try {
+          return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+        } catch (e) { return false; }
+      }
+      function syncStandalone() {
+        if (isStandaloneMode()) root.classList.add("pwa-standalone");
+        else root.classList.remove("pwa-standalone");
+      }
+      syncStandalone();
+      try {
+        var mq = window.matchMedia && window.matchMedia("(display-mode: standalone)");
+        if (mq && mq.addEventListener) mq.addEventListener("change", syncStandalone);
+      } catch (e) {}
+
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+      });
+      window.addEventListener("appinstalled", function () {
+        deferredPrompt = null;
+        root.classList.add("pwa-installed");
+        closePwaModal();
+      });
+
+      var ua = navigator.userAgent || "";
+      var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      var isInApp = /KAKAOTALK|NAVER|Daangn|Instagram|Line|FBAN|FBAV/i.test(ua);
+
+      function step(n, html) {
+        var row = document.createElement("div");
+        row.className = "pwa-step";
+        var num = document.createElement("span");
+        num.className = "n";
+        num.textContent = String(n);
+        var txt = document.createElement("span");
+        txt.innerHTML = html; /* 화면 안의 고정 문구만 사용 */
+        row.appendChild(num);
+        row.appendChild(txt);
+        return row;
+      }
+      function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+      function render(title, sub, lead, steps, buttons) {
+        titleEl.textContent = title;
+        subEl.textContent = sub;
+        clear(contentEl);
+        clear(actionsEl);
+        if (lead) {
+          var p = document.createElement("p");
+          p.className = "pwa-lead";
+          p.textContent = lead;
+          contentEl.appendChild(p);
+        }
+        if (steps && steps.length) {
+          var wrap = document.createElement("div");
+          wrap.className = "pwa-steps";
+          steps.forEach(function (s, i) { wrap.appendChild(step(i + 1, s)); });
+          contentEl.appendChild(wrap);
+        }
+        (buttons || []).forEach(function (b) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pwa-btn " + (b.kind || "ghost");
+          btn.textContent = b.label;
+          btn.addEventListener("click", b.onClick);
+          actionsEl.appendChild(btn);
+        });
+      }
+      function showModal() { if (modal) modal.classList.add("is-on"); }
+
+      function fallbackCopy(text) {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          return ok;
+        } catch (e) { return false; }
+      }
+      function copyAddress(btn) {
+        var url = location.href;
+        function done(ok) {
+          if (!ok) return;
+          var old = btn.textContent;
+          btn.textContent = "주소 복사됨 ✓";
+          btn.disabled = true;
+          setTimeout(function () { btn.textContent = old; btn.disabled = false; }, 1800);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () { done(true); }).catch(function () { done(fallbackCopy(url)); });
+        } else {
+          done(fallbackCopy(url));
+        }
+      }
+
+      function showIOS() {
+        render(
+          "📲 아이폰 홈 화면에 앱으로 설치",
+          "Safari에서 3단계면 끝나요",
+          "",
+          [
+            "하단의 <b>공유(□↑)</b> 버튼을 탭하세요.",
+            "메뉴를 내려 <b>홈 화면에 추가</b>를 탭하세요.",
+            "오른쪽 위 <b>추가</b>를 탭하면 설치 완료!"
+          ],
+          [{ label: "확인", kind: "primary", onClick: function () { window.closePwaModal(); } }]
+        );
+        showModal();
+      }
+      function showInApp() {
+        render(
+          "📲 브라우저에서 설치해 주세요",
+          "현재 인앱 브라우저에서는 바로 설치되지 않아요",
+          "메뉴에서 \"다른 브라우저로 열기\"를 선택한 뒤, 다시 [앱 설치]를 눌러 주세요.",
+          [
+            "오른쪽 위 <b>메뉴(⋮ / ⋯)</b>를 탭하세요.",
+            "<b>다른 브라우저로 열기</b>를 탭하세요. (Chrome / Safari)",
+            "열린 브라우저에서 <b>📲 앱 설치</b> 버튼을 다시 눌러 주세요."
+          ],
+          [
+            { label: "주소 복사", kind: "primary", onClick: function (e) { copyAddress(e.currentTarget); } },
+            { label: "닫기", kind: "ghost", onClick: function () { window.closePwaModal(); } }
+          ]
+        );
+        showModal();
+      }
+      function showGeneric() {
+        render(
+          "📲 홈 화면에 앱으로 설치",
+          "브라우저 메뉴에서 간단히 설치할 수 있어요",
+          "",
+          [
+            "PC Chrome·Edge: 주소창 오른쪽의 <b>설치 아이콘</b>을 클릭하세요.",
+            "또는 브라우저 메뉴(⋮) → <b>앱 설치</b> / <b>앱으로 설치</b>를 선택하세요.",
+            "모바일 Chrome: 메뉴(⋮) → <b>홈 화면에 추가</b> → <b>설치</b>"
+          ],
+          [{ label: "확인", kind: "primary", onClick: function () { window.closePwaModal(); } }]
+        );
+        showModal();
+      }
+
+      window.openPwaInstall = function () {
+        if (isStandaloneMode()) return;
+        if (deferredPrompt) {
+          var p = deferredPrompt;
+          deferredPrompt = null;
+          try {
+            p.prompt();
+            if (p.userChoice && p.userChoice.then) p.userChoice.then(function () {}).catch(function () {});
+            return;
+          } catch (e) {}
+        }
+        if (isInApp) showInApp();
+        else if (isIOS) showIOS();
+        else showGeneric();
+      };
+      window.closePwaModal = function () {
+        if (modal) modal.classList.remove("is-on");
+      };
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" || e.keyCode === 27) window.closePwaModal();
+      });
+
+      /* 서비스 워커 등록 — HTML은 Network-First라서 앱을 다시 열면 항상 최신 시세 반영 */
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {});
+        });
+      }
     })();
   </script>
 </body>
