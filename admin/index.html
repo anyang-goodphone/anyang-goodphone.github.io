@@ -19717,6 +19717,9 @@ function batchMarkRegulars_(data, now) {
       }
 
       function getAddonFee() {
+        // ★ 2026-12-24 16:54 사용자 확인: 고려 단가표의 부가서비스는 '유치할 때 각각 +1만(마이스마트콜3·T All Care 플러스6)'만 있다.
+        //   PS식 '부가서비스 미가입 차감 2만'은 고려 정책에 없으므로 고려 선택 시에는 미가입 가산금을 적용하지 않는다.
+        if (getCarrierKey(state.modal.carrier) === 'SKT' && state.modal.vendor === '고려') return 0;
         var cfg = getAddonConfig(state.modal.carrier);
         var fee = (state.modal.addon1 ? 0 : cfg.miss1) + (state.modal.addon2 ? 0 : cfg.miss2);
         if (cfg.hasThird && !state.modal.addon3) fee += cfg.miss3;
@@ -19726,6 +19729,14 @@ function batchMarkRegulars_(data, now) {
       // ★ 부가서비스 체크가 바뀌면 미가입 가산금만큼 매장 추가지원금을 바로 차감/복원한다 (2026-12-12).
       //   할부원금은 추가지원금에서 자동 계산되므로, 여기서 +addonFee 를 따로 더하지 않는다 — 이중 계산 방지.
       function applyAddonFeeDelta() {
+        // ★ 2026-12-24 16:54: SKT '고려'는 부가서비스 체크/해제 시 리베이트(+1만씩)·마진만 바뀌고
+        //   매장 추가지원금(고객가)은 그대로 둔다 (PS식 미가입 차감 2만 없음).
+        if (getCarrierKey(state.modal.carrier) === 'SKT' && state.modal.vendor === '고려') {
+          state.modal.appliedAddonFee = 0;
+          syncAddonRebates();
+          recalcModal();
+          return;
+        }
         var newFee = getAddonFee();
         var prevFee = Number(state.modal.appliedAddonFee) || 0;
         var delta = newFee - prevFee;
@@ -19795,16 +19806,17 @@ function batchMarkRegulars_(data, now) {
         }
 
         var fmtM = function (w) { return (w / 10000) + '만'; };
+        var koreaNoMiss = (key === 'SKT' && sktVendor === '고려');
         document.getElementById('badge-addon-1').textContent = a1
           ? (sktVasExcluded ? '제외 (LTE MNP · 0만)' : ('+' + r1 + ' (' + (r1 / 100) + '만)'))
-          : ('미가입 (+' + fmtM(cfg.miss1) + ')');
+          : (koreaNoMiss ? '미가입 (차감 없음)' : ('미가입 (+' + fmtM(cfg.miss1) + ')'));
         document.getElementById('badge-addon-1').className = (a1 && !sktVasExcluded)
           ? 'text-[11px] font-semibold text-emerald-700'
           : 'text-[11px] font-semibold text-amber-600';
 
         document.getElementById('badge-addon-2').textContent = a2
           ? (sktVasExcluded ? '제외 (LTE MNP · 0만)' : ('+' + r2 + ' (' + (r2 / 100) + '만)'))
-          : ('미가입 (+' + fmtM(cfg.miss2) + ')');
+          : (koreaNoMiss ? '미가입 (차감 없음)' : ('미가입 (+' + fmtM(cfg.miss2) + ')'));
         document.getElementById('badge-addon-2').className = (a2 && !sktVasExcluded)
           ? 'text-[11px] font-semibold text-emerald-700'
           : 'text-[11px] font-semibold text-amber-600';
@@ -22708,6 +22720,7 @@ function batchMarkRegulars_(data, now) {
             var nextVendor = (btn.dataset.vendor === '고려') ? '고려' : 'PS';
             if (state.modal.vendor === nextVendor) return;
             state.modal.vendor = nextVendor;
+            state.modal.appliedAddonFee = 0;   // 2026-12-24 16:54: 거래처를 바꾸면 미가입 차감 기준도 새로 잡는다 (고려는 차감 0)
             syncDefaultPolicy();     // 고려면 고려 12/24 단가표 R/B, PS면 기존 시세표 R/B로 정책 칸 재기입
             syncKtHiddenAuto();      // 고려 스팟 자동 기입 / PS 복귀 시 자동 스팟 0
             syncAddonRebates();      // 고려 부가서비스 세트 2만(PS 3만) · LTE MNP 제외 반영 (2026-12-24)
