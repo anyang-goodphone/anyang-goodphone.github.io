@@ -19484,38 +19484,56 @@ function batchMarkRegulars_(data, now) {
         "IP17_256GB_NEW": 20000, "IP17_512GB_NEW": 20000, "IPA_256GB": 20000, "IPA_512GB": 20000, "IPA_1TB": 20000, "IP17E_256GB": 20000, // IP17(AIR,E포함)
         "IP18P_256GB": 70000, "IP18P_512GB": 70000, "IP18P_1TB": 70000, "IP18PM_256GB": 70000, "IP18PM_512GB": 70000  // IP18 PRO / MAX
       };
-      //  · 시세표 모델명 → 고려 단가표 기종 코드 (화면에서 고른 기종·용량 그대로 1:1)
+      //  · 시세표(기준) 모델명 → { 용량: 고려 단가표 기종 코드 } — /admin/ 모델은 용량과 분리된 이름(예: '갤럭시 S26')을 쓴다
       //    주1: 고려 표의 S26 계열 행(SM-S942N·_NEW·SM-S948N·_NEW)은 7개 요금제 구간 전부 R/B가 같다.
       //         '갤럭시 S26 512GB'는 고려 표에 용량별 별도 행이 없어 같은 모델(SM-S942N) 행을 쓰고,
       //         '갤럭시 S26 울트라 512GB'는 고려 표의 해당 출고가(2,050,400) 행 SM-S948N_NEW 코드를 쓴다.
       //    주2: '갤럭시 S26+'(SM-S947N)·'아이폰 17 프로'·'아이폰 15 프로'는 고려 12/24 표에 행이 없어 자동 기입하지 않는다(힌트에 표시).
       var KOREA_SKT_CODE_BY_MODEL = {
-        '갤럭시 S26 256GB': 'SM-S942N', '갤럭시 S26 512GB': 'SM-S942N', '갤럭시 S26 New 256GB': 'SM-S942N_NEW',
-        '갤럭시 S26 울트라 256GB': 'SM-S948N', '갤럭시 S26 울트라 512GB': 'SM-S948N_NEW',
-        '갤럭시 S26 FE': 'SM-S741N', '갤럭시 S25 FE': 'SM-S731N',
-        '갤럭시 S25 256GB': 'SM-S931N', '갤럭시 S25 엣지 256GB': 'SM-S937N', '갤럭시 S25 엣지 512GB': 'SM-S937N_512G',
-        '갤럭시 Z 플립8 256GB': 'SM-F776N', '갤럭시 Z 플립8 512GB': 'SM-F776N_512G',
-        '갤럭시 Z 플립7 256GB': 'SM-F766N', '갤럭시 Z 플립7 512GB': 'SM-F766N_512G',
-        '갤럭시 Z 폴드8 256GB': 'SM-F971N', '갤럭시 Z 폴드8 512GB': 'SM-F971N_512G',
-        '갤럭시 Z 폴드8 울트라 256GB': 'SM-F976N', '갤럭시 Z 폴드8 울트라 512GB': 'SM-F976N_512G', '갤럭시 Z 폴드8 울트라 1TB': 'SM-F976N_1T',
-        '갤럭시 퀀텀7': 'SM-A576S', '갤럭시 A37': 'SM-A376N', '갤럭시 Wide9': 'SM-M176S', '갤럭시 Wide8': 'SM-M166S',
-        '아이폰 18 프로 256GB': 'IP18P_256GB', '아이폰 18 프로 512GB': 'IP18P_512GB', '아이폰 18 프로 1TB': 'IP18P_1TB',
-        '아이폰 18 프로 맥스 256GB': 'IP18PM_256GB', '아이폰 18 프로 맥스 512GB': 'IP18PM_512GB',
-        '아이폰 Duo 256GB': 'IP_DUO_256GW', '아이폰 Duo 512GB': 'IP_DUO_512GW', '아이폰 Duo 1TB': 'IP_DUO_1TW',
-        '아이폰 17 256GB': 'IP17_256GB_NEW', '아이폰 17 512GB': 'IP17_512GB_NEW',
-        '아이폰 에어 256GB': 'IPA_256GB', '아이폰 에어 512GB': 'IPA_512GB', '아이폰 에어 1TB': 'IPA_1TB',
-        '아이폰 17e 256GB': 'IP17E_256GB',
-        '갤럭시 A18': 'SM-A185N', '갤럭시 A185 ZEM (포켓몬 파이리 에디션)': 'SM-A185N_ZEM',
-        'ZEM폰 포켓몬에디션3': 'AT-M150S', '스타일폴더2 (폴더폰2)': 'AT-M140S'
+        '갤럭시 S26': { '256GB': 'SM-S942N', '512GB': 'SM-S942N' },
+        '갤럭시 S26 New': { '256GB': 'SM-S942N_NEW' },
+        '갤럭시 S26 울트라': { '256GB': 'SM-S948N', '512GB': 'SM-S948N_NEW' },
+        '갤럭시 S26 FE': { '기본': 'SM-S741N' },
+        '갤럭시 S25': { '256GB': 'SM-S931N' },
+        '갤럭시 S25 엣지': { '256GB': 'SM-S937N', '512GB': 'SM-S937N_512G' },
+        '갤럭시 Z 플립8': { '256GB': 'SM-F776N', '512GB': 'SM-F776N_512G' },
+        '갤럭시 Z 폴드8': { '256GB': 'SM-F971N', '512GB': 'SM-F971N_512G' },
+        '갤럭시 Z 폴드8 울트라': { '256GB': 'SM-F976N', '512GB': 'SM-F976N_512G', '1TB': 'SM-F976N_1T' },
+        '갤럭시 퀀텀7': { '기본': 'SM-A576S' },
+        '갤럭시 A37': { '기본': 'SM-A376N' },
+        '갤럭시 Wide9': { '기본': 'SM-M176S' },
+        '갤럭시 Wide8': { '기본': 'SM-M166S' },
+        '아이폰 18 프로': { '256GB': 'IP18P_256GB', '512GB': 'IP18P_512GB', '1TB': 'IP18P_1TB' },
+        '아이폰 18 프로 맥스': { '256GB': 'IP18PM_256GB', '512GB': 'IP18PM_512GB' },
+        '아이폰 Duo': { '256GB': 'IP_DUO_256GW', '512GB': 'IP_DUO_512GW', '1TB': 'IP_DUO_1TW' },
+        '아이폰 17': { '256GB': 'IP17_256GB_NEW', '512GB': 'IP17_512GB_NEW' },
+        '아이폰 에어': { '256GB': 'IPA_256GB', '512GB': 'IPA_512GB', '1TB': 'IPA_1TB' },
+        '아이폰 17e': { '256GB': 'IP17E_256GB' },
+        '갤럭시 A18': { '기본': 'SM-A185N' },
+        '갤럭시 A185 ZEM (포켓몬 파이리 에디션)': { '기본': 'SM-A185N_ZEM' },
+        'ZEM폰 포켓몬에디션3': { '기본': 'AT-M150S' },
+        '스타일폴더2 (폴더폰2)': { '기본': 'AT-M140S' },
+        // 시세표에 없는 이름(참고) — 나중에 홈페이지에 들어오면 바로 맞도록
+        '갤럭시 S25 FE': { '기본': 'SM-S731N' },
+        '갤럭시 Z 플립7': { '256GB': 'SM-F766N', '512GB': 'SM-F766N_512G' }
       };
 
-      // 화면에서 고른 기종명 → 고려 단가표 코드 (용량 표기를 뗀 패밀리 이름으로 한 번 더 찾는다)
-      function koreaSktCodeForModel(modelName) {
+      // 화면에서 고른 기종·용량 → 고려 단가표 코드
+      function koreaSktCodeForModel(modelName, storage) {
         var n = String(modelName || '').trim();
         if (!n) return '';
-        if (KOREA_SKT_CODE_BY_MODEL[n]) return KOREA_SKT_CODE_BY_MODEL[n];
-        var base = n.replace(/\s*(128GB|256GB|512GB|1TB|2TB)\s*$/i, '').trim();
-        if (KOREA_SKT_CODE_BY_MODEL[base]) return KOREA_SKT_CODE_BY_MODEL[base];
+        var st = String(storage || '').trim();
+        // '갤럭시 S26 256GB'처럼 이름에 용량이 붙어 있으면 용량을 떼어 낸다 (구버전 내장 목록 대비)
+        var mm = n.match(/^(.*?)\s*(128GB|256GB|512GB|1TB|2TB)\s*$/i);
+        if (mm) { n = mm[1].trim(); if (!st || st === '기본') st = mm[2].toUpperCase(); }
+        var bySt = KOREA_SKT_CODE_BY_MODEL[n];
+        if (!bySt) return '';
+        if (st && bySt[st]) return bySt[st];
+        if (!st || st === '기본') {
+          if (bySt['기본']) return bySt['기본'];
+          var keys = Object.keys(bySt);
+          if (keys.length === 1) return bySt[keys[0]];
+        }
         return '';
       }
 
@@ -19550,7 +19568,7 @@ function batchMarkRegulars_(data, now) {
         var selEl = document.getElementById('sel-base-plan');
         var selText = (selEl && selEl.value) ? String(selEl.value) : (state.modal.basePlan || '');
         var tier = koreaSktTierForPlan(selText);
-        var code = koreaSktCodeForModel(m.name);
+        var code = koreaSktCodeForModel(m.name, state.modal.storage);
         var row = (code && tier && KOREA_SKT_DB[code]) ? KOREA_SKT_DB[code][tier] : null;
         if (!row) return { code: code || '', tier: tier || '', found: false, policyWon: 0, spotWon: 0 };
         var j = state.modal.joinType;
