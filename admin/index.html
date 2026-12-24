@@ -18,6 +18,16 @@
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
+    /* ★ 2026-12-24: 일반 홈페이지(index.html)와 같은 포인트 배지(추천·인기) — 시세표 가격 칩 안에 표시 */
+    .admin-tbadge {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 1px 4.5px; border-radius: 999px;
+      font-size: 9px; font-weight: 800; line-height: 1.2; letter-spacing: -.03em;
+      white-space: nowrap; color: #fff;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, .16);
+    }
+    .admin-tbadge-pop { background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%); }
+    .admin-tbadge-rec { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); }
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -577,6 +587,7 @@
             <button type="button" data-notice-filter="soon" class="notice-filter-btn px-3 py-1.5 rounded-lg bg-sky-50 text-sky-700 font-bold border border-sky-200 transition">7일 내 <span id="notice-soon-count" class="tabular-nums">0</span>건</button>
             <button type="button" data-notice-filter="all" class="notice-filter-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-bold border border-slate-200 transition">전체 예정 <span id="notice-all-count" class="tabular-nums">0</span>건</button>
             <button type="button" data-notice-filter="done" class="notice-filter-btn px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 font-bold border border-emerald-200 transition">처리 완료건 보기 <span id="notice-done-count" class="tabular-nums">0</span>건</button>
+            <button type="button" data-notice-filter="payback" class="notice-filter-btn px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 font-bold border border-amber-300 transition">💸 페이백 입금 <span id="notice-payback-count" class="tabular-nums">0</span>건</button>
             <button id="btn-refresh-past-notice" type="button"
               class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-semibold transition">
               <span>🔄 지난 약속 불러오기</span>
@@ -1229,8 +1240,8 @@
           <div id="wrap-vendor-step" class="hidden">
             <label class="block text-xs font-bold text-slate-700 mb-1.5">2-1. SKT 거래처 선택</label>
             <div id="opt-vendor" class="grid grid-cols-2 gap-2">
-              <button type="button" data-vendor="PS" class="vendor-btn py-2 px-2 rounded-xl border text-xs font-extrabold transition"><span class="block">PS</span><span class="block text-[10px] font-semibold opacity-80">기본 · 부가 세트 3만</span></button>
-              <button type="button" data-vendor="고려" class="vendor-btn py-2 px-2 rounded-xl border text-xs font-extrabold transition"><span class="block">고려</span><span class="block text-[10px] font-semibold opacity-80">고려 12/24 · 스팟 자동 · 부가 세트 2만</span></button>
+              <button type="button" data-vendor="PS" class="vendor-btn py-2 px-2 rounded-xl border text-xs font-extrabold transition"><span class="block">PS</span><span class="block text-[10px] font-semibold opacity-80">기본 · 부가 세트 3만 · 12월 히든 3만</span></button>
+              <button type="button" data-vendor="고려" class="vendor-btn py-2 px-2 rounded-xl border text-xs font-extrabold transition"><span class="block">고려</span><span class="block text-[10px] font-semibold opacity-80">고려 12/24 · 스팟 자동 · 히든 0 · 부가 세트 2만</span></button>
             </div>
             <p id="vendor-hint" class="mt-1.5 text-[10px] leading-snug font-semibold text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 tabular-nums"></p>
           </div>
@@ -2147,7 +2158,7 @@ var SOMGO_COLS = 14;
 var SOMGO_DETAIL_SHEET_NAME = '숨고상세';   // 2026-12-21-2: 숨고 접수 상세 전용 숨김 시트 (접수키·고객명·연락처·수정시각·접수 상세)
 var SOMGO_DETAIL_COLS = 5;
 var SOMGO_DETAIL_HEADERS = ['접수키', '고객명', '연락처', '수정시각', '접수 상세'];
-var CODE_VERSION = '2026-12-22-1'; // 배포본 확인용 — 연결 테스트 응답에 표시된다 (관리자페이지의 EXPECTED_CODE_VERSION과 같아야 최신)
+var CODE_VERSION = '2026-12-24-1'; // 배포본 확인용 — 연결 테스트 응답에 표시된다 (관리자페이지의 EXPECTED_CODE_VERSION과 같아야 최신)
 
 // ★ 2026-12-21-4: 비서 1·2·3 업무 현황판 ('비서현황' 탭)
 //   · 열: A ID / B 담당비서 / C 상태 / D 할일 / E 시작시각 / F 완료시각 / G 메모
@@ -2592,6 +2603,8 @@ function doPost_(e) {
     }
   }
   var now = new Date();
+  // ★ 2026-12-24-1: 페이백 이체 완료 표시 — 시트 P/B 열 셀 배경색 #00ff00(완료) / 기본색(취소)
+  if (data.action === 'markPbPaid') return markPbPaid_(data, now);
   // ★ 2026-12-22-1: 잠실·의정부 단골 명단 상태 갱신 (한 명 / 50명 그룹 일괄)
   if (data.action === 'updateRegular') return updateRegular_(data, now);
   if (data.action === 'batchMarkRegulars') return batchMarkRegulars_(data, now);
@@ -2792,6 +2805,85 @@ function num_(v) {
  *  params.test  : '1' 이면 '... 자동입력' 파일을 먼저 찾는다
  *  total 열(PS&amp;M S열 / 뉴스타·여담 T열)은 시트 수식이 계산한 값을 그대로 사용한다.
  */
+/**
+ * ★ 2026-12-24-1: 페이백 이체 완료 표시 — 시트 'P/B' 열 셀 배경색(#00ff00) 읽기·쓰기
+ *   · 사용자가 시트에서 직접 칠한 이체 완료 초록색을 그대로 읽는다 (셀 값·메모는 건드리지 않는다).
+ *   · 헤더 이름 'P/B'/'PB'/'페이백'이 있으면 그 열, 헤더가 비어 있으면 기존 휴대폰 3탭은 R열(18).
+ */
+function findPbCol_(sheet) {
+  try {
+    var map = headerIndexMap_(sheet);
+    var col = findHeaderCol_(map, MVNO_COL_ALIASES.pb);
+    if (col &gt; 0) return col;
+  } catch (e) {}
+  var nm = String((sheet &amp;&amp; sheet.getName) ? sheet.getName() : '');
+  if (nm === 'PS&amp;M' || nm === '뉴스타' || nm === '여담') return 18;
+  return 0;
+}
+
+/** 셀 배경색 문자열(#rrggbb / #aarrggbb)이 초록 계열이면 true (#00ff00 · #99ff99 · #b6d7a8 … / 흰색·회색은 false) */
+function isGreenPbBg_(hex) {
+  var s = String(hex == null ? '' : hex).replace('#', '').trim();
+  if (s.length === 8) s = s.slice(2);   // ARGB면 알파 제거
+  if (s.length !== 6 || /[^0-9a-fA-F]/.test(s)) return false;
+  var r = parseInt(s.slice(0, 2), 16), g = parseInt(s.slice(2, 4), 16), b = parseInt(s.slice(4, 6), 16);
+  if (isNaN(r) || isNaN(g) || isNaN(b)) return false;
+  return (g &gt;= 150 &amp;&amp; (g - r) &gt;= 25 &amp;&amp; (g - b) &gt;= 25);
+}
+
+/** 한 시트의 P/B 열 배경색을 데이터 행 전체에 대해 한 번에 읽는다 (실패하면 빈 배열) */
+function readPbBackgrounds_(sheet, pbCol, startRow, rows) {
+  try {
+    if (!pbCol || pbCol &lt; 1 || pbCol &gt; sheet.getMaxColumns() || rows &lt; 1) return [];
+    var bg = sheet.getRange(startRow, pbCol, rows, 1).getBackgrounds();
+    var out = [];
+    for (var i = 0; i &lt; bg.length; i++) out.push(bg[i] &amp;&amp; bg[i].length ? bg[i][0] : '');
+    return out;
+  } catch (e) { return []; }
+}
+
+/** 2026-12-24-1: 페이백 이체 완료 — P/B 열 셀 배경색을 #00ff00(완료) / 기본색(취소)로 바꾼다 */
+function markPbPaid_(data, now) {
+  try {
+    var sheetName = String(data.sheet || data.sheetName || '').trim();
+    if (ALL_SHEET_NAMES.indexOf(sheetName) &lt; 0) {
+      return jsonOut_({ result: 'error', ver: CODE_VERSION, msg: '페이백 표시할 시트가 올바르지 않습니다: ' + (sheetName || '(없음)') });
+    }
+    var row = Number(data.row);
+    if (!isFinite(row) || Math.floor(row) !== row || row &lt; DATA_ROW_START || row &gt; DATA_ROW_END) {
+      return jsonOut_({ result: 'error', ver: CODE_VERSION, msg: '행 번호가 올바르지 않습니다: ' + data.row });
+    }
+    var paid = !!data.paid;
+    var resolved = resolveTargetSpreadsheet_(data, now, false);
+    if (!resolved.ss) {
+      return jsonOut_({ result: 'error', ver: CODE_VERSION, msg: '해당 월 파일을 찾지 못했습니다: ' + resolved.name });
+    }
+    var sheet = resolved.ss.getSheetByName(sheetName);
+    if (!sheet) {
+      return jsonOut_({ result: 'error', ver: CODE_VERSION, msg: '시트 탭을 찾지 못했습니다: ' + sheetName });
+    }
+    if (row &gt; sheet.getMaxRows()) {
+      return jsonOut_({ result: 'error', ver: CODE_VERSION, msg: '시트 범위 밖의 행입니다: ' + row });
+    }
+    var curName = String(sheet.getRange(row, 2).getValue() || '').trim();
+    var wantName = String(data.customerName || '').trim();
+    if (!curName) {
+      return jsonOut_({ result: 'error', ver: CODE_VERSION, msg: '시트 ' + row + '행이 비어 있습니다.' });
+    }
+    if (wantName &amp;&amp; curName !== wantName) {
+      return jsonOut_({ result: 'error', ver: CODE_VERSION, msg: '시트 ' + row + '행의 가입자가 일치하지 않습니다 (' + curName + ' ≠ ' + wantName + '). 새로고침 후 다시 시도해 주세요.' });
+    }
+    var pbCol = findPbCol_(sheet);
+    if (!pbCol) {
+      return jsonOut_({ result: 'error', ver: CODE_VERSION, msg: sheetName + ' 시트에서 P/B 열을 찾지 못했습니다.' });
+    }
+    sheet.getRange(row, pbCol).setBackground(paid ? '#00ff00' : null);
+    return jsonOut_({ result: 'ok', ver: CODE_VERSION, sheet: sheetName, row: row, col: pbCol, paid: paid, color: paid ? '#00ff00' : '' });
+  } catch (err) {
+    return jsonOut_({ result: 'error', ver: CODE_VERSION, msg: '페이백 표시 저장 오류: ' + String(err &amp;&amp; err.message ? err.message : err) });
+  }
+}
+
 function listSales_(params) {
   var now = new Date();
   var year = now.getFullYear(), month = now.getMonth() + 1;
@@ -2839,6 +2931,9 @@ function listSales_(params) {
     var mvColsRead = isMvno ? mvnoCols_(sh) : null;
     var width = Math.min(mvColsRead ? Math.max(mvColsRead.needs, 8) : 21, sh.getMaxColumns());
     var values = sh.getRange(DATA_ROW_START, 1, last - DATA_ROW_START + 1, width).getValues();
+    // ★ 2026-12-24-1: P/B 열 배경색(#00ff00 초록색 = 이체 완료)을 데이터 행 전체에 대해 한 번에 읽는다
+    var pbColBg = isMvno ? (mvColsRead.hasPb ? mvColsRead.pb : 0) : findPbCol_(sh);
+    var pbBg = readPbBackgrounds_(sh, pbColBg, DATA_ROW_START, values.length);
     var count = 0;
     for (var i = 0; i &lt; values.length; i++) {
       var r = values[i];
@@ -2870,7 +2965,8 @@ function listSales_(params) {
           addon1: 0, addon2: 0, addon3: 0, card: 0, hidden: 0, spot: 0, usim: 0,
           extraSubsidy: mvnoExtra, extraPlus: 0, pb: mvnoPb, cash: 0,
           total: mvnoTotal,
-          memo: String(rv(mvColsRead.memo) || '')
+          memo: String(rv(mvColsRead.memo) || ''),
+          pbDone: isGreenPbBg_(pbBg[i])
         });
         continue;
       }
@@ -2905,7 +3001,8 @@ function listSales_(params) {
         cash: isPsm ? 0 : num_(r[18]),
         total: isPsm ? num_(r[18]) : num_(r[19]),
         finalPrice: (metaObj &amp;&amp; typeof metaObj.finalPrice === 'number') ? metaObj.finalPrice : null,
-        memo: isPsm ? String(r[19] || '') : String(r[20] || '')
+        memo: isPsm ? String(r[19] || '') : String(r[20] || ''),
+        pbDone: isGreenPbBg_(pbBg[i])
       });
     }
     out.sheets.push({ name: sn, count: count });
@@ -3872,7 +3969,7 @@ function batchMarkRegulars_(data, now) {
             <ol class="text-[11px] text-slate-600 list-decimal list-inside space-y-1.5 leading-relaxed">
               <li>구글 드라이브의 <strong>다옴 모바일 26년 12월</strong> 시트(또는 아무 시트)에서 <strong>확장 프로그램 &gt; Apps Script</strong>를 엽니다.</li>
               <li>위 코드를 붙여넣고 저장한 뒤 우측 상단 <strong>배포 &gt; 새 배포 &gt; 유형: 웹 앱</strong>을 선택합니다. (실행 계정: 본인 / 액세스 권한: <strong>모든 사용자</strong>)</li>
-              <li>이미 배포한 적이 있다면 <strong>배포 관리 → 연필(편집) → 버전: <u>새 버전</u> → 배포</strong>로 올려 주세요. 코드만 붙여넣고 새 버전을 만들지 않으면 예전 코드가 계속 동작합니다. (지금 화면의 코드 버전: <strong>2026-12-22-1</strong> — 알뜰폰 1행 헤더 이름 방식 + <u>숨고 유선 접수</u> · <b>서버 인증키(<code>ADMIN_API_TOKEN</code>) 검사</b> · <b>비서 1·2·3 업무 현황판</b>(<code>비서현황</code> 탭) + <b>잠실점·의정부점 단골 안부 문자</b>(<code>잠실단골</code>·<code>의정부단골</code> 탭 조회 <code>listRegulars</code> · 상태 갱신 <code>updateRegular</code> · 50명 일괄 <code>batchMarkRegulars</code> · 합산 일일 카운터 <code>todayCount</code> · <code>단골설정</code> 탭 <code>TEST_PHONES</code>) 추가본. <b>단골 명단·숨고 유선 접수·비서 현황은 이 버전을 배포해야 동작합니다.</b>)</li>
+              <li>이미 배포한 적이 있다면 <strong>배포 관리 → 연필(편집) → 버전: <u>새 버전</u> → 배포</strong>로 올려 주세요. 코드만 붙여넣고 새 버전을 만들지 않으면 예전 코드가 계속 동작합니다. (지금 화면의 코드 버전: <strong>2026-12-24-1</strong> — <strong class="text-amber-700">🆕 새 기능(페이백 초록색 연동) 업데이트 있음</strong>: <code>listSales_</code>가 <code>P/B</code> 열 셀 배경색으로 <code>pbDone</code>을 돌려주고, <code>doPost</code> <code>markPbPaid</code>가 [💸 페이백 입금] → [이체 완료]마다 시트 <code>P/B</code> 셀을 <code>#00ff00</code> 초록색으로 칠합니다. 알뜰폰 1행 헤더 이름 방식 + <u>숨고 유선 접수</u> · <b>서버 인증키(<code>ADMIN_API_TOKEN</code>) 검사</b> · <b>비서 1·2·3 업무 현황판</b>(<code>비서현황</code> 탭) + <b>잠실점·의정부점 단골 안부 문자</b>(<code>잠실단골</code>·<code>의정부단골</code> 탭) 포함. <b>기존 2026-12-22-1 배포본으로도 판매 등록·조회는 그대로 동작하지만, 페이백 초록색 자동 변경은 이 버전(2026-12-24-1)을 배포해야 켜집니다.</b>)</li>
               <li><strong>처음 한 번 권한 승인</strong>이 필요합니다. [액세스 승인] → 계정 선택 → <strong>고급 &gt; (안전하지 않음)으로 이동 &gt; 허용</strong>을 눌러 주세요.
                 <span class="block text-slate-500">※ 이번 버전은 새 달 파일을 복사·생성하므로 <code>DriveApp</code> 권한이 추가되었습니다. 기존 코드를 붙여넣은 경우에도 다시 배포 후 한 번 더 승인해 주세요.</span></li>
               <li>배포가 끝나면 나온 <strong>웹 앱 URL</strong>(.../exec)을 위 입력칸에 붙여넣고 <strong>URL 저장</strong> → <strong>연결 테스트</strong>로 <code>OK</code> 응답을 확인합니다.</li>
@@ -3977,7 +4074,7 @@ function batchMarkRegulars_(data, now) {
           <textarea id="notice-preview-body" rows="16"
             class="w-full px-3 py-2 rounded-xl border border-slate-300 text-[11px] leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
         </div>
-        <p class="text-[10px] text-slate-500 leading-relaxed">문자 앱이 열리면 위 내용이 그대로 채워집니다. 발송한 뒤 <strong>[안내완료]</strong>를 누르면 같은 건은 다시 표시되지 않습니다.</p>
+        <p id="notice-preview-hint" class="text-[10px] text-slate-500 leading-relaxed">문자 앱이 열리면 위 내용이 그대로 채워집니다. 발송한 뒤 <strong>[안내완료]</strong>를 누르면 같은 건은 다시 표시되지 않습니다.</p>
         <div class="flex flex-wrap gap-2">
           <button id="btn-notice-send-sms" type="button"
             class="flex-1 min-w-[140px] py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
@@ -4123,7 +4220,12 @@ function batchMarkRegulars_(data, now) {
       // 배포된 Code.gs의 CODE_VERSION과 같아야 최신. 연결 테스트가 이 값과 비교해 구버전 배포를 알려 준다.
       // 2026-12-21-3 Code.gs(코드 버전 2026-12-21-3): 서버 인증 토큰(ADMIN_API_TOKEN) 검사 추가 — ScriptProperties의 토큰과 일치해야 관리자 조회·쓰기·삭제·설정 처리 · 공개 고객 접수(addSomgo)와 헬스체크는 토큰 없이 허용
       // 2026-12-21-4 Code.gs(코드 버전 2026-12-21-4): 비서 1·2·3 업무 현황판('비서현황' 탭) — listAssistantTasks / upsertAssistantTask / moveAssistantTask 추가 (ADMIN_API_TOKEN 검증 유지)
-      var EXPECTED_CODE_VERSION = '2026-12-22-1';
+      // ★ 2026-12-24-1: 페이백 초록색 연동(listSales_ pbDone · markPbPaid) 코드 버전.
+      //   · 기존 배포본 2026-12-22-1도 판매 등록·조회·숨고 접수·단골 문자에는 그대로 허용한다 (영업 중 저장이 막히지 않게!)
+      //   · 페이백 [이체 완료] 시트 색 자동 변경은 2026-12-24-1 배포본에서만 켜고, 구버전이면 이 기기에만 완료 표시 + 재배포 안내.
+      var EXPECTED_CODE_VERSION = '2026-12-24-1';
+      var ALLOWED_CODE_VERSIONS = ['2026-12-22-1', '2026-12-24-1'];
+      var PAYBACK_CODE_VERSION = '2026-12-24-1';
       // 예전 기본 주소(구 배포판)를 기기에 저장해 둔 경우, 새 배포판 주소로 자동 전환한다.
       // (010 연락처·유피 마루나 10열을 고친 Code.gs는 새 배포판에만 들어 있어서 구 주소를 계속 쓰면 안 된다)
       var LEGACY_SHEET_URLS = [
@@ -4149,7 +4251,8 @@ function batchMarkRegulars_(data, now) {
         PAST_NOTICE_DONE: 'goodphone_past_notices_done_v1',   // 지난 3개월 약속 '안내 완료' 체크 (localStorage)
         NOTICE_DONE_TS: 'goodphone_notice_done_ts_v1',       // 2026-12-20: 항목별 수정 시각(ms) — 기기 간 병합용
         PAST_NOTICE_DONE_TS: 'goodphone_past_notices_done_ts_v1',
-        PAST_NOTICE_CACHE: 'goodphone_past_notices_cache_v3'  // 지난 3개월 약속 조회 결과 임시 캐시 (sessionStorage)
+        PB_DONE: 'goodphone_pb_done_v1',                        // 2026-12-24: 페이백 이체 완료 로컬 보조 표시 (구버전 Code.gs·오프라인용 — 시트 초록색이 오면 시트 우선)
+        PAST_NOTICE_CACHE: 'goodphone_past_notices_cache_v4'  // 지난 6개월 약속·페이백 조회 결과 임시 캐시 (sessionStorage)
       };
       // 2026-12-20: 고객과의 약속 안내완료 이력 기기 간 동기화 API
       //  (숨고 접수 메일 Apps Script v5 — GET action=noticeDoneList / POST op=noticeDoneSync)
@@ -10845,6 +10948,9 @@ function batchMarkRegulars_(data, now) {
         pastNoticesAt: 0,          // 마지막으로 지난 3개월 시트를 불러온 시각(ms) — 5분 스로틀
         pastNoticesMonths: [],     // 마지막으로 불러온 월 목록 (최신 → 과거)
         pastNoticeLoading: false,  // 중복 요청 방지
+        pastPaybacks: [],          // 최근 6개월 시트에서 모은 페이백(P/B) 건 (2026-12-24) — state.sales·pastNotices와 분리
+        paybackSubFilter: 'unpaid', // 페이백 화면 서브 필터: 'unpaid' | 'all' | 'paid'
+        pbDoneMap: null,           // 페이백 이체 완료 로컬 보조 맵 (localStorage goodphone_pb_done_v1)
         settleRows: null,
         settleMonth: '',
         settleFilter: 'ALL',
@@ -11669,8 +11775,44 @@ function batchMarkRegulars_(data, now) {
         rbOverride: { '무너키즈폰2|LG|NEW': 440000 },
         // ★ 홈페이지 STORE_FLOOR — 매장 추가지원금 하한(무너키즈폰3 번호이동 0원 정책 등). 동기화 때 홈페이지 소스에서 읽는다
         storeFloor: {},
-        vipSiteMargin: DEFAULT_VIP_SITE_MARGIN
+        vipSiteMargin: DEFAULT_VIP_SITE_MARGIN,
+        // ★ 2026-12-24: 시세표 포인트 배지 — 홈페이지 index.html TAG_MAP (동기화 때 소스에서 다시 읽고, 실패 시 이 폴백)
+        //   값: 'pop' = 인기 · 'rec' = 추천 / 표에 없는 모델·가입유형은 배지 없음 (통신사 공통)
+        tagMap: {
+          '갤럭시 Z 폴드8 256GB': { MNP: 'rec', CHG: 'rec', NEW: 'rec' },
+          '갤럭시 Z 폴드8 512GB': { MNP: 'rec', CHG: 'rec', NEW: 'rec' },
+          '갤럭시 Z 폴드8 울트라 256GB': { MNP: 'rec', CHG: 'rec', NEW: 'rec' },
+          '갤럭시 Z 폴드8 울트라 512GB': { MNP: 'rec', CHG: 'rec', NEW: 'rec' },
+          '갤럭시 Z 플립8 256GB': { MNP: 'rec', CHG: 'rec', NEW: 'rec' },
+          '갤럭시 Z 플립8 512GB': { MNP: 'rec', CHG: 'rec', NEW: 'rec' },
+          '갤럭시 S26 256GB': { MNP: 'rec', CHG: 'rec', NEW: 'rec' },
+          '갤럭시 S26 512GB': { MNP: 'rec', CHG: 'rec', NEW: 'rec' },
+          '갤럭시 S26 New 256GB': { MNP: 'rec', CHG: 'rec', NEW: 'rec' },
+          '갤럭시 S26 울트라 256GB': { MNP: 'rec', CHG: 'rec', NEW: 'rec' },
+          '갤럭시 S26 울트라 512GB': { MNP: 'rec', CHG: 'rec', NEW: 'rec' },
+          '갤럭시 S25 256GB': { MNP: 'pop', CHG: 'pop', NEW: 'rec' },
+          '갤럭시 S25 엣지 256GB': { MNP: 'rec', CHG: 'pop', NEW: 'rec' },
+          '갤럭시 S25 엣지 512GB': { MNP: 'rec', CHG: 'pop', NEW: 'rec' },
+          '갤럭시 Wide9': { MNP: 'pop', CHG: 'pop', NEW: 'pop' },
+          '갤럭시 A37': { MNP: 'pop', CHG: 'pop' },
+          '갤럭시 퀀텀7': { MNP: 'pop', CHG: 'pop' },
+          '갤럭시 A18': { MNP: 'pop', CHG: 'pop', NEW: 'pop' },
+          '스타일폴더2 (폴더폰2)': { MNP: 'pop', CHG: 'pop', NEW: 'pop' },
+          '갤럭시 A185 ZEM (포켓몬 파이리 에디션)': { MNP: 'pop', CHG: 'pop', NEW: 'pop' },
+          '아이폰 18 프로 256GB': { MNP: 'pop', CHG: 'pop', NEW: 'rec' },
+          '아이폰 18 프로 512GB': { MNP: 'pop', CHG: 'pop', NEW: 'rec' },
+          '아이폰 18 프로 맥스 256GB': { MNP: 'pop', CHG: 'pop', NEW: 'rec' },
+          '아이폰 18 프로 맥스 512GB': { MNP: 'pop', CHG: 'pop', NEW: 'rec' },
+          '아이폰 Duo 256GB': { MNP: 'pop', CHG: 'pop', NEW: 'pop' },
+          '아이폰 Duo 512GB': { MNP: 'pop', CHG: 'pop', NEW: 'pop' },
+          '아이폰 17 256GB': { MNP: 'pop', CHG: 'pop', NEW: 'pop' },
+          '아이폰 에어 256GB': { MNP: 'pop', CHG: 'pop', NEW: 'rec' },
+          '아이폰 에어 512GB': { MNP: 'pop', CHG: 'pop', NEW: 'rec' },
+          '아이폰 에어 1TB': { MNP: 'pop', CHG: 'pop', NEW: 'rec' },
+          'ZEM폰 포켓몬에디션3': { MNP: 'pop', CHG: 'pop', NEW: 'pop' }
+        }
       };
+      var HOMEPAGE_TAG_LABELS = { pop: '인기', rec: '추천' };
       var HOMEPAGE_PLAN_LABELS = null;   // 홈페이지 PLAN_LABEL_BY_ID (요금제 ID → 표시 이름) — 동기화 때 읽어 온다
       var JOIN_TYPE_CODE = { '신규가입': 'NEW', '번호이동': 'MNP', '기기변경': 'CHG' };
 
@@ -11692,6 +11834,11 @@ function batchMarkRegulars_(data, now) {
         if (hl && typeof hl === 'object' && Object.keys(hl).length) HOMEPAGE_PLAN_LABELS = hl;
         var pa = evalDataBlock(extractJsBlock(source, 'PLAN_LABEL_ALIASES'), null);
         if (pa && typeof pa === 'object') HOMEPAGE_PLAN_ALIASES = pa;
+        // ★ 2026-12-24: 포인트 배지 TAG_MAP·TAG_LABELS도 홈페이지 소스에서 그대로 읽는다 (실패하면 내장 폴백 유지)
+        var tm = evalDataBlock(extractJsBlock(source, 'TAG_MAP'), null);
+        if (tm && typeof tm === 'object' && Object.keys(tm).length) HOMEPAGE_PRICING.tagMap = tm;
+        var tl = evalDataBlock(extractJsBlock(source, 'TAG_LABELS'), null);
+        if (tl && typeof tl === 'object' && Object.keys(tl).length) HOMEPAGE_TAG_LABELS = tl;
         HOMEPAGE_PRICING.siteMargin = (typeof siteMargin === 'number' && siteMargin > 0) ? siteMargin : DEFAULT_SITE_MARGIN;
       }
 
@@ -11850,6 +11997,7 @@ function batchMarkRegulars_(data, now) {
             name: base,
             badge: row ? (row.note || Object.keys(g.storages).join(' / ')) : Object.keys(g.storages).join(' / '),
             storages: g.storages,
+            baseStorage: g.baseStorage,
             priceByStorage: g.priceByStorage,
             vipPriceByStorage: g.vipPriceByStorage,
             planDetail: g.planDetail,
@@ -12450,7 +12598,39 @@ function batchMarkRegulars_(data, now) {
 
       // Render Price Table
       // 배지에 마우스를 올리면 안내, 가격 배지를 누르면 그 가입유형·통신사로 판매등록 모달을 연다 (2026-12-15)
-      function renderCarrierBadges(priceObj, carriers, joinType) {
+      // ★ 2026-12-24: 일반 홈페이지(index.html) 메인 시세표와 같은 가격 표기 (index.html fmtListPrice)
+      //   100원 단위 버림 · 0 → '0원' · 예: 184,000 → 18.4만 / 1,258,100 → 125.8만 / 1,980,000 → 198만
+      //   (판매등록 모달·계산·정산 금액은 기존 그대로 원 단위 정확 표시)
+      function formatListMan(won) {
+        if (won === null || won === undefined) return '상담 문의';
+        var n = Number(won);
+        if (!isFinite(n) || n <= 0) return '0원';
+        var man = Math.floor(n / 1000) / 10;
+        if (man <= 0) return '0원';
+        return (man % 1 === 0 ? String(man) : man.toFixed(1)) + '만';
+      }
+      // TAG_MAP 조회 — 행 기준 용량(baseStorage)까지 붙인 키(예: '갤럭시 S26 256GB')로 찾고, 없으면 모델명만으로 한 번 더
+      function adminModelTagKey(m) {
+        if (!m) return '';
+        var st = m.baseStorage || (m.storages ? Object.keys(m.storages)[0] : '');
+        return (st && st !== '기본') ? (String(m.name || '') + ' ' + st) : String(m.name || '');
+      }
+      function adminModelTagFor(m, joinType) {
+        var map = (HOMEPAGE_PRICING && HOMEPAGE_PRICING.tagMap) || {};
+        var row = map[adminModelTagKey(m)] || map[String((m && m.name) || '')];
+        if (!row) return '';
+        var code = JOIN_TYPE_CODE[joinType] || (joinType === '기기변경' ? 'CHG' : 'MNP');
+        return row[code] || '';
+      }
+      function adminPriceTagBadgeHtml(m, joinType) {
+        var tag = adminModelTagFor(m, joinType);
+        if (!tag) return '';
+        var labels = HOMEPAGE_TAG_LABELS || { pop: '인기', rec: '추천' };
+        var label = labels[tag] || (tag === 'pop' ? '인기' : '추천');
+        return '<span class="admin-tbadge admin-tbadge-' + (tag === 'pop' ? 'pop' : 'rec') + '">' + label + '</span>';
+      }
+
+      function renderCarrierBadges(m, priceObj, carriers, joinType) {
         var order = ['SKT', 'KT', 'LG'];
         var colors = {
           SKT: 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100',
@@ -12464,10 +12644,11 @@ function batchMarkRegulars_(data, now) {
           if ((carriers || []).indexOf(c) < 0) return;
           var label = c === 'SKT' ? 'SK' : c;
           if (typeof priceObj[c] === 'number') {
+            var tagHtml = adminPriceTagBadgeHtml(m, joinLabel);
             html += '<button type="button" title="' + joinLabel + ' · ' + label + ' 시세로 판매등록 열기"'
               + ' class="price-badge-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-semibold tabular-nums transition hover:shadow-sm ' + colors[c] + '"'
               + ' data-join="' + joinLabel + '" data-carrier="' + c + '">'
-              + label + ' ' + formatShortMan(priceObj[c]) + '</button>';
+              + '<span>' + label + '</span>' + tagHtml + '<span>' + formatListMan(priceObj[c]) + '</span></button>';
           } else if (priceObj[c] === null || priceObj[c] === undefined) {
             html += '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-semibold bg-slate-50 text-slate-500 border-slate-200">' +
               label + ' 상담문의</span>';
@@ -12504,8 +12685,8 @@ function batchMarkRegulars_(data, now) {
               '<div class="text-[11px] text-slate-500 mt-0.5">' + m.badge + '</div>' +
             '</td>' +
             '<td class="py-3 px-4 text-xs font-medium text-slate-600 whitespace-nowrap">' + m.carriers.join(' / ') + '</td>' +
-            '<td class="py-3 px-4">' + renderCarrierBadges(m.prices['번호이동'], m.carriers, '번호이동') + '</td>' +
-            '<td class="py-3 px-4">' + renderCarrierBadges(m.prices['기기변경'], m.carriers, '기기변경') + '</td>' +
+            '<td class="py-3 px-4">' + renderCarrierBadges(m, m.prices['번호이동'], m.carriers, '번호이동') + '</td>' +
+            '<td class="py-3 px-4">' + renderCarrierBadges(m, m.prices['기기변경'], m.carriers, '기기변경') + '</td>' +
             '<td class="py-3 px-4 text-right whitespace-nowrap">' +
               '<button type="button" class="open-quote-btn px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition" data-id="' + m.id + '">추가지원금·판매등록 ›</button>' +
             '</td>' +
@@ -14199,11 +14380,11 @@ function batchMarkRegulars_(data, now) {
       async function somgoPostToSheet(payload) {
         if (!sheetUrlReady()) return { ok: false, msg: '시트 URL이 설정되지 않았습니다. [시트 연동·설정]에서 URL을 저장해 주세요.' };
         var ver = await fetchSheetCodeVersion();
-        if (ver !== EXPECTED_CODE_VERSION) {
+        if (ALLOWED_CODE_VERSIONS.indexOf(ver) < 0) {
           return {
             ok: false, ver: ver,
             msg: '배포된 Apps Script 코드가 ' + ((ver === 'unknown' || ver === 'error' || ver === 'no-url') ? '구버전' : ver)
-              + '입니다. [시트 연동·설정] → [코드 복사]로 새 Code.gs를 붙여넣고 "배포 관리 → 새 버전 → 배포" 후 다시 시도해 주세요.'
+              + '입니다. [시트 연동·설정] → [코드 복사]로 새 Code.gs(2026-12-24-1)를 붙여넣고 "배포 관리 → 새 버전 → 배포" 후 다시 시도해 주세요.'
           };
         }
         try {
@@ -15710,7 +15891,7 @@ function batchMarkRegulars_(data, now) {
             if (dn.retail <= 0) { showToast('출고가를 확인해 주세요.', 'warn'); return; }
             if (dn.installment < 0) { showToast('추가지원금이 출고가−공시지원금보다 큽니다. 금액을 확인해 주세요.', 'warn'); return; }
             var devVer = await fetchSheetCodeVersion();
-            if (devVer && devVer !== 'error' && devVer !== 'no-url' && devVer !== DEVICE_CODE_VERSION) {
+            if (devVer && devVer !== 'error' && devVer !== 'no-url' && DEVICE_CODE_VERSIONS.indexOf(devVer) < 0) {
               showToast('배포된 Apps Script 코드가 ' + (devVer === 'unknown' ? '구버전' : devVer) + '입니다. 단말 판매의 정책·추가지원금을 시트에 정확히 넣으려면 [설정] → [코드 복사]로 새 Code.gs를 넣고 "배포 관리 → 새 버전 → 배포"를 한 번 해 주세요. (지금은 저장하지 않았습니다)', 'warn');
               return;
             }
@@ -16474,7 +16655,8 @@ function batchMarkRegulars_(data, now) {
 
       // ===== 고객 안내 (부가서비스 해지 / 요금제 변경) =====
       var CARRIER_APP_NAME = { SKT: 'T월드', KT: '마이케이티(My KT)', LG: 'U+one(유플러스원)' };
-      var STORE_PHONE = '0507-1355-8088';
+      // ★ 2026-12-24 사용자 지시: 고객 안내 문자(요금제 변경·부가서비스 해지·페이백 입금완료 등)의 매장 번호를 010으로 통일
+      var STORE_PHONE = '010-7666-8088';
 
       function todayStr() { return ymdLocal(new Date()); }
 
@@ -16617,6 +16799,498 @@ function batchMarkRegulars_(data, now) {
           + '</div>';
       }
 
+      // ===== 2026-12-24: 페이백(P/B) 입금 관리 — 계좌 보기·복사·시트 초록색(#00ff00) 연동·입금완료 문자 =====
+      //  · [고객과의 약속] → [💸 페이백 입금] 필터에서 보여 준다.
+      //  · 시트 'P/B' 열에 금액이 있거나 메모에 [P/B ...] 태그가 있는 건을 모은다 (숨고 유선은 업체 직지급이라 제외).
+      //  · 이체 완료 판정: ① Code.gs 2026-12-24-1이 돌려주는 P/B 셀 초록색(pbDone === true)이 최우선,
+      //    명시 boolean이 오면 그 값을 따르고, 구버전 배포본(값 없음)일 때만 이 기기 localStorage(goodphone_pb_done_v1)를 보조로 쓴다.
+      //  · 금액은 판매 레코드와 같은 '원' 단위(시트 100원 단위 ×100은 sheetRowsToWon/unitToWon에서 이미 처리).
+      var PB_BANK_ALIASES = {
+        '국민': '국민은행', 'KB': 'KB국민은행', 'KB국민': 'KB국민은행', 'KB국민은행': 'KB국민은행', '국민은행': '국민은행',
+        '신한': '신한은행', '신한은행': '신한은행',
+        '하나': '하나은행', '하나은행': '하나은행', 'KEB하나은행': '하나은행',
+        '우리': '우리은행', '우리은행': '우리은행',
+        '농협': '농협', '농협은행': '농협은행', 'NH': 'NH농협', 'NH농협': 'NH농협', 'NH농협은행': 'NH농협은행',
+        '기업': 'IBK기업은행', '기업은행': 'IBK기업은행', 'IBK': 'IBK기업은행', 'IBK기업은행': 'IBK기업은행',
+        '카카오': '카카오뱅크', '카카오뱅크': '카카오뱅크',
+        '토스': '토스뱅크', '토스뱅크': '토스뱅크',
+        '케이': '케이뱅크', '케이뱅크': '케이뱅크', 'K뱅크': '케이뱅크',
+        '우체국': '우체국', '수협': '수협', '신협': '신협', '새마을금고': '새마을금고',
+        'SC': 'SC제일은행', 'SC제일': 'SC제일은행', 'SC제일은행': 'SC제일은행', '제일': 'SC제일은행', '제일은행': 'SC제일은행',
+        '씨티': '한국씨티은행', '한국씨티은행': '한국씨티은행',
+        '부산': '부산은행', '대구': '대구은행', '경남': '경남은행', '광주': '광주은행', '전북': '전북은행', '제주': '제주은행'
+      };
+      function normalizePbBankName(raw) {
+        var s = String(raw || '').replace(/\s+/g, '').trim();
+        if (!s) return '';
+        if (PB_BANK_ALIASES[s]) return PB_BANK_ALIASES[s];
+        if (PB_BANK_ALIASES[s.toUpperCase()]) return PB_BANK_ALIASES[s.toUpperCase()];
+        return String(raw || '').trim();
+      }
+      function isKnownPbBankName(name) {
+        var s = String(name || '').replace(/\s+/g, '');
+        if (!s) return false;
+        if (/은행$|뱅크$/.test(s)) return true;
+        return ['농협', 'NH농협', '우체국', '수협', '신협', '새마을금고'].indexOf(s) >= 0;
+      }
+      // '국민 603102-94-101024' → { bankName:'국민은행', accountNumber:'603102-94-101024', accountText:'국민은행 603102-94-101024', note:'' }
+      // 계좌번호가 없고 은행 이름만 있으면 bankName만, 은행이 아니면 note에 원문을 남긴다.
+      function splitPbBankAccount(raw) {
+        var s = String(raw || '').replace(/\s+/g, ' ').trim();
+        if (!s) return { bankName: '', accountNumber: '', accountText: '', note: '' };
+        var m = s.match(/^(.*?)([0-9][0-9\-]{4,}[0-9])$/);
+        if (m) {
+          var br = m[1].trim();
+          var acct = m[2];
+          var bn = normalizePbBankName(br);
+          return { bankName: bn, accountNumber: acct, accountText: (bn ? bn + ' ' : '') + acct, note: '' };
+        }
+        var nb = normalizePbBankName(s);
+        if (isKnownPbBankName(nb)) return { bankName: nb, accountNumber: '', accountText: '', note: '' };
+        return { bankName: '', accountNumber: '', accountText: '', note: s };
+      }
+      // [P/B ...] 괄호 태그 없이 자유롭게 적은 메모(예: '1월말 신한 110-243-921839 /생년월일: ...')에서 은행·계좌·예정일·예금주를 읽는다
+      function extractPaybackFreeMemo(memo) {
+        var s = String(memo || '');
+        if (!s) return null;
+        var bankAlt = 'KB국민은행|KB국민|국민은행|국민|신한은행|신한|하나은행|하나|우리은행|우리|NH농협은행|NH농협|농협은행|농협|IBK기업은행|기업은행|기업|IBK|카카오뱅크|카카오|토스뱅크|토스|케이뱅크|케이|K뱅크|우체국|수협|신협|새마을금고|SC제일은행|제일은행|씨티은행|한국씨티은행|부산은행|대구은행|경남은행|광주은행|전북은행|제주은행';
+        var re = new RegExp('(' + bankAlt + ')\\s*([0-9][0-9\\-]{5,})');
+        var m = s.match(re);
+        if (!m) return null;
+        var acct = String(m[2] || '').replace(/\s+/g, '');
+        var before = s.slice(0, m.index);
+        var dm = before.match(/(\d{4}\s*[-.\/]\s*\d{1,2}\s*[-.\/]\s*\d{1,2}|\d{1,2}\s*월\s*(?:초|중순|말|\d{1,2}\s*일?)|\d{1,2}\s*\/\s*\d{1,2})\s*$/);
+        var dateText = dm ? dm[1] : '';
+        var after = s.slice(m.index + m[0].length);
+        var hm = after.match(/^\s*\(([^)]+)\)/) || s.match(/예금주\s*[:：]?\s*([가-힣A-Za-z]{2,12})/);
+        var holder = hm ? String(hm[1] || '').trim() : '';
+        return { bankRaw: m[1] + ' ' + acct, dateText: dateText, holder: holder };
+      }
+      function parsePbDateTextToYmd(text, refYmd) {
+        var t = String(text || '').trim();
+        if (!t) return '';
+        var ref = String(refYmd || '').slice(0, 10);
+        var refY = /^\d{4}/.test(ref) ? Number(ref.slice(0, 4)) : new Date().getFullYear();
+        var iso = t.match(/^(\d{4})\D+(\d{1,2})\D+(\d{1,2})$/);
+        if (iso) {
+          var iy = Number(iso[1]), im = Number(iso[2]), id = Number(iso[3]);
+          if (!(im >= 1 && im <= 12) || !(id >= 1 && id <= 31)) return '';
+          return iy + '-' + pad2(im) + '-' + pad2(id);
+        }
+        var m = null, mm = 0, dd = 0;
+        if ((m = t.match(/^(\d{1,2})\s*월\s*말$/))) { mm = Number(m[1]); dd = new Date(refY, mm, 0).getDate(); }
+        else if ((m = t.match(/^(\d{1,2})\s*월\s*(초|중순)$/))) { mm = Number(m[1]); dd = (m[2] === '초') ? 1 : 15; }
+        else if ((m = t.match(/^(\d{1,2})\s*월\s*(\d{1,2})\s*일?$/))) { mm = Number(m[1]); dd = Number(m[2]); }
+        else if ((m = t.match(/^(\d{1,2})\s*\/\s*(\d{1,2})$/))) { mm = Number(m[1]); dd = Number(m[2]); }
+        else return '';
+        if (!(mm >= 1 && mm <= 12) || !(dd >= 1 && dd <= 31)) return '';
+        var cand = refY + '-' + pad2(mm) + '-' + pad2(dd);
+        if (/^\d{4}/.test(ref) && cand < ref && dateDiffDays(ref, cand) > 30) cand = (refY + 1) + '-' + pad2(mm) + '-' + pad2(dd);
+        return cand;
+      }
+      // '1월말'처럼 연도가 없는 입금 예정일은 가입일보다 한참 앞서면 다음 해로 본다 (예: 12월 가입 → 다음 해 1월 31일)
+      function adjustPbDateYear(dateYmd, soldAtYmd) {
+        var d = String(dateYmd || '');
+        var s = String(soldAtYmd || '').slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return d;
+        if (d < s && dateDiffDays(s, d) > 30) return (Number(d.slice(0, 4)) + 1) + d.slice(4);
+        return d;
+      }
+      function pbDoneLocalMap() {
+        if (!state.pbDoneMap) state.pbDoneMap = lsGet(STORAGE_KEYS.PB_DONE, {}) || {};
+        return (state.pbDoneMap && typeof state.pbDoneMap === 'object') ? state.pbDoneMap : {};
+      }
+      function setPbDoneLocal(key, paid) {
+        if (!key) return;
+        var map = pbDoneLocalMap();
+        if (paid) {
+          var d = new Date();
+          map[key] = ymdLocal(d) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+        } else {
+          delete map[key];
+        }
+        state.pbDoneMap = map;
+        lsSet(STORAGE_KEYS.PB_DONE, map);
+      }
+      function paybackKeyOf(month, sheet, row, name) {
+        return [String(month || ''), String(sheet || ''), String(Number(row) || 0), normName(name)].join('|');
+      }
+      function findPaybackItemByKey(key) {
+        var list = collectPaybackItems();
+        for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i];
+        return null;
+      }
+      function fillPaybackParsed(item) {
+        var memo = String(item.memo || '');
+        var p = extractPbFromMemo(memo);
+        var bankRaw = p.bank || '';
+        var holder = p.holder || '';
+        var date = p.date || '';
+        if (!bankRaw) {
+          var fb = extractPaybackFreeMemo(memo);
+          if (fb) {
+            bankRaw = fb.bankRaw || '';
+            if (!holder) holder = fb.holder || '';
+            if (!date && fb.dateText) date = parsePbDateTextToYmd(fb.dateText, item.soldAt);
+          }
+        }
+        var sp = splitPbBankAccount(bankRaw);
+        item.bankRaw = bankRaw;
+        item.bankName = sp.bankName;
+        item.accountNumber = sp.accountNumber;
+        item.accountText = sp.accountText;
+        item.bankNote = sp.note;
+        item.holder = holder;
+        item.due = adjustPbDateYear(date, item.soldAt);
+        if (item.pbDoneRaw === true) item.done = true;
+        else if (item.pbDoneRaw === false) item.done = false;
+        else item.done = !!pbDoneLocalMap()[item.key];
+        return item;
+      }
+      // 이번 달(state.sales) + 최근 6개월 시트(state.pastPaybacks)에서 페이백 건을 모은다
+      function collectPaybackItems() {
+        var out = [];
+        var seen = {};
+        function add(item) {
+          if (!item || !item.key || seen[item.key]) return;
+          seen[item.key] = true;
+          out.push(item);
+        }
+        (state.sales || []).forEach(function (s, idx) {
+          if (!s) return;
+          var type = recordProductType(s);
+          if (type === 'somgo' || s.carrier === '숨고' || s.sheetName === '숨고') return;   // 숨고 유선은 업체 직지급
+          var pbWon = Number(s.pb) || 0;
+          var memo = String(s.memo || '');
+          var hasTag = /\[\s*P\s*\/\s*B\b/i.test(memo);
+          if (!(pbWon > 0 || hasTag)) return;
+          var month = String(s.soldAt || '').slice(0, 7) || todayStr().slice(0, 7);
+          var parsed = extractPbFromMemo(memo);
+          var sheetName = s.sheetName || CARRIER_TO_SHEET[s.carrier] || '';
+          var modelName = type === 'mobile' ? (saleModelDisplayName(s) || s.modelName || '') : (type === 'wired' ? (s.plan || '인터넷') : (s.plan || ''));
+          var item = {
+            source: 'sale',
+            idx: idx,
+            key: paybackKeyOf(month, sheetName, s.sheetRow, s.customerName),
+            month: month,
+            sheet: sheetName,
+            row: Number(s.sheetRow) || 0,
+            file: s.sheetFile || s.targetFileName || monthFileNameFromSoldAt(s.soldAt, state.testMode),
+            customerName: s.customerName || '',
+            customerPhone: s.customerPhone || '',
+            carrier: s.carrier || SHEET_TO_CARRIER[sheetName] || sheetName || '',
+            soldAt: s.soldAt || '',
+            saleDay: s.saleDay || '',
+            modelName: modelName,
+            storage: type === 'mobile' ? (saleStorageDisplayName(s) || '') : '',
+            plan: s.plan || '',
+            productType: type,
+            memo: memo,
+            amount: pbWon > 0 ? pbWon : (parsed.amount || 0),
+            pbDoneRaw: (typeof s.pbDone === 'boolean') ? s.pbDone : undefined
+          };
+          add(fillPaybackParsed(item));
+        });
+        (state.pastPaybacks || []).forEach(function (p, idx) {
+          if (!p) return;
+          var item = {
+            source: 'past',
+            idx: idx,
+            key: p.key || paybackKeyOf(p.month, p.sheet, p.row, p.customerName),
+            month: p.month || '',
+            sheet: p.sheet || '',
+            row: Number(p.row) || 0,
+            file: p.file || '',
+            customerName: p.customerName || '',
+            customerPhone: p.customerPhone || '',
+            carrier: p.carrier || SHEET_TO_CARRIER[p.sheet] || p.sheet || '',
+            soldAt: p.soldAt || '',
+            saleDay: p.saleDay || '',
+            modelName: p.modelName || '',
+            storage: p.storage || '',
+            plan: p.plan || '',
+            productType: p.productType || 'mobile',
+            memo: p.memo || '',
+            amount: Number(p.amount) || 0,
+            pbDoneRaw: (typeof p.pbDone === 'boolean') ? p.pbDone : undefined
+          };
+          add(fillPaybackParsed(item));
+        });
+        out.sort(function (a, b) {
+          if (a.done !== b.done) return a.done ? 1 : -1;
+          if (!a.done) {
+            var da = a.due || '9999-99-99', db = b.due || '9999-99-99';
+            if (da !== db) return da < db ? -1 : 1;
+            return String(a.soldAt || '').localeCompare(String(b.soldAt || ''));
+          }
+          var ca = a.due || '', cb = b.due || '';
+          if (ca !== cb) return ca < cb ? 1 : -1;
+          return String(b.soldAt || '').localeCompare(String(a.soldAt || ''));
+        });
+        return out;
+      }
+      function buildPaybackMessage(item) {
+        var name = item.customerName || '고객';
+        var lines = [];
+        lines.push('[우리동네 착한휴대폰] 안녕하세요, ' + name + '님!');
+        lines.push('지난번 저희 매장 이용하시면서 약속드린 페이백 ' + formatWon(item.amount) + '이 입금 완료되었습니다.');
+        var bank = String(item.bankName || '').trim();
+        var holder = String(item.holder || '').trim();
+        var confirmLine = '';
+        if (bank && holder) confirmLine = '· 입금 확인: ' + bank + ' (' + holder + ')';
+        else if (bank) confirmLine = '· 입금 확인: ' + bank;
+        else if (holder) confirmLine = '· 입금 확인: ' + holder;
+        if (confirmLine) lines.push(confirmLine);
+        lines.push('확인 부탁드리며, 이용해 주셔서 감사합니다!');
+        lines.push('문의는 ' + STORE_PHONE + '으로 편하게 연락 주세요.');
+        return lines.join('\n');
+      }
+      function updatePaybackButtonCount() {
+        var el = document.getElementById('notice-payback-count');
+        if (!el) return;
+        var items = collectPaybackItems();
+        var unpaid = 0;
+        items.forEach(function (it) { if (!it.done) unpaid++; });
+        el.textContent = String(unpaid);
+      }
+      function paybackSubBtnHtml(key, label, count, cur) {
+        var active = key === cur;
+        return '<button type="button" data-payback-sub="' + key + '" class="px-2.5 py-1 rounded-lg font-bold transition '
+          + (active ? 'bg-amber-500 text-slate-900 shadow-sm' : 'bg-white text-amber-800 border border-amber-300 hover:bg-amber-50')
+          + '">' + label + ' <span class="tabular-nums">' + count + '</span></button>';
+      }
+      function paybackCardHtml(item, today) {
+        var done = !!item.done;
+        var diff = item.due ? dateDiffDays(item.due, today) : null;
+        var dueLabel = '', dueCls = 'text-slate-600';
+        if (item.due) {
+          if (done) { dueLabel = item.due + ' 예정'; dueCls = 'text-emerald-700'; }
+          else if (diff === 0) { dueLabel = '오늘 (' + item.due + ')'; dueCls = 'text-rose-600'; }
+          else if (diff < 0) { dueLabel = 'D+' + Math.abs(diff) + ' 지연 (' + item.due + ')'; dueCls = 'text-rose-600'; }
+          else if (diff <= 7) { dueLabel = 'D-' + diff + ' (' + item.due + ')'; dueCls = 'text-amber-700'; }
+          else { dueLabel = item.due + ' (D-' + diff + ')'; dueCls = 'text-slate-600'; }
+        } else {
+          dueLabel = '입금 예정일 미정'; dueCls = 'text-amber-700';
+        }
+        var curYm = String(today || '').slice(0, 7);
+        var monthTag = (item.month && item.month !== curYm)
+          ? '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-violet-100 text-violet-800 tabular-nums">' + Number(String(item.month).slice(5, 7)) + '월</span>'
+          : '';
+        var statusBadge = done
+          ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500 text-white shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-[#00ff00]"></span>이체 완료</span>'
+          : '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-700 border border-rose-200">미입금</span>';
+        var carrierTxt = String(item.carrier || '').trim();
+        var metaBits = [];
+        if (carrierTxt) metaBits.push(escapeHtml(carrierTxt));
+        if (item.sheet) metaBits.push(escapeHtml(String(item.sheet)) + (item.row ? ' ' + item.row + '행' : ''));
+        if (item.soldAt) metaBits.push('가입 ' + escapeHtml(item.soldAt));
+        var modelTxt = item.modelName ? (item.modelName + (item.storage ? ' ' + item.storage : '')) : '';
+        if (!modelTxt && item.plan) modelTxt = item.plan;
+        if (modelTxt) metaBits.push(escapeHtml(modelTxt));
+        var accountMain = '';
+        if (item.accountText) {
+          accountMain = '<div class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight break-all tabular-nums">' + escapeHtml(item.accountText) + '</div>';
+        } else if (item.bankName) {
+          accountMain = '<div class="text-base sm:text-lg font-extrabold text-slate-900">' + escapeHtml(item.bankName) + '</div>'
+            + '<div class="text-[11px] text-amber-700 font-semibold">계좌번호가 시트 메모에 없습니다</div>';
+        } else {
+          accountMain = '<div class="text-sm font-bold text-slate-500">계좌번호 없음' + (item.bankNote ? ' <span class="font-normal text-slate-400">(' + escapeHtml(item.bankNote) + ')</span>' : '') + '</div>';
+        }
+        var holderTxt = item.holder ? escapeHtml(item.holder) : '<span class="text-amber-600 font-semibold">예금주 미기재</span>';
+        var k = escapeHtml(item.key);
+        var cardCls = done
+          ? 'bg-emerald-50/50 rounded-2xl border border-emerald-300 shadow-sm p-3.5 sm:p-4 space-y-2.5'
+          : 'bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 space-y-2.5';
+        var copyCls = item.accountText
+          ? 'bg-sky-600 hover:bg-sky-700 text-white'
+          : 'bg-slate-100 text-slate-400 border border-slate-200';
+        var toggleCls = done
+          ? 'bg-white border border-emerald-400 text-emerald-700 hover:bg-emerald-100'
+          : 'bg-emerald-600 hover:bg-emerald-700 text-white';
+        var smsCls = done
+          ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+          : 'bg-amber-400 hover:bg-amber-500 text-slate-900';
+        return '<div class="' + cardCls + '" data-payback-card="' + k + '">'
+          + '<div class="flex flex-wrap items-start justify-between gap-2">'
+          + '<div class="min-w-0">'
+          + '<div class="flex items-center gap-1.5 flex-wrap">' + monthTag + statusBadge
+          + '<span class="font-extrabold text-slate-900 text-sm">' + escapeHtml(item.customerName || '고객') + '</span>'
+          + '<span class="text-[11px] text-slate-500 tabular-nums">' + escapeHtml(item.customerPhone || '') + '</span></div>'
+          + '<div class="text-[11px] text-slate-500 mt-1 break-words">' + metaBits.join(' · ') + '</div>'
+          + '</div>'
+          + '<div class="text-right shrink-0"><div class="text-[10px] text-slate-400 font-semibold">입금 예정일</div>'
+          + '<div class="text-xs font-bold tabular-nums ' + dueCls + '">' + escapeHtml(dueLabel) + '</div></div>'
+          + '</div>'
+          + '<div class="rounded-xl ' + (done ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50/70 border-amber-200') + ' border px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">'
+          + '<div class="min-w-0"><div class="text-[10px] text-slate-500 font-semibold">페이백 금액</div>'
+          + '<div class="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums">' + formatWon(item.amount) + '</div></div>'
+          + '<div class="text-right min-w-0"><div class="text-[10px] text-slate-500 font-semibold">예금주</div>'
+          + '<div class="text-sm font-bold text-slate-900 break-words">' + holderTxt + '</div></div>'
+          + '</div>'
+          + '<div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5">'
+          + '<div class="text-[10px] text-slate-500 font-semibold mb-0.5">입금 계좌 (은행명 + 계좌번호)</div>'
+          + accountMain + '</div>'
+          + '<div class="flex flex-wrap gap-1.5">'
+          + '<button type="button" data-payback-copy="' + k + '" class="flex-1 min-w-[92px] px-3 py-2 rounded-xl ' + copyCls + ' text-[11px] font-bold transition">📋 계좌 복사</button>'
+          + '<button type="button" data-payback-toggle="' + k + '" class="flex-1 min-w-[92px] px-3 py-2 rounded-xl ' + toggleCls + ' text-[11px] font-bold transition">' + (done ? '↩ 완료 취소' : '✓ 이체 완료') + '</button>'
+          + '<button type="button" data-payback-sms="' + k + '" class="flex-1 min-w-[112px] px-3 py-2 rounded-xl ' + smsCls + ' text-[11px] font-bold transition">💬 입금완료 문자</button>'
+          + '</div>'
+          + '</div>';
+      }
+      function paybackGroupHtml(title, items, today, tone) {
+        if (!items.length) return '';
+        var headCls = tone === 'emerald' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-900 border-amber-200';
+        return '<div class="space-y-2">'
+          + '<div class="px-3 py-2 rounded-xl border text-xs font-bold ' + headCls + '">' + title + ' <span class="tabular-nums">' + items.length + '</span>건</div>'
+          + items.map(function (it) { return paybackCardHtml(it, today); }).join('')
+          + '</div>';
+      }
+      function paybackViewHtml(today) {
+        var all = collectPaybackItems();
+        var unpaid = all.filter(function (it) { return !it.done; });
+        var paid = all.filter(function (it) { return !!it.done; });
+        var sumOf = function (arr) { return arr.reduce(function (a, b) { return a + (Number(b.amount) || 0); }, 0); };
+        var sub = state.paybackSubFilter || 'unpaid';
+        var html = '<div class="bg-white rounded-2xl border border-amber-200 shadow-sm p-3.5 space-y-2">'
+          + '<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">'
+          + '<span class="font-extrabold text-rose-600">미입금 <span class="tabular-nums">' + unpaid.length + '</span>건 · <span class="tabular-nums">' + formatWon(sumOf(unpaid)) + '</span></span>'
+          + '<span class="text-slate-300">|</span>'
+          + '<span class="font-bold text-emerald-700">입금완료 <span class="tabular-nums">' + paid.length + '</span>건 · <span class="tabular-nums">' + formatWon(sumOf(paid)) + '</span></span>'
+          + '<span class="text-[10px] text-slate-400 w-full">시트 P/B 열이 초록색(#00ff00)이면 이체 완료로 표시됩니다. ' + (state.pastNoticeLoading ? '지난 6개월 시트를 불러오는 중...' : '') + '</span>'
+          + '</div>'
+          + '<div class="flex flex-wrap items-center gap-1.5 text-[11px]">'
+          + paybackSubBtnHtml('unpaid', '미입금만', unpaid.length, sub)
+          + paybackSubBtnHtml('all', '전체', all.length, sub)
+          + paybackSubBtnHtml('paid', '입금완료', paid.length, sub)
+          + '</div></div>';
+        if (sub === 'unpaid') {
+          html += unpaid.length ? paybackGroupHtml('💸 미입금 (입금 예정일 순)', unpaid, today, 'amber')
+            : '<div class="bg-white rounded-2xl border border-emerald-200 shadow-sm py-10 text-center text-sm font-semibold text-emerald-700">🎉 미입금 페이백이 없습니다.</div>';
+        } else if (sub === 'paid') {
+          html += paid.length ? paybackGroupHtml('✅ 입금 완료 (최신순)', paid, today, 'emerald')
+            : '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm py-10 text-center text-sm text-slate-500">입금 완료된 페이백이 아직 없습니다.</div>';
+        } else {
+          html += paybackGroupHtml('💸 미입금 (입금 예정일 순)', unpaid, today, 'amber');
+          html += paybackGroupHtml('✅ 입금 완료 (최신순)', paid, today, 'emerald');
+          if (!all.length) html += '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm py-10 text-center text-sm text-slate-500">표시할 페이백 건이 없습니다.</div>';
+        }
+        return html;
+      }
+      function copyPaybackAccount(key, btn) {
+        var item = findPaybackItemByKey(key);
+        if (!item) { showToast('페이백 건을 찾지 못했습니다. 새로고침 후 다시 시도해 주세요.', 'warn'); return; }
+        if (!item.accountText) {
+          showToast(item.bankName ? (item.bankName + '만 적혀 있고 계좌번호가 시트 메모에 없습니다. 시트 메모를 확인해 주세요.') : '계좌번호가 시트 메모에 없습니다. 시트 메모를 확인해 주세요.', 'warn');
+          return;
+        }
+        copyText(item.accountText);
+        if (btn) {
+          if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent;
+          btn.textContent = '복사됨 ✓';
+          clearTimeout(btn._pbCopyTimer);
+          btn._pbCopyTimer = setTimeout(function () { btn.textContent = btn.dataset.origLabel || '📋 계좌 복사'; }, 1800);
+        }
+        showToast('계좌가 복사되었습니다: ' + item.accountText, 'success');
+      }
+      function applyPaybackDoneToSource(item, paid) {
+        if (item.source === 'sale' && state.sales[item.idx]) {
+          state.sales[item.idx].pbDone = !!paid;
+          lsSet(STORAGE_KEYS.SALES, state.sales);
+        } else if (item.source === 'past' && state.pastPaybacks[item.idx]) {
+          state.pastPaybacks[item.idx].pbDone = !!paid;
+          savePastNoticeCache();
+        }
+      }
+      async function savePaybackDone(item, paid) {
+        // 구버전 배포본(2026-12-22-1)은 알 수 없는 action을 받으면 일반 판매 등록으로 처리해 시트에 엉뚱한 행을 쓸 수 있다.
+        // → markPbPaid는 새 Code.gs(2026-12-24-1)가 확인될 때만 보내고, 아니면 이 기기에만 완료 표시를 저장한다.
+        var canSheet = sheetUrlReady() && item.row > 0 && item.sheet;
+        if (canSheet) {
+          var ver = await fetchSheetCodeVersion();
+          if (ver === PAYBACK_CODE_VERSION) {
+            var payload = attachAdminToken({
+              action: 'markPbPaid',
+              targetFileName: item.file || monthFileNameFromSoldAt(item.soldAt, state.testMode),
+              month: item.month || '',
+              sheet: item.sheet,
+              row: item.row,
+              customerName: item.customerName,
+              paid: !!paid
+            });
+            try {
+              var res = await fetch(state.sheetUrl, {
+                method: 'POST', redirect: 'follow',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+              });
+              var text = await res.text();
+              var json = null;
+              try { json = JSON.parse(text); } catch (e) {}
+              if (isUnauthorizedResponse(json)) {
+                notifyAdminUnauthorized();
+                return { ok: false, msg: '서버 인증키가 설정되지 않았거나 일치하지 않습니다. [시트 연동·설정]에서 서버 인증키를 입력해 주세요.' };
+              }
+              if (json && json.result === 'ok') {
+                applyPaybackDoneToSource(item, paid);
+                setPbDoneLocal(item.key, paid);
+                return { ok: true, sheetUpdated: true, paid: !!paid };
+              }
+              var emsg = (json && (json.msg || json.message)) ? (json.msg || json.message) : 'Apps Script 응답이 올바르지 않습니다.';
+              return { ok: false, msg: emsg };
+            } catch (err) {
+              // 통신 실패: 시트 반영은 확인되지 않았으므로 이 기기에만 표시
+              setPbDoneLocal(item.key, paid);
+              return { ok: true, sheetUpdated: false, paid: !!paid, msg: '시트 연결 실패로 이 기기에만 ' + (paid ? '완료' : '미완료') + ' 표시했습니다. (' + ((err && err.message) || err) + ')' };
+            }
+          }
+        }
+        setPbDoneLocal(item.key, paid);
+        return { ok: true, sheetUpdated: false, paid: !!paid, localOnly: true, noRow: !canSheet };
+      }
+      async function togglePaybackPaid(key, btn) {
+        var item = findPaybackItemByKey(key);
+        if (!item) { showToast('페이백 건을 찾지 못했습니다. 새로고침 후 다시 시도해 주세요.', 'warn'); return; }
+        var nextPaid = !item.done;
+        if (btn) { btn.disabled = true; btn.textContent = '저장 중...'; }
+        try {
+          var res = await savePaybackDone(item, nextPaid);
+          if (!res.ok) {
+            showToast((nextPaid ? '이체 완료' : '완료 취소') + ' 저장 실패: ' + (res.msg || '다시 시도해 주세요.'), 'error');
+            renderNoticeView();
+            return;
+          }
+          if (res.sheetUpdated) {
+            showToast(nextPaid ? '시트 P/B 셀을 초록색(#00ff00)으로 칠했습니다. 이체 완료로 표시합니다.' : '시트 P/B 셀 색을 지웠습니다. 미입금으로 되돌렸습니다.', 'success');
+          } else if (res.localOnly) {
+            if (res.noRow) {
+              showToast('시트 행과 연결되지 않은 기록이라 이 기기에만 ' + (nextPaid ? '완료 표시' : '미입금') + '로 저장했습니다.', 'warn');
+            } else if (nextPaid) {
+              showToast('시트 색 자동 변경은 [시트 연동·설정]의 새 Code.gs(2026-12-24-1) 재배포 후 활성화됩니다. 현재 이 기기에는 완료 표시로 저장했어요.', 'warn');
+            } else {
+              showToast('이 기기의 완료 표시를 취소했습니다. (시트 초록색은 새 Code.gs(2026-12-24-1) 재배포 후 자동 취소됩니다)', 'warn');
+            }
+          } else if (res.msg) {
+            showToast(res.msg, 'warn');
+          }
+          renderNoticeView();
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+      function openPaybackPreview(key) {
+        var item = findPaybackItemByKey(key);
+        if (!item) { showToast('페이백 건을 찾지 못했습니다. 새로고침 후 다시 시도해 주세요.', 'warn'); return; }
+        state.preview = { type: 'payback', paybackKey: key };
+        document.getElementById('notice-preview-title').textContent = '페이백 입금완료 안내 문자';
+        document.getElementById('notice-preview-sub').textContent = (item.customerName || '') + ' · ' + (item.modelName || item.plan || '') + ' · ' + formatWon(item.amount);
+        document.getElementById('notice-preview-phone').value = item.customerPhone || '';
+        document.getElementById('notice-preview-body').value = buildPaybackMessage(item);
+        var doneBtn = document.getElementById('btn-notice-done');
+        if (doneBtn) doneBtn.classList.add('hidden');
+        var hint = document.getElementById('notice-preview-hint');
+        if (hint) hint.innerHTML = '문자 앱이 열리면 위 내용이 그대로 채워집니다. <strong>계좌번호는 넣지 않았습니다.</strong> 문구는 보내기 전에 자유롭게 고칠 수 있습니다.';
+        document.getElementById('notice-preview-modal').classList.remove('hidden');
+      }
       function renderNoticeView() {
         var listEl = document.getElementById('notice-list');
         var emptyEl = document.getElementById('empty-notice-msg');
@@ -16682,8 +17356,9 @@ function batchMarkRegulars_(data, now) {
         if (doneCountEl) doneCountEl.textContent = String(doneTasks.length);
 
         var filter = state.noticeFilter || 'due';
+        updatePaybackButtonCount();
         // 월별 필터 바 (예정 보기: 약속 예정일 / 처리 완료건 보기: 완료한 날짜 기준)
-        var monthSource = (filter === 'done') ? doneTasks : overdue.concat(todayTasks, soon, later, pastOpen);
+        var monthSource = (filter === 'done') ? doneTasks : ((filter === 'payback') ? [] : overdue.concat(todayTasks, soon, later, pastOpen));
         function taskMonthYm(t) {
           var raw = (filter === 'done') ? (t.at || t.due || '') : (t.due || '');
           var ym = String(raw).slice(0, 7);
@@ -16705,6 +17380,7 @@ function batchMarkRegulars_(data, now) {
           else state.noticeMonthFilter = 'all';
         }
         var monthBar = document.getElementById('notice-month-filter-bar');
+        if (monthBar) monthBar.classList.toggle('hidden', filter === 'payback');
         if (monthBar) {
           var mHtml = '<span class="text-slate-400 font-semibold mr-1">' + (filter === 'done' ? '완료 월별:' : '월별 보기:') + '</span>';
           mHtml += '<button type="button" data-notice-month="all" class="notice-month-btn px-2.5 py-1 rounded-lg font-bold transition '
@@ -16720,7 +17396,7 @@ function batchMarkRegulars_(data, now) {
                 : (filter === 'done' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100' : 'bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100'))
               + '">' + label + ' <span class="tabular-nums">' + monthCounts[ym] + '</span>건</button>';
           });
-          monthBar.innerHTML = mHtml;
+          monthBar.innerHTML = (filter === 'payback') ? '' : mHtml;
           monthBar.querySelectorAll('.notice-month-btn').forEach(function (btn) {
             btn.addEventListener('click', function () {
               var ym = btn.getAttribute('data-notice-month') || 'all';
@@ -16757,6 +17433,9 @@ function batchMarkRegulars_(data, now) {
           } else if (key === 'done') {
             btn.className = 'notice-filter-btn px-3 py-1.5 rounded-lg font-bold transition '
               + (active ? 'bg-emerald-600 text-white shadow-sm' : 'bg-emerald-50 text-emerald-700 border border-emerald-200');
+          } else if (key === 'payback') {
+            btn.className = 'notice-filter-btn px-3 py-1.5 rounded-lg font-bold transition '
+              + (active ? 'bg-amber-500 text-slate-900 shadow-sm' : 'bg-amber-50 text-amber-800 border border-amber-300');
           } else {
             btn.className = 'notice-filter-btn px-3 py-1.5 rounded-lg font-bold transition '
               + (active ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-100 text-slate-700 border border-slate-200');
@@ -16764,7 +17443,9 @@ function batchMarkRegulars_(data, now) {
         });
 
         var html = '';
-        if (filter === 'due') {
+        if (filter === 'payback') {
+          html = paybackViewHtml(today);
+        } else if (filter === 'due') {
           html += noticeGroupHtml('지연된 안내', fOverdue, today, 'amber', false);
           html += noticeGroupHtml('오늘 안내할 고객', fToday, today, 'rose', false);
         } else if (filter === 'soon') {
@@ -16807,9 +17488,11 @@ function batchMarkRegulars_(data, now) {
           if (html) {
             emptyEl.classList.add('hidden');
           } else {
-            emptyEl.textContent = filter === 'due'
-              ? '오늘 약속이 없습니다'
-              : (filter === 'soon' ? '7일 이내 예정된 약속이 없습니다' : '지금 안내할 고객이 없습니다. 판매 등록 시 입력한 약속일이 되면 이곳에 표시됩니다.');
+            emptyEl.textContent = filter === 'payback'
+              ? '아직 표시할 페이백 건이 없습니다. 판매 등록 시 페이백(금액·계좌·예금주·입금일)을 입력하면 여기에 모입니다.'
+              : (filter === 'due'
+                ? '오늘 약속이 없습니다'
+                : (filter === 'soon' ? '7일 이내 예정된 약속이 없습니다' : '지금 안내할 고객이 없습니다. 판매 등록 시 입력한 약속일이 되면 이곳에 표시됩니다.'));
             emptyEl.classList.remove('hidden');
           }
         }
@@ -17060,6 +17743,8 @@ function batchMarkRegulars_(data, now) {
         ta.remove();
       }
 
+      var NOTICE_PREVIEW_HINT_DEFAULT = '문자 앱이 열리면 위 내용이 그대로 채워집니다. 발송한 뒤 <strong>[안내완료]</strong>를 누르면 같은 건은 다시 표시되지 않습니다.';
+
       function openNoticePreview(idx, type) {
         var sale = state.sales[idx];
         if (!sale) return;
@@ -17069,6 +17754,10 @@ function batchMarkRegulars_(data, now) {
         document.getElementById('notice-preview-sub').textContent = (sale.customerName || '') + ' · ' + saleModelDisplayName(sale) + (saleStorageDisplayName(sale) ? ' ' + saleStorageDisplayName(sale) : '');
         document.getElementById('notice-preview-phone').value = sale.customerPhone || '';
         document.getElementById('notice-preview-body').value = buildNoticeMessage(sale, type);
+        var doneBtnN = document.getElementById('btn-notice-done');
+        if (doneBtnN) doneBtnN.classList.remove('hidden');
+        var hintN = document.getElementById('notice-preview-hint');
+        if (hintN) hintN.innerHTML = NOTICE_PREVIEW_HINT_DEFAULT;
         document.getElementById('notice-preview-modal').classList.remove('hidden');
       }
 
@@ -17086,6 +17775,10 @@ function batchMarkRegulars_(data, now) {
         document.getElementById('notice-preview-sub').textContent = (n.customerName || '') + ' · ' + saleModelDisplayName(n) + ' · ' + n.month + ' 시트';
         document.getElementById('notice-preview-phone').value = n.customerPhone || '';
         document.getElementById('notice-preview-body').value = buildNoticeMessage(n, n.type);
+        var doneBtnP = document.getElementById('btn-notice-done');
+        if (doneBtnP) doneBtnP.classList.remove('hidden');
+        var hintP = document.getElementById('notice-preview-hint');
+        if (hintP) hintP.innerHTML = NOTICE_PREVIEW_HINT_DEFAULT;
         document.getElementById('notice-preview-modal').classList.remove('hidden');
       }
 
@@ -17104,7 +17797,9 @@ function batchMarkRegulars_(data, now) {
           return;
         }
         window.location.href = buildSmsUri(phone, body);
-        showToast('문자 앱으로 이동합니다. 발송 후 [안내완료]를 눌러 주세요.');
+        showToast((state.preview && state.preview.type === 'payback')
+          ? '문자 앱으로 이동합니다. 문구를 확인한 뒤 보내 주세요.'
+          : '문자 앱으로 이동합니다. 발송 후 [안내완료]를 눌러 주세요.');
       }
 
       function noticePersonKey(name, phone, type, due) {
@@ -17668,12 +18363,49 @@ function batchMarkRegulars_(data, now) {
         return out;
       }
 
+      // 최근 6개월 시트 행 → 페이백(P/B) 건 목록 (2026-12-24) — 계좌·예금주·예정일은 메모에서, 금액은 P/B 열에서(H/T 등 100원 단위 ×100)
+      function buildPastPaybacksFromRows(rows, month, file) {
+        var out = [];
+        (rows || []).forEach(function (r) {
+          if (!r) return;
+          if (r.sheet === '숨고' || r.productType === 'somgo') return;   // 숨고 유선은 업체 직지급
+          var memo = String(r.memo || '');
+          var pbWon = unitToWon(r.pb);
+          var hasTag = /\[\s*P\s*\/\s*B\b/i.test(memo);
+          if (!(pbWon > 0 || hasTag)) return;
+          var type = (r.productType === 'wired' || r.productType === 'mvno') ? r.productType : 'mobile';
+          var mm = type === 'mobile' ? resolveSheetModelDisplay(r.model, SHEET_TO_CARRIER[r.sheet] || r.sheet || '') : { modelName: '', storage: '' };
+          var parsedAmount = extractPbFromMemo(memo).amount || 0;
+          var item = {
+            month: month || '',
+            sheet: r.sheet || '',
+            row: Number(r.row) || 0,
+            file: file || '',
+            customerName: r.customerName || '',
+            customerPhone: formatKoreanPhone(r.phone),
+            carrier: SHEET_TO_CARRIER[r.sheet] || r.sheet || '',
+            soldAt: sheetSaleDayToYmd(month, r.saleDay),
+            saleDay: r.saleDay || '',
+            modelName: type === 'wired' ? (r.plan || r.model || '인터넷') : (type === 'mvno' ? (r.plan || '') : (mm.modelName || String(r.model || ''))),
+            storage: type === 'mobile' ? (mm.storage || '') : '',
+            plan: r.plan || '',
+            productType: type,
+            memo: memo,
+            amount: pbWon > 0 ? pbWon : parsedAmount
+          };
+          if (typeof r.pbDone === 'boolean') item.pbDone = r.pbDone;
+          out.push(item);
+        });
+        return out;
+      }
+
       function savePastNoticeCache() {
         try {
           sessionStorage.setItem(STORAGE_KEYS.PAST_NOTICE_CACHE, JSON.stringify({
             at: state.pastNoticesAt,
             months: state.pastNoticesMonths,
-            notices: state.pastNotices
+            notices: state.pastNotices,
+            paybacks: state.pastPaybacks
           }));
         } catch (e) {}
       }
@@ -17685,6 +18417,7 @@ function batchMarkRegulars_(data, now) {
           var o = JSON.parse(raw);
           if (!o || !o.notices || !o.at) return false;
           state.pastNotices = o.notices;
+          state.pastPaybacks = o.paybacks || [];
           state.pastNoticesAt = o.at;
           state.pastNoticesMonths = o.months || pastNoticeMonths();
           return true;
@@ -17746,6 +18479,7 @@ function batchMarkRegulars_(data, now) {
         setPastNoticeStatus('지난 시트(최근 6개월)를 불러오는 중...', '');
 
         var all = [];
+        var allPaybacks = [];
         var errors = [];
         var rowCount = 0;
         var loadedMonths = [];
@@ -17766,6 +18500,7 @@ function batchMarkRegulars_(data, now) {
             rowCount += rows.length;
             loadedMonths.push(res.month);
             all = all.concat(buildPastNoticesFromRows(rows, res.month));
+            allPaybacks = allPaybacks.concat(buildPastPaybacksFromRows(rows, res.month, (res.json && res.json.file) || ''));
           });
           if (!loadedMonths.length) throw new Error(errors.length ? errors.join(' / ') : '조회된 달이 없습니다');
 
@@ -17774,6 +18509,7 @@ function batchMarkRegulars_(data, now) {
             return String(a.customerName || '').localeCompare(String(b.customerName || ''));
           });
           state.pastNotices = all;
+          state.pastPaybacks = allPaybacks;
           state.pastNoticesAt = Date.now();
           state.pastNoticesMonths = loadedMonths;
           savePastNoticeCache();
@@ -17781,7 +18517,7 @@ function batchMarkRegulars_(data, now) {
 
           var now = new Date();
           var hhmm = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
-          setPastNoticeStatus('최근 6개월 ' + rowCount + '건 확인 · 약속 ' + all.length + '건 (' + hhmm + ')'
+          setPastNoticeStatus('최근 6개월 ' + rowCount + '건 확인 · 약속 ' + all.length + '건 · 페이백 ' + allPaybacks.length + '건 (' + hhmm + ')'
             + (errors.length ? ' · ' + errors.join(' / ') : ''), errors.length ? 'warn' : '');
           if (force) showToast('최근 6개월 시트에서 약속 ' + all.length + '건을 불러왔습니다.', all.length ? 'success' : 'warn');
           return { ok: true, total: all.length, rows: rowCount, errors: errors };
@@ -17859,6 +18595,7 @@ function batchMarkRegulars_(data, now) {
         rec.sheetName = r.sheet || rec.sheetName || '';
         rec.sheetRow = Number(r.row) || -1;
         rec.synced = true;
+        if (typeof r.pbDone === 'boolean') rec.pbDone = r.pbDone;   // 2026-12-24-1: P/B 셀 초록색(#00ff00) 여부
         if (r.customerName) rec.customerName = r.customerName;
         if (r.phone) rec.customerPhone = formatKoreanPhone(r.phone);
         if (r.phone != null) rec.sheetPhoneRaw = String(r.phone);   // 시트 C열 원본 번호 — 삭제·매칭 때 그대로 쓴다
@@ -17928,6 +18665,7 @@ function batchMarkRegulars_(data, now) {
           productType: type,
           imported: true,
           synced: true,
+          pbDone: (typeof r.pbDone === 'boolean') ? r.pbDone : undefined,   // 2026-12-24-1: P/B 셀 초록색 여부
           targetFileName: meta.file || '',
           sheetFile: meta.file || '',
           sheetName: r.sheet || '',
@@ -18838,6 +19576,14 @@ function batchMarkRegulars_(data, now) {
         var listEl = document.getElementById('notice-list');
         if (listEl) {
           listEl.addEventListener('click', function (e) {
+            var pbSub = e.target.closest('[data-payback-sub]');
+            if (pbSub) { state.paybackSubFilter = pbSub.dataset.paybackSub || 'unpaid'; renderNoticeView(); return; }
+            var pbCopy = e.target.closest('[data-payback-copy]');
+            if (pbCopy) { copyPaybackAccount(pbCopy.dataset.paybackCopy, pbCopy); return; }
+            var pbToggle = e.target.closest('[data-payback-toggle]');
+            if (pbToggle) { togglePaybackPaid(pbToggle.dataset.paybackToggle, pbToggle); return; }
+            var pbSms = e.target.closest('[data-payback-sms]');
+            if (pbSms) { openPaybackPreview(pbSms.dataset.paybackSms); return; }
             var pastSend = e.target.closest('[data-past-send]');
             if (pastSend) { openPastNoticePreview(pastSend.dataset.pastSend); return; }
             var pastDone = e.target.closest('[data-past-done]');
@@ -18858,6 +19604,7 @@ function batchMarkRegulars_(data, now) {
           btn.addEventListener('click', function () {
             state.noticeFilter = btn.getAttribute('data-notice-filter') || 'due';
             if (state.noticeFilter !== 'all') state.noticeMonthFilter = 'all';
+            if (state.noticeFilter === 'payback') autoLoadPastNotices();
             renderNoticeView();
           });
         });
@@ -18895,6 +19642,7 @@ function batchMarkRegulars_(data, now) {
         var doneBtn2 = document.getElementById('btn-notice-done');
         if (doneBtn2) doneBtn2.addEventListener('click', function () {
           if (!state.preview) return;
+          if (state.preview.type === 'payback') { closeNoticePreview(); return; }
           if (state.preview.pastId) markPastNoticeDone(state.preview.pastId, true);
           else markNoticeDone(state.preview.idx, state.preview.type, true);
           closeNoticePreview();
@@ -19695,7 +20443,10 @@ function batchMarkRegulars_(data, now) {
         if (!hint) return;
         if (normalizeCarrierKey(state.modal.carrier) !== 'SKT' || !state.modal.model) { hint.textContent = ''; return; }
         var supportLbl = state.modal.supportType === '공시지원금' ? '공시 기준' : '선택약정 기준';
-        var hiddenWon = isSktDecemberHiddenEligible() ? (SKT_HIDDEN_FREE_UNIT * 100) : 0;
+        // ★ 2026-12-24 16:38 사용자 확인: 히든 3만 원은 'PS · 2026년 12월 한정'만! 고려는 히든 0원, 2027년 1월부터 PS도 0원.
+        var psHiddenWon = isSktDecemberHiddenEligible() ? (SKT_HIDDEN_FREE_UNIT * 100) : 0;
+        var koreaHiddenWon = 0;
+        var hiddenNote = psHiddenWon ? 'PS 12월 한정 히든 3만 · 고려 히든 0' : 'PS·고려 히든 0 (12월 한정 종료)';
         var psVas = sktVendorVasWon('PS');
         var koreaVas = sktVendorVasWon('고려');
         var vasNote = (psVas.excluded || koreaVas.excluded)
@@ -19706,10 +20457,10 @@ function batchMarkRegulars_(data, now) {
         if (!kq || !kq.found) {
           var noCodeTxt = '고려 12/24 단가표에 이 기종 코드 없음'
             + (psPol !== null ? ' · PS 정책 ' + vendorHintManWon(psPol)
-              + (hiddenWon ? ' + 히든 ' + vendorHintManWon(hiddenWon) : '')
+              + (psHiddenWon ? ' + 히든 ' + vendorHintManWon(psHiddenWon) : '')
               + (psVas.won ? ' + 부가 ' + vendorHintManWon(psVas.won) : '')
-              + ' = ' + vendorHintManWon(psPol + hiddenWon + psVas.won) : '')
-            + ' (' + supportLbl + ')';
+              + ' = ' + vendorHintManWon(psPol + psHiddenWon + psVas.won) : '')
+            + ' (' + supportLbl + ' · ' + hiddenNote + ')';
           hint.textContent = noCodeTxt;
           hint.className = 'mt-1.5 text-[10px] leading-snug font-semibold tabular-nums rounded-lg px-2 py-1.5 border ' + (state.modal.vendor === '고려'
             ? 'text-amber-700 bg-amber-50 border-amber-200'
@@ -19717,17 +20468,17 @@ function batchMarkRegulars_(data, now) {
           return;
         }
         if (psPol === null) { hint.textContent = 'PS 정책 데이터 없음'; return; }
-        var psTotal = psPol + hiddenWon + psVas.won;
-        var kTotal = kq.policyWon + hiddenWon + kq.spotWon + koreaVas.won;
+        var psTotal = psPol + psHiddenWon + psVas.won;
+        var kTotal = kq.policyWon + kq.spotWon + koreaHiddenWon + koreaVas.won;
         var diff = kTotal - psTotal;
-        var left = 'PS 정책 ' + vendorHintManWon(psPol) + (hiddenWon ? ' + 히든 ' + vendorHintManWon(hiddenWon) : '')
+        var left = 'PS 정책 ' + vendorHintManWon(psPol) + (psHiddenWon ? ' + 히든 ' + vendorHintManWon(psHiddenWon) : '')
           + (psVas.won ? ' + 부가 ' + vendorHintManWon(psVas.won) : '') + ' = ' + vendorHintManWon(psTotal);
         var right = '고려 정책 ' + vendorHintManWon(kq.policyWon) + (kq.spotWon ? ' + 스팟 ' + vendorHintManWon(kq.spotWon) : '')
-          + (hiddenWon ? ' + 히든 ' + vendorHintManWon(hiddenWon) : '')
+          + (koreaHiddenWon ? ' + 히든 ' + vendorHintManWon(koreaHiddenWon) : '')
           + (koreaVas.excluded ? ' + 부가 0(제외)' : (koreaVas.won ? ' + 부가 ' + vendorHintManWon(koreaVas.won) : ''))
           + ' = ' + vendorHintManWon(kTotal);
         var verdict = diff > 0 ? ('고려 +' + vendorHintManWon(diff) + ' 유리') : (diff < 0 ? ('PS +' + vendorHintManWon(-diff) + ' 유리') : '동일');
-        hint.textContent = left + ' ↔ ' + right + ' → ' + verdict + ' (' + supportLbl + ' · ' + vasNote + ')';
+        hint.textContent = left + ' ↔ ' + right + ' → ' + verdict + ' (' + supportLbl + ' · ' + vasNote + ' · ' + hiddenNote + ')';
         hint.className = 'mt-1.5 text-[10px] leading-snug font-semibold tabular-nums rounded-lg px-2 py-1.5 border ' +
           (diff > 0 ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
             : diff < 0 ? 'text-sky-700 bg-sky-50 border-sky-200'
@@ -19786,7 +20537,7 @@ function batchMarkRegulars_(data, now) {
       function autoMarginUnitsNow() {
         var c = getCarrierKey(normalizeCarrierKey(state.modal.carrier));
         if (c === 'SKT') {
-          var sktHidden = isSktDecemberHiddenEligible() ? SKT_HIDDEN_FREE_UNIT : 0;
+          var sktHidden = (state.modal.vendor === '고려') ? 0 : (isSktDecemberHiddenEligible() ? SKT_HIDDEN_FREE_UNIT : 0);
           var sktSpot = 0;
           if (state.modal.vendor === '고려') {
             var kqNow = koreaSktQuoteForCurrent();
@@ -19920,8 +20671,10 @@ function batchMarkRegulars_(data, now) {
         // SKT: 2026년 12월까지만 전 기종·전 판매유형 히든 3만(300) — 2027년 1월부터는 들어가지 않는다
         //  ★ 2026-12-24: SKT 거래처가 '고려'면 스팟 칸에 고려 12/24 스팟(기종별 · P_119 이상 · 번이/기변)을 자동 기입
         if (c === 'SKT') {
+          // ★ 2026-12-24 16:38 사용자 확인: 히든 3만은 PS · 2026년 12월 한정만 — 고려는 0원, 2027년 1월부터 PS도 0원
           var sktDecOk = isSktDecemberHiddenEligible();
-          setAutoMarginUnit('sale-hidden', sktDecOk ? SKT_HIDDEN_FREE_UNIT : 0, 'hiddenAuto', 'hiddenUserEdited', sktDecOk);
+          var sktHiddenOk = sktDecOk && (state.modal.vendor !== '고려');
+          setAutoMarginUnit('sale-hidden', sktHiddenOk ? SKT_HIDDEN_FREE_UNIT : 0, 'hiddenAuto', 'hiddenUserEdited', sktHiddenOk);
           var koreaSpotUnit = 0;
           if (state.modal.vendor === '고려') {
             var kqSpot = koreaSktQuoteForCurrent();
@@ -20354,6 +21107,8 @@ function batchMarkRegulars_(data, now) {
       // 단말 판매는 정책/추가지원금을 헤더 기준으로 쓰는 새 Code.gs(2026-12-14-1)가 필요하다.
       //  구버전 배포면 엉뚝한 열에 저장되므로 저장 전에 버전을 확인한다(한 세션에 한 번만 조회).
       var DEVICE_CODE_VERSION = '2026-12-21-4';
+      // 2026-12-24: 2026-12-22-1·2026-12-24-1 배포본도 단말 판매(정책·추가지원금 헤더 기록)를 허용한다
+      var DEVICE_CODE_VERSIONS = ['2026-12-21-4', '2026-12-22-1', '2026-12-24-1'];
       async function fetchSheetCodeVersion() {
         if (state.sheetCodeVersion) return state.sheetCodeVersion;
         if (!state.sheetUrl || state.sheetUrl.indexOf('https://') !== 0) { state.sheetCodeVersion = 'no-url'; return state.sheetCodeVersion; }
@@ -21960,9 +22715,10 @@ function batchMarkRegulars_(data, now) {
             recalcModal();           // 예상 실마진 · 할부원금 미리보기 갱신
             showToast(nextVendor === '고려'
               ? (isKoreaLteMnpNow()
-                ? 'SKT 거래처를 고려로 바꿨습니다 · LTE MNP는 고려 부가서비스 정책 제외(부가 리베이트 0원)입니다.'
-                : 'SKT 거래처를 고려로 바꿨습니다 · 고려 12/24 정책·스팟·부가 2만 세트를 자동 기입했습니다.')
-              : 'SKT 거래처를 PS로 되돌렸습니다 · 부가서비스 세트 3만으로 맞췄습니다.');
+                ? 'SKT 거래처를 고려로 바꿨습니다 · 고려 히든 0원 · LTE MNP는 고려 부가서비스 정책 제외(부가 리베이트 0원)입니다.'
+                : 'SKT 거래처를 고려로 바꿨습니다 · 고려 12/24 정책·스팟·부가 2만 세트(히든 0원)를 자동 기입했습니다.')
+              : ('SKT 거래처를 PS로 되돌렸습니다 · 부가서비스 세트 3만'
+                + (isSktDecemberHiddenEligible() ? ' · 12월 한정 히든 3만' : '') + '으로 맞췄습니다.'));
           });
         }
 
@@ -22853,6 +23609,8 @@ function batchMarkRegulars_(data, now) {
               state.sheetCodeVersion = verMatch ? verMatch[1] : 'unknown';
               if (verMatch && verMatch[1] === EXPECTED_CODE_VERSION) {
                 showToast('연결 성공: ' + txt, 'success');
+              } else if (verMatch && ALLOWED_CODE_VERSIONS.indexOf(verMatch[1]) >= 0) {
+                showToast('연결 성공(현재 ' + verMatch[1] + '). 판매 등록·조회는 그대로 동작합니다. 새 기능(페이백 초록색 연동)은 [코드 복사]로 Code.gs 2026-12-24-1을 넣고 "배포 관리 → 새 버전 → 배포"하면 켜집니다.', 'warn');
               } else if (verMatch) {
                 showToast('연결은 되지만 배포된 Code.gs가 구버전(' + verMatch[1] + ')입니다. [코드 복사]로 새 코드를 넣고 다시 배포해 주세요.', 'warn');
               } else {
