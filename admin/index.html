@@ -16155,7 +16155,11 @@ function batchMarkRegulars_(data, now) {
         });
         ['btn-close-mvno', 'btn-close-mvno-2'].forEach(function (id) {
           var el = document.getElementById(id);
-          if (el) el.addEventListener('click', function () { state.editingMvnoIndex = -1; state.editingPastRecord = null; document.getElementById('mvno-modal').classList.add('hidden'); });
+          if (el) el.addEventListener('click', function () {
+            var mRrn = document.getElementById('mvno-pb-rrn');
+            if (mRrn) mRrn.value = '';   // ★ 2026-12-24-3: 닫을 때도 주민등록번호 입력칸 비움
+            state.editingMvnoIndex = -1; state.editingPastRecord = null; document.getElementById('mvno-modal').classList.add('hidden');
+          });
         });
         ['wired-policy', 'wired-pb'].forEach(function (id) {
           var el = document.getElementById(id);
@@ -23305,6 +23309,8 @@ function batchMarkRegulars_(data, now) {
 
         // Close quote modal
         document.getElementById('btn-close-quote').addEventListener('click', function () {
+          var qRrn = document.getElementById('sale-pb-rrn');
+          if (qRrn) qRrn.value = '';   // ★ 2026-12-24-3: 닫을 때도 주민등록번호 입력칸 비움
           document.getElementById('quote-modal').classList.add('hidden');
           state.editingIndex = -1;
           state.editingPastRecord = null;   // 지난 달 내역을 열었다가 닫은 뒤 새 등록이 그 건을 덮어쓰지 않도록 초기화
