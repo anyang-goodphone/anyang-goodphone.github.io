@@ -49,10 +49,12 @@ CASE_STYLES = [
     ("슬림/하드", "slim-hard"),
     ("카드/지갑형", "card-wallet"),
     ("범퍼/충격방지", "bumper"),
+    ("키즈/스트랩", "kids-strap"),
     ("일반", "normal"),
 ]
 FILM_STYLES = [
     ("강화유리", "glass"),
+    ("AR 저반사", "ar"),
     ("사생활 보호", "privacy"),
     ("지문방지", "anti-fingerprint"),
     ("방탄", "armor"),
