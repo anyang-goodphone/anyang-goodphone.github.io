@@ -1,0 +1,330 @@
+{
+  "version": 1,
+  "note": "우리동네 착한휴대폰 공식몰·VIP몰 홈페이지(phoneData 중 노출 기종) 기종 카탈로그. current=true 는 지금 홈페이지에서 판매·노출 중인 기종(기종별 찾기 칩에 표시), current=false 는 액세서리 태깅·과거 기종 검색 호환용(레거시)입니다. model 코드·별칭을 추가하면 recommend/build.py 가 상품 카드 keywords 와 acc-index.json 에 자동 반영합니다. 수정 후 python3 recommend/build.py 실행 → 커밋·푸시.",
+  "brands": [
+    {
+      "key": "samsung",
+      "label": "삼성",
+      "emoji": "📱",
+      "series": [
+        { "key": "S", "label": "S 시리즈" },
+        { "key": "Z", "label": "Z 시리즈" },
+        { "key": "A", "label": "A 시리즈" },
+        { "key": "kids", "label": "키즈·기타" }
+      ]
+    },
+    {
+      "key": "apple",
+      "label": "아이폰",
+      "emoji": "🍎",
+      "series": [
+        { "key": "18", "label": "18 시리즈" },
+        { "key": "17", "label": "17 시리즈" },
+        { "key": "air", "label": "에어" },
+        { "key": "15", "label": "15 시리즈" }
+      ]
+    }
+  ],
+  "models": [
+    {
+      "id": "s26",
+      "brand": "samsung",
+      "series": "S",
+      "name": "갤럭시 S26",
+      "codes": ["SM-S942N", "SM-S942NK", "SM-S942"],
+      "aliases": ["S26", "갤럭시S26", "갤26"],
+      "current": true,
+      "homepage_models": ["갤럭시 S26 256GB", "갤럭시 S26 512GB"]
+    },
+    {
+      "id": "s26plus",
+      "brand": "samsung",
+      "series": "S",
+      "name": "갤럭시 S26+",
+      "codes": ["SM-S947N", "SM-S947NK", "SM-S947"],
+      "aliases": ["S26+", "S26 플러스", "갤럭시 S26 플러스", "S26플러스"],
+      "current": true,
+      "homepage_models": ["갤럭시 S26+ 256GB", "갤럭시 S26+ 512GB"]
+    },
+    {
+      "id": "s26ultra",
+      "brand": "samsung",
+      "series": "S",
+      "name": "갤럭시 S26 울트라",
+      "codes": ["SM-S948N", "SM-S948NK", "SM-S948"],
+      "aliases": ["S26 울트라", "S26울트라", "S26 Ultra", "S26U"],
+      "current": true,
+      "homepage_models": ["갤럭시 S26 울트라 256GB", "갤럭시 S26 울트라 512GB"]
+    },
+    {
+      "id": "s26fe",
+      "brand": "samsung",
+      "series": "S",
+      "name": "갤럭시 S26 FE",
+      "codes": ["SM-S741N", "SM-S741NK", "SM-S741"],
+      "aliases": ["S26 FE", "S26FE", "갤럭시 S26FE"],
+      "current": true,
+      "homepage_models": ["갤럭시 S26 FE"]
+    },
+    {
+      "id": "s25edge",
+      "brand": "samsung",
+      "series": "S",
+      "name": "갤럭시 S25 엣지",
+      "codes": ["SM-S937N", "SM-S937NK", "SM-S937"],
+      "aliases": ["S25 엣지", "S25엣지", "S25 Edge"],
+      "current": true,
+      "homepage_models": ["갤럭시 S25 엣지 256GB", "갤럭시 S25 엣지 512GB"]
+    },
+    {
+      "id": "fold8",
+      "brand": "samsung",
+      "series": "Z",
+      "name": "갤럭시 Z 폴드8",
+      "codes": ["SM-F971N", "SM-F971NK", "SM-F971"],
+      "aliases": ["Z폴드8", "Z 폴드8", "폴드8", "Fold8"],
+      "current": true,
+      "homepage_models": ["갤럭시 Z 폴드8 256GB", "갤럭시 Z 폴드8 512GB"]
+    },
+    {
+      "id": "fold8ultra",
+      "brand": "samsung",
+      "series": "Z",
+      "name": "갤럭시 Z 폴드8 울트라",
+      "codes": ["SM-F976N", "SM-F976NK", "SM-F976"],
+      "aliases": ["Z폴드8 울트라", "Z폴드8울트라", "폴드8 울트라", "Fold8 Ultra"],
+      "current": true,
+      "homepage_models": ["갤럭시 Z 폴드8 울트라 256GB", "갤럭시 Z 폴드8 울트라 512GB"]
+    },
+    {
+      "id": "flip8",
+      "brand": "samsung",
+      "series": "Z",
+      "name": "갤럭시 Z 플립8",
+      "codes": ["SM-F776N", "SM-F776NK", "SM-F776"],
+      "aliases": ["Z플립8", "Z 플립8", "플립8", "Flip8"],
+      "current": true,
+      "homepage_models": ["갤럭시 Z 플립8 256GB", "갤럭시 Z 플립8 512GB"]
+    },
+    {
+      "id": "wide9",
+      "brand": "samsung",
+      "series": "A",
+      "name": "갤럭시 Wide9",
+      "codes": ["SM-M176S", "M176"],
+      "aliases": ["와이드9", "Wide9", "갤럭시 와이드9", "SM-M176"],
+      "current": true,
+      "homepage_models": ["갤럭시 Wide9"]
+    },
+    {
+      "id": "jump5",
+      "brand": "samsung",
+      "series": "A",
+      "name": "갤럭시 Jump5",
+      "codes": ["SM-A276K"],
+      "aliases": ["점프5", "Jump5", "갤럭시 점프5"],
+      "current": true,
+      "homepage_models": ["갤럭시 Jump5"]
+    },
+    {
+      "id": "jump4",
+      "brand": "samsung",
+      "series": "A",
+      "name": "갤럭시 Jump4",
+      "codes": ["SM-M366", "SM-M366K"],
+      "aliases": ["점프4", "Jump4", "갤럭시 점프4"],
+      "current": true,
+      "homepage_models": ["갤럭시 Jump4"]
+    },
+    {
+      "id": "a18",
+      "brand": "samsung",
+      "series": "A",
+      "name": "갤럭시 A18",
+      "codes": ["SM-A185N", "SM-A185NK", "A185"],
+      "aliases": ["A18", "갤럭시A18"],
+      "current": true,
+      "homepage_models": ["갤럭시 A18"]
+    },
+    {
+      "id": "a185zem",
+      "brand": "samsung",
+      "series": "A",
+      "name": "갤럭시 A185 ZEM (포켓몬 파이리 에디션)",
+      "codes": ["SM-A185N-ZEM", "SM-A185NZEM"],
+      "aliases": ["A185 ZEM", "A185ZEM", "ZEM 포켓몬", "포켓몬 파이리", "파이리 에디션"],
+      "current": true,
+      "homepage_models": ["갤럭시 A185 ZEM (포켓몬 파이리 에디션)"]
+    },
+    {
+      "id": "buddy5",
+      "brand": "samsung",
+      "series": "A",
+      "name": "갤럭시 버디5",
+      "codes": ["SM-A176L", "SM-A176", "A176"],
+      "aliases": ["버디5", "Buddy5", "갤럭시 버디5"],
+      "current": true,
+      "homepage_models": ["갤럭시 버디5"]
+    },
+    {
+      "id": "zem3",
+      "brand": "samsung",
+      "series": "kids",
+      "name": "ZEM폰 포켓몬에디션3",
+      "codes": ["AT-M150S", "M150S", "M150"],
+      "aliases": ["ZEM폰", "ZEM폰 포켓몬에디션3", "포켓몬에디션3", "포켓몬 에디션3"],
+      "current": true,
+      "homepage_models": ["ZEM폰 포켓몬에디션3"]
+    },
+    {
+      "id": "sanrio-kids",
+      "brand": "samsung",
+      "series": "kids",
+      "name": "산리오캐릭터즈 키즈폰",
+      "codes": ["SM-A185NK-KP"],
+      "aliases": ["산리오", "산리오 키즈폰", "산리오캐릭터즈"],
+      "current": true,
+      "homepage_models": ["산리오캐릭터즈 키즈폰"]
+    },
+    {
+      "id": "moono2",
+      "brand": "samsung",
+      "series": "kids",
+      "name": "무너키즈폰2",
+      "codes": [],
+      "aliases": ["무너키즈폰2", "무너2", "무너 키즈폰 2"],
+      "current": true,
+      "homepage_models": ["무너키즈폰2"]
+    },
+    {
+      "id": "moono3",
+      "brand": "samsung",
+      "series": "kids",
+      "name": "무너키즈폰3",
+      "codes": ["SM-A175N-M3", "A175N-M3", "A175-M3"],
+      "aliases": ["무너키즈폰3", "무너3", "무너에디션3", "무너에디션 3", "무너 키즈폰 3"],
+      "current": true,
+      "homepage_models": ["무너키즈폰3"]
+    },
+    {
+      "id": "style-folder2",
+      "brand": "samsung",
+      "series": "kids",
+      "name": "스타일폴더2 (폴더폰2)",
+      "codes": [],
+      "aliases": ["스타일폴더2", "스타일폴더", "폴더폰2"],
+      "current": true,
+      "homepage_models": ["스타일폴더2 (폴더폰2)"]
+    },
+    {
+      "id": "ip18-pro",
+      "brand": "apple",
+      "series": "18",
+      "name": "아이폰 18 프로",
+      "codes": ["AIP18P", "IP18P"],
+      "aliases": ["아이폰18프로", "iPhone 18 Pro", "18 프로"],
+      "current": true,
+      "homepage_models": ["아이폰 18 프로 256GB", "아이폰 18 프로 512GB"]
+    },
+    {
+      "id": "ip18-pro-max",
+      "brand": "apple",
+      "series": "18",
+      "name": "아이폰 18 프로 맥스",
+      "codes": ["AIP18PM", "IP18PM"],
+      "aliases": ["아이폰18프로맥스", "아이폰 18 프로맥스", "iPhone 18 Pro Max", "18 프로 맥스", "18프로맥스"],
+      "current": true,
+      "homepage_models": ["아이폰 18 프로 맥스 256GB", "아이폰 18 프로 맥스 512GB"]
+    },
+    {
+      "id": "iphone-duo",
+      "brand": "apple",
+      "series": "18",
+      "name": "아이폰 Duo",
+      "codes": ["AIPD", "IP_DUO"],
+      "aliases": ["Duo", "아이폰듀오", "아이폰 듀오", "듀오"],
+      "current": true,
+      "homepage_models": ["아이폰 Duo 256GB", "아이폰 Duo 512GB"]
+    },
+    {
+      "id": "ip17-pro",
+      "brand": "apple",
+      "series": "17",
+      "name": "아이폰 17 프로",
+      "codes": ["AIP17P", "IP17P"],
+      "aliases": ["아이폰17프로", "iPhone 17 Pro", "17 프로"],
+      "current": true,
+      "homepage_models": ["아이폰 17 프로 256GB", "아이폰 17 프로 512GB"]
+    },
+    {
+      "id": "ip17",
+      "brand": "apple",
+      "series": "17",
+      "name": "아이폰 17",
+      "codes": ["AIP17", "IP17"],
+      "aliases": ["아이폰17", "iPhone 17"],
+      "current": true,
+      "homepage_models": ["아이폰 17 256GB"]
+    },
+    {
+      "id": "iphone-air",
+      "brand": "apple",
+      "series": "air",
+      "name": "아이폰 에어",
+      "codes": ["AIPA", "IPA"],
+      "aliases": ["아이폰에어", "iPhone Air", "에어"],
+      "current": true,
+      "homepage_models": ["아이폰 에어 256GB", "아이폰 에어 512GB", "아이폰 에어 1TB"]
+    },
+    {
+      "id": "ip15-pro",
+      "brand": "apple",
+      "series": "15",
+      "name": "아이폰 15 프로",
+      "codes": ["IP15P"],
+      "aliases": ["아이폰15프로", "iPhone 15 Pro", "15 프로"],
+      "current": true,
+      "homepage_models": ["아이폰 15 프로 128GB", "아이폰 15 프로 256GB"]
+    },
+    {
+      "id": "galaxy-s22",
+      "brand": "samsung",
+      "series": "S",
+      "name": "갤럭시 S22",
+      "codes": [],
+      "aliases": ["S22", "갤럭시 S22"],
+      "current": false,
+      "note": "현재 홈페이지 판매 기종은 아니고, 기존 액세서리 상품(38번) 태깅·검색 호환용"
+    },
+    {
+      "id": "galaxy-a16",
+      "brand": "samsung",
+      "series": "A",
+      "name": "갤럭시 A16",
+      "codes": ["SM-A165N"],
+      "aliases": ["A16", "갤럭시 A16"],
+      "current": false,
+      "note": "현재 홈페이지 판매 기종은 아니고, 기존 액세서리 상품(53번) 태깅·검색 호환용"
+    },
+    {
+      "id": "galaxy-z-fold-line",
+      "brand": "samsung",
+      "series": "Z",
+      "name": "갤럭시 Z 폴드 (공통)",
+      "codes": [],
+      "aliases": ["Z폴드", "Z 폴드", "폴드"],
+      "current": false,
+      "note": "세대 구분 없이 'Z폴드용'이라고 적힌 기존 액세서리 상품(55번) 태깅용"
+    },
+    {
+      "id": "iphone-line",
+      "brand": "apple",
+      "series": "",
+      "name": "아이폰 공용",
+      "codes": [],
+      "aliases": ["아이폰"],
+      "current": false,
+      "note": "세대 구분 없이 '아이폰'이라고 적힌 기존 액세서리 상품(42번) 태깅용"
+    }
+  ]
+}

@@ -583,6 +583,35 @@
     #pm-used-result .used-grade-btn{font-size:.78rem;padding:.45rem .2rem}
     #pm-used-result .used-sum-row{padding:.5rem .65rem;font-size:.78rem}
     #pm-used-result .used-sum-total b{font-size:1rem}
+    /* ★ 기종별 추천 액세서리 블록 (2026-12-24) — recommend/acc-index.json */
+    #pm-acc{padding:12px 14px 13px;border-top:1px solid #E2E8F0;background:#fff}
+    #pm-acc[hidden]{display:none !important}
+    #pm-acc .pm-acc-head{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-bottom:8px}
+    #pm-acc .pm-acc-title-wrap{min-width:0}
+    #pm-acc .pm-acc-kicker{display:block;font-size:8.5px;font-weight:900;letter-spacing:.12em;color:#2563EB;margin-bottom:2px}
+    #pm-acc .pm-acc-title{margin:0;font-size:13px;font-weight:900;letter-spacing:-.02em;color:#0F172A;line-height:1.3}
+    #pm-acc .pm-acc-more{flex:0 0 auto;font-size:11px;font-weight:900;color:#2563EB;text-decoration:none;white-space:nowrap;padding:3px 6px;border-radius:8px;background:#EFF6FF}
+    #pm-acc .pm-acc-more:hover{background:#DBEAFE}
+    #pm-acc .pm-acc-track{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding:1px 1px 4px;scrollbar-width:none}
+    #pm-acc .pm-acc-track::-webkit-scrollbar{display:none}
+    #pm-acc .pm-acc-card{flex:0 0 128px;min-width:0;display:flex;flex-direction:column;text-decoration:none;color:inherit;background:#fff;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;scroll-snap-align:start;box-shadow:0 6px 14px -12px rgba(15,23,42,.5)}
+    #pm-acc .pm-acc-card:hover{border-color:#93C5FD}
+    #pm-acc .pm-acc-thumb{position:relative;display:block;aspect-ratio:1/1;background:#F8FAFC;overflow:hidden}
+    #pm-acc .pm-acc-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+    #pm-acc .pm-acc-badge{position:absolute;top:4px;left:4px;max-width:calc(100% - 8px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(11,22,51,.9);color:#FFD451;font-size:8px;font-weight:900;padding:2px 5px;border-radius:6px;line-height:1.3}
+    #pm-acc .pm-acc-body{display:flex;flex-direction:column;gap:3px;padding:6px 7px 7px;min-width:0}
+    #pm-acc .pm-acc-name{font-size:10.5px;font-weight:800;line-height:1.32;letter-spacing:-.02em;color:#1E293B;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+    #pm-acc .pm-acc-price{font-size:11px;font-weight:900;color:#0F172A;font-variant-numeric:tabular-nums}
+    #pm-acc .pm-acc-disc{margin:7px 0 0;font-size:9.5px;font-weight:700;line-height:1.45;color:#94A3B8}
+    @media (min-width:640px){
+      #pm-acc{padding:14px 18px 15px}
+      #pm-acc .pm-acc-title{font-size:14px}
+      #pm-acc .pm-acc-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;overflow:visible;padding:1px}
+      #pm-acc .pm-acc-card{flex:none}
+      #pm-acc .pm-acc-name{font-size:11px}
+      #pm-acc .pm-acc-price{font-size:11.5px}
+      #pm-acc .pm-acc-disc{font-size:10px}
+    }
   </style>
 
   <!-- ★ 기종별 상세 가격 & 부가서비스 체크 시뮬레이터 모달 ★ -->
@@ -806,6 +835,19 @@
             <p class="used-notice">※ 참고용 예상 매입가이며, 매장 실물 검수 후 최종 확정됩니다.</p>
           </div>
         </div>
+      </div>
+
+      <!-- ★ 기종별 추천 액세서리 (2026-12-24) — recommend/acc-index.json 단일 소스 -->
+      <div class="pm-acc" id="pm-acc" hidden>
+        <div class="pm-acc-head">
+          <div class="pm-acc-title-wrap">
+            <span class="pm-acc-kicker" id="pm-acc-kicker">ACCESSORY PICK</span>
+            <h4 class="pm-acc-title" id="pm-acc-title">공용 필수 추천템</h4>
+          </div>
+          <a class="pm-acc-more" id="pm-acc-more" href="../recommend/" target="_blank" rel="noopener">더 보기 ›</a>
+        </div>
+        <div class="pm-acc-track" id="pm-acc-track"></div>
+        <p class="pm-acc-disc">쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
       </div>
 
       <!-- 모달 하단 액션 버튼 -->
@@ -4113,6 +4155,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       document.getElementById("pm-category").innerText = item.category;
       document.getElementById("pm-note").innerText = (item.note || item.carrier) + (item.stockBadge ? " · " + item.stockBadge : "");
       document.getElementById("pm-model").innerText = item.model;
+      if (typeof renderPmAcc === "function") renderPmAcc(item.model);   // ★ 기종별 추천 액세서리
       const availableCarriers = [];
       const cUpper = item.carrier.toUpperCase();
       const mnpParsed = parseCarrierPrices(item.mnp);
@@ -4255,6 +4298,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       document.getElementById("pm-category").innerText = item.category;
       document.getElementById("pm-note").innerText = (item.note || item.carrier) + (item.stockBadge ? " · " + item.stockBadge : "");
       document.getElementById("pm-model").innerText = item.model;
+      if (typeof renderPmAcc === "function") renderPmAcc(item.model);   // ★ 기종별 추천 액세서리
 
       // 사용 가능한 통신사 판별
       const availableCarriers = [];
@@ -9606,6 +9650,128 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
 
     loadReviews();
   })();
+  </script>
+
+  <!-- ★ 기종별 추천 액세서리 (2026-12-24) — recommend/acc-index.json 단일 소스 -->
+  <script>
+    (function () {
+      var IS_VIP_PAGE = document.body.classList.contains("vip");
+      var REC_PREFIX = IS_VIP_PAGE ? "../recommend/" : "./recommend/";
+      var accIndex = null, accLoading = null, accFailed = false, seq = 0;
+
+      function accNorm(s) {
+        return String(s || "").toLowerCase()
+          .replace(/아이폰/g, "iphone").replace(/갤럭시/g, "galaxy")
+          .replace(/\+/g, "plus").replace(/[^0-9a-z가-힣]/g, "");
+      }
+      function accStripCap(s) {
+        return String(s || "").replace(/\s*(128|256|512)\s*GB\s*$/i, "").replace(/\s*1\s*TB\s*$/i, "").replace(/\s*2\s*TB\s*$/i, "").trim();
+      }
+      function loadAccIndex() {
+        if (accIndex) return Promise.resolve(accIndex);
+        if (accFailed) return Promise.resolve(null);
+        if (!accLoading) {
+          accLoading = fetch(REC_PREFIX + "acc-index.json", { cache: "no-cache" })
+            .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+            .then(function (d) { accIndex = d; return d; })
+            .catch(function () { accFailed = true; return null; });
+        }
+        return accLoading;
+      }
+      function findAccModel(data, modelName) {
+        var list = (data && data.models) || [];
+        var base = accStripCap(modelName);
+        var nb = accNorm(base);
+        if (!nb) return null;
+        for (var i = 0; i < list.length; i++) {
+          var m = list[i];
+          var keys = [m.id, m.name].concat(m.aliases || [], m.codes || []);
+          for (var j = 0; j < keys.length; j++) if (accNorm(keys[j]) && accNorm(keys[j]) === nb) return m;
+        }
+        var best = null, bestLen = 0;
+        for (var k = 0; k < list.length; k++) {
+          var mm = list[k];
+          var kk = [mm.name].concat(mm.aliases || [], mm.codes || []);
+          for (var n = 0; n < kk.length; n++) {
+            var kv = accNorm(kk[n]);
+            if (kv.length < 2) continue;
+            if (nb.indexOf(kv) !== -1 && kv.length > bestLen) { best = mm; bestLen = kv.length; }
+          }
+        }
+        return best || null;
+      }
+      function accCard(it) {
+        var a = document.createElement("a");
+        a.className = "pm-acc-card";
+        a.href = it.href;
+        a.target = "_blank";
+        a.rel = "noopener sponsored";
+        var thumb = document.createElement("span");
+        thumb.className = "pm-acc-thumb";
+        var img = document.createElement("img");
+        img.src = REC_PREFIX + it.image;
+        img.alt = it.title;
+        img.loading = "lazy";
+        thumb.appendChild(img);
+        if (it.badge) {
+          var bd = document.createElement("span");
+          bd.className = "pm-acc-badge";
+          bd.textContent = it.badge;
+          thumb.appendChild(bd);
+        }
+        var body = document.createElement("span");
+        body.className = "pm-acc-body";
+        var ti = document.createElement("span");
+        ti.className = "pm-acc-name";
+        ti.textContent = it.title;
+        var pr = document.createElement("span");
+        pr.className = "pm-acc-price";
+        pr.textContent = it.price;
+        body.appendChild(ti);
+        body.appendChild(pr);
+        a.appendChild(thumb);
+        a.appendChild(body);
+        return a;
+      }
+      var PM_ACC = {
+        render: function (modelName) {
+          var box = document.getElementById("pm-acc");
+          if (!box) return;
+          var mySeq = ++seq;
+          box.hidden = true;
+          loadAccIndex().then(function (data) {
+            if (!data || mySeq !== seq) return;
+            var model = findAccModel(data, modelName);
+            var items = data.items || [];
+            var dedicated = [];
+            if (model) {
+              dedicated = items.filter(function (it) { return (it.models || []).indexOf(model.id) !== -1; });
+              var rank = { case: 0, film: 1 };
+              dedicated.sort(function (a, b) {
+                var ra = rank.hasOwnProperty(a.item_type) ? rank[a.item_type] : 9;
+                var rb = rank.hasOwnProperty(b.item_type) ? rank[b.item_type] : 9;
+                return ra - rb;
+              });
+            }
+            var hasDedicated = dedicated.length > 0;
+            var list = hasDedicated ? dedicated.slice(0, 6) : (data.fallback || []);
+            if (!list.length) return;
+            var titleEl = document.getElementById("pm-acc-title");
+            var kickerEl = document.getElementById("pm-acc-kicker");
+            var moreEl = document.getElementById("pm-acc-more");
+            var track = document.getElementById("pm-acc-track");
+            if (!titleEl || !track || !moreEl) return;
+            titleEl.textContent = hasDedicated ? (model.name + " 전용 케이스·필름 추천") : "공용 필수 추천템";
+            if (kickerEl) kickerEl.textContent = (!hasDedicated && model) ? ("ACCESSORY PICK · " + model.name) : "ACCESSORY PICK";
+            moreEl.href = REC_PREFIX + "?model=" + encodeURIComponent(model ? model.id : accStripCap(modelName));
+            track.textContent = "";
+            list.forEach(function (it) { track.appendChild(accCard(it)); });
+            box.hidden = false;
+          });
+        }
+      };
+      window.renderPmAcc = function (modelName) { PM_ACC.render(modelName); };
+    })();
   </script>
 </body>
 </html>

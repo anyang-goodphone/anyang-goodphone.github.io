@@ -72,3 +72,41 @@ recommend/
   (`<head>` 의 meta description 은 수동이므로 상품이 크게 늘면 함께 손봐 주세요.)
 
 `python3 recommend/build.py --check` 로 HTML이 데이터와 어긋났는지 확인할 수 있습니다.
+
+## 2026-12-24 추가 — 기종별 액세서리 연동 뼈대
+
+### 파일
+
+```
+recommend/
+  products.json    ← 상품 데이터 (기존 150종 100% 유지 + 선택 필드)
+  models.json      ← 기종 카탈로그 (브랜드·시리즈·기종 id·모델코드·별칭) — 단일 기준
+  build.py         ← index.html AUTO 구간 + acc-index.json 생성
+  acc-index.json   ← 공식몰·VIP몰 기종 상세 모달 하단 추천 블록이 읽는 경량 인덱스 (build.py 가 생성, 직접 수정 금지)
+```
+
+### products.json 선택 필드 (기존 150종은 그대로, 새 상품부터 채우면 됨)
+
+| 필드 | 값 | 설명 |
+|---|---|---|
+| `device_brand` | `"samsung"` · `"apple"` · `"universal"` | 범용 상품은 생략(또는 `"universal"`). **주의: 기존 `brand` 는 제조사(신지모루 등)라 그대로 둔다.** |
+| `series` | `"S"` · `"Z"` · `"A"` · `"kids"` (삼성) / `"18"` · `"17"` · `"air"` · `"15"` (아이폰) | 기종 시리즈. 브랜드 공통 상품이면 `""` 또는 생략 |
+| `models` | `["s26", "s26plus"]` 처럼 `models.json` 의 기종 `id` 배열 | 제목에 특정 기종이 명확할 때만 채운다. 모르면 비워 둔다(범용) |
+| `style` | 케이스: `다이어리` · `맥세이프` · `투명/맥세이프` · `슬림/하드` · `카드/지갑형` · `범퍼/충격방지` · `일반` / 필름: `강화유리` · `사생활 보호` · `지문방지` · `방탄` · `카메라` · `기타` | 케이스·필름 세부 유형 필터 |
+| `item_type` | 생략 시 `group` 값 | `case` `film` `charge` `stand` `audio` `living` `car` `appliance` |
+| `universal_fallback` | `true` | 공용 필수 추천템(충전기·케이블·거치대 4종 = 06·50·66·70번) |
+
+### 기종 추가·링크 연동 방법 (비서3 인계용)
+
+1. 새 기종이 홈페이지 `phoneData` 에 생기면 `recommend/models.json` 의 `models` 배열에
+   `{"id":"...", "brand":"samsung|apple", "series":"...", "name":"표시명", "codes":["SM-..."], "aliases":["검색어"], "current":true}` 를 추가한다.
+   `codes`·`aliases` 는 `/recommend/?model=...` 검색과 모달 매칭에 함께 쓰인다.
+2. 새 쿠팡 상품은 `products.json` 에 넣고 `device_brand`·`series`·`models`·`style` 을 채운다.
+3. `python3 recommend/build.py` → 커밋·푸시. (홈페이지·VIP 모달 하단 추천 및 `acc-index.json` 까지 한 번에 갱신)
+
+### URL 파라미터 (`/recommend/`)
+
+- `?model=s26` 또는 `?model=SM-S942N` 또는 `?model=플립8` → 기종 선택(모델 id·모델코드·별칭·이름 모두 매칭)
+- `?brand=samsung&series=S` · `?cat=film&sub=사생활` · `?style=privacy` · 기존 `?item=01` · `?q=검색어` 조합 지원
+- 전용 상품이 0건인 기종으로 들어오면 "준비 중" 배너와 공용 필수 추천템(universal_fallback) 4종이 자동 노출된다.
+

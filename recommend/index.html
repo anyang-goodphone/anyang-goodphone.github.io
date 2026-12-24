@@ -378,6 +378,111 @@
       .mobile-bar svg{ width:13px; height:13px; }
       body{ padding-bottom:calc(46px + env(safe-area-inset-bottom)) !important; }
     }
+
+    /* ============================================================
+       2026-12-24 기종별 찾기 + 공용 필수 추천템
+       ============================================================ */
+    .rec-mf{ margin:0 0 1rem; }
+    .rec-mf-head{ display:flex; }
+    .rec-mf-toggle{
+      display:inline-flex; align-items:center; gap:.4rem; width:100%;
+      padding:.62rem .85rem; border:1px solid #E7EBF5; border-radius:14px; background:#fff;
+      font-family:inherit; font-size:.8125rem; font-weight:900; color:var(--ink); cursor:pointer; text-align:left;
+      box-shadow:var(--shadow-sm);
+    }
+    .rec-mf-toggle:hover{ border-color:#C9D4EC; }
+    .rec-mf-ico{ font-size:1rem; line-height:1; }
+    .rec-mf-title{ flex:0 0 auto; }
+    .rec-mf-sum{ flex:1 1 auto; min-width:0; font-size:.75rem; font-weight:800; color:var(--brand); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .rec-mf-chev{ flex:0 0 auto; color:var(--muted-2); font-size:.8rem; transition:transform .18s ease; }
+    .rec-mf.is-open .rec-mf-chev{ transform:rotate(180deg); }
+    .rec-mf.is-open .rec-mf-toggle{ border-color:var(--brand); border-bottom-left-radius:0; border-bottom-right-radius:0; background:#F7F9FF; }
+    .rec-mf-panel{
+      border:1px solid var(--brand); border-top:0; border-radius:0 0 14px 14px; background:#fff;
+      padding:.7rem .85rem .8rem; display:flex; flex-direction:column; gap:.55rem; box-shadow:var(--shadow-sm);
+    }
+    .rec-mf-panel[hidden]{ display:none; }
+    .rec-mf-row{ display:flex; flex-wrap:wrap; align-items:flex-start; gap:.4rem; }
+    .rec-mf-row[hidden]{ display:none; }
+    .rec-mf-label{
+      flex:0 0 auto; font-size:.6875rem; font-weight:900; color:var(--brand); background:var(--brand-soft);
+      border-radius:8px; padding:.26rem .5rem; margin-top:.08rem;
+    }
+    .rec-mf-pills{ flex:1 1 auto; min-width:0; display:flex; flex-wrap:wrap; gap:.35rem; }
+    .rec-mf-pill{
+      display:inline-flex; align-items:center; gap:.2rem; border:1px solid #E7EBF5; background:#F7F9FE;
+      color:#3B4763; border-radius:999px; padding:.34rem .68rem; font-size:.75rem; font-weight:800; line-height:1.25;
+      font-family:inherit; cursor:pointer; transition:background .16s ease, color .16s ease, border-color .16s ease;
+    }
+    .rec-mf-pill:hover{ background:#EDF2FE; color:var(--brand); }
+    .rec-mf-pill[hidden]{ display:none; }
+    .rec-mf-pill.is-active{ background:linear-gradient(135deg,#2350B4,#132A66); color:#fff; border-color:transparent; }
+    .rec-mf-pill--all{ background:#FFF8E4; border-color:#FFE7A8; color:#7A5A00; }
+    .rec-mf-pill--all.is-active{ background:linear-gradient(135deg,#FFD451,#FFBE1A); color:#2A2100; border-color:#F5C42A; }
+    .rec-mf-pills--models{ max-height:9.6rem; overflow-y:auto; padding-right:2px; }
+
+    /* 선택한 기종 안내 배너 */
+    .rec-model-banner{
+      display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem .8rem;
+      margin:0 0 .9rem; padding:.7rem .9rem; border-radius:14px;
+      background:#F2F7FF; border:1px solid #BBD1FF; box-shadow:var(--shadow-sm);
+    }
+    .rec-model-banner[hidden]{ display:none; }
+    .rmb-text{ flex:1 1 14rem; min-width:0; display:flex; flex-direction:column; gap:.15rem; }
+    .rmb-text b{ font-size:.8125rem; font-weight:900; color:var(--brand); }
+    .rmb-text span{ font-size:.75rem; font-weight:700; color:#3D4A66; line-height:1.45; }
+    .rmb-actions{ display:flex; flex-wrap:wrap; gap:.35rem; }
+    .rmb-btn{
+      border:1px solid transparent; border-radius:10px; padding:.42rem .7rem; font-family:inherit;
+      font-size:.7188rem; font-weight:900; cursor:pointer;
+      background:linear-gradient(135deg,#2350B4,#132A66); color:#fff;
+    }
+    .rmb-btn--ghost{ background:#fff; color:#25314C; border-color:#C9D4EC; }
+
+    /* 세부 유형(style) 칩 */
+    .rec-sublabel--style{ background:#EEF3FF; color:#3157A4; }
+    .rec-stylepill{
+      display:inline-flex; align-items:center; gap:.25rem; border:1px solid #E7EBF5; background:#fff;
+      color:#4A5568; border-radius:999px; padding:.36rem .66rem; font-size:.75rem; font-weight:800;
+      font-family:inherit; cursor:pointer; transition:background .16s ease, color .16s ease, border-color .16s ease;
+    }
+    .rec-stylepill:hover{ background:#F6F8FE; color:var(--brand); }
+    .rec-stylepill .cnt{ font-size:.6563rem; font-weight:800; opacity:.62; }
+    .rec-stylepill.is-active{ background:linear-gradient(135deg,#1B3E9E,#0E2252); color:#fff; border-color:transparent; }
+    .rec-stylepill.is-active .cnt{ opacity:.85; color:var(--sun); }
+
+    .rec-grid.is-hidden{ display:none !important; }
+    .rec-empty-btn{
+      margin-left:.35rem; border:1px solid #BBD1FF; background:#F2F7FF; color:var(--brand);
+      border-radius:999px; padding:.28rem .6rem; font-family:inherit; font-size:.75rem; font-weight:900; cursor:pointer;
+    }
+
+    /* 공용 필수 추천템 섹션 */
+    .rec-fallback-wrap{ margin-top:1.2rem; }
+    .rec-fallback-wrap[hidden]{ display:none; }
+    .rec-fallback-head{ margin:0 0 .6rem; }
+    .rec-fallback-title{ margin:0; font-size:1rem; font-weight:900; letter-spacing:-.02em; color:var(--ink); }
+    .rec-fallback-sub{ margin:.2rem 0 0; font-size:.75rem; font-weight:700; color:var(--muted); line-height:1.5; }
+
+    @media (max-width:640px){
+      .rec-mf{ margin-bottom:.45rem; }
+      .rec-mf-toggle{ padding:.5rem .65rem; font-size:.75rem; border-radius:12px; }
+      .rec-mf-sum{ font-size:.6875rem; }
+      .rec-mf-panel{ padding:.5rem .6rem .6rem; gap:.4rem; }
+      .rec-mf-row{ gap:.3rem; }
+      .rec-mf-label{ font-size:.625rem; padding:.2rem .4rem; }
+      .rec-mf-pills{ gap:.28rem; }
+      .rec-mf-pill{ padding:.28rem .55rem; font-size:.6875rem; }
+      .rec-mf-pills--models{ max-height:7.4rem; }
+      .rec-model-banner{ margin-bottom:.5rem; padding:.55rem .65rem; gap:.4rem; }
+      .rmb-text b{ font-size:.75rem; }
+      .rmb-text span{ font-size:.6875rem; }
+      .rmb-btn{ padding:.36rem .55rem; font-size:.6563rem; }
+      .rec-stylepill{ padding:.28rem .52rem; font-size:.66rem; }
+      .rec-fallback-wrap{ margin-top:.8rem; }
+      .rec-fallback-title{ font-size:.875rem; }
+      .rec-fallback-sub{ font-size:.6875rem; }
+    }
   </style>
 </head>
 <body class="tx bg-slate-50 text-slate-800 pb-24 md:pb-0">
@@ -487,6 +592,88 @@
       </div>
     </div>
 
+    <!-- 기종별 찾기 (2026-12-24) — 브랜드 → 시리즈 → 기종 -->
+    <div class="rec-mf" id="recModelFinder">
+      <div class="wrap">
+        <div class="rec-mf-head">
+          <button type="button" class="rec-mf-toggle" id="recModelToggle" aria-expanded="false" aria-controls="recModelPanel">
+            <span class="rec-mf-ico" aria-hidden="true">📱</span>
+            <span class="rec-mf-title">기종별로 찾기</span>
+            <span class="rec-mf-sum" id="recModelSummary">삼성 · 아이폰 전 기종</span>
+            <span class="rec-mf-chev" aria-hidden="true">▾</span>
+          </button>
+        </div>
+        <div class="rec-mf-panel" id="recModelPanel" hidden>
+<!-- AUTO:MODELFINDER:START -->
+          <div class="rec-mf-row rec-mf-row--brand">
+            <span class="rec-mf-label">브랜드</span>
+            <div class="rec-mf-pills" role="group" aria-label="브랜드 선택">
+              <button type="button" class="rec-mf-pill is-active" data-brand="all" aria-pressed="true">전체</button>
+              <button type="button" class="rec-mf-pill" data-brand="samsung" aria-pressed="false">📱 삼성</button>
+              <button type="button" class="rec-mf-pill" data-brand="apple" aria-pressed="false">🍎 아이폰</button>
+            </div>
+          </div>
+
+          <div class="rec-mf-row rec-mf-row--series" hidden>
+            <span class="rec-mf-label">시리즈</span>
+            <div class="rec-mf-pills" role="group" aria-label="시리즈 선택">
+              <button type="button" class="rec-mf-pill is-active" data-series-brand="samsung" data-series="all" aria-pressed="true">전체</button>
+              <button type="button" class="rec-mf-pill" data-series-brand="samsung" data-series="S" aria-pressed="false">S 시리즈</button>
+              <button type="button" class="rec-mf-pill" data-series-brand="samsung" data-series="Z" aria-pressed="false">Z 시리즈</button>
+              <button type="button" class="rec-mf-pill" data-series-brand="samsung" data-series="A" aria-pressed="false">A 시리즈</button>
+              <button type="button" class="rec-mf-pill" data-series-brand="samsung" data-series="kids" aria-pressed="false">키즈·기타</button>
+              <button type="button" class="rec-mf-pill is-active" data-series-brand="apple" data-series="all" aria-pressed="true">전체</button>
+              <button type="button" class="rec-mf-pill" data-series-brand="apple" data-series="18" aria-pressed="false">18 시리즈</button>
+              <button type="button" class="rec-mf-pill" data-series-brand="apple" data-series="17" aria-pressed="false">17 시리즈</button>
+              <button type="button" class="rec-mf-pill" data-series-brand="apple" data-series="air" aria-pressed="false">에어</button>
+              <button type="button" class="rec-mf-pill" data-series-brand="apple" data-series="15" aria-pressed="false">15 시리즈</button>
+            </div>
+          </div>
+
+          <div class="rec-mf-row rec-mf-row--models" hidden>
+            <span class="rec-mf-label">기종</span>
+            <div class="rec-mf-pills rec-mf-pills--models" id="recModelPills" role="group" aria-label="기종 선택">
+              <button type="button" class="rec-mf-pill rec-mf-pill--all is-active" data-brand="samsung" data-series="S" data-model="all" aria-pressed="true">S 시리즈 전체</button>
+              <button type="button" class="rec-mf-pill" data-brand="samsung" data-series="S" data-model="s26" aria-pressed="false" title="SM-S942N / SM-S942NK / SM-S942">갤럭시 S26</button>
+              <button type="button" class="rec-mf-pill" data-brand="samsung" data-series="S" data-model="s26plus" aria-pressed="false" title="SM-S947N / SM-S947NK / SM-S947">갤럭시 S26+</button>
+              <button type="button" class="rec-mf-pill" data-brand="samsung" data-series="S" data-model="s26ultra" aria-pressed="false" title="SM-S948N / SM-S948NK / SM-S948">갤럭시 S26 울트라</button>
+              <button type="button" class="rec-mf-pill" data-brand="samsung" data-series="S" data-model="s26fe" aria-pressed="false" title="SM-S741N / SM-S741NK / SM-S741">갤럭시 S26 FE</button>
+              <button type="button" class="rec-mf-pill" data-brand="samsung" data-series="S" data-model="s25edge" aria-pressed="false" title="SM-S937N / SM-S937NK / SM-S937">갤럭시 S25 엣지</button>
+              <button type="button" class="rec-mf-pill rec-mf-pill--all is-active" data-brand="samsung" data-series="Z" data-model="all" aria-pressed="true">Z 시리즈 전체</button>
+              <button type="button" class="rec-mf-pill" data-brand="samsung" data-series="Z" data-model="fold8" aria-pressed="false" title="SM-F971N / SM-F971NK / SM-F971">갤럭시 Z 폴드8</button>
+              <button type="button" class="rec-mf-pill" data-brand="samsung" data-series="Z" data-model="fold8ultra" aria-pressed="false" title="SM-F976N / SM-F976NK / SM-F976">갤럭시 Z 폴드8 울트라</button>
+              <button type="button" class="rec-mf-pill" data-brand="samsung" data-series="Z" data-model="flip8" aria-pressed="false" title="SM-F776N / SM-F776NK / SM-F776">갤럭시 Z 플립8</button>
+              <button type="button" class="rec-mf-pill rec-mf-pill--all is-active" data-brand="samsung" data-series="A" data-model="all" aria-pressed="true">A 시리즈 전체</button>
+              <button type="button" class="rec-mf-pill" data-brand="samsung" data-series="A" data-model="wide9" aria-pressed="false" title="SM-M176S / M176">갤럭시 Wide9</button>
+              <button type="button" class="rec-mf-pill" data-brand="samsung" data-series="A" data-model="jump5" aria-pressed="false" title="SM-A276K">갤럭시 Jump5</button>
+              <button type="button" class="rec-mf-pill" data-brand="samsung" data-series="A" data-model="jump4" aria-pressed="false" title="SM-M366 / SM-M366K">갤럭시 Jump4</button>
+              <button type="button" class="rec-mf-pill" data-brand="samsung" data-series="A" data-model="a18" aria-pressed="false" title="SM-A185N / SM-A185NK / A185">갤럭시 A18</button>
+              <button type="button" class="rec-mf-pill" data-brand="samsung" data-series="A" data-model="a185zem" aria-pressed="false" title="SM-A185N-ZEM / SM-A185NZEM">갤럭시 A185 ZEM (포켓몬 파이리 에디션)</button>
+              <button type="button" class="rec-mf-pill" data-brand="samsung" data-series="A" data-model="buddy5" aria-pressed="false" title="SM-A176L / SM-A176 / A176">갤럭시 버디5</button>
+              <button type="button" class="rec-mf-pill rec-mf-pill--all is-active" data-brand="samsung" data-series="kids" data-model="all" aria-pressed="true">키즈·기타 전체</button>
+              <button type="button" class="rec-mf-pill" data-brand="samsung" data-series="kids" data-model="zem3" aria-pressed="false" title="AT-M150S / M150S / M150">ZEM폰 포켓몬에디션3</button>
+              <button type="button" class="rec-mf-pill" data-brand="samsung" data-series="kids" data-model="sanrio-kids" aria-pressed="false" title="SM-A185NK-KP">산리오캐릭터즈 키즈폰</button>
+              <button type="button" class="rec-mf-pill" data-brand="samsung" data-series="kids" data-model="moono2" aria-pressed="false" title="moono2">무너키즈폰2</button>
+              <button type="button" class="rec-mf-pill" data-brand="samsung" data-series="kids" data-model="moono3" aria-pressed="false" title="SM-A175N-M3 / A175N-M3 / A175-M3">무너키즈폰3</button>
+              <button type="button" class="rec-mf-pill" data-brand="samsung" data-series="kids" data-model="style-folder2" aria-pressed="false" title="style-folder2">스타일폴더2 (폴더폰2)</button>
+              <button type="button" class="rec-mf-pill rec-mf-pill--all is-active" data-brand="apple" data-series="18" data-model="all" aria-pressed="true">18 시리즈 전체</button>
+              <button type="button" class="rec-mf-pill" data-brand="apple" data-series="18" data-model="ip18-pro" aria-pressed="false" title="AIP18P / IP18P">아이폰 18 프로</button>
+              <button type="button" class="rec-mf-pill" data-brand="apple" data-series="18" data-model="ip18-pro-max" aria-pressed="false" title="AIP18PM / IP18PM">아이폰 18 프로 맥스</button>
+              <button type="button" class="rec-mf-pill" data-brand="apple" data-series="18" data-model="iphone-duo" aria-pressed="false" title="AIPD / IP_DUO">아이폰 Duo</button>
+              <button type="button" class="rec-mf-pill rec-mf-pill--all is-active" data-brand="apple" data-series="17" data-model="all" aria-pressed="true">17 시리즈 전체</button>
+              <button type="button" class="rec-mf-pill" data-brand="apple" data-series="17" data-model="ip17-pro" aria-pressed="false" title="AIP17P / IP17P">아이폰 17 프로</button>
+              <button type="button" class="rec-mf-pill" data-brand="apple" data-series="17" data-model="ip17" aria-pressed="false" title="AIP17 / IP17">아이폰 17</button>
+              <button type="button" class="rec-mf-pill rec-mf-pill--all is-active" data-brand="apple" data-series="air" data-model="all" aria-pressed="true">에어 전체</button>
+              <button type="button" class="rec-mf-pill" data-brand="apple" data-series="air" data-model="iphone-air" aria-pressed="false" title="AIPA / IPA">아이폰 에어</button>
+              <button type="button" class="rec-mf-pill rec-mf-pill--all is-active" data-brand="apple" data-series="15" data-model="all" aria-pressed="true">15 시리즈 전체</button>
+              <button type="button" class="rec-mf-pill" data-brand="apple" data-series="15" data-model="ip15-pro" aria-pressed="false" title="IP15P">아이폰 15 프로</button>
+            </div>
+          </div>
+<!-- AUTO:MODELFINDER:END -->
+        </div>
+      </div>
+    </div>
+
     <!-- 검색·대분류 고정 바 — 스크롤을 내려도 상단 헤더 바로 아래에 붙어 있는다 -->
     <div class="rec-filterstick" id="recFilterStick">
       <div class="rec-filterbar">
@@ -556,15 +743,52 @@
           </div>
         </div>
 <!-- AUTO:SUBGROUPS:END -->
+<!-- AUTO:STYLEROWS:START -->
+        <div class="rec-subrow rec-stylerow" data-group="case" hidden>
+          <span class="rec-sublabel rec-sublabel--style">케이스 유형</span>
+          <div class="rec-subpills" role="group" aria-label="케이스 세부 유형">
+            <button type="button" class="rec-stylepill is-active" data-style="all" aria-pressed="true">전체 <span class="cnt">17</span></button>
+            <button type="button" class="rec-stylepill" data-style="diary" data-style-label="다이어리" aria-pressed="false">다이어리 <span class="cnt">4</span></button>
+            <button type="button" class="rec-stylepill" data-style="magsafe" data-style-label="맥세이프" aria-pressed="false">맥세이프 <span class="cnt">2</span></button>
+            <button type="button" class="rec-stylepill" data-style="clear-magsafe" data-style-label="투명/맥세이프" aria-pressed="false">투명/맥세이프 <span class="cnt">3</span></button>
+            <button type="button" class="rec-stylepill" data-style="slim-hard" data-style-label="슬림/하드" aria-pressed="false">슬림/하드 <span class="cnt">2</span></button>
+            <button type="button" class="rec-stylepill" data-style="card-wallet" data-style-label="카드/지갑형" aria-pressed="false">카드/지갑형 <span class="cnt">3</span></button>
+            <button type="button" class="rec-stylepill" data-style="bumper" data-style-label="범퍼/충격방지" aria-pressed="false">범퍼/충격방지 <span class="cnt">2</span></button>
+            <button type="button" class="rec-stylepill" data-style="normal" data-style-label="일반" aria-pressed="false">일반 <span class="cnt">1</span></button>
+          </div>
+        </div>
+        <div class="rec-subrow rec-stylerow" data-group="film" hidden>
+          <span class="rec-sublabel rec-sublabel--style">보호필름 유형</span>
+          <div class="rec-subpills" role="group" aria-label="보호필름 세부 유형">
+            <button type="button" class="rec-stylepill is-active" data-style="all" aria-pressed="true">전체 <span class="cnt">12</span></button>
+            <button type="button" class="rec-stylepill" data-style="glass" data-style-label="강화유리" aria-pressed="false">강화유리 <span class="cnt">6</span></button>
+            <button type="button" class="rec-stylepill" data-style="privacy" data-style-label="사생활 보호" aria-pressed="false">사생활 보호 <span class="cnt">3</span></button>
+            <button type="button" class="rec-stylepill" data-style="anti-fingerprint" data-style-label="지문방지" aria-pressed="false">지문방지 <span class="cnt">1</span></button>
+            <button type="button" class="rec-stylepill" data-style="camera" data-style-label="카메라" aria-pressed="false">카메라 <span class="cnt">1</span></button>
+            <button type="button" class="rec-stylepill" data-style="etc" data-style-label="기타" aria-pressed="false">기타 <span class="cnt">1</span></button>
+          </div>
+        </div>
+<!-- AUTO:STYLEROWS:END -->
       </div>
     </div>
 
     <div class="wrap">
+      <div class="rec-model-banner" id="recModelBanner" hidden>
+        <div class="rmb-text">
+          <b id="recModelBannerTitle">선택한 기종</b>
+          <span id="recModelBannerDesc"></span>
+        </div>
+        <div class="rmb-actions">
+          <button type="button" class="rmb-btn rmb-btn--ghost" id="recModelChangeBtn">기종 변경</button>
+          <button type="button" class="rmb-btn" id="recModelAllBtn">전체 <!-- AUTO:TOTAL:START -->150<!-- AUTO:TOTAL:END -->종 보기</button>
+        </div>
+      </div>
+
       <div class="rec-empty" id="recEmpty">조건에 맞는 상품이 없어요. 다른 종류나 단어로 다시 찾아보세요.</div>
 
       <div class="rec-grid" id="recGrid">
 <!-- AUTO:CARDS:START -->
-        <article class="rec-card" data-num="01" data-group="case" data-sub="case-magsafe" data-keywords="01 1 케이스 맥세이프 투명 에어클로 신지모루 신지모루 케이스 케이스 맥세이프 케이스 신지모루 맥세이프 M 에어클로 베이직 케이스 새 폰 개통 후 가장 많이 찾으시는 1만 원대 가성비 투명 맥세이프 케이스예요. 모서리 에어범퍼와 탄탄한 자력이 강점입니다.">
+        <article class="rec-card" data-num="01" data-group="case" data-sub="case-magsafe" data-type="case" data-device="universal" data-series="" data-models="" data-style="clear-magsafe" data-keywords="01 1 케이스 맥세이프 투명 에어클로 신지모루 신지모루 케이스 케이스 맥세이프 케이스 신지모루 맥세이프 M 에어클로 베이직 케이스 새 폰 개통 후 가장 많이 찾으시는 1만 원대 가성비 투명 맥세이프 케이스예요. 모서리 에어범퍼와 탄탄한 자력이 강점입니다.">
           <div class="rec-thumb">
             <img src="img/item1.jpg" alt="신지모루 맥세이프 M 에어클로 베이직 케이스" loading="lazy" width="900" height="675" />
             <span class="rec-num">01</span>
@@ -584,7 +808,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="02" data-group="charge" data-sub="cable" data-keywords="02 2 케이블 100w pd 고속충전 c타입 2m 신지모루 신지모루 케이블 충전용품 케이블 신지모루 단선방지 100W PD C타입 케이블 (2m · 2개) 충전이 느릴 때 케이블부터 바꿔보세요. 갤럭시 초고속충전 2.0부터 아이폰·노트북까지 넉넉한 2m 2개입 구성입니다.">
+        <article class="rec-card" data-num="02" data-group="charge" data-sub="cable" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="02 2 케이블 100w pd 고속충전 c타입 2m 신지모루 신지모루 케이블 충전용품 케이블 신지모루 단선방지 100W PD C타입 케이블 (2m · 2개) 충전이 느릴 때 케이블부터 바꿔보세요. 갤럭시 초고속충전 2.0부터 아이폰·노트북까지 넉넉한 2m 2개입 구성입니다.">
           <div class="rec-thumb">
             <img src="img/item2.jpg" alt="신지모루 단선방지 100W PD C타입 케이블 (2m · 2개)" loading="lazy" width="900" height="675" />
             <span class="rec-num">02</span>
@@ -604,7 +828,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="03" data-group="stand" data-sub="stand-wireless" data-keywords="03 3 차량용 거치대 맥세이프 쿨링 25w qi2 신지모루 신지모루 거치대 거치대 무선충전 거치대 신지모루 25W Qi2.2 펠티어 쿨링 차량용 맥세이프 거치대 내비 켜고 충전할 때 폰 발열을 잡아주는 반도체 펠티어 냉각 방식 거치대예요. 방지턱에서도 흔들림 없이 고정됩니다.">
+        <article class="rec-card" data-num="03" data-group="stand" data-sub="stand-wireless" data-type="stand" data-device="universal" data-series="" data-models="" data-style="" data-keywords="03 3 차량용 거치대 맥세이프 쿨링 25w qi2 신지모루 신지모루 거치대 거치대 무선충전 거치대 신지모루 25W Qi2.2 펠티어 쿨링 차량용 맥세이프 거치대 내비 켜고 충전할 때 폰 발열을 잡아주는 반도체 펠티어 냉각 방식 거치대예요. 방지턱에서도 흔들림 없이 고정됩니다.">
           <div class="rec-thumb">
             <img src="img/item3.jpg" alt="신지모루 25W Qi2.2 펠티어 쿨링 차량용 맥세이프 거치대" loading="lazy" width="900" height="675" />
             <span class="rec-num">03</span>
@@ -623,7 +847,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="04" data-group="charge" data-sub="powerbank" data-keywords="04 4 보조배터리 맥세이프 5000mah 슬림팩 오반고 신지모루 신지모루 보조배터리 충전용품 보조배터리 신지모루 오반고 M슬림팩 맥세이프 보조배터리 5000mAh 케이블 없이 폰 뒤에 딱 붙여 쓰는 슬림형 보조배터리예요. 발열을 줄인 반고체 셀에 PD 20W 유선 충전도 지원합니다.">
+        <article class="rec-card" data-num="04" data-group="charge" data-sub="powerbank" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="04 4 보조배터리 맥세이프 5000mah 슬림팩 오반고 신지모루 신지모루 보조배터리 충전용품 보조배터리 신지모루 오반고 M슬림팩 맥세이프 보조배터리 5000mAh 케이블 없이 폰 뒤에 딱 붙여 쓰는 슬림형 보조배터리예요. 발열을 줄인 반고체 셀에 PD 20W 유선 충전도 지원합니다.">
           <div class="rec-thumb">
             <img src="img/item4.jpg" alt="신지모루 오반고 M슬림팩 맥세이프 보조배터리 5000mAh" loading="lazy" width="900" height="675" />
             <span class="rec-num">04</span>
@@ -643,7 +867,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="05" data-group="charge" data-sub="charger" data-keywords="05 5 3in1 무선충전 거치대 갤럭시워치 m윙터보 신지모루 신지모루 충전기 충전용품 충전기 신지모루 Qi2 3in1 맥세이프 무선충전 거치대 (블랙메탈) 폰·워치·이어폰 충전기 3개를 하나로 정리하는 접이식 윙 거치대예요. 가로·세로 회전도 가능해 책상이 깔끔해집니다.">
+        <article class="rec-card" data-num="05" data-group="charge" data-sub="charger" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="05 5 3in1 무선충전 거치대 갤럭시워치 m윙터보 신지모루 신지모루 충전기 충전용품 충전기 신지모루 Qi2 3in1 맥세이프 무선충전 거치대 (블랙메탈) 폰·워치·이어폰 충전기 3개를 하나로 정리하는 접이식 윙 거치대예요. 가로·세로 회전도 가능해 책상이 깔끔해집니다.">
           <div class="rec-thumb">
             <img src="img/item5.jpg" alt="신지모루 Qi2 3in1 맥세이프 무선충전 거치대 (블랙메탈)" loading="lazy" width="900" height="675" />
             <span class="rec-num">05</span>
@@ -664,7 +888,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="06" data-group="charge" data-sub="charger" data-keywords="06 6 충전기 gan 65w pd 멀티 고속충전기 노트북 접지 신지모루 신지모루 충전기 충전용품 충전기 신지모루 O PD 65W GaN 3포트 초고속 접지 충전기 USB-C 2개 + USB-A 1개, 최대 65W GaN 멀티 충전기예요. 노트북·폰·이어폰을 한 콘센트로 함께 충전할 수 있어요.">
+        <article class="rec-card" data-num="06" data-group="charge" data-sub="charger" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="06 6 충전기 gan 65w pd 멀티 고속충전기 노트북 접지 신지모루 신지모루 충전기 충전용품 충전기 신지모루 O PD 65W GaN 3포트 초고속 접지 충전기 USB-C 2개 + USB-A 1개, 최대 65W GaN 멀티 충전기예요. 노트북·폰·이어폰을 한 콘센트로 함께 충전할 수 있어요.">
           <div class="rec-thumb">
             <img src="img/item6.jpg" alt="신지모루 O PD 65W GaN 3포트 초고속 접지 충전기" loading="lazy" width="900" height="675" />
             <span class="rec-num">06</span>
@@ -684,7 +908,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="07" data-group="film" data-sub="film-screen" data-keywords="07 7 강화유리 보호필름 액정보호필름 2p 2매 터치강화 0.2mm 신지모루 신지모루 보호필름 보호필름 액정보호 신지모루 0.2mm 터치강화 강화유리 액정보호필름 2p 세트 0.2mm 초슬림 강화유리 2매 세트예요. 지문인식과 터치감을 살리면서 액정을 보호합니다.">
+        <article class="rec-card" data-num="07" data-group="film" data-sub="film-screen" data-type="film" data-device="universal" data-series="" data-models="" data-style="glass" data-keywords="07 7 강화유리 보호필름 액정보호필름 2p 2매 터치강화 0.2mm 신지모루 신지모루 보호필름 보호필름 액정보호 신지모루 0.2mm 터치강화 강화유리 액정보호필름 2p 세트 0.2mm 초슬림 강화유리 2매 세트예요. 지문인식과 터치감을 살리면서 액정을 보호합니다.">
           <div class="rec-thumb">
             <img src="img/item7.jpg" alt="신지모루 0.2mm 터치강화 강화유리 액정보호필름 2p 세트" loading="lazy" width="900" height="675" />
             <span class="rec-num">07</span>
@@ -704,7 +928,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="08" data-group="case" data-sub="case-magsafe" data-keywords="08 8 카드지갑 맥세이프 슬롯 신지모루 신지모루 케이스 케이스 맥세이프 케이스 신지모루 맥세이프 M 슬림 슬롯 카드지갑 폰 뒤에 붙이면 카드 두 장이 한 번에 정리돼요. 지갑 챙기기 번거로운 날, 폰만 들고 나가기 좋습니다.">
+        <article class="rec-card" data-num="08" data-group="case" data-sub="case-magsafe" data-type="case" data-device="universal" data-series="" data-models="" data-style="card-wallet" data-keywords="08 8 카드지갑 맥세이프 슬롯 신지모루 신지모루 케이스 케이스 맥세이프 케이스 신지모루 맥세이프 M 슬림 슬롯 카드지갑 폰 뒤에 붙이면 카드 두 장이 한 번에 정리돼요. 지갑 챙기기 번거로운 날, 폰만 들고 나가기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item8.jpg" alt="신지모루 맥세이프 M 슬림 슬롯 카드지갑" loading="lazy" width="900" height="675" />
             <span class="rec-num">08</span>
@@ -724,7 +948,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="09" data-group="charge" data-sub="charger" data-keywords="09 9 시거잭 차량용 충전기 65w pd c타입 벤딕트 더볼트 벤딕트 충전기 충전용품 충전기 벤딕트 65W QC4.0+PD3.0 초고속 시거잭 충전기 (더볼트 미니) 차 안에서 노트북까지 충전되는 65W PD 시거잭이에요. 매립형 초소형이라 컵홀더 옆에서도 걸리적거리지 않습니다.">
+        <article class="rec-card" data-num="09" data-group="charge" data-sub="charger" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="09 9 시거잭 차량용 충전기 65w pd c타입 벤딕트 더볼트 벤딕트 충전기 충전용품 충전기 벤딕트 65W QC4.0+PD3.0 초고속 시거잭 충전기 (더볼트 미니) 차 안에서 노트북까지 충전되는 65W PD 시거잭이에요. 매립형 초소형이라 컵홀더 옆에서도 걸리적거리지 않습니다.">
           <div class="rec-thumb">
             <img src="img/item9.jpg" alt="벤딕트 65W QC4.0+PD3.0 초고속 시거잭 충전기 (더볼트 미니)" loading="lazy" width="900" height="675" />
             <span class="rec-num">09</span>
@@ -744,7 +968,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="10" data-group="film" data-sub="film-camera" data-keywords="10 10 카메라 렌즈 보호필름 강화유리 로랜텍 로랜텍 보호필름 보호필름 카메라 보호 로랜텍 빛번짐 차단 풀커버 카메라 렌즈 강화유리 보호필름 세트 카메라 렌즈를 통째로 덮는 풀커버 강화유리예요. 야간 촬영에서 빛 번짐을 줄여주는 코팅이 들어갑니다.">
+        <article class="rec-card" data-num="10" data-group="film" data-sub="film-camera" data-type="film" data-device="universal" data-series="" data-models="" data-style="camera" data-keywords="10 10 카메라 렌즈 보호필름 강화유리 로랜텍 로랜텍 보호필름 보호필름 카메라 보호 로랜텍 빛번짐 차단 풀커버 카메라 렌즈 강화유리 보호필름 세트 카메라 렌즈를 통째로 덮는 풀커버 강화유리예요. 야간 촬영에서 빛 번짐을 줄여주는 코팅이 들어갑니다.">
           <div class="rec-thumb">
             <img src="img/item10.jpg" alt="로랜텍 빛번짐 차단 풀커버 카메라 렌즈 강화유리 보호필름 세트" loading="lazy" width="900" height="675" />
             <span class="rec-num">10</span>
@@ -764,7 +988,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="11" data-group="living" data-sub="" data-keywords="11 스마트태그 위치추적기 트래커 findmy 신지모루 생활·관리 생활·관리 생활·관리 신지모루 애플인증 Find My 트래커 스마트태그 아이폰 &#x27;나의 찾기&#x27;에 바로 연결되는 트래커예요. 가방이나 차 키에 달아두면 잃어버렸을 때 위치를 확인할 수 있습니다.">
+        <article class="rec-card" data-num="11" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="11 스마트태그 위치추적기 트래커 findmy 신지모루 생활·관리 생활·관리 생활·관리 신지모루 애플인증 Find My 트래커 스마트태그 아이폰 &#x27;나의 찾기&#x27;에 바로 연결되는 트래커예요. 가방이나 차 키에 달아두면 잃어버렸을 때 위치를 확인할 수 있습니다.">
           <div class="rec-thumb">
             <img src="img/item11.jpg" alt="신지모루 애플인증 Find My 트래커 스마트태그" loading="lazy" width="900" height="675" />
             <span class="rec-num">11</span>
@@ -784,7 +1008,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="12" data-group="living" data-sub="" data-keywords="12 방수팩 물놀이 스마트폰 로랜텍 ipx8 생활·관리 생활·관리 생활·관리 로랜텍 IPX8 스마트폰 방수팩 4중 잠금 스포츠 넥스트랩 물놀이·워터파크에서 폰을 그대로 넣고 쓰는 IPX8 방수팩이에요. 4중 잠금 지퍼에 터치가 되고 넥스트랩까지 들어 있습니다.">
+        <article class="rec-card" data-num="12" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="12 방수팩 물놀이 스마트폰 로랜텍 ipx8 생활·관리 생활·관리 생활·관리 로랜텍 IPX8 스마트폰 방수팩 4중 잠금 스포츠 넥스트랩 물놀이·워터파크에서 폰을 그대로 넣고 쓰는 IPX8 방수팩이에요. 4중 잠금 지퍼에 터치가 되고 넥스트랩까지 들어 있습니다.">
           <div class="rec-thumb">
             <img src="img/item12.jpg" alt="로랜텍 IPX8 스마트폰 방수팩 4중 잠금 스포츠 넥스트랩" loading="lazy" width="900" height="675" />
             <span class="rec-num">12</span>
@@ -804,7 +1028,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="13" data-group="charge" data-sub="charger" data-keywords="13 갤럭시워치 충전기 충전독 무선 루아러블 충전용품 충전용품 충전기 루아러블 갤럭시워치 무선 충전 충전독 (USB-C타입) 갤럭시워치를 C타입 케이블에 바로 물려 충전하는 충전독이에요. 여행 갈 때 워치 충전기 대신 하나 챙기면 됩니다.">
+        <article class="rec-card" data-num="13" data-group="charge" data-sub="charger" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="13 갤럭시워치 충전기 충전독 무선 루아러블 충전용품 충전용품 충전기 루아러블 갤럭시워치 무선 충전 충전독 (USB-C타입) 갤럭시워치를 C타입 케이블에 바로 물려 충전하는 충전독이에요. 여행 갈 때 워치 충전기 대신 하나 챙기면 됩니다.">
           <div class="rec-thumb">
             <img src="img/item13.jpg" alt="루아러블 갤럭시워치 무선 충전 충전독 (USB-C타입)" loading="lazy" width="900" height="675" />
             <span class="rec-num">13</span>
@@ -824,7 +1048,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="14" data-group="audio" data-sub="audio-buds" data-keywords="14 14 무선 이어폰 블루투스 앤커 사운드코어 노이즈캔슬링 앤커 사운드코어 기타 워치·이어폰·스피커 이어폰 앤커 사운드코어 P30i 노이즈캔슬링 블루투스 이어폰 3만 원대에 노이즈캔슬링을 얹은 무선 이어폰이에요. 통화용으로도, 출퇴근용으로도 부담 없는 가격대입니다.">
+        <article class="rec-card" data-num="14" data-group="audio" data-sub="audio-buds" data-type="audio" data-device="universal" data-series="" data-models="" data-style="" data-keywords="14 14 무선 이어폰 블루투스 앤커 사운드코어 노이즈캔슬링 앤커 사운드코어 기타 워치·이어폰·스피커 이어폰 앤커 사운드코어 P30i 노이즈캔슬링 블루투스 이어폰 3만 원대에 노이즈캔슬링을 얹은 무선 이어폰이에요. 통화용으로도, 출퇴근용으로도 부담 없는 가격대입니다.">
           <div class="rec-thumb">
             <img src="img/item14.jpg" alt="앤커 사운드코어 P30i 노이즈캔슬링 블루투스 이어폰" loading="lazy" width="900" height="675" />
             <span class="rec-num">14</span>
@@ -844,7 +1068,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="15" data-group="charge" data-sub="powerbank" data-keywords="15 15 보조배터리 대용량 20000mah pd klife KLIFE 보조배터리 충전용품 보조배터리 KLIFE 고속충전 대용량 보조배터리 20000mAh PD 22.5W 하루 종일 들고 다녀도 남는 20000mAh 대용량이에요. 잔량이 숫자로 보여서 급할 때 덜 불안합니다.">
+        <article class="rec-card" data-num="15" data-group="charge" data-sub="powerbank" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="15 15 보조배터리 대용량 20000mah pd klife KLIFE 보조배터리 충전용품 보조배터리 KLIFE 고속충전 대용량 보조배터리 20000mAh PD 22.5W 하루 종일 들고 다녀도 남는 20000mAh 대용량이에요. 잔량이 숫자로 보여서 급할 때 덜 불안합니다.">
           <div class="rec-thumb">
             <img src="img/item15.jpg" alt="KLIFE 고속충전 대용량 보조배터리 20000mAh PD 22.5W" loading="lazy" width="900" height="675" />
             <span class="rec-num">15</span>
@@ -864,7 +1088,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="16" data-group="stand" data-sub="stand-normal" data-keywords="16 16 거치대 태블릿 핸드폰 접이식 모센모 모센모 거치대 거치대 일반 거치대 모센모 자유변형 접이식 핸드폰·태블릿 거치대 (티타늄 그레이) 각도를 자유롭게 접었다 펴는 탁상 거치대예요. 폰은 물론 태블릿까지 받쳐서 침대·책상에서 쓰기 좋습니다.">
+        <article class="rec-card" data-num="16" data-group="stand" data-sub="stand-normal" data-type="stand" data-device="universal" data-series="" data-models="" data-style="" data-keywords="16 16 거치대 태블릿 핸드폰 접이식 모센모 모센모 거치대 거치대 일반 거치대 모센모 자유변형 접이식 핸드폰·태블릿 거치대 (티타늄 그레이) 각도를 자유롭게 접었다 펴는 탁상 거치대예요. 폰은 물론 태블릿까지 받쳐서 침대·책상에서 쓰기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item16.jpg" alt="모센모 자유변형 접이식 핸드폰·태블릿 거치대 (티타늄 그레이)" loading="lazy" width="900" height="675" />
             <span class="rec-num">16</span>
@@ -884,7 +1108,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="17" data-group="audio" data-sub="audio-watch" data-keywords="17 17 워치 스트랩 밴드 갤럭시워치 실리콘 하마테 하마테 기타 워치·이어폰·스피커 워치 밴드 하마테 갤럭시워치 호환 실리콘 스포츠 밴드 20mm 워치 줄 하나만 바꿔도 새 워치처럼 보여요. 땀에 강한 실리콘 소재에 20mm 규격입니다.">
+        <article class="rec-card" data-num="17" data-group="audio" data-sub="audio-watch" data-type="audio" data-device="universal" data-series="" data-models="" data-style="" data-keywords="17 17 워치 스트랩 밴드 갤럭시워치 실리콘 하마테 하마테 기타 워치·이어폰·스피커 워치 밴드 하마테 갤럭시워치 호환 실리콘 스포츠 밴드 20mm 워치 줄 하나만 바꿔도 새 워치처럼 보여요. 땀에 강한 실리콘 소재에 20mm 규격입니다.">
           <div class="rec-thumb">
             <img src="img/item17.jpg" alt="하마테 갤럭시워치 호환 실리콘 스포츠 밴드 20mm" loading="lazy" width="900" height="675" />
             <span class="rec-num">17</span>
@@ -904,7 +1128,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="18" data-group="living" data-sub="" data-keywords="18 18 액정 클리너 소독 알콜티슈 빅스킷 빅스킷 기타 생활·관리 생활·관리 빅스킷 스마트폰 액정 클리너 일회용 알콜티슈 (100개) 기름때·지문을 한 장으로 닦아내는 일회용 클리너예요. 100개입이라 차에 몇 장씩 두고 쓰기 좋습니다.">
+        <article class="rec-card" data-num="18" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="18 18 액정 클리너 소독 알콜티슈 빅스킷 빅스킷 기타 생활·관리 생활·관리 빅스킷 스마트폰 액정 클리너 일회용 알콜티슈 (100개) 기름때·지문을 한 장으로 닦아내는 일회용 클리너예요. 100개입이라 차에 몇 장씩 두고 쓰기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item18.jpg" alt="빅스킷 스마트폰 액정 클리너 일회용 알콜티슈 (100개)" loading="lazy" width="900" height="675" />
             <span class="rec-num">18</span>
@@ -924,7 +1148,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="19" data-group="audio" data-sub="audio-buds" data-keywords="19 유선 이어폰 c타입 오픈형 프라임큐 워치·이어폰·스피커 워치·이어폰·스피커 이어폰 프라임큐 C타입 오픈형 유선 이어폰 (PR-ER100) C타입 단자에 바로 꽂아 쓰는 오픈형 유선 이어폰이에요. 배터리 걱정 없이 통화·음악용으로 쓰려는 분들이 5천 원대에 많이 찾습니다.">
+        <article class="rec-card" data-num="19" data-group="audio" data-sub="audio-buds" data-type="audio" data-device="universal" data-series="" data-models="" data-style="" data-keywords="19 유선 이어폰 c타입 오픈형 프라임큐 워치·이어폰·스피커 워치·이어폰·스피커 이어폰 프라임큐 C타입 오픈형 유선 이어폰 (PR-ER100) C타입 단자에 바로 꽂아 쓰는 오픈형 유선 이어폰이에요. 배터리 걱정 없이 통화·음악용으로 쓰려는 분들이 5천 원대에 많이 찾습니다.">
           <div class="rec-thumb">
             <img src="img/item19.jpg" alt="프라임큐 C타입 오픈형 유선 이어폰 (PR-ER100)" loading="lazy" width="900" height="675" />
             <span class="rec-num">19</span>
@@ -944,7 +1168,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="20" data-group="case" data-sub="case-normal" data-keywords="20 20 케이스 슈피겐 리퀴드에어 슈피겐 케이스 케이스 일반 케이스 슈피겐 리퀴드에어 휴대폰 케이스 말랑한 소재로 충격을 흡수하는 스테디셀러 케이스예요. 두껍지 않아서 오래 들어도 손이 편합니다.">
+        <article class="rec-card" data-num="20" data-group="case" data-sub="case-normal" data-type="case" data-device="universal" data-series="" data-models="" data-style="bumper" data-keywords="20 20 케이스 슈피겐 리퀴드에어 슈피겐 케이스 케이스 일반 케이스 슈피겐 리퀴드에어 휴대폰 케이스 말랑한 소재로 충격을 흡수하는 스테디셀러 케이스예요. 두껍지 않아서 오래 들어도 손이 편합니다.">
           <div class="rec-thumb">
             <img src="img/item20.jpg" alt="슈피겐 리퀴드에어 휴대폰 케이스" loading="lazy" width="900" height="675" />
             <span class="rec-num">20</span>
@@ -964,7 +1188,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="21" data-group="appliance" data-sub="" data-keywords="21 21 전기장판 전기요 탄소매트 1인용 미니싱글 곰표한일 곰표한일 소형가전 소형 가전 소형 가전 곰표한일 탄소매트 전기장판 미니싱글 (67.5×180cm) 1인용으로 딱 좋은 폭 67.5cm 전기장판이에요. 바닥이나 침대 위에 펴두고 온수처럼 따뜻하게 지낼 수 있습니다.">
+        <article class="rec-card" data-num="21" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="21 21 전기장판 전기요 탄소매트 1인용 미니싱글 곰표한일 곰표한일 소형가전 소형 가전 소형 가전 곰표한일 탄소매트 전기장판 미니싱글 (67.5×180cm) 1인용으로 딱 좋은 폭 67.5cm 전기장판이에요. 바닥이나 침대 위에 펴두고 온수처럼 따뜻하게 지낼 수 있습니다.">
           <div class="rec-thumb">
             <img src="img/item21.jpg" alt="곰표한일 탄소매트 전기장판 미니싱글 (67.5×180cm)" loading="lazy" width="900" height="675" />
             <span class="rec-num">21</span>
@@ -984,7 +1208,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="22" data-group="appliance" data-sub="" data-keywords="22 22 미니 히터 전기히터 PTC 탁상 사무실 르젠 르젠 소형가전 소형 가전 소형 가전 르젠 탁상용 미니 PTC 전기히터 (LZH-P10D, 화이트) 발밑이나 책상 옆에 놓는 소형 PTC 히터예요. 사무실·원룸처럼 좁은 공간에서 온풍이 바로 나옵니다.">
+        <article class="rec-card" data-num="22" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="22 22 미니 히터 전기히터 PTC 탁상 사무실 르젠 르젠 소형가전 소형 가전 소형 가전 르젠 탁상용 미니 PTC 전기히터 (LZH-P10D, 화이트) 발밑이나 책상 옆에 놓는 소형 PTC 히터예요. 사무실·원룸처럼 좁은 공간에서 온풍이 바로 나옵니다.">
           <div class="rec-thumb">
             <img src="img/item22.jpg" alt="르젠 탁상용 미니 PTC 전기히터 (LZH-P10D, 화이트)" loading="lazy" width="900" height="675" />
             <span class="rec-num">22</span>
@@ -1004,7 +1228,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="23" data-group="appliance" data-sub="" data-keywords="23 23 미니 가습기 무선 충전식 사무실 이노젠 이노젠 소형가전 소형 가전 소형 가전 이노젠 무선 미니 가습기 (i-mist poly, 화이트) 충전해서 책상 위 아무 곳에나 두는 무선 가습기예요. 밤에 틀어도 소리가 거의 들리지 않습니다.">
+        <article class="rec-card" data-num="23" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="23 23 미니 가습기 무선 충전식 사무실 이노젠 이노젠 소형가전 소형 가전 소형 가전 이노젠 무선 미니 가습기 (i-mist poly, 화이트) 충전해서 책상 위 아무 곳에나 두는 무선 가습기예요. 밤에 틀어도 소리가 거의 들리지 않습니다.">
           <div class="rec-thumb">
             <img src="img/item23.jpg" alt="이노젠 무선 미니 가습기 (i-mist poly, 화이트)" loading="lazy" width="900" height="675" />
             <span class="rec-num">23</span>
@@ -1024,7 +1248,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="24" data-group="appliance" data-sub="" data-keywords="24 24 발난로 파티션 히터 온열기 무릎담요 루니스 루니스 소형가전 소형 가전 소형 가전 루니스 파티션 히터 발난로 + 무릎담요 (3면, 그레이) 발을 감싸는 3면 히팅패드에 무릎담요까지 들어 있는 세트예요. 책상 밑에서 다리 시릴 때 씁니다.">
+        <article class="rec-card" data-num="24" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="24 24 발난로 파티션 히터 온열기 무릎담요 루니스 루니스 소형가전 소형 가전 소형 가전 루니스 파티션 히터 발난로 + 무릎담요 (3면, 그레이) 발을 감싸는 3면 히팅패드에 무릎담요까지 들어 있는 세트예요. 책상 밑에서 다리 시릴 때 씁니다.">
           <div class="rec-thumb">
             <img src="img/item24.jpg" alt="루니스 파티션 히터 발난로 + 무릎담요 (3면, 그레이)" loading="lazy" width="900" height="675" />
             <span class="rec-num">24</span>
@@ -1044,7 +1268,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="25" data-group="appliance" data-sub="" data-keywords="25 25 손난로 핫팩 충전식 보조배터리 스피디 스피디 소형가전 소형 가전 소형 가전 스피디 양면발열 손난로 겸 보조배터리 5200mAh 주머니에 넣고 다니는 손난로인데 보조배터리로도 써요. 1만 원 아래라 하나씩 사두기 좋습니다.">
+        <article class="rec-card" data-num="25" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="25 25 손난로 핫팩 충전식 보조배터리 스피디 스피디 소형가전 소형 가전 소형 가전 스피디 양면발열 손난로 겸 보조배터리 5200mAh 주머니에 넣고 다니는 손난로인데 보조배터리로도 써요. 1만 원 아래라 하나씩 사두기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item25.jpg" alt="스피디 양면발열 손난로 겸 보조배터리 5200mAh" loading="lazy" width="900" height="675" />
             <span class="rec-num">25</span>
@@ -1064,7 +1288,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="26" data-group="appliance" data-sub="" data-keywords="26 26 미니 청소기 핸디 무선 차량용 클래파 클래파 소형가전 소형 가전 소형 가전 클래파 DC모터 미니 핸디형 무선청소기 (BVC-H10, 네이비) 차 안 먼지, 책상 부스러기 털어내는 핸디 청소기예요. 2만 건 넘는 후기가 쌓인 스테디셀러입니다.">
+        <article class="rec-card" data-num="26" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="26 26 미니 청소기 핸디 무선 차량용 클래파 클래파 소형가전 소형 가전 소형 가전 클래파 DC모터 미니 핸디형 무선청소기 (BVC-H10, 네이비) 차 안 먼지, 책상 부스러기 털어내는 핸디 청소기예요. 2만 건 넘는 후기가 쌓인 스테디셀러입니다.">
           <div class="rec-thumb">
             <img src="img/item26.jpg" alt="클래파 DC모터 미니 핸디형 무선청소기 (BVC-H10, 네이비)" loading="lazy" width="900" height="675" />
             <span class="rec-num">26</span>
@@ -1084,7 +1308,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="27" data-group="appliance" data-sub="" data-keywords="27 전기방석 온열 의자 방석 한일메디컬 소형 가전 소형 가전 소형 가전 한일메디컬 탄소열선 전기방석 황토 (45×45cm) 의자에 깔고 앉는 1인용 전기방석이에요. 매장 카운터나 사무실처럼 오래 앉아 있는 자리에서 엉덩이와 허리를 따뜻하게 데워 줍니다.">
+        <article class="rec-card" data-num="27" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="27 전기방석 온열 의자 방석 한일메디컬 소형 가전 소형 가전 소형 가전 한일메디컬 탄소열선 전기방석 황토 (45×45cm) 의자에 깔고 앉는 1인용 전기방석이에요. 매장 카운터나 사무실처럼 오래 앉아 있는 자리에서 엉덩이와 허리를 따뜻하게 데워 줍니다.">
           <div class="rec-thumb">
             <img src="img/item27.jpg" alt="한일메디컬 탄소열선 전기방석 황토 (45×45cm)" loading="lazy" width="900" height="675" />
             <span class="rec-num">27</span>
@@ -1104,7 +1328,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="28" data-group="appliance" data-sub="" data-keywords="28 28 복부 찜질기 온열 허리 무선 ddjj DDJJ 소형가전 소형 가전 소형 가전 DDJJ 복부 온열찜질기 (무선 5단, 화이트) 허리·배에 두르고 다니는 무선 온열 찜질기예요. 5단 온도 조절에 충전식이라 집안일 하면서도 씁니다.">
+        <article class="rec-card" data-num="28" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="28 28 복부 찜질기 온열 허리 무선 ddjj DDJJ 소형가전 소형 가전 소형 가전 DDJJ 복부 온열찜질기 (무선 5단, 화이트) 허리·배에 두르고 다니는 무선 온열 찜질기예요. 5단 온도 조절에 충전식이라 집안일 하면서도 씁니다.">
           <div class="rec-thumb">
             <img src="img/item28.jpg" alt="DDJJ 복부 온열찜질기 (무선 5단, 화이트)" loading="lazy" width="900" height="675" />
             <span class="rec-num">28</span>
@@ -1124,7 +1348,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="29" data-group="charge" data-sub="cable" data-keywords="29 29 라이트닝 케이블 아이폰 8핀 벨킨 벨킨 케이블 충전용품 케이블 벨킨 부스트업 라이트닝 아이폰 충전 케이블 (2m, 블랙) 아이폰 충전이 자꾸 끊길 때 바꾸는 정품 인증(MFi) 케이블이에요. 2m라 침대에서도 편합니다.">
+        <article class="rec-card" data-num="29" data-group="charge" data-sub="cable" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="29 29 라이트닝 케이블 아이폰 8핀 벨킨 벨킨 케이블 충전용품 케이블 벨킨 부스트업 라이트닝 아이폰 충전 케이블 (2m, 블랙) 아이폰 충전이 자꾸 끊길 때 바꾸는 정품 인증(MFi) 케이블이에요. 2m라 침대에서도 편합니다.">
           <div class="rec-thumb">
             <img src="img/item29.jpg" alt="벨킨 부스트업 라이트닝 아이폰 충전 케이블 (2m, 블랙)" loading="lazy" width="900" height="675" />
             <span class="rec-num">29</span>
@@ -1144,7 +1368,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="30" data-group="car" data-sub="" data-keywords="30 30 카플레이 안드로이드오토 무선 동글 애니버 ANNIBER 기타 차량용품 차량용품 ANNIBER 초미니 무선 카플레이·안드로이드오토 동글 (CP88, 실버) 유선 카플레이 차에 꽂아두면 다음부터 무선으로 연결돼요. 아이폰·안드로이드 둘 다 됩니다.">
+        <article class="rec-card" data-num="30" data-group="car" data-sub="" data-type="car" data-device="universal" data-series="" data-models="" data-style="" data-keywords="30 30 카플레이 안드로이드오토 무선 동글 애니버 ANNIBER 기타 차량용품 차량용품 ANNIBER 초미니 무선 카플레이·안드로이드오토 동글 (CP88, 실버) 유선 카플레이 차에 꽂아두면 다음부터 무선으로 연결돼요. 아이폰·안드로이드 둘 다 됩니다.">
           <div class="rec-thumb">
             <img src="img/item30.jpg" alt="ANNIBER 초미니 무선 카플레이·안드로이드오토 동글 (CP88, 실버)" loading="lazy" width="900" height="675" />
             <span class="rec-num">30</span>
@@ -1164,7 +1388,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="31" data-group="appliance" data-sub="" data-keywords="31 31 온풍기 미니 히터 PTC 퓨어코치 퓨어코치 소형가전 소형 가전 소형 가전 퓨어코치 PTC 세라믹 전기온풍기 (CH1500S, 화이트) 상하좌우로 바람이 도는 소형 온풍기예요. 화장실·현관처럼 금방 따뜻해져야 하는 곳에 좋습니다.">
+        <article class="rec-card" data-num="31" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="31 31 온풍기 미니 히터 PTC 퓨어코치 퓨어코치 소형가전 소형 가전 소형 가전 퓨어코치 PTC 세라믹 전기온풍기 (CH1500S, 화이트) 상하좌우로 바람이 도는 소형 온풍기예요. 화장실·현관처럼 금방 따뜻해져야 하는 곳에 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item31.jpg" alt="퓨어코치 PTC 세라믹 전기온풍기 (CH1500S, 화이트)" loading="lazy" width="900" height="675" />
             <span class="rec-num">31</span>
@@ -1184,7 +1408,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="32" data-group="appliance" data-sub="" data-keywords="32 32 전기요 전기매트 탄소 1인용 곰표한일 곰표한일 소형가전 소형 가전 소형 가전 곰표한일 무자계 탄소 안심 전기요 (소형 67.5×180cm) 전자파를 줄인 무자계 방식 전기요예요. 1인 침대에 맞는 소형 사이즈로 겨울철 필수템입니다.">
+        <article class="rec-card" data-num="32" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="32 32 전기요 전기매트 탄소 1인용 곰표한일 곰표한일 소형가전 소형 가전 소형 가전 곰표한일 무자계 탄소 안심 전기요 (소형 67.5×180cm) 전자파를 줄인 무자계 방식 전기요예요. 1인 침대에 맞는 소형 사이즈로 겨울철 필수템입니다.">
           <div class="rec-thumb">
             <img src="img/item32.jpg" alt="곰표한일 무자계 탄소 안심 전기요 (소형 67.5×180cm)" loading="lazy" width="900" height="675" />
             <span class="rec-num">32</span>
@@ -1204,7 +1428,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="33" data-group="appliance" data-sub="" data-keywords="33 목 어깨 찜질기 온열 무선 한양의료기 소형 가전 소형 가전 소형 가전 한양의료기 무선 2세대 목 어깨 찜질기 (HH-06) 목과 어깨에 걸치고 다니는 무선 온열 찜질기예요. 충전해서 쓰기 때문에 집안일이나 매장 일을 하면서도 온열을 유지할 수 있습니다.">
+        <article class="rec-card" data-num="33" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="33 목 어깨 찜질기 온열 무선 한양의료기 소형 가전 소형 가전 소형 가전 한양의료기 무선 2세대 목 어깨 찜질기 (HH-06) 목과 어깨에 걸치고 다니는 무선 온열 찜질기예요. 충전해서 쓰기 때문에 집안일이나 매장 일을 하면서도 온열을 유지할 수 있습니다.">
           <div class="rec-thumb">
             <img src="img/item33.jpg" alt="한양의료기 무선 2세대 목 어깨 찜질기 (HH-06)" loading="lazy" width="900" height="675" />
             <span class="rec-num">33</span>
@@ -1224,7 +1448,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="34" data-group="charge" data-sub="powerbank" data-keywords="34 34 보조배터리 대용량 20000 yeхxi 엑시 YEXXI 보조배터리 충전용품 보조배터리 YEXXI 대용량 보조배터리 20000mAh PD 22.5W (잔량표시) 3대를 동시에 충전하는 대용량 보조배터리예요. 남은 배터리가 숫자로 보여 급할 때 편합니다.">
+        <article class="rec-card" data-num="34" data-group="charge" data-sub="powerbank" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="34 34 보조배터리 대용량 20000 yeхxi 엑시 YEXXI 보조배터리 충전용품 보조배터리 YEXXI 대용량 보조배터리 20000mAh PD 22.5W (잔량표시) 3대를 동시에 충전하는 대용량 보조배터리예요. 남은 배터리가 숫자로 보여 급할 때 편합니다.">
           <div class="rec-thumb">
             <img src="img/item34.jpg" alt="YEXXI 대용량 보조배터리 20000mAh PD 22.5W (잔량표시)" loading="lazy" width="900" height="675" />
             <span class="rec-num">34</span>
@@ -1244,7 +1468,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="35" data-group="charge" data-sub="charger" data-keywords="35 35 충전기 30w gan c타입 듀얼 얼루어웨이브 얼루어웨이브 충전기 충전용품 충전기 얼루어웨이브 초슬림 GaN 30W 2포트 충전기 (블랙) 주머니에 들어가는 두께의 30W 충전기예요. 아이폰·갤럭시 모두 초고속으로 충전됩니다.">
+        <article class="rec-card" data-num="35" data-group="charge" data-sub="charger" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="35 35 충전기 30w gan c타입 듀얼 얼루어웨이브 얼루어웨이브 충전기 충전용품 충전기 얼루어웨이브 초슬림 GaN 30W 2포트 충전기 (블랙) 주머니에 들어가는 두께의 30W 충전기예요. 아이폰·갤럭시 모두 초고속으로 충전됩니다.">
           <div class="rec-thumb">
             <img src="img/item35.jpg" alt="얼루어웨이브 초슬림 GaN 30W 2포트 충전기 (블랙)" loading="lazy" width="900" height="675" />
             <span class="rec-num">35</span>
@@ -1264,7 +1488,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="36" data-group="film" data-sub="film-screen" data-keywords="36 36 사생활 보호 필름 프라이버시 강화유리 케이맥스 케이맥스 보호필름 보호필름 액정보호 케이맥스 사생활 보호 프라이버시 강화유리 2p 옆에서 보면 화면이 어두워지는 사생활 보호 필름이에요. 버스·지하철에서 옆눈 신경 쓰일 때 좋습니다.">
+        <article class="rec-card" data-num="36" data-group="film" data-sub="film-screen" data-type="film" data-device="universal" data-series="" data-models="" data-style="privacy" data-keywords="36 36 사생활 보호 필름 프라이버시 강화유리 케이맥스 케이맥스 보호필름 보호필름 액정보호 케이맥스 사생활 보호 프라이버시 강화유리 2p 옆에서 보면 화면이 어두워지는 사생활 보호 필름이에요. 버스·지하철에서 옆눈 신경 쓰일 때 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item36.jpg" alt="케이맥스 사생활 보호 프라이버시 강화유리 2p" loading="lazy" width="900" height="675" />
             <span class="rec-num">36</span>
@@ -1284,7 +1508,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="37" data-group="stand" data-sub="stand-normal" data-keywords="37 37 차량용 거치대 송풍구 카론 카론 거치대 거치대 일반 거치대 카론 송풍구용 차량 핸드폰 거치대 (블랙) 에어컨 송풍구에 끼우는 기본형 거치대예요. 6천 원대라 세컨카·렌터카에 하나 두기 좋습니다.">
+        <article class="rec-card" data-num="37" data-group="stand" data-sub="stand-normal" data-type="stand" data-device="universal" data-series="" data-models="" data-style="" data-keywords="37 37 차량용 거치대 송풍구 카론 카론 거치대 거치대 일반 거치대 카론 송풍구용 차량 핸드폰 거치대 (블랙) 에어컨 송풍구에 끼우는 기본형 거치대예요. 6천 원대라 세컨카·렌터카에 하나 두기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item37.jpg" alt="카론 송풍구용 차량 핸드폰 거치대 (블랙)" loading="lazy" width="900" height="675" />
             <span class="rec-num">37</span>
@@ -1304,7 +1528,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="38" data-group="case" data-sub="case-diary" data-keywords="38 38 다이어리 케이스 지갑 가죽 갤럭시 s22 아칸크 아칸크 케이스 다이어리 케이스 다이어리 케이스 아칸크 갤럭시 S22 다이어리 가죽 지갑 케이스 + 핸드스트랩 지갑처럼 열리는 가죽 다이어리 케이스예요. 카드와 현금을 같이 넣고 다닐 수 있어 어르신 손님들이 많이 찾습니다.">
+        <article class="rec-card" data-num="38" data-group="case" data-sub="case-diary" data-type="case" data-device="samsung" data-series="S" data-models="galaxy-s22" data-style="diary" data-keywords="38 38 다이어리 케이스 지갑 가죽 갤럭시 s22 아칸크 아칸크 케이스 다이어리 케이스 다이어리 케이스 아칸크 갤럭시 S22 다이어리 가죽 지갑 케이스 + 핸드스트랩 지갑처럼 열리는 가죽 다이어리 케이스예요. 카드와 현금을 같이 넣고 다닐 수 있어 어르신 손님들이 많이 찾습니다. 갤럭시 S22 galaxy-s22 S22 갤럭시 S22">
           <div class="rec-thumb">
             <img src="img/item38.jpg" alt="아칸크 갤럭시 S22 다이어리 가죽 지갑 케이스 + 핸드스트랩" loading="lazy" width="900" height="675" />
             <span class="rec-num">38</span>
@@ -1324,7 +1548,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="39" data-group="case" data-sub="case-magsafe" data-keywords="39 케이스 맥세이프 투명 젤하드 구스페리 범퍼 맥세이프 케이스 케이스 맥세이프 케이스 구스페리 맥세이프 젤하드 투명 케이스 투명 젤하드에 맥세이프 자석을 넣은 케이스예요. 후기 3만 건이 넘는 스테디셀러로, 옵션에서 기종을 골라 붙이면 됩니다.">
+        <article class="rec-card" data-num="39" data-group="case" data-sub="case-magsafe" data-type="case" data-device="universal" data-series="" data-models="" data-style="clear-magsafe" data-keywords="39 케이스 맥세이프 투명 젤하드 구스페리 범퍼 맥세이프 케이스 케이스 맥세이프 케이스 구스페리 맥세이프 젤하드 투명 케이스 투명 젤하드에 맥세이프 자석을 넣은 케이스예요. 후기 3만 건이 넘는 스테디셀러로, 옵션에서 기종을 골라 붙이면 됩니다.">
           <div class="rec-thumb">
             <img src="img/item39.jpg" alt="구스페리 맥세이프 젤하드 투명 케이스" loading="lazy" width="900" height="675" />
             <span class="rec-num">39</span>
@@ -1344,7 +1568,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="40" data-group="case" data-sub="case-normal" data-keywords="40 40 범퍼 케이스 투명 아라리 아라리 케이스 범퍼 케이스 일반 케이스 아라리 투명 범퍼 플렉실드 케이스 모서리를 감싸는 투명 범퍼 케이스예요. 폰 색을 그대로 보이면서 충격은 흡수합니다.">
+        <article class="rec-card" data-num="40" data-group="case" data-sub="case-normal" data-type="case" data-device="universal" data-series="" data-models="" data-style="bumper" data-keywords="40 40 범퍼 케이스 투명 아라리 아라리 케이스 범퍼 케이스 일반 케이스 아라리 투명 범퍼 플렉실드 케이스 모서리를 감싸는 투명 범퍼 케이스예요. 폰 색을 그대로 보이면서 충격은 흡수합니다.">
           <div class="rec-thumb">
             <img src="img/item40.jpg" alt="아라리 투명 범퍼 플렉실드 케이스" loading="lazy" width="900" height="675" />
             <span class="rec-num">40</span>
@@ -1364,7 +1588,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="41" data-group="case" data-sub="case-normal" data-keywords="41 41 카드 젤리 케이스 카드수납 하이온 하이온 케이스 카드젤리 케이스 일반 케이스 하이온 글로우커버 카드수납 젤리 케이스 뒤에 카드 한 장을 넣고 다니는 젤리 케이스예요. 2천 원대라 하나 더 사두기 부담 없습니다.">
+        <article class="rec-card" data-num="41" data-group="case" data-sub="case-normal" data-type="case" data-device="universal" data-series="" data-models="" data-style="card-wallet" data-keywords="41 41 카드 젤리 케이스 카드수납 하이온 하이온 케이스 카드젤리 케이스 일반 케이스 하이온 글로우커버 카드수납 젤리 케이스 뒤에 카드 한 장을 넣고 다니는 젤리 케이스예요. 2천 원대라 하나 더 사두기 부담 없습니다.">
           <div class="rec-thumb">
             <img src="img/item41.jpg" alt="하이온 글로우커버 카드수납 젤리 케이스" loading="lazy" width="900" height="675" />
             <span class="rec-num">41</span>
@@ -1384,7 +1608,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="42" data-group="case" data-sub="case-magsafe" data-keywords="42 42 실리콘 케이스 맥세이프 아이폰 아이시 아이시 케이스 실리콘 케이스 맥세이프 케이스 아이시 맥세이프 실리콘 케이스 (아이폰) 보드라운 실리콘에 맥세이프 자석이 들어간 케이스예요. 카드지갑·거치대를 그대로 붙여 쓸 수 있습니다.">
+        <article class="rec-card" data-num="42" data-group="case" data-sub="case-magsafe" data-type="case" data-device="apple" data-series="" data-models="iphone-line" data-style="magsafe" data-keywords="42 42 실리콘 케이스 맥세이프 아이폰 아이시 아이시 케이스 실리콘 케이스 맥세이프 케이스 아이시 맥세이프 실리콘 케이스 (아이폰) 보드라운 실리콘에 맥세이프 자석이 들어간 케이스예요. 카드지갑·거치대를 그대로 붙여 쓸 수 있습니다. 아이폰 공용 iphone-line 아이폰">
           <div class="rec-thumb">
             <img src="img/item42.jpg" alt="아이시 맥세이프 실리콘 케이스 (아이폰)" loading="lazy" width="900" height="675" />
             <span class="rec-num">42</span>
@@ -1404,7 +1628,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="43" data-group="charge" data-sub="cable" data-keywords="43 43 케이블 라이트닝 아이폰 pd 2m 신지모루 신지모루 케이블 충전용품 케이블 신지모루 C to 8핀 라이트닝 30W PD 2m 블랙 아이폰·아이패드 고속충전에 딱 맞는 2m PD 라이트닝 케이블이에요. 직조 마감이라 단선 걱정을 줄였습니다.">
+        <article class="rec-card" data-num="43" data-group="charge" data-sub="cable" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="43 43 케이블 라이트닝 아이폰 pd 2m 신지모루 신지모루 케이블 충전용품 케이블 신지모루 C to 8핀 라이트닝 30W PD 2m 블랙 아이폰·아이패드 고속충전에 딱 맞는 2m PD 라이트닝 케이블이에요. 직조 마감이라 단선 걱정을 줄였습니다.">
           <div class="rec-thumb">
             <img src="img/item43.jpg" alt="신지모루 C to 8핀 라이트닝 30W PD 2m 블랙" loading="lazy" width="900" height="675" />
             <span class="rec-num">43</span>
@@ -1424,7 +1648,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="44" data-group="charge" data-sub="cable" data-keywords="44 44 케이블 c타입 100w 240w 아트뮤 네오 아트뮤 케이블 충전용품 케이블 아트뮤 네오 C to C 100W/240W 5A 1.5m 블랙 노트북부터 폰 초고속충전 2.0까지 넉넉히 버티는 고출력 C to C 케이블이에요. 1.5m라 책상 위에서 쓰기 좋습니다.">
+        <article class="rec-card" data-num="44" data-group="charge" data-sub="cable" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="44 44 케이블 c타입 100w 240w 아트뮤 네오 아트뮤 케이블 충전용품 케이블 아트뮤 네오 C to C 100W/240W 5A 1.5m 블랙 노트북부터 폰 초고속충전 2.0까지 넉넉히 버티는 고출력 C to C 케이블이에요. 1.5m라 책상 위에서 쓰기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item44.jpg" alt="아트뮤 네오 C to C 100W/240W 5A 1.5m 블랙" loading="lazy" width="900" height="675" />
             <span class="rec-num">44</span>
@@ -1444,7 +1668,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="45" data-group="charge" data-sub="cable" data-keywords="45 45 케이블 앤커 파워라인 플로우 실리콘 c타입 앤커 케이블 충전용품 케이블 앤커 3세대 파워라인 플로우 C to C 100W 1.8m 퍼플그레이 부드러운 실리콘 재질이라 꼬임 없이 착 풀리는 프리미엄 케이블이에요. 가방에 막 넣어도 엉키지 않습니다.">
+        <article class="rec-card" data-num="45" data-group="charge" data-sub="cable" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="45 45 케이블 앤커 파워라인 플로우 실리콘 c타입 앤커 케이블 충전용품 케이블 앤커 3세대 파워라인 플로우 C to C 100W 1.8m 퍼플그레이 부드러운 실리콘 재질이라 꼬임 없이 착 풀리는 프리미엄 케이블이에요. 가방에 막 넣어도 엉키지 않습니다.">
           <div class="rec-thumb">
             <img src="img/item45.jpg" alt="앤커 3세대 파워라인 플로우 C to C 100W 1.8m 퍼플그레이" loading="lazy" width="900" height="675" />
             <span class="rec-num">45</span>
@@ -1464,7 +1688,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="46" data-group="charge" data-sub="cable" data-keywords="46 46 릴케이블 자동감김 c타입 100w 뉴클 뉴클 케이블 충전용품 케이블 뉴클 C타입 자동감김 릴케이블 100W 1m 퍼플 쓰고 나서 톡 당기면 쏙 감기는 릴타입 케이블이에요. 파우치·차 안에서 줄 엉킬 일이 없습니다.">
+        <article class="rec-card" data-num="46" data-group="charge" data-sub="cable" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="46 46 릴케이블 자동감김 c타입 100w 뉴클 뉴클 케이블 충전용품 케이블 뉴클 C타입 자동감김 릴케이블 100W 1m 퍼플 쓰고 나서 톡 당기면 쏙 감기는 릴타입 케이블이에요. 파우치·차 안에서 줄 엉킬 일이 없습니다.">
           <div class="rec-thumb">
             <img src="img/item46.jpg" alt="뉴클 C타입 자동감김 릴케이블 100W 1m 퍼플" loading="lazy" width="900" height="675" />
             <span class="rec-num">46</span>
@@ -1484,7 +1708,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="47" data-group="film" data-sub="film-screen" data-keywords="47 47 보호필름 강화유리 저반사 ar 빅쏘 빅쏘 보호필름 보호필름 액정보호 빅쏘 저반사 고화질 AR 코팅 부착가이드 강화유리 1세트 낮에 야외나 형광등 아래서도 눈부심이 덜한 저반사 AR 코팅 유리예요. 부착 가이드가 같이 들어 있어 혼자 붙이기 쉽습니다.">
+        <article class="rec-card" data-num="47" data-group="film" data-sub="film-screen" data-type="film" data-device="universal" data-series="" data-models="" data-style="glass" data-keywords="47 47 보호필름 강화유리 저반사 ar 빅쏘 빅쏘 보호필름 보호필름 액정보호 빅쏘 저반사 고화질 AR 코팅 부착가이드 강화유리 1세트 낮에 야외나 형광등 아래서도 눈부심이 덜한 저반사 AR 코팅 유리예요. 부착 가이드가 같이 들어 있어 혼자 붙이기 쉽습니다.">
           <div class="rec-thumb">
             <img src="img/item47.jpg" alt="빅쏘 저반사 고화질 AR 코팅 부착가이드 강화유리 1세트" loading="lazy" width="900" height="675" />
             <span class="rec-num">47</span>
@@ -1504,7 +1728,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="48" data-group="film" data-sub="film-screen" data-keywords="48 48 강화유리 풀커버 3매 굿밸류 보호필름 굿밸류 보호필름 보호필름 액정보호 굿밸류 풀커버 강화유리 3p 세트 5천 원대에 3장이 들어 있어 가성비 좋은 풀커버 강화유리예요. 여분 챙겨 두고 필요할 때 바로 갈아 붙이기 좋습니다.">
+        <article class="rec-card" data-num="48" data-group="film" data-sub="film-screen" data-type="film" data-device="universal" data-series="" data-models="" data-style="glass" data-keywords="48 48 강화유리 풀커버 3매 굿밸류 보호필름 굿밸류 보호필름 보호필름 액정보호 굿밸류 풀커버 강화유리 3p 세트 5천 원대에 3장이 들어 있어 가성비 좋은 풀커버 강화유리예요. 여분 챙겨 두고 필요할 때 바로 갈아 붙이기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item48.jpg" alt="굿밸류 풀커버 강화유리 3p 세트" loading="lazy" width="900" height="675" />
             <span class="rec-num">48</span>
@@ -1524,7 +1748,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="49" data-group="film" data-sub="film-screen" data-keywords="49 49 아이패드 필름 종이질감 저반사 빅쏘 빅쏘 보호필름 보호필름 액정보호 빅쏘 펜촉보호 지문방지 저반사 아이패드 종이질감 필름 아이패드로 필기·그림 그릴 때 종이처럼 사각거리는 느낌을 살려 주는 필름이에요. 지문도 덜 묻습니다.">
+        <article class="rec-card" data-num="49" data-group="film" data-sub="film-screen" data-type="film" data-device="universal" data-series="" data-models="" data-style="anti-fingerprint" data-keywords="49 49 아이패드 필름 종이질감 저반사 빅쏘 빅쏘 보호필름 보호필름 액정보호 빅쏘 펜촉보호 지문방지 저반사 아이패드 종이질감 필름 아이패드로 필기·그림 그릴 때 종이처럼 사각거리는 느낌을 살려 주는 필름이에요. 지문도 덜 묻습니다.">
           <div class="rec-thumb">
             <img src="img/item49.jpg" alt="빅쏘 펜촉보호 지문방지 저반사 아이패드 종이질감 필름" loading="lazy" width="900" height="675" />
             <span class="rec-num">49</span>
@@ -1544,7 +1768,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="50" data-group="charge" data-sub="charger" data-keywords="50 50 삼성 충전기 정품 25w gan c타입 삼성전자 충전기 충전용품 충전기 삼성전자 PD PPS GaN C타입 25W 충전기 갤럭시 정품 25W 초고속 충전 어댑터예요. 가볍고 발열 관리가 안정적이라 순정 충전기 찾는 분들께 딱입니다.">
+        <article class="rec-card" data-num="50" data-group="charge" data-sub="charger" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="50 50 삼성 충전기 정품 25w gan c타입 삼성전자 충전기 충전용품 충전기 삼성전자 PD PPS GaN C타입 25W 충전기 갤럭시 정품 25W 초고속 충전 어댑터예요. 가볍고 발열 관리가 안정적이라 순정 충전기 찾는 분들께 딱입니다.">
           <div class="rec-thumb">
             <img src="img/item50.jpg" alt="삼성전자 PD PPS GaN C타입 25W 충전기" loading="lazy" width="900" height="675" />
             <span class="rec-num">50</span>
@@ -1564,7 +1788,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="51" data-group="charge" data-sub="charger" data-keywords="51 51 삼성 충전기 45w 정품 초고속충전2.0 삼성전자 충전기 충전용품 충전기 삼성전자 45W EP-TA845 + C to C 케이블 갤럭시 울트라·태블릿 초고속충전 2.0을 지원하는 삼성 정품 45W 어댑터 + 케이블 세트예요.">
+        <article class="rec-card" data-num="51" data-group="charge" data-sub="charger" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="51 51 삼성 충전기 45w 정품 초고속충전2.0 삼성전자 충전기 충전용품 충전기 삼성전자 45W EP-TA845 + C to C 케이블 갤럭시 울트라·태블릿 초고속충전 2.0을 지원하는 삼성 정품 45W 어댑터 + 케이블 세트예요.">
           <div class="rec-thumb">
             <img src="img/item51.jpg" alt="삼성전자 45W EP-TA845 + C to C 케이블" loading="lazy" width="900" height="675" />
             <span class="rec-num">51</span>
@@ -1584,7 +1808,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="52" data-group="charge" data-sub="charger" data-keywords="52 52 충전기 접지 65w gan 멀티 아트뮤 아트뮤 충전기 충전용품 충전기 아트뮤 PD3.2 65W AVS GaN 접지 멀티 충전기 GB652 블랙 접지 3핀 플러그라 노트북·태블릿 충전할 때 찌릿한 누설전류를 잡아주는 65W 멀티 충전기예요.">
+        <article class="rec-card" data-num="52" data-group="charge" data-sub="charger" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="52 52 충전기 접지 65w gan 멀티 아트뮤 아트뮤 충전기 충전용품 충전기 아트뮤 PD3.2 65W AVS GaN 접지 멀티 충전기 GB652 블랙 접지 3핀 플러그라 노트북·태블릿 충전할 때 찌릿한 누설전류를 잡아주는 65W 멀티 충전기예요.">
           <div class="rec-thumb">
             <img src="img/item52.jpg" alt="아트뮤 PD3.2 65W AVS GaN 접지 멀티 충전기 GB652 블랙" loading="lazy" width="900" height="675" />
             <span class="rec-num">52</span>
@@ -1604,7 +1828,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="53" data-group="case" data-sub="case-diary" data-keywords="53 53 다이어리 케이스 갤럭시 a16 지갑 아칸크 아칸크 케이스 다이어리 케이스 다이어리 케이스 아칸크 갤럭시 A16 클래식 베이직 지갑형 가죽 다이어리 (SM-A165N) 갤럭시 A16에 딱 맞는 지갑형 가죽 다이어리 케이스예요. 어르신·효도폰 개통 손님들이 제일 많이 찾으시는 스타일입니다.">
+        <article class="rec-card" data-num="53" data-group="case" data-sub="case-diary" data-type="case" data-device="samsung" data-series="A" data-models="galaxy-a16" data-style="diary" data-keywords="53 53 다이어리 케이스 갤럭시 a16 지갑 아칸크 아칸크 케이스 다이어리 케이스 다이어리 케이스 아칸크 갤럭시 A16 클래식 베이직 지갑형 가죽 다이어리 (SM-A165N) 갤럭시 A16에 딱 맞는 지갑형 가죽 다이어리 케이스예요. 어르신·효도폰 개통 손님들이 제일 많이 찾으시는 스타일입니다. 갤럭시 A16 galaxy-a16 A16 갤럭시 A16 SM-A165N">
           <div class="rec-thumb">
             <img src="img/item53.jpg" alt="아칸크 갤럭시 A16 클래식 베이직 지갑형 가죽 다이어리 (SM-A165N)" loading="lazy" width="900" height="675" />
             <span class="rec-num">53</span>
@@ -1624,7 +1848,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="54" data-group="case" data-sub="case-diary" data-keywords="54 54 다이어리 케이스 지퍼 카드지갑 엑씨 앨리스 엑씨 케이스 다이어리 케이스 다이어리 케이스 엑씨 앨리스 지퍼형 카드수납 지갑 가죽 다이어리 지퍼 포켓까지 달려 있어 동전·열쇠·카드까지 한꺼번에 넣기 좋은 다이어리 케이스예요.">
+        <article class="rec-card" data-num="54" data-group="case" data-sub="case-diary" data-type="case" data-device="universal" data-series="" data-models="" data-style="diary" data-keywords="54 54 다이어리 케이스 지퍼 카드지갑 엑씨 앨리스 엑씨 케이스 다이어리 케이스 다이어리 케이스 엑씨 앨리스 지퍼형 카드수납 지갑 가죽 다이어리 지퍼 포켓까지 달려 있어 동전·열쇠·카드까지 한꺼번에 넣기 좋은 다이어리 케이스예요.">
           <div class="rec-thumb">
             <img src="img/item54.jpg" alt="엑씨 앨리스 지퍼형 카드수납 지갑 가죽 다이어리" loading="lazy" width="900" height="675" />
             <span class="rec-num">54</span>
@@ -1644,7 +1868,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="55" data-group="case" data-sub="case-normal" data-keywords="55 55 케이스 z폴드 힌지 맥세이프 스탠드 하이온 하이온 케이스 범퍼 케이스 일반 케이스 하이온 힌지 슬립 맥세이프 스탠드 투명 하드 (Z폴드용) Z폴드 힌지까지 감싸면서 뒤에 맥세이프 링 스탠드가 달린 투명 케이스예요. 펼쳐 세워 보기 편합니다.">
+        <article class="rec-card" data-num="55" data-group="case" data-sub="case-normal" data-type="case" data-device="samsung" data-series="Z" data-models="galaxy-z-fold-line" data-style="clear-magsafe" data-keywords="55 55 케이스 z폴드 힌지 맥세이프 스탠드 하이온 하이온 케이스 범퍼 케이스 일반 케이스 하이온 힌지 슬립 맥세이프 스탠드 투명 하드 (Z폴드용) Z폴드 힌지까지 감싸면서 뒤에 맥세이프 링 스탠드가 달린 투명 케이스예요. 펼쳐 세워 보기 편합니다. 갤럭시 Z 폴드 (공통) galaxy-z-fold-line Z폴드 Z 폴드 폴드">
           <div class="rec-thumb">
             <img src="img/item55.jpg" alt="하이온 힌지 슬립 맥세이프 스탠드 투명 하드 (Z폴드용)" loading="lazy" width="900" height="675" />
             <span class="rec-num">55</span>
@@ -1664,7 +1888,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="56" data-group="appliance" data-sub="" data-keywords="56 56 전기담요 usb 무릎담요 한일메디컬 1인용 한일메디컬 소형가전 소형 가전 소형 가전 한일메디컬 네모 USB 전기담요 1인용 150×80 그레이 보조배터리나 USB 어댑터로 쓰는 1인용 극세사 전기담요예요. 매장 카운터·사무실·차박에서 덮기 좋습니다.">
+        <article class="rec-card" data-num="56" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="56 56 전기담요 usb 무릎담요 한일메디컬 1인용 한일메디컬 소형가전 소형 가전 소형 가전 한일메디컬 네모 USB 전기담요 1인용 150×80 그레이 보조배터리나 USB 어댑터로 쓰는 1인용 극세사 전기담요예요. 매장 카운터·사무실·차박에서 덮기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item56.jpg" alt="한일메디컬 네모 USB 전기담요 1인용 150×80 그레이" loading="lazy" width="900" height="675" />
             <span class="rec-num">56</span>
@@ -1684,7 +1908,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="57" data-group="appliance" data-sub="" data-keywords="57 57 보풀제거기 필립스 니트 겨울 소형가전 필립스 소형가전 소형 가전 소형 가전 필립스 보풀제거기 GC-026 블루 겨울 니트·코트 보풀을 깔끔하게 밀어주는 국민 보풀제거기예요. 리뷰 4만 건 넘는 스테디셀러입니다.">
+        <article class="rec-card" data-num="57" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="57 57 보풀제거기 필립스 니트 겨울 소형가전 필립스 소형가전 소형 가전 소형 가전 필립스 보풀제거기 GC-026 블루 겨울 니트·코트 보풀을 깔끔하게 밀어주는 국민 보풀제거기예요. 리뷰 4만 건 넘는 스테디셀러입니다.">
           <div class="rec-thumb">
             <img src="img/item57.jpg" alt="필립스 보풀제거기 GC-026 블루" loading="lazy" width="900" height="675" />
             <span class="rec-num">57</span>
@@ -1704,7 +1928,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="58" data-group="appliance" data-sub="" data-keywords="58 58 미니 공기청정기 탁상용 애니존 소형가전 애니존 소형가전 소형 가전 소형 가전 애니존 탁상용 미니 공기청정기 AP-100 그린 책상이나 침대 옆에 두는 1만 원대 미니 공기청정기예요. 공간 차지가 적어 원룸·매장 데스크에 좋습니다.">
+        <article class="rec-card" data-num="58" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="58 58 미니 공기청정기 탁상용 애니존 소형가전 애니존 소형가전 소형 가전 소형 가전 애니존 탁상용 미니 공기청정기 AP-100 그린 책상이나 침대 옆에 두는 1만 원대 미니 공기청정기예요. 공간 차지가 적어 원룸·매장 데스크에 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item58.jpg" alt="애니존 탁상용 미니 공기청정기 AP-100 그린" loading="lazy" width="900" height="675" />
             <span class="rec-num">58</span>
@@ -1724,7 +1948,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="59" data-group="appliance" data-sub="" data-keywords="59 59 라면포트 미니 전기냄비 단미 소형가전 단미 소형가전 소형 가전 소형 가전 단미 미니 라면포트 DA-EK05 핑크 1인 가구·매장 휴게실에서 라면·만두·간단한 탕 끓여 먹기 딱 좋은 미니 라면포트예요.">
+        <article class="rec-card" data-num="59" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="59 59 라면포트 미니 전기냄비 단미 소형가전 단미 소형가전 소형 가전 소형 가전 단미 미니 라면포트 DA-EK05 핑크 1인 가구·매장 휴게실에서 라면·만두·간단한 탕 끓여 먹기 딱 좋은 미니 라면포트예요.">
           <div class="rec-thumb">
             <img src="img/item59.jpg" alt="단미 미니 라면포트 DA-EK05 핑크" loading="lazy" width="900" height="675" />
             <span class="rec-num">59</span>
@@ -1744,7 +1968,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="60" data-group="appliance" data-sub="" data-keywords="60 60 스팀다리미 핸디 미니 프리볼트 띠빗 띠빗(TTIVIT) 소형가전 소형 가전 소형 가전 띠빗(TTIVIT) 미니 프리볼트 핸드 스팀 다리미 TVIT-IR-T002 프리볼트 지원이라 집에서는 물론 여행·출장 가방에도 쏙 들어가는 미니 스팀다리미예요.">
+        <article class="rec-card" data-num="60" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="60 60 스팀다리미 핸디 미니 프리볼트 띠빗 띠빗(TTIVIT) 소형가전 소형 가전 소형 가전 띠빗(TTIVIT) 미니 프리볼트 핸드 스팀 다리미 TVIT-IR-T002 프리볼트 지원이라 집에서는 물론 여행·출장 가방에도 쏙 들어가는 미니 스팀다리미예요.">
           <div class="rec-thumb">
             <img src="img/item60.jpg" alt="띠빗(TTIVIT) 미니 프리볼트 핸드 스팀 다리미 TVIT-IR-T002" loading="lazy" width="900" height="675" />
             <span class="rec-num">60</span>
@@ -1764,7 +1988,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="61" data-group="case" data-sub="case-normal" data-keywords="61 케이스 젤리 슬림 에어쉴드 신지모루 실리콘 일반 케이스 케이스 일반 케이스 신지모루 에어쉴드 Lite 슬림 젤리 케이스 두께를 최소로 줄인 슬림 젤리 케이스예요. 4천 원대라 색만 바꿔 여러 개 돌려 쓰기에 부담이 없습니다.">
+        <article class="rec-card" data-num="61" data-group="case" data-sub="case-normal" data-type="case" data-device="universal" data-series="" data-models="" data-style="slim-hard" data-keywords="61 케이스 젤리 슬림 에어쉴드 신지모루 실리콘 일반 케이스 케이스 일반 케이스 신지모루 에어쉴드 Lite 슬림 젤리 케이스 두께를 최소로 줄인 슬림 젤리 케이스예요. 4천 원대라 색만 바꿔 여러 개 돌려 쓰기에 부담이 없습니다.">
           <div class="rec-thumb">
             <img src="img/item61.jpg" alt="신지모루 에어쉴드 Lite 슬림 젤리 케이스" loading="lazy" width="900" height="675" />
             <span class="rec-num">61</span>
@@ -1784,7 +2008,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="62" data-group="case" data-sub="case-diary" data-keywords="62 다이어리 케이스 가죽 지갑 sts 다이어리 케이스 케이스 다이어리 케이스 STS 시그니처 쉐브른 천연 소가죽 다이어리 케이스 천연 소가죽에 사선(쉐브른) 무늬를 넣은 지갑형 다이어리예요. 카드와 지폐를 함께 넣고 다니는 분들이 많이 찾습니다.">
+        <article class="rec-card" data-num="62" data-group="case" data-sub="case-diary" data-type="case" data-device="universal" data-series="" data-models="" data-style="diary" data-keywords="62 다이어리 케이스 가죽 지갑 sts 다이어리 케이스 케이스 다이어리 케이스 STS 시그니처 쉐브른 천연 소가죽 다이어리 케이스 천연 소가죽에 사선(쉐브른) 무늬를 넣은 지갑형 다이어리예요. 카드와 지폐를 함께 넣고 다니는 분들이 많이 찾습니다.">
           <div class="rec-thumb">
             <img src="img/item62.jpg" alt="STS 시그니처 쉐브른 천연 소가죽 다이어리 케이스" loading="lazy" width="900" height="675" />
             <span class="rec-num">62</span>
@@ -1804,7 +2028,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="63" data-group="film" data-sub="film-screen" data-keywords="63 사생활 보호 프라이버시 강화유리 신지모루 보호필름 액정보호 보호필름 액정보호 신지모루 사생활 보호 9H 강화유리 신지글래스 2p 옆에서 보면 화면이 어두워지는 프라이버시 강화유리 2매 세트예요. 후기 9만 7천 건이 쌓인 판매 1위급 제품입니다.">
+        <article class="rec-card" data-num="63" data-group="film" data-sub="film-screen" data-type="film" data-device="universal" data-series="" data-models="" data-style="privacy" data-keywords="63 사생활 보호 프라이버시 강화유리 신지모루 보호필름 액정보호 보호필름 액정보호 신지모루 사생활 보호 9H 강화유리 신지글래스 2p 옆에서 보면 화면이 어두워지는 프라이버시 강화유리 2매 세트예요. 후기 9만 7천 건이 쌓인 판매 1위급 제품입니다.">
           <div class="rec-thumb">
             <img src="img/item63.jpg" alt="신지모루 사생활 보호 9H 강화유리 신지글래스 2p" loading="lazy" width="900" height="675" />
             <span class="rec-num">63</span>
@@ -1824,7 +2048,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="64" data-group="film" data-sub="film-screen" data-keywords="64 애플워치 필름 하이드로겔 로랜텍 보호필름 액정보호 보호필름 액정보호 로랜텍 애플워치 하이드로겔 풀커버 보호필름 2매 애플워치 화면을 곡면까지 덮어 주는 하이드로겔 필름이에요. 사이즈 옵션에서 40/41mm 등을 골라 붙이면 됩니다.">
+        <article class="rec-card" data-num="64" data-group="film" data-sub="film-screen" data-type="film" data-device="universal" data-series="" data-models="" data-style="etc" data-keywords="64 애플워치 필름 하이드로겔 로랜텍 보호필름 액정보호 보호필름 액정보호 로랜텍 애플워치 하이드로겔 풀커버 보호필름 2매 애플워치 화면을 곡면까지 덮어 주는 하이드로겔 필름이에요. 사이즈 옵션에서 40/41mm 등을 골라 붙이면 됩니다.">
           <div class="rec-thumb">
             <img src="img/item64.jpg" alt="로랜텍 애플워치 하이드로겔 풀커버 보호필름 2매" loading="lazy" width="900" height="675" />
             <span class="rec-num">64</span>
@@ -1844,7 +2068,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="65" data-group="film" data-sub="film-screen" data-keywords="65 강화유리 보호필름 갤럭시 아정당 이지툴 액정보호 보호필름 액정보호 아정당 이지툴 지문인식 강화유리 풀커버 필름 부착 가이드(이지툴)가 같이 들어 있어 혼자서도 기포 없이 붙이기 쉬운 갤럭시 강화유리예요.">
+        <article class="rec-card" data-num="65" data-group="film" data-sub="film-screen" data-type="film" data-device="universal" data-series="" data-models="" data-style="glass" data-keywords="65 강화유리 보호필름 갤럭시 아정당 이지툴 액정보호 보호필름 액정보호 아정당 이지툴 지문인식 강화유리 풀커버 필름 부착 가이드(이지툴)가 같이 들어 있어 혼자서도 기포 없이 붙이기 쉬운 갤럭시 강화유리예요.">
           <div class="rec-thumb">
             <img src="img/item65.jpg" alt="아정당 이지툴 지문인식 강화유리 풀커버 필름" loading="lazy" width="900" height="675" />
             <span class="rec-num">65</span>
@@ -1864,7 +2088,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="66" data-group="charge" data-sub="cable" data-keywords="66 케이블 c to 60w pd 고속충전 2m 신지모루 충전용품 충전용품 케이블 신지모루 C to C PD 고속충전 케이블 60W (2m · 2개) 60W PD를 지원하는 C to C 케이블 2개입이에요. 2m라 침대·소파에서도 넉넉하고 후기도 2만 6천 건이 넘습니다.">
+        <article class="rec-card" data-num="66" data-group="charge" data-sub="cable" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="66 케이블 c to 60w pd 고속충전 2m 신지모루 충전용품 충전용품 케이블 신지모루 C to C PD 고속충전 케이블 60W (2m · 2개) 60W PD를 지원하는 C to C 케이블 2개입이에요. 2m라 침대·소파에서도 넉넉하고 후기도 2만 6천 건이 넘습니다.">
           <div class="rec-thumb">
             <img src="img/item66.jpg" alt="신지모루 C to C PD 고속충전 케이블 60W (2m · 2개)" loading="lazy" width="900" height="675" />
             <span class="rec-num">66</span>
@@ -1884,7 +2108,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="67" data-group="charge" data-sub="charger" data-keywords="67 아이폰 충전기 20w c타입 정품 애플 Apple 충전용품 충전용품 충전기 Apple 정품 20W USB-C 전원 어댑터 아이폰 고속충전에 쓰는 애플 정품 20W 어댑터예요. 개통 후 순정 충전기를 따로 찾는 분들께 가장 많이 나가는 제품입니다.">
+        <article class="rec-card" data-num="67" data-group="charge" data-sub="charger" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="67 아이폰 충전기 20w c타입 정품 애플 Apple 충전용품 충전용품 충전기 Apple 정품 20W USB-C 전원 어댑터 아이폰 고속충전에 쓰는 애플 정품 20W 어댑터예요. 개통 후 순정 충전기를 따로 찾는 분들께 가장 많이 나가는 제품입니다.">
           <div class="rec-thumb">
             <img src="img/item67.jpg" alt="Apple 정품 20W USB-C 전원 어댑터" loading="lazy" width="900" height="675" />
             <span class="rec-num">67</span>
@@ -1904,7 +2128,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="68" data-group="charge" data-sub="charger" data-keywords="68 충전기 gan 25w 2포트 어반어스 충전용품 충전용품 충전기 어반어스 GaN PD 25W 미니 2포트 충전기 + C to C 케이블 주머니에 들어가는 크기의 25W 2포트 충전기예요. C to C 케이블 1.2m가 세트로 들어 있어 5천 원대로 초고속 충전을 맞출 수 있습니다.">
+        <article class="rec-card" data-num="68" data-group="charge" data-sub="charger" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="68 충전기 gan 25w 2포트 어반어스 충전용품 충전용품 충전기 어반어스 GaN PD 25W 미니 2포트 충전기 + C to C 케이블 주머니에 들어가는 크기의 25W 2포트 충전기예요. C to C 케이블 1.2m가 세트로 들어 있어 5천 원대로 초고속 충전을 맞출 수 있습니다.">
           <div class="rec-thumb">
             <img src="img/item68.jpg" alt="어반어스 GaN PD 25W 미니 2포트 충전기 + C to C 케이블" loading="lazy" width="900" height="675" />
             <span class="rec-num">68</span>
@@ -1924,7 +2148,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="69" data-group="stand" data-sub="stand-wireless" data-keywords="69 차량용 거치대 맥세이프 무선충전 주파집 무선충전 거치대 거치대 무선충전 거치대 주파집 분리형 차량용 맥세이프 무선충전 거치대 헤드를 분리해 송풍구에 집게로 고정하는 맥세이프 무선충전 거치대예요. 내비를 켜 놓은 채로 충전까지 같이 됩니다.">
+        <article class="rec-card" data-num="69" data-group="stand" data-sub="stand-wireless" data-type="stand" data-device="universal" data-series="" data-models="" data-style="" data-keywords="69 차량용 거치대 맥세이프 무선충전 주파집 무선충전 거치대 거치대 무선충전 거치대 주파집 분리형 차량용 맥세이프 무선충전 거치대 헤드를 분리해 송풍구에 집게로 고정하는 맥세이프 무선충전 거치대예요. 내비를 켜 놓은 채로 충전까지 같이 됩니다.">
           <div class="rec-thumb">
             <img src="img/item69.jpg" alt="주파집 분리형 차량용 맥세이프 무선충전 거치대" loading="lazy" width="900" height="675" />
             <span class="rec-num">69</span>
@@ -1944,7 +2168,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="70" data-group="stand" data-sub="stand-normal" data-keywords="70 거치대 노트북 태블릿 알루미늄 누아트 일반 거치대 거치대 일반 거치대 누아트 높이조절 알루미늄 접이식 거치대 + 파우치 각도와 높이를 조절해 아이패드·노트북을 세워 두는 알루미늄 거치대예요. 접어서 파우치에 넣으면 들고 다닐 수 있습니다.">
+        <article class="rec-card" data-num="70" data-group="stand" data-sub="stand-normal" data-type="stand" data-device="universal" data-series="" data-models="" data-style="" data-keywords="70 거치대 노트북 태블릿 알루미늄 누아트 일반 거치대 거치대 일반 거치대 누아트 높이조절 알루미늄 접이식 거치대 + 파우치 각도와 높이를 조절해 아이패드·노트북을 세워 두는 알루미늄 거치대예요. 접어서 파우치에 넣으면 들고 다닐 수 있습니다.">
           <div class="rec-thumb">
             <img src="img/item70.jpg" alt="누아트 높이조절 알루미늄 접이식 거치대 + 파우치" loading="lazy" width="900" height="675" />
             <span class="rec-num">70</span>
@@ -1964,7 +2188,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="71" data-group="charge" data-sub="powerbank" data-keywords="71 보조배터리 맥세이프 10000mah 무선 rumoor 충전용품 충전용품 보조배터리 RUMOOR 맥세이프 보조배터리 10000mAh PD QC3.0 (W5Pro) 폰 뒤에 붙여 쓰는 10000mAh 맥세이프 보조배터리예요. 무선으로 붙여 쓰고 유선 PD로도 충전할 수 있습니다.">
+        <article class="rec-card" data-num="71" data-group="charge" data-sub="powerbank" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="71 보조배터리 맥세이프 10000mah 무선 rumoor 충전용품 충전용품 보조배터리 RUMOOR 맥세이프 보조배터리 10000mAh PD QC3.0 (W5Pro) 폰 뒤에 붙여 쓰는 10000mAh 맥세이프 보조배터리예요. 무선으로 붙여 쓰고 유선 PD로도 충전할 수 있습니다.">
           <div class="rec-thumb">
             <img src="img/item71.jpg" alt="RUMOOR 맥세이프 보조배터리 10000mAh PD QC3.0 (W5Pro)" loading="lazy" width="900" height="675" />
             <span class="rec-num">71</span>
@@ -1984,7 +2208,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="72" data-group="charge" data-sub="powerbank" data-keywords="72 보조배터리 맥세이프 무선 베이스어스 10000 충전용품 충전용품 보조배터리 베이스어스 맥세이프 고속충전 무선 보조배터리 10000mAh C타입 베이스어스의 맥세이프 무선 보조배터리예요. 남은 용량이 표시되고 C타입 유선 출력도 지원합니다.">
+        <article class="rec-card" data-num="72" data-group="charge" data-sub="powerbank" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="72 보조배터리 맥세이프 무선 베이스어스 10000 충전용품 충전용품 보조배터리 베이스어스 맥세이프 고속충전 무선 보조배터리 10000mAh C타입 베이스어스의 맥세이프 무선 보조배터리예요. 남은 용량이 표시되고 C타입 유선 출력도 지원합니다.">
           <div class="rec-thumb">
             <img src="img/item72.jpg" alt="베이스어스 맥세이프 고속충전 무선 보조배터리 10000mAh C타입" loading="lazy" width="900" height="675" />
             <span class="rec-num">72</span>
@@ -2004,7 +2228,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="73" data-group="audio" data-sub="audio-buds" data-keywords="73 블루투스 이어폰 무선 qcy t13 워치·이어폰·스피커 워치·이어폰·스피커 이어폰 QCY T13 APP 무선 블루투스 이어폰 2만 원대에 노이즈캔슬링과 긴 재생시간을 갖춘 QCY 이어폰이에요. 후기 4만 2천 건이 쌓인 가성비 대표 모델입니다.">
+        <article class="rec-card" data-num="73" data-group="audio" data-sub="audio-buds" data-type="audio" data-device="universal" data-series="" data-models="" data-style="" data-keywords="73 블루투스 이어폰 무선 qcy t13 워치·이어폰·스피커 워치·이어폰·스피커 이어폰 QCY T13 APP 무선 블루투스 이어폰 2만 원대에 노이즈캔슬링과 긴 재생시간을 갖춘 QCY 이어폰이에요. 후기 4만 2천 건이 쌓인 가성비 대표 모델입니다.">
           <div class="rec-thumb">
             <img src="img/item73.jpg" alt="QCY T13 APP 무선 블루투스 이어폰" loading="lazy" width="900" height="675" />
             <span class="rec-num">73</span>
@@ -2024,7 +2248,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="74" data-group="audio" data-sub="audio-speaker" data-keywords="74 블루투스 스피커 jbl go5 휴대용 워치·이어폰·스피커 워치·이어폰·스피커 스피커 JBL GO5 블루투스 스피커 (JBLGO5BLK) 한 손에 들어오는 JBL 휴대용 스피커예요. 매장에서 음악을 틀어 두거나 캠핑·차박에 들고 나가기 좋습니다.">
+        <article class="rec-card" data-num="74" data-group="audio" data-sub="audio-speaker" data-type="audio" data-device="universal" data-series="" data-models="" data-style="" data-keywords="74 블루투스 스피커 jbl go5 휴대용 워치·이어폰·스피커 워치·이어폰·스피커 스피커 JBL GO5 블루투스 스피커 (JBLGO5BLK) 한 손에 들어오는 JBL 휴대용 스피커예요. 매장에서 음악을 틀어 두거나 캠핑·차박에 들고 나가기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item74.jpg" alt="JBL GO5 블루투스 스피커 (JBLGO5BLK)" loading="lazy" width="900" height="675" />
             <span class="rec-num">74</span>
@@ -2044,7 +2268,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="75" data-group="living" data-sub="" data-keywords="75 스마트태그 위치추적기 갤럭시 아이시 아이시(isee) 생활·관리 생활·관리 생활·관리 아이시(isee) 갤럭시 전용 스마트태그 위치추적기 안드로이드·갤럭시에서 쓰는 위치추적 태그예요. 지갑·가방·차 키에 달아두면 분실했을 때 위치를 확인할 수 있습니다.">
+        <article class="rec-card" data-num="75" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="75 스마트태그 위치추적기 갤럭시 아이시 아이시(isee) 생활·관리 생활·관리 생활·관리 아이시(isee) 갤럭시 전용 스마트태그 위치추적기 안드로이드·갤럭시에서 쓰는 위치추적 태그예요. 지갑·가방·차 키에 달아두면 분실했을 때 위치를 확인할 수 있습니다.">
           <div class="rec-thumb">
             <img src="img/item75.jpg" alt="아이시(isee) 갤럭시 전용 스마트태그 위치추적기" loading="lazy" width="900" height="675" />
             <span class="rec-num">75</span>
@@ -2064,7 +2288,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="76" data-group="living" data-sub="" data-keywords="76 usb 허브 4포트 멀티 홈플래닛 생활·관리 생활·관리 생활·관리 홈플래닛 USB 3.0 4포트 멀티 허브 (블랙) 노트북·태블릿의 USB 포트를 4개로 늘려 주는 허브예요. 7천 원대라 사무실 책상에 하나씩 두기 좋습니다.">
+        <article class="rec-card" data-num="76" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="76 usb 허브 4포트 멀티 홈플래닛 생활·관리 생활·관리 생활·관리 홈플래닛 USB 3.0 4포트 멀티 허브 (블랙) 노트북·태블릿의 USB 포트를 4개로 늘려 주는 허브예요. 7천 원대라 사무실 책상에 하나씩 두기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item76.jpg" alt="홈플래닛 USB 3.0 4포트 멀티 허브 (블랙)" loading="lazy" width="900" height="675" />
             <span class="rec-num">76</span>
@@ -2084,7 +2308,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="77" data-group="charge" data-sub="cable" data-keywords="77 케이블 c타입 60w 패브릭 2m 아이리버 충전용품 충전용품 케이블 아이리버 C to C 패브릭 초고속 충전 케이블 60W 2m 패브릭으로 마감해 꼬임이 적은 60W C to C 케이블이에요. 2m 길이라 책상·침대 어디서든 편하게 씁니다.">
+        <article class="rec-card" data-num="77" data-group="charge" data-sub="cable" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="77 케이블 c타입 60w 패브릭 2m 아이리버 충전용품 충전용품 케이블 아이리버 C to C 패브릭 초고속 충전 케이블 60W 2m 패브릭으로 마감해 꼬임이 적은 60W C to C 케이블이에요. 2m 길이라 책상·침대 어디서든 편하게 씁니다.">
           <div class="rec-thumb">
             <img src="img/item77.jpg" alt="아이리버 C to C 패브릭 초고속 충전 케이블 60W 2m" loading="lazy" width="900" height="675" />
             <span class="rec-num">77</span>
@@ -2104,7 +2328,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="78" data-group="appliance" data-sub="" data-keywords="78 가습기 4l 초음파 대용량 홈플래닛 소형 가전 소형 가전 소형 가전 홈플래닛 초음파 가습기 4L (RD210 화이트) 겨울철 거실·침실에 두는 4L 대용량 초음파 가습기예요. 물통이 커서 하루 한 번만 채우면 됩니다.">
+        <article class="rec-card" data-num="78" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="78 가습기 4l 초음파 대용량 홈플래닛 소형 가전 소형 가전 소형 가전 홈플래닛 초음파 가습기 4L (RD210 화이트) 겨울철 거실·침실에 두는 4L 대용량 초음파 가습기예요. 물통이 커서 하루 한 번만 채우면 됩니다.">
           <div class="rec-thumb">
             <img src="img/item78.jpg" alt="홈플래닛 초음파 가습기 4L (RD210 화이트)" loading="lazy" width="900" height="675" />
             <span class="rec-num">78</span>
@@ -2124,7 +2348,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="79" data-group="appliance" data-sub="" data-keywords="79 핫팩 붙이는 대용량 불도깨비 소형 가전 소형 가전 소형 가전 불도깨비 붙이는 핫팩 42g (200개) 겨울철 매장·차 안에 두고 쓰는 붙이는 핫팩이에요. 200개 대용량이라 손님께 하나씩 나눠 드리기에도 좋습니다.">
+        <article class="rec-card" data-num="79" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="79 핫팩 붙이는 대용량 불도깨비 소형 가전 소형 가전 소형 가전 불도깨비 붙이는 핫팩 42g (200개) 겨울철 매장·차 안에 두고 쓰는 붙이는 핫팩이에요. 200개 대용량이라 손님께 하나씩 나눠 드리기에도 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item79.jpg" alt="불도깨비 붙이는 핫팩 42g (200개)" loading="lazy" width="900" height="675" />
             <span class="rec-num">79</span>
@@ -2144,7 +2368,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="80" data-group="living" data-sub="" data-keywords="80 dac 꼬다리 c타입 이어폰 젠더 시그델 생활·관리 생활·관리 생활·관리 시그델 HiFi C타입 꼬다리 DAC (MD-04) C타입 폰에 3.5mm 이어폰을 물려 쓰는 꼬다리 DAC예요. CX31993 칩으로 32bit/384kHz 재생을 지원합니다.">
+        <article class="rec-card" data-num="80" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="80 dac 꼬다리 c타입 이어폰 젠더 시그델 생활·관리 생활·관리 생활·관리 시그델 HiFi C타입 꼬다리 DAC (MD-04) C타입 폰에 3.5mm 이어폰을 물려 쓰는 꼬다리 DAC예요. CX31993 칩으로 32bit/384kHz 재생을 지원합니다.">
           <div class="rec-thumb">
             <img src="img/item80.jpg" alt="시그델 HiFi C타입 꼬다리 DAC (MD-04)" loading="lazy" width="900" height="675" />
             <span class="rec-num">80</span>
@@ -2164,7 +2388,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="81" data-group="case" data-sub="case-magsafe" data-keywords="81 케이스 맥세이프 투명 범퍼 링케 퓨전 맥세이프 케이스 케이스 맥세이프 케이스 링케 퓨전 맥세이프 마그네틱 휴대폰 케이스 투명 소재에 맥세이프 자석을 넣어 폰 색을 그대로 보여주는 케이스예요. 모서리에 범퍼를 덧대고 카메라 부분도 살짝 올려 보호합니다.">
+        <article class="rec-card" data-num="81" data-group="case" data-sub="case-magsafe" data-type="case" data-device="universal" data-series="" data-models="" data-style="magsafe" data-keywords="81 케이스 맥세이프 투명 범퍼 링케 퓨전 맥세이프 케이스 케이스 맥세이프 케이스 링케 퓨전 맥세이프 마그네틱 휴대폰 케이스 투명 소재에 맥세이프 자석을 넣어 폰 색을 그대로 보여주는 케이스예요. 모서리에 범퍼를 덧대고 카메라 부분도 살짝 올려 보호합니다.">
           <div class="rec-thumb">
             <img src="img/item81.jpg" alt="링케 퓨전 맥세이프 마그네틱 휴대폰 케이스" loading="lazy" width="900" height="675" />
             <span class="rec-num">81</span>
@@ -2184,7 +2408,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="82" data-group="case" data-sub="case-normal" data-keywords="82 케이스 슬림 하드 레빅스킨 빅쏘 일반 케이스 케이스 일반 케이스 빅쏘 레빅스킨 0.8mm 초슬림 하드 케이스 두께 0.8mm로 생폰 느낌을 살린 하드 케이스예요. 변색을 줄인 소재에 카메라 부분을 올려 보호합니다.">
+        <article class="rec-card" data-num="82" data-group="case" data-sub="case-normal" data-type="case" data-device="universal" data-series="" data-models="" data-style="slim-hard" data-keywords="82 케이스 슬림 하드 레빅스킨 빅쏘 일반 케이스 케이스 일반 케이스 빅쏘 레빅스킨 0.8mm 초슬림 하드 케이스 두께 0.8mm로 생폰 느낌을 살린 하드 케이스예요. 변색을 줄인 소재에 카메라 부분을 올려 보호합니다.">
           <div class="rec-thumb">
             <img src="img/item82.jpg" alt="빅쏘 레빅스킨 0.8mm 초슬림 하드 케이스" loading="lazy" width="900" height="675" />
             <span class="rec-num">82</span>
@@ -2204,7 +2428,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="83" data-group="case" data-sub="case-normal" data-keywords="83 케이스 카드슬롯 카드수납 투명 에어클로 신지모루 일반 케이스 케이스 일반 케이스 신지모루 2장 수납 에어클로 카드슬롯 케이스 투명 케이스 뒤에 카드를 2장까지 넣는 카드슬롯 케이스예요. 모서리 에어쿠션으로 충격을 흡수하고 옆으로 카드를 밀어 빼게 되어 있습니다.">
+        <article class="rec-card" data-num="83" data-group="case" data-sub="case-normal" data-type="case" data-device="universal" data-series="" data-models="" data-style="card-wallet" data-keywords="83 케이스 카드슬롯 카드수납 투명 에어클로 신지모루 일반 케이스 케이스 일반 케이스 신지모루 2장 수납 에어클로 카드슬롯 케이스 투명 케이스 뒤에 카드를 2장까지 넣는 카드슬롯 케이스예요. 모서리 에어쿠션으로 충격을 흡수하고 옆으로 카드를 밀어 빼게 되어 있습니다.">
           <div class="rec-thumb">
             <img src="img/item83.jpg" alt="신지모루 2장 수납 에어클로 카드슬롯 케이스" loading="lazy" width="900" height="675" />
             <span class="rec-num">83</span>
@@ -2224,7 +2448,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="84" data-group="film" data-sub="film-screen" data-keywords="84 강화유리 보호필름 더스트넷 2p 로랜텍 액정보호 보호필름 액정보호 로랜텍 더스트넷 강화유리 액정보호필름 2p 세트 수화부 먼지까지 막아주는 더스트넷이 붙은 강화유리 2매 세트예요. 부착 가이드와 알콜솜·먼지 스티커가 함께 들어 있어 혼자 붙이기 편합니다.">
+        <article class="rec-card" data-num="84" data-group="film" data-sub="film-screen" data-type="film" data-device="universal" data-series="" data-models="" data-style="glass" data-keywords="84 강화유리 보호필름 더스트넷 2p 로랜텍 액정보호 보호필름 액정보호 로랜텍 더스트넷 강화유리 액정보호필름 2p 세트 수화부 먼지까지 막아주는 더스트넷이 붙은 강화유리 2매 세트예요. 부착 가이드와 알콜솜·먼지 스티커가 함께 들어 있어 혼자 붙이기 편합니다.">
           <div class="rec-thumb">
             <img src="img/item84.jpg" alt="로랜텍 더스트넷 강화유리 액정보호필름 2p 세트" loading="lazy" width="900" height="675" />
             <span class="rec-num">84</span>
@@ -2244,7 +2468,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="85" data-group="film" data-sub="film-screen" data-keywords="85 갤럭시워치 필름 강화유리 보호필름 로랜텍 액정보호 보호필름 액정보호 로랜텍 갤럭시워치 풀커버 강화유리 보호필름 2p 갤럭시워치 화면을 곡면까지 덮어 주는 풀커버 강화유리 2매 세트예요. 옵션에서 사이즈를 고르면 됩니다.">
+        <article class="rec-card" data-num="85" data-group="film" data-sub="film-screen" data-type="film" data-device="universal" data-series="" data-models="" data-style="glass" data-keywords="85 갤럭시워치 필름 강화유리 보호필름 로랜텍 액정보호 보호필름 액정보호 로랜텍 갤럭시워치 풀커버 강화유리 보호필름 2p 갤럭시워치 화면을 곡면까지 덮어 주는 풀커버 강화유리 2매 세트예요. 옵션에서 사이즈를 고르면 됩니다.">
           <div class="rec-thumb">
             <img src="img/item85.jpg" alt="로랜텍 갤럭시워치 풀커버 강화유리 보호필름 2p" loading="lazy" width="900" height="675" />
             <span class="rec-num">85</span>
@@ -2264,7 +2488,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="86" data-group="charge" data-sub="charger" data-keywords="86 충전기 45w 2포트 c타입 케이맥스 충전용품 충전용품 충전기 케이맥스 45W 2포트 C타입 초고속 충전기 + C to C 케이블 C타입 2포트를 동시에 쓰는 45W 충전기 세트예요. 최대 45W 초고속 충전을 지원해 폰과 태블릿을 함께 충전할 수 있습니다.">
+        <article class="rec-card" data-num="86" data-group="charge" data-sub="charger" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="86 충전기 45w 2포트 c타입 케이맥스 충전용품 충전용품 충전기 케이맥스 45W 2포트 C타입 초고속 충전기 + C to C 케이블 C타입 2포트를 동시에 쓰는 45W 충전기 세트예요. 최대 45W 초고속 충전을 지원해 폰과 태블릿을 함께 충전할 수 있습니다.">
           <div class="rec-thumb">
             <img src="img/item86.jpg" alt="케이맥스 45W 2포트 C타입 초고속 충전기 + C to C 케이블" loading="lazy" width="900" height="675" />
             <span class="rec-num">86</span>
@@ -2284,7 +2508,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="87" data-group="charge" data-sub="cable" data-keywords="87 케이블 3in1 멀티 c타입 라이트닝 패브릭 충전용품 충전용품 케이블 3in1 C타입 3 in 1 고속 충전 케이블 (1m/1.5m/2m) 한 줄에서 C타입·라이트닝 8핀·C to C로 나뉘는 3in1 멀티 케이블이에요. 패브릭 마감이라 꼬임이 적고 차 안에서 여러 기기를 충전할 때 편합니다.">
+        <article class="rec-card" data-num="87" data-group="charge" data-sub="cable" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="87 케이블 3in1 멀티 c타입 라이트닝 패브릭 충전용품 충전용품 케이블 3in1 C타입 3 in 1 고속 충전 케이블 (1m/1.5m/2m) 한 줄에서 C타입·라이트닝 8핀·C to C로 나뉘는 3in1 멀티 케이블이에요. 패브릭 마감이라 꼬임이 적고 차 안에서 여러 기기를 충전할 때 편합니다.">
           <div class="rec-thumb">
             <img src="img/item87.jpg" alt="3in1 C타입 3 in 1 고속 충전 케이블 (1m/1.5m/2m)" loading="lazy" width="900" height="675" />
             <span class="rec-num">87</span>
@@ -2304,7 +2528,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="88" data-group="charge" data-sub="powerbank" data-keywords="88 보조배터리 샤오미 10000 케이블 일체형 p15zm 충전용품 충전용품 보조배터리 샤오미 22.5W 보조배터리 10000mAh 케이블 일체형 (P15ZM) 케이블이 몸체에 달린 샤오미 10000mAh 보조배터리예요. 22.5W 고속충전을 지원하고 멀티단자라 여러 기기를 꽂아 쓸 수 있습니다.">
+        <article class="rec-card" data-num="88" data-group="charge" data-sub="powerbank" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="88 보조배터리 샤오미 10000 케이블 일체형 p15zm 충전용품 충전용품 보조배터리 샤오미 22.5W 보조배터리 10000mAh 케이블 일체형 (P15ZM) 케이블이 몸체에 달린 샤오미 10000mAh 보조배터리예요. 22.5W 고속충전을 지원하고 멀티단자라 여러 기기를 꽂아 쓸 수 있습니다.">
           <div class="rec-thumb">
             <img src="img/item88.jpg" alt="샤오미 22.5W 보조배터리 10000mAh 케이블 일체형 (P15ZM)" loading="lazy" width="900" height="675" />
             <span class="rec-num">88</span>
@@ -2324,7 +2548,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="89" data-group="stand" data-sub="stand-magsafe" data-keywords="89 거치대 맥세이프 탁상 데스크탑 주닉스 mg-04 맥세이프 거치대 거치대 맥세이프 거치대 주닉스 MG-04 데스크탑 맥세이프 거치대 자석으로 폰을 붙여 세우는 탁상용 거치대예요. 각도를 조절할 수 있어 영상통화·충전할 때 책상 위에 두고 쓰기 좋습니다.">
+        <article class="rec-card" data-num="89" data-group="stand" data-sub="stand-magsafe" data-type="stand" data-device="universal" data-series="" data-models="" data-style="" data-keywords="89 거치대 맥세이프 탁상 데스크탑 주닉스 mg-04 맥세이프 거치대 거치대 맥세이프 거치대 주닉스 MG-04 데스크탑 맥세이프 거치대 자석으로 폰을 붙여 세우는 탁상용 거치대예요. 각도를 조절할 수 있어 영상통화·충전할 때 책상 위에 두고 쓰기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item89.jpg" alt="주닉스 MG-04 데스크탑 맥세이프 거치대" loading="lazy" width="900" height="675" />
             <span class="rec-num">89</span>
@@ -2344,7 +2568,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="90" data-group="appliance" data-sub="" data-keywords="90 컵워머 머그워머 보온 컵받침 우드 ms7 소형 가전 소형 가전 소형 가전 MS7 온도조절 컵워머 우드패턴 (우드 브라운) 컵을 올려두면 따뜻한 온도를 유지해 주는 컵워머예요. 사무실 책상에서 커피·차가 금방 식지 않게 지켜 줍니다.">
+        <article class="rec-card" data-num="90" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="90 컵워머 머그워머 보온 컵받침 우드 ms7 소형 가전 소형 가전 소형 가전 MS7 온도조절 컵워머 우드패턴 (우드 브라운) 컵을 올려두면 따뜻한 온도를 유지해 주는 컵워머예요. 사무실 책상에서 커피·차가 금방 식지 않게 지켜 줍니다.">
           <div class="rec-thumb">
             <img src="img/item90.jpg" alt="MS7 온도조절 컵워머 우드패턴 (우드 브라운)" loading="lazy" width="900" height="675" />
             <span class="rec-num">90</span>
@@ -2364,7 +2588,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="91" data-group="appliance" data-sub="" data-keywords="91 무릎 찜질기 온열 스마일마더 소형 가전 소형 가전 소형 가전 스마일마더 온열 무릎 찜질기 (K0701-D8) 무릎에 감고 쓰는 온열 찜질기예요. 전원을 꽂으면 따뜻해져 추운 날 매장이나 집에서 무릎을 데우기 좋습니다.">
+        <article class="rec-card" data-num="91" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="91 무릎 찜질기 온열 스마일마더 소형 가전 소형 가전 소형 가전 스마일마더 온열 무릎 찜질기 (K0701-D8) 무릎에 감고 쓰는 온열 찜질기예요. 전원을 꽂으면 따뜻해져 추운 날 매장이나 집에서 무릎을 데우기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item91.jpg" alt="스마일마더 온열 무릎 찜질기 (K0701-D8)" loading="lazy" width="900" height="675" />
             <span class="rec-num">91</span>
@@ -2384,7 +2608,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="92" data-group="appliance" data-sub="" data-keywords="92 led 스탠드 무선 클립 레토 소형 가전 소형 가전 소형 가전 레토 클립형 무선 LED 스탠드 LLS-C10 (화이트) 책상이나 선반에 집게로 끼워 쓰는 충전식 LED 스탠드예요. 각도를 자유롭게 돌려 어두운 곳을 비출 수 있습니다.">
+        <article class="rec-card" data-num="92" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="92 led 스탠드 무선 클립 레토 소형 가전 소형 가전 소형 가전 레토 클립형 무선 LED 스탠드 LLS-C10 (화이트) 책상이나 선반에 집게로 끼워 쓰는 충전식 LED 스탠드예요. 각도를 자유롭게 돌려 어두운 곳을 비출 수 있습니다.">
           <div class="rec-thumb">
             <img src="img/item92.jpg" alt="레토 클립형 무선 LED 스탠드 LLS-C10 (화이트)" loading="lazy" width="900" height="675" />
             <span class="rec-num">92</span>
@@ -2404,7 +2628,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="93" data-group="appliance" data-sub="" data-keywords="93 미니 제습기 무스 moos 소형 가전 소형 가전 소형 가전 MOOS 미니 제습기 0.3L (MSDNG30-OWK) 작은 공간의 습기를 잡아 주는 미니 제습기예요. 옷장·화장실·차 안처럼 좁은 곳에 두고 쓰기 좋습니다.">
+        <article class="rec-card" data-num="93" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="93 미니 제습기 무스 moos 소형 가전 소형 가전 소형 가전 MOOS 미니 제습기 0.3L (MSDNG30-OWK) 작은 공간의 습기를 잡아 주는 미니 제습기예요. 옷장·화장실·차 안처럼 좁은 곳에 두고 쓰기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item93.jpg" alt="MOOS 미니 제습기 0.3L (MSDNG30-OWK)" loading="lazy" width="900" height="675" />
             <span class="rec-num">93</span>
@@ -2424,7 +2648,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="94" data-group="appliance" data-sub="" data-keywords="94 미니 제습기 라쿠진 소형 가전 소형 가전 소형 가전 라쿠진 미니 제습기 (LCZ005WT) 라쿠진의 미니 제습기예요. 작은 방이나 옷방처럼 습한 공간에 두고 물을 모아 주는 제품입니다.">
+        <article class="rec-card" data-num="94" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="94 미니 제습기 라쿠진 소형 가전 소형 가전 소형 가전 라쿠진 미니 제습기 (LCZ005WT) 라쿠진의 미니 제습기예요. 작은 방이나 옷방처럼 습한 공간에 두고 물을 모아 주는 제품입니다.">
           <div class="rec-thumb">
             <img src="img/item94.jpg" alt="라쿠진 미니 제습기 (LCZ005WT)" loading="lazy" width="900" height="675" />
             <span class="rec-num">94</span>
@@ -2444,7 +2668,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="95" data-group="living" data-sub="" data-keywords="95 온습도계 디지털 마더케이 생활·관리 생활·관리 생활·관리 마더케이 디지털 온습도계 (아이보리) 실내 온도와 습도를 한눈에 보여 주는 디지털 온습도계예요. 매장이나 아기방처럼 습도 관리가 필요한 곳에 두기 좋습니다.">
+        <article class="rec-card" data-num="95" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="95 온습도계 디지털 마더케이 생활·관리 생활·관리 생활·관리 마더케이 디지털 온습도계 (아이보리) 실내 온도와 습도를 한눈에 보여 주는 디지털 온습도계예요. 매장이나 아기방처럼 습도 관리가 필요한 곳에 두기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item95.jpg" alt="마더케이 디지털 온습도계 (아이보리)" loading="lazy" width="900" height="675" />
             <span class="rec-num">95</span>
@@ -2464,7 +2688,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="96" data-group="living" data-sub="" data-keywords="96 무선 마우스 로지텍 m240 블루투스 생활·관리 생활·관리 생활·관리 로지텍 무소음 블루투스 무선 마우스 M240 클릭 소리가 거의 나지 않는 로지텍 무선 마우스예요. 블루투스로 연결해 노트북·태블릿에 두고 쓰기 좋습니다.">
+        <article class="rec-card" data-num="96" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="96 무선 마우스 로지텍 m240 블루투스 생활·관리 생활·관리 생활·관리 로지텍 무소음 블루투스 무선 마우스 M240 클릭 소리가 거의 나지 않는 로지텍 무선 마우스예요. 블루투스로 연결해 노트북·태블릿에 두고 쓰기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item96.jpg" alt="로지텍 무소음 블루투스 무선 마우스 M240" loading="lazy" width="900" height="675" />
             <span class="rec-num">96</span>
@@ -2484,7 +2708,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="97" data-group="living" data-sub="" data-keywords="97 셀카봉 삼각대 블루투스 리모컨 셀루미 생활·관리 생활·관리 생활·관리 셀루미 하이엔드 2in1 블루투스 삼각대 셀카봉 130cm + 리모콘 삼각대로 세우거나 셀카봉으로 늘려 쓰는 2in1 셀카봉이에요. 블루투스 리모컨으로 멀리서도 찍을 수 있습니다.">
+        <article class="rec-card" data-num="97" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="97 셀카봉 삼각대 블루투스 리모컨 셀루미 생활·관리 생활·관리 생활·관리 셀루미 하이엔드 2in1 블루투스 삼각대 셀카봉 130cm + 리모콘 삼각대로 세우거나 셀카봉으로 늘려 쓰는 2in1 셀카봉이에요. 블루투스 리모컨으로 멀리서도 찍을 수 있습니다.">
           <div class="rec-thumb">
             <img src="img/item97.jpg" alt="셀루미 하이엔드 2in1 블루투스 삼각대 셀카봉 130cm + 리모콘" loading="lazy" width="900" height="675" />
             <span class="rec-num">97</span>
@@ -2504,7 +2728,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="98" data-group="charge" data-sub="charger" data-keywords="98 무선충전기 3in1 애플워치 맥세이프 만렙 충전용품 충전용품 충전기 만렙 3in1 + 1 애플워치·아이폰 맥세이프 무선충전기 거치대 아이폰·애플워치·이어폰을 한 자리에서 충전하는 무선충전 거치대예요. 거치대에 세워 두고 쓰면서 충전할 수 있습니다.">
+        <article class="rec-card" data-num="98" data-group="charge" data-sub="charger" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="98 무선충전기 3in1 애플워치 맥세이프 만렙 충전용품 충전용품 충전기 만렙 3in1 + 1 애플워치·아이폰 맥세이프 무선충전기 거치대 아이폰·애플워치·이어폰을 한 자리에서 충전하는 무선충전 거치대예요. 거치대에 세워 두고 쓰면서 충전할 수 있습니다.">
           <div class="rec-thumb">
             <img src="img/item98.jpg" alt="만렙 3in1 + 1 애플워치·아이폰 맥세이프 무선충전기 거치대" loading="lazy" width="900" height="675" />
             <span class="rec-num">98</span>
@@ -2524,7 +2748,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="99" data-group="audio" data-sub="audio-buds" data-keywords="99 에어팟 케이스 투명 카라비너 신지모루 워치·이어폰·스피커 워치·이어폰·스피커 이어폰 신지모루 에어팟 변색방지 TPU 투명케이스 + 철가루 방지 스티커 + 카라비너 에어팟 충전 케이스를 투명 TPU로 감싸 주는 케이스예요. 철가루 방지 스티커와 카라비너가 함께 들어 있습니다.">
+        <article class="rec-card" data-num="99" data-group="audio" data-sub="audio-buds" data-type="audio" data-device="universal" data-series="" data-models="" data-style="" data-keywords="99 에어팟 케이스 투명 카라비너 신지모루 워치·이어폰·스피커 워치·이어폰·스피커 이어폰 신지모루 에어팟 변색방지 TPU 투명케이스 + 철가루 방지 스티커 + 카라비너 에어팟 충전 케이스를 투명 TPU로 감싸 주는 케이스예요. 철가루 방지 스티커와 카라비너가 함께 들어 있습니다.">
           <div class="rec-thumb">
             <img src="img/item99.jpg" alt="신지모루 에어팟 변색방지 TPU 투명케이스 + 철가루 방지 스티커 + 카라비너" loading="lazy" width="900" height="675" />
             <span class="rec-num">99</span>
@@ -2544,7 +2768,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="100" data-group="charge" data-sub="charger" data-keywords="100 충전기 gan 45w 2포트 어반어스 충전용품 충전용품 충전기 어반어스 GaN 45W 미니 2포트 충전기 + 60W C to C 케이블 1.5m 작은 크기의 GaN 45W 2포트 충전기예요. 60W C to C 케이블 1.5m가 세트로 들어 있어 1만 원 아래에 초고속 충전 세트를 맞출 수 있습니다.">
+        <article class="rec-card" data-num="100" data-group="charge" data-sub="charger" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="100 충전기 gan 45w 2포트 어반어스 충전용품 충전용품 충전기 어반어스 GaN 45W 미니 2포트 충전기 + 60W C to C 케이블 1.5m 작은 크기의 GaN 45W 2포트 충전기예요. 60W C to C 케이블 1.5m가 세트로 들어 있어 1만 원 아래에 초고속 충전 세트를 맞출 수 있습니다.">
           <div class="rec-thumb">
             <img src="img/item100.jpg" alt="어반어스 GaN 45W 미니 2포트 충전기 + 60W C to C 케이블 1.5m" loading="lazy" width="900" height="675" />
             <span class="rec-num">100</span>
@@ -2564,7 +2788,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="101" data-group="living" data-sub="" data-keywords="101 침대패드 극세사 누빔패드 보몽드 겨울 침구 생활·관리 생활·관리 생활·관리 보몽드 뉴쏘울 극세사 누빔패드 (라이트블루) 겨울철 침대에 깔아 쓰는 도톰한 극세사 누빔패드예요. 부드러운 극세사 감촉으로 시트 위에 한 장 깔아주면 포근합니다.">
+        <article class="rec-card" data-num="101" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="101 침대패드 극세사 누빔패드 보몽드 겨울 침구 생활·관리 생활·관리 생활·관리 보몽드 뉴쏘울 극세사 누빔패드 (라이트블루) 겨울철 침대에 깔아 쓰는 도톰한 극세사 누빔패드예요. 부드러운 극세사 감촉으로 시트 위에 한 장 깔아주면 포근합니다.">
           <div class="rec-thumb">
             <img src="img/item101.jpg" alt="뉴쏘울 극세사 누빔패드 (라이트블루)" loading="lazy" width="900" height="675" />
             <span class="rec-num">101</span>
@@ -2584,7 +2808,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="102" data-group="living" data-sub="" data-keywords="102 수납함 정리함 투명 수납 칸막이 키루에 생활·관리 생활·관리 생활·관리 키루에 투명 수납함 분리형 칸막이 정리함 (8개) 서랍·서랍장 속 잡동사니를 칸막이로 나눠 담는 투명 수납함이에요. 8개 세트라 화장품·문구·소품 정리에 넉넉합니다.">
+        <article class="rec-card" data-num="102" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="102 수납함 정리함 투명 수납 칸막이 키루에 생활·관리 생활·관리 생활·관리 키루에 투명 수납함 분리형 칸막이 정리함 (8개) 서랍·서랍장 속 잡동사니를 칸막이로 나눠 담는 투명 수납함이에요. 8개 세트라 화장품·문구·소품 정리에 넉넉합니다.">
           <div class="rec-thumb">
             <img src="img/item102.jpg" alt="투명 수납함 분리형 칸막이 정리함 (8개)" loading="lazy" width="900" height="675" />
             <span class="rec-num">102</span>
@@ -2604,7 +2828,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="103" data-group="living" data-sub="" data-keywords="103 달력 벽걸이달력 2027 레트로 아르누보 생활·관리 생활·관리 생활·관리 아르누보 2027 레트로 벽걸이 달력 A3 2027년 새 달력을 미리 준비해 보세요. 레트로 감성의 A3 벽걸이 달력이에요.">
+        <article class="rec-card" data-num="103" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="103 달력 벽걸이달력 2027 레트로 아르누보 생활·관리 생활·관리 생활·관리 아르누보 2027 레트로 벽걸이 달력 A3 2027년 새 달력을 미리 준비해 보세요. 레트로 감성의 A3 벽걸이 달력이에요.">
           <div class="rec-thumb">
             <img src="img/item103.jpg" alt="2027 레트로 벽걸이 달력 A3" loading="lazy" width="900" height="675" />
             <span class="rec-num">103</span>
@@ -2624,7 +2848,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="104" data-group="living" data-sub="" data-keywords="104 고무장갑 설거지장갑 스카치브라이트 5개입 생활·관리 생활·관리 생활·관리 스카치브라이트 프리미엄 고무장갑 5개입 (중/M) 설거지·청소할 때 자주 쓰는 고무장갑을 5개입으로 넉넉하게 준비하는 세트예요.">
+        <article class="rec-card" data-num="104" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="104 고무장갑 설거지장갑 스카치브라이트 5개입 생활·관리 생활·관리 생활·관리 스카치브라이트 프리미엄 고무장갑 5개입 (중/M) 설거지·청소할 때 자주 쓰는 고무장갑을 5개입으로 넉넉하게 준비하는 세트예요.">
           <div class="rec-thumb">
             <img src="img/item104.jpg" alt="프리미엄 고무장갑 5개입 (중/M)" loading="lazy" width="900" height="675" />
             <span class="rec-num">104</span>
@@ -2644,7 +2868,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="105" data-group="living" data-sub="" data-keywords="105 향기부스터 섬유향수 다우니 화이트티 리필 생활·관리 생활·관리 생활·관리 다우니 위드 레노아 향기부스터 화이트티향 리필 (760g) 세탁할 때 넣어 빨래에 은은한 화이트티 향을 더해 주는 향기부스터 리필이에요.">
+        <article class="rec-card" data-num="105" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="105 향기부스터 섬유향수 다우니 화이트티 리필 생활·관리 생활·관리 생활·관리 다우니 위드 레노아 향기부스터 화이트티향 리필 (760g) 세탁할 때 넣어 빨래에 은은한 화이트티 향을 더해 주는 향기부스터 리필이에요.">
           <div class="rec-thumb">
             <img src="img/item105.jpg" alt="위드 레노아 향기부스터 화이트티향 리필 (760g)" loading="lazy" width="900" height="675" />
             <span class="rec-num">105</span>
@@ -2664,7 +2888,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="106" data-group="living" data-sub="" data-keywords="106 미용티슈 티슈 코멧 천연펄프 280매 생활·관리 생활·관리 생활·관리 코멧 프리미엄 천연펄프 미용티슈 (280매 · 6개) 부드러운 천연펄프 미용티슈 280매 6개 묶음이에요. 집·매장에서 두고 쓰기 좋은 실속 구성입니다.">
+        <article class="rec-card" data-num="106" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="106 미용티슈 티슈 코멧 천연펄프 280매 생활·관리 생활·관리 생활·관리 코멧 프리미엄 천연펄프 미용티슈 (280매 · 6개) 부드러운 천연펄프 미용티슈 280매 6개 묶음이에요. 집·매장에서 두고 쓰기 좋은 실속 구성입니다.">
           <div class="rec-thumb">
             <img src="img/item106.jpg" alt="프리미엄 천연펄프 미용티슈 (280매 · 6개)" loading="lazy" width="900" height="675" />
             <span class="rec-num">106</span>
@@ -2684,7 +2908,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="107" data-group="living" data-sub="" data-keywords="107 바라클라바 방한 넥워머 기모 겨울 라세르 생활·관리 생활·관리 생활·관리 라세르 겨울 방한 기모 바라클라바 목·귀·얼굴을 한 번에 감싸는 기모 방한 바라클라바예요. 오토바이·자전거·출퇴근길에 쓰기 좋습니다.">
+        <article class="rec-card" data-num="107" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="107 바라클라바 방한 넥워머 기모 겨울 라세르 생활·관리 생활·관리 생활·관리 라세르 겨울 방한 기모 바라클라바 목·귀·얼굴을 한 번에 감싸는 기모 방한 바라클라바예요. 오토바이·자전거·출퇴근길에 쓰기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item107.jpg" alt="겨울 방한 기모 바라클라바" loading="lazy" width="900" height="675" />
             <span class="rec-num">107</span>
@@ -2704,7 +2928,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="108" data-group="living" data-sub="" data-keywords="108 방한마스크 안면마스크 김서림방지 타이탄워크 겨울 생활·관리 생활·관리 생활·관리 타이탄워크 에어홀 안면 방한마스크 (김서림 방지) 에어홀로 숨쉬기 편하고 김서림을 줄여 주는 기모 안면 방한마스크예요. 겨울철 자전거·배달·야외 활동에 쓰기 좋습니다.">
+        <article class="rec-card" data-num="108" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="108 방한마스크 안면마스크 김서림방지 타이탄워크 겨울 생활·관리 생활·관리 생활·관리 타이탄워크 에어홀 안면 방한마스크 (김서림 방지) 에어홀로 숨쉬기 편하고 김서림을 줄여 주는 기모 안면 방한마스크예요. 겨울철 자전거·배달·야외 활동에 쓰기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item108.jpg" alt="에어홀 안면 방한마스크 (김서림 방지)" loading="lazy" width="900" height="675" />
             <span class="rec-num">108</span>
@@ -2724,7 +2948,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="109" data-group="living" data-sub="" data-keywords="109 양말 중목양말 무지양말 10켤레 온메이드 생활·관리 생활·관리 생활·관리 온메이드 프리미엄 무지 중목 양말 10켤레 (남성용) 매일 신기 좋은 무지 중목 양말 10켤레 세트예요. 한 묶음 사 두면 겨울철 양말 걱정이 없습니다.">
+        <article class="rec-card" data-num="109" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="109 양말 중목양말 무지양말 10켤레 온메이드 생활·관리 생활·관리 생활·관리 온메이드 프리미엄 무지 중목 양말 10켤레 (남성용) 매일 신기 좋은 무지 중목 양말 10켤레 세트예요. 한 묶음 사 두면 겨울철 양말 걱정이 없습니다.">
           <div class="rec-thumb">
             <img src="img/item109.jpg" alt="프리미엄 무지 중목 양말 10켤레 (남성용)" loading="lazy" width="900" height="675" />
             <span class="rec-num">109</span>
@@ -2744,7 +2968,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="110" data-group="living" data-sub="" data-keywords="110 수면안대 암막안대 슬립핏 4d 생활·관리 생활·관리 생활·관리 슬립핏 4D 고급 암막 수면안대 빛을 차단해 숙면을 돕는 4D 입체형 암막 수면안대예요. 낮잠·이동 중 눈가리개로 좋습니다.">
+        <article class="rec-card" data-num="110" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="110 수면안대 암막안대 슬립핏 4d 생활·관리 생활·관리 생활·관리 슬립핏 4D 고급 암막 수면안대 빛을 차단해 숙면을 돕는 4D 입체형 암막 수면안대예요. 낮잠·이동 중 눈가리개로 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item110.jpg" alt="4D 고급 암막 수면안대" loading="lazy" width="900" height="675" />
             <span class="rec-num">110</span>
@@ -2764,7 +2988,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="111" data-group="living" data-sub="" data-keywords="111 실내화 털실내화 거실화 슬리퍼 겨울 로렌드 생활·관리 생활·관리 생활·관리 로렌드 여성 겨울 내피 털 실내화 안쪽에 털을 넣어 따뜻한 겨울용 실내화예요. 가볍고 푹신해 집에서 거실화·슬리퍼로 신기 좋습니다.">
+        <article class="rec-card" data-num="111" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="111 실내화 털실내화 거실화 슬리퍼 겨울 로렌드 생활·관리 생활·관리 생활·관리 로렌드 여성 겨울 내피 털 실내화 안쪽에 털을 넣어 따뜻한 겨울용 실내화예요. 가볍고 푹신해 집에서 거실화·슬리퍼로 신기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item111.jpg" alt="여성 겨울 내피 털 실내화" loading="lazy" width="900" height="675" />
             <span class="rec-num">111</span>
@@ -2784,7 +3008,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="112" data-group="living" data-sub="" data-keywords="112 발열조끼 온열조끼 방한 langdoo 겨울 생활·관리 생활·관리 생활·관리 LANGDOO 26구역 발열조끼 (남녀공용 · 3단계 온도조절) 4구역 독립제어와 3단계 온도조절을 지원하는 USB/DC 겸용 발열조끼예요. 겨울 야외 작업·레저에 추천합니다.">
+        <article class="rec-card" data-num="112" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="112 발열조끼 온열조끼 방한 langdoo 겨울 생활·관리 생활·관리 생활·관리 LANGDOO 26구역 발열조끼 (남녀공용 · 3단계 온도조절) 4구역 독립제어와 3단계 온도조절을 지원하는 USB/DC 겸용 발열조끼예요. 겨울 야외 작업·레저에 추천합니다.">
           <div class="rec-thumb">
             <img src="img/item112.jpg" alt="26구역 발열조끼 (남녀공용 · 3단계 온도조절)" loading="lazy" width="900" height="675" />
             <span class="rec-num">112</span>
@@ -2804,7 +3028,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="113" data-group="case" data-sub="case-normal" data-keywords="113 케이스 링케이스 구스페리 파스텔 일반 케이스 케이스 일반 케이스 구스페리 파스텔 커버 with 링 휴대폰 케이스 파스텔 컬러에 손가락 링이 달린 휴대폰 케이스예요. 케이스에 링이 있어 한 손으로 잡고 영상 볼 때 편합니다.">
+        <article class="rec-card" data-num="113" data-group="case" data-sub="case-normal" data-type="case" data-device="universal" data-series="" data-models="" data-style="normal" data-keywords="113 케이스 링케이스 구스페리 파스텔 일반 케이스 케이스 일반 케이스 구스페리 파스텔 커버 with 링 휴대폰 케이스 파스텔 컬러에 손가락 링이 달린 휴대폰 케이스예요. 케이스에 링이 있어 한 손으로 잡고 영상 볼 때 편합니다.">
           <div class="rec-thumb">
             <img src="img/item113.jpg" alt="파스텔 커버 with 링 휴대폰 케이스" loading="lazy" width="900" height="675" />
             <span class="rec-num">113</span>
@@ -2824,7 +3048,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="114" data-group="film" data-sub="film-screen" data-keywords="114 보호필름 강화유리 사생활보호 프라이버시 갤럭시 연화삼월 액정보호 보호필름 액정보호 연화삼월 갤럭시 사생활보호 강화유리 액정보호필름 2매 옆에서 보면 화면이 어둡게 보이는 사생활 보호 강화유리 필름이에요. 부착 가이드가 있어 처음 붙이는 분도 쉽게 붙일 수 있습니다.">
+        <article class="rec-card" data-num="114" data-group="film" data-sub="film-screen" data-type="film" data-device="samsung" data-series="" data-models="" data-style="privacy" data-keywords="114 보호필름 강화유리 사생활보호 프라이버시 갤럭시 연화삼월 액정보호 보호필름 액정보호 연화삼월 갤럭시 사생활보호 강화유리 액정보호필름 2매 옆에서 보면 화면이 어둡게 보이는 사생활 보호 강화유리 필름이에요. 부착 가이드가 있어 처음 붙이는 분도 쉽게 붙일 수 있습니다.">
           <div class="rec-thumb">
             <img src="img/item114.jpg" alt="갤럭시 사생활보호 강화유리 액정보호필름 2매" loading="lazy" width="900" height="675" />
             <span class="rec-num">114</span>
@@ -2844,7 +3068,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="115" data-group="living" data-sub="" data-keywords="115 냄비보호클립 주물냄비 보호 스타우브 포유어키친 생활·관리 생활·관리 생활·관리 포유어키친 스타우브 냄비보호클립 (1세트) 주물냄비를 겹쳐 보관할 때 코팅면이 서로 닿지 않게 받쳐 주는 보호 클립이에요. 냄비의 녹·코팅 손상을 줄여 줍니다.">
+        <article class="rec-card" data-num="115" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="115 냄비보호클립 주물냄비 보호 스타우브 포유어키친 생활·관리 생활·관리 생활·관리 포유어키친 스타우브 냄비보호클립 (1세트) 주물냄비를 겹쳐 보관할 때 코팅면이 서로 닿지 않게 받쳐 주는 보호 클립이에요. 냄비의 녹·코팅 손상을 줄여 줍니다.">
           <div class="rec-thumb">
             <img src="img/item115.jpg" alt="스타우브 냄비보호클립 (1세트)" loading="lazy" width="900" height="675" />
             <span class="rec-num">115</span>
@@ -2864,7 +3088,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="116" data-group="living" data-sub="" data-keywords="116 핸드솝 손세정제 아이깨끗해 대용량 450ml 생활·관리 생활·관리 생활·관리 아이깨끗해 프리미엄 클린 폼 핸드솝 무향 (450ml · 4개) 무향 거품 타입 핸드솝 대용량 4개 세트예요. 매장·가정에서 손을 자주 씻는 분들에게 실속 있습니다.">
+        <article class="rec-card" data-num="116" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="116 핸드솝 손세정제 아이깨끗해 대용량 450ml 생활·관리 생활·관리 생활·관리 아이깨끗해 프리미엄 클린 폼 핸드솝 무향 (450ml · 4개) 무향 거품 타입 핸드솝 대용량 4개 세트예요. 매장·가정에서 손을 자주 씻는 분들에게 실속 있습니다.">
           <div class="rec-thumb">
             <img src="img/item116.jpg" alt="프리미엄 클린 폼 핸드솝 무향 (450ml · 4개)" loading="lazy" width="900" height="675" />
             <span class="rec-num">116</span>
@@ -2884,7 +3108,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="117" data-group="living" data-sub="" data-keywords="117 냅킨 미쁘 프리미 대용량 10000매 생활·관리 생활·관리 생활·관리 미쁘 프리미 냅킨 (10000매) 식당·매장·집에서 대량으로 쓰기 좋은 사각 냅킨 1만 매 묶음이에요.">
+        <article class="rec-card" data-num="117" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="117 냅킨 미쁘 프리미 대용량 10000매 생활·관리 생활·관리 생활·관리 미쁘 프리미 냅킨 (10000매) 식당·매장·집에서 대량으로 쓰기 좋은 사각 냅킨 1만 매 묶음이에요.">
           <div class="rec-thumb">
             <img src="img/item117.jpg" alt="프리미 냅킨 (10000매)" loading="lazy" width="900" height="675" />
             <span class="rec-num">117</span>
@@ -2904,7 +3128,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="118" data-group="living" data-sub="" data-keywords="118 젓가락 대나무젓가락 일회용 3000 냅킨코리아 생활·관리 생활·관리 생활·관리 냅킨코리아 대나무젓가락 7인치 (3000개입) 매장·행사에서 대량으로 쓰기 좋은 7인치 대나무 일회용 젓가락이에요. 3,000개입 대용량입니다.">
+        <article class="rec-card" data-num="118" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="118 젓가락 대나무젓가락 일회용 3000 냅킨코리아 생활·관리 생활·관리 생활·관리 냅킨코리아 대나무젓가락 7인치 (3000개입) 매장·행사에서 대량으로 쓰기 좋은 7인치 대나무 일회용 젓가락이에요. 3,000개입 대용량입니다.">
           <div class="rec-thumb">
             <img src="img/item118.jpg" alt="대나무젓가락 7인치 (3000개입)" loading="lazy" width="900" height="675" />
             <span class="rec-num">118</span>
@@ -2924,7 +3148,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="119" data-group="living" data-sub="" data-keywords="119 키링 D링 연결고리 부자재 다인노 200개 생활·관리 생활·관리 생활·관리 다인노 D링 키링 연결고리 (200개 · 실버) 키링·가방고리·소품 연결에 쓰는 D링 연결고리 200개입이에요. 직접 키링을 만들 때 좋은 부자재입니다.">
+        <article class="rec-card" data-num="119" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="119 키링 D링 연결고리 부자재 다인노 200개 생활·관리 생활·관리 생활·관리 다인노 D링 키링 연결고리 (200개 · 실버) 키링·가방고리·소품 연결에 쓰는 D링 연결고리 200개입이에요. 직접 키링을 만들 때 좋은 부자재입니다.">
           <div class="rec-thumb">
             <img src="img/item119.jpg" alt="D링 키링 연결고리 (200개 · 실버)" loading="lazy" width="900" height="675" />
             <span class="rec-num">119</span>
@@ -2944,7 +3168,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="120" data-group="appliance" data-sub="" data-keywords="120 전기요 온도조절기 4pin hl-203d hanilmedical 소형 가전 소형 가전 소형 가전 HanilMedical 전기요 온도조절기 4PIN HL-203D 전기요·전기매트의 4핀 온도조절기 단품이에요. 기존 온도조절기 고장 시 교체용으로 찾는 부품입니다.">
+        <article class="rec-card" data-num="120" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="120 전기요 온도조절기 4pin hl-203d hanilmedical 소형 가전 소형 가전 소형 가전 HanilMedical 전기요 온도조절기 4PIN HL-203D 전기요·전기매트의 4핀 온도조절기 단품이에요. 기존 온도조절기 고장 시 교체용으로 찾는 부품입니다.">
           <div class="rec-thumb">
             <img src="img/item120.jpg" alt="전기요 온도조절기 4PIN HL-203D" loading="lazy" width="900" height="675" />
             <span class="rec-num">120</span>
@@ -2964,7 +3188,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="121" data-group="appliance" data-sub="" data-keywords="121 가습기 미니가습기 무선가습기 400ml 홈플래닛 소형 가전 소형 가전 소형 가전 홈플래닛 홈플래닛 미니 무선가습기 400ml USB 전원으로 쓰는 400ml 미니 가습기예요. 책상·침대 옆에 두고 건조한 겨울 실내를 촉촉하게 유지하기 좋습니다.">
+        <article class="rec-card" data-num="121" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="121 가습기 미니가습기 무선가습기 400ml 홈플래닛 소형 가전 소형 가전 소형 가전 홈플래닛 홈플래닛 미니 무선가습기 400ml USB 전원으로 쓰는 400ml 미니 가습기예요. 책상·침대 옆에 두고 건조한 겨울 실내를 촉촉하게 유지하기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item121.jpg" alt="홈플래닛 미니 무선가습기 400ml" loading="lazy" width="900" height="675" />
             <span class="rec-num">121</span>
@@ -2984,7 +3208,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="122" data-group="appliance" data-sub="" data-keywords="122 손난로 충전식 보조배터리 5000mah q11 tryseek 겨울 소형 가전 소형 가전 소형 가전 TRYSEEK TRYSEEK 충전식 미니 손난로 보조배터리 5000mAh (Q11) 손난로와 보조배터리를 하나로 겸하는 5000mAh 충전식 제품이에요. C타입 충전에 가벼워서 겨울 출퇴근·캠핑에 휴대하기 좋습니다.">
+        <article class="rec-card" data-num="122" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="122 손난로 충전식 보조배터리 5000mah q11 tryseek 겨울 소형 가전 소형 가전 소형 가전 TRYSEEK TRYSEEK 충전식 미니 손난로 보조배터리 5000mAh (Q11) 손난로와 보조배터리를 하나로 겸하는 5000mAh 충전식 제품이에요. C타입 충전에 가벼워서 겨울 출퇴근·캠핑에 휴대하기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item122.jpg" alt="TRYSEEK 충전식 미니 손난로 보조배터리 5000mAh (Q11)" loading="lazy" width="900" height="675" />
             <span class="rec-num">122</span>
@@ -3004,7 +3228,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="123" data-group="appliance" data-sub="" data-keywords="123 찜질기 온열찜질기 전기매트 해날 hl888 허리 어깨 소형 가전 소형 가전 소형 가전 해날 해날 전기매트 온열찜질기 허리·복부·어깨 (HL888) 허리·복부·어깨에 대는 전기 온열찜질기예요. 리모컨으로 온도를 조절하고, 유선 전원이라 힘차게 쓸 수 있습니다.">
+        <article class="rec-card" data-num="123" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="123 찜질기 온열찜질기 전기매트 해날 hl888 허리 어깨 소형 가전 소형 가전 소형 가전 해날 해날 전기매트 온열찜질기 허리·복부·어깨 (HL888) 허리·복부·어깨에 대는 전기 온열찜질기예요. 리모컨으로 온도를 조절하고, 유선 전원이라 힘차게 쓸 수 있습니다.">
           <div class="rec-thumb">
             <img src="img/item123.jpg" alt="해날 전기매트 온열찜질기 허리·복부·어깨 (HL888)" loading="lazy" width="900" height="675" />
             <span class="rec-num">123</span>
@@ -3024,7 +3248,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="124" data-group="appliance" data-sub="" data-keywords="124 손난로 오아 쏙핸디 충전식 보조배터리 미니 소형 가전 소형 가전 소형 가전 오아 오아 쏙핸디 미니 USB 충전식 손난로 보조배터리 주머니에 쏙 들어가는 오아의 USB 충전식 미니 손난로예요. 손난로와 보조배터리 기능을 함께 씁니다.">
+        <article class="rec-card" data-num="124" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="124 손난로 오아 쏙핸디 충전식 보조배터리 미니 소형 가전 소형 가전 소형 가전 오아 오아 쏙핸디 미니 USB 충전식 손난로 보조배터리 주머니에 쏙 들어가는 오아의 USB 충전식 미니 손난로예요. 손난로와 보조배터리 기능을 함께 씁니다.">
           <div class="rec-thumb">
             <img src="img/item124.jpg" alt="오아 쏙핸디 미니 USB 충전식 손난로 보조배터리" loading="lazy" width="900" height="675" />
             <span class="rec-num">124</span>
@@ -3044,7 +3268,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="125" data-group="appliance" data-sub="" data-keywords="125 손난로 보조배터리 10000 뉴에이커 충전식 미니 소형 가전 소형 가전 소형 가전 뉴에이커 뉴에이커 미니 손난로 보조배터리 10000mAh 10000mAh 대용량 충전식 손난로예요. 겨울 야외활동이나 이동 중 손을 녹이면서 휴대폰 충전까지 해결할 수 있습니다.">
+        <article class="rec-card" data-num="125" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="125 손난로 보조배터리 10000 뉴에이커 충전식 미니 소형 가전 소형 가전 소형 가전 뉴에이커 뉴에이커 미니 손난로 보조배터리 10000mAh 10000mAh 대용량 충전식 손난로예요. 겨울 야외활동이나 이동 중 손을 녹이면서 휴대폰 충전까지 해결할 수 있습니다.">
           <div class="rec-thumb">
             <img src="img/item125.jpg" alt="뉴에이커 미니 손난로 보조배터리 10000mAh" loading="lazy" width="900" height="675" />
             <span class="rec-num">125</span>
@@ -3064,7 +3288,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="126" data-group="appliance" data-sub="" data-keywords="126 온풍기 미니온풍기 탁상용 히터 홈플래닛 ndq2531 소형 가전 소형 가전 소형 가전 홈플래닛 홈플래닛 탁상용 미니 온풍기 (NDQ2531) 책상 위에 올려놓고 쓰는 홈플래닛 탁상용 미니 온풍기예요. 각도 조절이 되어 원하는 곳으로 따뜻한 바람을 보냅니다.">
+        <article class="rec-card" data-num="126" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="126 온풍기 미니온풍기 탁상용 히터 홈플래닛 ndq2531 소형 가전 소형 가전 소형 가전 홈플래닛 홈플래닛 탁상용 미니 온풍기 (NDQ2531) 책상 위에 올려놓고 쓰는 홈플래닛 탁상용 미니 온풍기예요. 각도 조절이 되어 원하는 곳으로 따뜻한 바람을 보냅니다.">
           <div class="rec-thumb">
             <img src="img/item126.jpg" alt="홈플래닛 탁상용 미니 온풍기 (NDQ2531)" loading="lazy" width="900" height="675" />
             <span class="rec-num">126</span>
@@ -3084,7 +3308,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="127" data-group="appliance" data-sub="" data-keywords="127 온풍기 미니히터 전기히터 ptc 커버원 소형 가전 소형 가전 소형 가전 커버원 커버원 PTC 2초 발열 미니 전기히터 온풍기 PTC 방식으로 2초 만에 따뜻한 바람이 나오는 미니 전기히터예요. 절전형이라 방·사무실에서 쓰기 좋습니다.">
+        <article class="rec-card" data-num="127" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="127 온풍기 미니히터 전기히터 ptc 커버원 소형 가전 소형 가전 소형 가전 커버원 커버원 PTC 2초 발열 미니 전기히터 온풍기 PTC 방식으로 2초 만에 따뜻한 바람이 나오는 미니 전기히터예요. 절전형이라 방·사무실에서 쓰기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item127.jpg" alt="커버원 PTC 2초 발열 미니 전기히터 온풍기" loading="lazy" width="900" height="675" />
             <span class="rec-num">127</span>
@@ -3104,7 +3328,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="128" data-group="appliance" data-sub="" data-keywords="128 전기포트 전기주전자 무선포트 1.7l 홈플래닛 소형 가전 소형 가전 소형 가전 홈플래닛 홈플래닛 데일리 무선 전기주전자 1.7L 1.7L 용량으로 커피·차·컵라면까지 끓여내는 홈플래닛 무선 전기포트예요. 무선 타입이라 물 채우기와 세척이 편합니다.">
+        <article class="rec-card" data-num="128" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="128 전기포트 전기주전자 무선포트 1.7l 홈플래닛 소형 가전 소형 가전 소형 가전 홈플래닛 홈플래닛 데일리 무선 전기주전자 1.7L 1.7L 용량으로 커피·차·컵라면까지 끓여내는 홈플래닛 무선 전기포트예요. 무선 타입이라 물 채우기와 세척이 편합니다.">
           <div class="rec-thumb">
             <img src="img/item128.jpg" alt="홈플래닛 데일리 무선 전기주전자 1.7L" loading="lazy" width="900" height="675" />
             <span class="rec-num">128</span>
@@ -3124,7 +3348,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="129" data-group="appliance" data-sub="" data-keywords="129 전기포트 접이식 여행용 위즈웰 wk3616 소형 가전 소형 가전 소형 가전 위즈웰 위즈웰 접이식 전기포트 (WK3616) 접어서 가방에 넣어 다니는 여행용 접이식 전기포트예요. 1L 스테인리스 용기라 캠핑·출장에서 유용합니다.">
+        <article class="rec-card" data-num="129" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="129 전기포트 접이식 여행용 위즈웰 wk3616 소형 가전 소형 가전 소형 가전 위즈웰 위즈웰 접이식 전기포트 (WK3616) 접어서 가방에 넣어 다니는 여행용 접이식 전기포트예요. 1L 스테인리스 용기라 캠핑·출장에서 유용합니다.">
           <div class="rec-thumb">
             <img src="img/item129.jpg" alt="위즈웰 접이식 전기포트 (WK3616)" loading="lazy" width="900" height="675" />
             <span class="rec-num">129</span>
@@ -3144,7 +3368,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="130" data-group="appliance" data-sub="" data-keywords="130 가습기 미니가습기 무선가습기 오아 듀얼미스트 소형 가전 소형 가전 소형 가전 오아 오아 듀얼미스트 미니 무선 가습기 (500ml) 500ml 물통에 필터 4개와 C타입 케이블이 함께 오는 오아 무선 미니 가습기예요. 책상·침대 옆에 두고 쓰기 좋습니다.">
+        <article class="rec-card" data-num="130" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="130 가습기 미니가습기 무선가습기 오아 듀얼미스트 소형 가전 소형 가전 소형 가전 오아 오아 듀얼미스트 미니 무선 가습기 (500ml) 500ml 물통에 필터 4개와 C타입 케이블이 함께 오는 오아 무선 미니 가습기예요. 책상·침대 옆에 두고 쓰기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item130.jpg" alt="오아 듀얼미스트 미니 무선 가습기 (500ml)" loading="lazy" width="900" height="675" />
             <span class="rec-num">130</span>
@@ -3164,7 +3388,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="131" data-group="appliance" data-sub="" data-keywords="131 가습기 미니가습기 usb 무드등 airyes 260ml 소형 가전 소형 가전 소형 가전 AIRYES AIRYES 미니 가습기 260ml (USB·무드등) USB로 켜는 260ml 미니 가습기예요. 무드등이 들어 있어 책상·차량 안에서도 분위기 있게 쓰기 좋습니다.">
+        <article class="rec-card" data-num="131" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="131 가습기 미니가습기 usb 무드등 airyes 260ml 소형 가전 소형 가전 소형 가전 AIRYES AIRYES 미니 가습기 260ml (USB·무드등) USB로 켜는 260ml 미니 가습기예요. 무드등이 들어 있어 책상·차량 안에서도 분위기 있게 쓰기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item131.jpg" alt="AIRYES 미니 가습기 260ml (USB·무드등)" loading="lazy" width="900" height="675" />
             <span class="rec-num">131</span>
@@ -3184,7 +3408,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="132" data-group="appliance" data-sub="" data-keywords="132 가습기 미니가습기 무드등 1l 헤이슨 소형 가전 소형 가전 소형 가전 헤이슨 헤이슨 미니 가습기 무드등 (1L) 1L 물통에 무드등까지 들어간 헤이슨 미니 가습기예요. 침실이나 사무실 책상에 두고 밤새 켜두기 좋습니다.">
+        <article class="rec-card" data-num="132" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="132 가습기 미니가습기 무드등 1l 헤이슨 소형 가전 소형 가전 소형 가전 헤이슨 헤이슨 미니 가습기 무드등 (1L) 1L 물통에 무드등까지 들어간 헤이슨 미니 가습기예요. 침실이나 사무실 책상에 두고 밤새 켜두기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item132.jpg" alt="헤이슨 미니 가습기 무드등 (1L)" loading="lazy" width="900" height="675" />
             <span class="rec-num">132</span>
@@ -3204,7 +3428,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="133" data-group="appliance" data-sub="" data-keywords="133 가습기 미니가습기 무선 950ml perffier 소형 가전 소형 가전 소형 가전 PERFFIER PERFFIER 미니 무선 가습기 (950ml) 950ml 대용량 무선 미니 가습기예요. 초음파 저소음 방식에 무드등 겸용이라 사무실·침실에서 편하게 쓸 수 있습니다.">
+        <article class="rec-card" data-num="133" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="133 가습기 미니가습기 무선 950ml perffier 소형 가전 소형 가전 소형 가전 PERFFIER PERFFIER 미니 무선 가습기 (950ml) 950ml 대용량 무선 미니 가습기예요. 초음파 저소음 방식에 무드등 겸용이라 사무실·침실에서 편하게 쓸 수 있습니다.">
           <div class="rec-thumb">
             <img src="img/item133.jpg" alt="PERFFIER 미니 무선 가습기 (950ml)" loading="lazy" width="900" height="675" />
             <span class="rec-num">133</span>
@@ -3224,7 +3448,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="134" data-group="appliance" data-sub="" data-keywords="134 찜질기 전기찜질기 온열 황토 맥반석 옥 애슬라 소형 가전 소형 가전 소형 가전 애슬라 애슬라 황토 맥반석 옥 온열 전기 찜질기 황토·맥반석·옥 소재를 담은 애슬라 전기 찜질기예요. 온열과 타이머 기능을 갖춰 허리·복부를 데우기 좋습니다.">
+        <article class="rec-card" data-num="134" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="134 찜질기 전기찜질기 온열 황토 맥반석 옥 애슬라 소형 가전 소형 가전 소형 가전 애슬라 애슬라 황토 맥반석 옥 온열 전기 찜질기 황토·맥반석·옥 소재를 담은 애슬라 전기 찜질기예요. 온열과 타이머 기능을 갖춰 허리·복부를 데우기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item134.jpg" alt="애슬라 황토 맥반석 옥 온열 전기 찜질기" loading="lazy" width="900" height="675" />
             <span class="rec-num">134</span>
@@ -3244,7 +3468,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="135" data-group="living" data-sub="" data-keywords="135 문풍지 우레탄 단열 외풍차단 코멧 겨울 생활·관리 생활·관리 생활·관리 코멧 코멧 국내생산 사계절 우레탄 문풍지 3M (5개) 창틀·문틈 사이로 새는 찬 바람을 막아 주는 우레탄 문풍지예요. 3m 5개입으로 국내 생산이라 실내 어디든 붙이기 좋습니다.">
+        <article class="rec-card" data-num="135" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="135 문풍지 우레탄 단열 외풍차단 코멧 겨울 생활·관리 생활·관리 생활·관리 코멧 코멧 국내생산 사계절 우레탄 문풍지 3M (5개) 창틀·문틈 사이로 새는 찬 바람을 막아 주는 우레탄 문풍지예요. 3m 5개입으로 국내 생산이라 실내 어디든 붙이기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item135.jpg" alt="코멧 국내생산 사계절 우레탄 문풍지 3M (5개)" loading="lazy" width="900" height="675" />
             <span class="rec-num">135</span>
@@ -3264,7 +3488,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="136" data-group="car" data-sub="" data-keywords="136 차량용청소기 차량용 청소기 에어건 무선 프리라벨 차량용품 차량용품 차량용품 프리라벨 프리라벨 무선 차량용 진공 청소기 에어건 흡입과 송풍(에어건)을 함께 하는 무선 차량용 청소기예요. 차 안 틈새 먼지와 시트 청소에 쓰기 좋습니다.">
+        <article class="rec-card" data-num="136" data-group="car" data-sub="" data-type="car" data-device="universal" data-series="" data-models="" data-style="" data-keywords="136 차량용청소기 차량용 청소기 에어건 무선 프리라벨 차량용품 차량용품 차량용품 프리라벨 프리라벨 무선 차량용 진공 청소기 에어건 흡입과 송풍(에어건)을 함께 하는 무선 차량용 청소기예요. 차 안 틈새 먼지와 시트 청소에 쓰기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item136.jpg" alt="프리라벨 무선 차량용 진공 청소기 에어건" loading="lazy" width="900" height="675" />
             <span class="rec-num">136</span>
@@ -3284,7 +3508,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="137" data-group="car" data-sub="" data-keywords="137 차량용청소기 차량용 청소기 에어건 sungod 무선 차량용품 차량용품 차량용품 SUNGOD SUNGOD 차량용 무선 청소기 에어건 고출력 흡입과 송풍을 겸하는 SUNGOD 차량용 무선 청소기예요. 헤파필터 장착에 먼지통 분리형이라 관리가 편합니다.">
+        <article class="rec-card" data-num="137" data-group="car" data-sub="" data-type="car" data-device="universal" data-series="" data-models="" data-style="" data-keywords="137 차량용청소기 차량용 청소기 에어건 sungod 무선 차량용품 차량용품 차량용품 SUNGOD SUNGOD 차량용 무선 청소기 에어건 고출력 흡입과 송풍을 겸하는 SUNGOD 차량용 무선 청소기예요. 헤파필터 장착에 먼지통 분리형이라 관리가 편합니다.">
           <div class="rec-thumb">
             <img src="img/item137.jpg" alt="SUNGOD 차량용 무선 청소기 에어건" loading="lazy" width="900" height="675" />
             <span class="rec-num">137</span>
@@ -3304,7 +3528,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="138" data-group="living" data-sub="" data-keywords="138 보온병 써모스 대용량 원터치 겨울 생활·관리 생활·관리 생활·관리 써모스 써모스 대용량 보온병 (FFW-1003KS) 원터치로 열고 손잡이가 달린 써모스 대용량 보온병이에요. 겨울철 따뜻한 물을 오래 담아 두기 좋습니다.">
+        <article class="rec-card" data-num="138" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="138 보온병 써모스 대용량 원터치 겨울 생활·관리 생활·관리 생활·관리 써모스 써모스 대용량 보온병 (FFW-1003KS) 원터치로 열고 손잡이가 달린 써모스 대용량 보온병이에요. 겨울철 따뜻한 물을 오래 담아 두기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item138.jpg" alt="써모스 대용량 보온병 (FFW-1003KS)" loading="lazy" width="900" height="675" />
             <span class="rec-num">138</span>
@@ -3324,7 +3548,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="139" data-group="living" data-sub="" data-keywords="139 텀블러 보온병 스텐 빨대 대용량 로티캠프 겨울 생활·관리 생활·관리 생활·관리 로티캠프 로티캠프 로텀 대용량 손잡이 스텐 빨대 텀블러 손잡이와 빨대가 달린 스테인리스 대용량 텀블러예요. 보온·보냉이 되어 출근·캠핑 어디든 데려가기 좋습니다.">
+        <article class="rec-card" data-num="139" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="139 텀블러 보온병 스텐 빨대 대용량 로티캠프 겨울 생활·관리 생활·관리 생활·관리 로티캠프 로티캠프 로텀 대용량 손잡이 스텐 빨대 텀블러 손잡이와 빨대가 달린 스테인리스 대용량 텀블러예요. 보온·보냉이 되어 출근·캠핑 어디든 데려가기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item139.jpg" alt="로티캠프 로텀 대용량 손잡이 스텐 빨대 텀블러" loading="lazy" width="900" height="675" />
             <span class="rec-num">139</span>
@@ -3344,7 +3568,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="140" data-group="living" data-sub="" data-keywords="140 무드등 led 스탠드 인테리어 마메 생활·관리 생활·관리 생활·관리 마메 마메 LED 미니 트리 감성 스탠드 무드등 작은 트리 모양으로 책상·창가를 꾸며 주는 LED 무드등이에요. 전구 일체형이라 선 없이 간편하게 켜 둘 수 있습니다.">
+        <article class="rec-card" data-num="140" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="140 무드등 led 스탠드 인테리어 마메 생활·관리 생활·관리 생활·관리 마메 마메 LED 미니 트리 감성 스탠드 무드등 작은 트리 모양으로 책상·창가를 꾸며 주는 LED 무드등이에요. 전구 일체형이라 선 없이 간편하게 켜 둘 수 있습니다.">
           <div class="rec-thumb">
             <img src="img/item140.jpg" alt="마메 LED 미니 트리 감성 스탠드 무드등" loading="lazy" width="900" height="675" />
             <span class="rec-num">140</span>
@@ -3364,7 +3588,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="141" data-group="living" data-sub="" data-keywords="141 수면양말 무압박양말 양말 이지하임 겨울 생활·관리 생활·관리 생활·관리 이지하임 이지하임 무압박 남녀공용 수면양말 4켤레 세트 발목이 조이지 않는 무압박 수면양말 4켤레 세트예요. 겨울철 집에서 편하게 신기 좋은 포근한 양말입니다.">
+        <article class="rec-card" data-num="141" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="141 수면양말 무압박양말 양말 이지하임 겨울 생활·관리 생활·관리 생활·관리 이지하임 이지하임 무압박 남녀공용 수면양말 4켤레 세트 발목이 조이지 않는 무압박 수면양말 4켤레 세트예요. 겨울철 집에서 편하게 신기 좋은 포근한 양말입니다.">
           <div class="rec-thumb">
             <img src="img/item141.jpg" alt="이지하임 무압박 남녀공용 수면양말 4켤레 세트" loading="lazy" width="900" height="675" />
             <span class="rec-num">141</span>
@@ -3384,7 +3608,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="142" data-group="appliance" data-sub="" data-keywords="142 전동칫솔 음파전동칫솔 충전식 kuchae xc-a8 소형 가전 소형 가전 소형 가전 Kuchae Kuchae 충전식 음파 스마트 전동칫솔 + 칫솔모 4개 (XC-A8) 분당 42,000회 음파 진동에 타이머·양치구역 인식까지 갖춘 충전식 전동칫솔이에요. 칫솔모 4개가 함께 옵니다.">
+        <article class="rec-card" data-num="142" data-group="appliance" data-sub="" data-type="appliance" data-device="universal" data-series="" data-models="" data-style="" data-keywords="142 전동칫솔 음파전동칫솔 충전식 kuchae xc-a8 소형 가전 소형 가전 소형 가전 Kuchae Kuchae 충전식 음파 스마트 전동칫솔 + 칫솔모 4개 (XC-A8) 분당 42,000회 음파 진동에 타이머·양치구역 인식까지 갖춘 충전식 전동칫솔이에요. 칫솔모 4개가 함께 옵니다.">
           <div class="rec-thumb">
             <img src="img/item142.jpg" alt="Kuchae 충전식 음파 스마트 전동칫솔 + 칫솔모 4개 (XC-A8)" loading="lazy" width="900" height="675" />
             <span class="rec-num">142</span>
@@ -3404,7 +3628,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="143" data-group="charge" data-sub="powerbank" data-keywords="143 보조배터리 10000 스피디 슬림 pd 고속충전 충전용품 충전용품 보조배터리 스피디 스피디 슬림 듀얼 10000 보조배터리 + C타입 케이블 10000mAh 용량에 C타입 케이블이 함께 들어 있는 슬림 보조배터리예요. 얇고 가벼워 가방에 넣어 다니기 좋습니다.">
+        <article class="rec-card" data-num="143" data-group="charge" data-sub="powerbank" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="143 보조배터리 10000 스피디 슬림 pd 고속충전 충전용품 충전용품 보조배터리 스피디 스피디 슬림 듀얼 10000 보조배터리 + C타입 케이블 10000mAh 용량에 C타입 케이블이 함께 들어 있는 슬림 보조배터리예요. 얇고 가벼워 가방에 넣어 다니기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item143.jpg" alt="스피디 슬림 듀얼 10000 보조배터리 + C타입 케이블" loading="lazy" width="900" height="675" />
             <span class="rec-num">143</span>
@@ -3424,7 +3648,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="144" data-group="car" data-sub="" data-keywords="144 워셔액 발수코팅 워셔액 에탄올 겨울 불스원 차량용품 차량용품 차량용품 불스원 불스원 Rain OK 에탄올 3in1 발수코팅 워셔액 1.8L 영하에서도 얼지 않는 에탄올 워셔액이에요. 세정·광택·발수 코팅을 한 번에 해 주는 겨울철 필수품입니다.">
+        <article class="rec-card" data-num="144" data-group="car" data-sub="" data-type="car" data-device="universal" data-series="" data-models="" data-style="" data-keywords="144 워셔액 발수코팅 워셔액 에탄올 겨울 불스원 차량용품 차량용품 차량용품 불스원 불스원 Rain OK 에탄올 3in1 발수코팅 워셔액 1.8L 영하에서도 얼지 않는 에탄올 워셔액이에요. 세정·광택·발수 코팅을 한 번에 해 주는 겨울철 필수품입니다.">
           <div class="rec-thumb">
             <img src="img/item144.jpg" alt="불스원 Rain OK 에탄올 3in1 발수코팅 워셔액 1.8L" loading="lazy" width="900" height="675" />
             <span class="rec-num">144</span>
@@ -3444,7 +3668,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="145" data-group="car" data-sub="" data-keywords="145 차량용방향제 디퓨저 쿤달 퍼퓸 우드볼 차량용품 차량용품 차량용품 쿤달 쿤달 퍼퓸 차량용 방향제 75ml 본품 2p + 우드볼 스틱 2p 세트 75ml 방향제 2개와 우드볼 스틱 2개가 함께 오는 차량용 디퓨저 세트예요. 차 안에 은은한 향을 더해 줍니다.">
+        <article class="rec-card" data-num="145" data-group="car" data-sub="" data-type="car" data-device="universal" data-series="" data-models="" data-style="" data-keywords="145 차량용방향제 디퓨저 쿤달 퍼퓸 우드볼 차량용품 차량용품 차량용품 쿤달 쿤달 퍼퓸 차량용 방향제 75ml 본품 2p + 우드볼 스틱 2p 세트 75ml 방향제 2개와 우드볼 스틱 2개가 함께 오는 차량용 디퓨저 세트예요. 차 안에 은은한 향을 더해 줍니다.">
           <div class="rec-thumb">
             <img src="img/item145.jpg" alt="쿤달 퍼퓸 차량용 방향제 75ml 본품 2p + 우드볼 스틱 2p 세트" loading="lazy" width="900" height="675" />
             <span class="rec-num">145</span>
@@ -3464,7 +3688,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="146" data-group="car" data-sub="" data-keywords="146 김서림방지 안티포그 더클래스 차량용품 겨울 차량용품 차량용품 더클래스 더클래스 안티포그 김서림 방지제 120ml 차 유리 안쪽에 뿌려 김서림을 줄여 주는 스프레이예요. 겨울철 출근길 앞유리 김서림 관리용으로 쓰기 좋습니다.">
+        <article class="rec-card" data-num="146" data-group="car" data-sub="" data-type="car" data-device="universal" data-series="" data-models="" data-style="" data-keywords="146 김서림방지 안티포그 더클래스 차량용품 겨울 차량용품 차량용품 더클래스 더클래스 안티포그 김서림 방지제 120ml 차 유리 안쪽에 뿌려 김서림을 줄여 주는 스프레이예요. 겨울철 출근길 앞유리 김서림 관리용으로 쓰기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item146.jpg" alt="더클래스 안티포그 김서림 방지제 120ml" loading="lazy" width="900" height="675" />
             <span class="rec-num">146</span>
@@ -3484,7 +3708,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="147" data-group="living" data-sub="" data-keywords="147 제습제 습기제거제 물먹는하마 옷장용 300g 생활·관리 생활·관리 생활·관리 물먹는하마 물먹는하마 습기제거제 옷장용 300g (8개) 옷장·신발장의 습기를 빨아들이는 제습제예요. 300g 8개입이라 집 안 곳곳에 나눠 두고 쓰기 좋습니다.">
+        <article class="rec-card" data-num="147" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="147 제습제 습기제거제 물먹는하마 옷장용 300g 생활·관리 생활·관리 생활·관리 물먹는하마 물먹는하마 습기제거제 옷장용 300g (8개) 옷장·신발장의 습기를 빨아들이는 제습제예요. 300g 8개입이라 집 안 곳곳에 나눠 두고 쓰기 좋습니다.">
           <div class="rec-thumb">
             <img src="img/item147.jpg" alt="물먹는하마 습기제거제 옷장용 300g (8개)" loading="lazy" width="900" height="675" />
             <span class="rec-num">147</span>
@@ -3504,7 +3728,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="148" data-group="living" data-sub="" data-keywords="148 건전지 AA건전지 듀라셀 알카라인 20개입 생활·관리 생활·관리 생활·관리 듀라셀 듀라셀 알카라인 AA 건전지 (20개입) 생활용품 판매 1위에 오른 듀라셀 알카라인 AA 건전지 20개입이에요. 리모컨·장난감·조명 등 집 안 곳곳에 넉넉하게 쓸 수 있습니다.">
+        <article class="rec-card" data-num="148" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="148 건전지 AA건전지 듀라셀 알카라인 20개입 생활·관리 생활·관리 생활·관리 듀라셀 듀라셀 알카라인 AA 건전지 (20개입) 생활용품 판매 1위에 오른 듀라셀 알카라인 AA 건전지 20개입이에요. 리모컨·장난감·조명 등 집 안 곳곳에 넉넉하게 쓸 수 있습니다.">
           <div class="rec-thumb">
             <img src="img/item148.jpg" alt="듀라셀 알카라인 AA 건전지 (20개입)" loading="lazy" width="900" height="675" />
             <span class="rec-num">148</span>
@@ -3524,7 +3748,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="149" data-group="living" data-sub="" data-keywords="149 제습제 습기제거제 홈플래닛 260g 18개 생활·관리 생활·관리 생활·관리 홈플래닛 홈플래닛 습기제거제 260g (18개) 옷장·신발장 습기를 빨아들이는 홈플래닛 제습제예요. 260g 18개입 대용량이라 겨울 결로·곰팡이 관리에 넉넉합니다.">
+        <article class="rec-card" data-num="149" data-group="living" data-sub="" data-type="living" data-device="universal" data-series="" data-models="" data-style="" data-keywords="149 제습제 습기제거제 홈플래닛 260g 18개 생활·관리 생활·관리 생활·관리 홈플래닛 홈플래닛 습기제거제 260g (18개) 옷장·신발장 습기를 빨아들이는 홈플래닛 제습제예요. 260g 18개입 대용량이라 겨울 결로·곰팡이 관리에 넉넉합니다.">
           <div class="rec-thumb">
             <img src="img/item149.jpg" alt="홈플래닛 습기제거제 260g (18개)" loading="lazy" width="900" height="675" />
             <span class="rec-num">149</span>
@@ -3544,7 +3768,7 @@
             </div>
           </div>
         </article>
-        <article class="rec-card" data-num="150" data-group="car" data-sub="" data-keywords="150 차량용방향제 디퓨저 코코도르 우드볼 차량용품 차량용품 차량용품 코코도르 코코도르 우드볼 차량용 디퓨저 50ml (2개입) 우드볼 캡이 달린 차량용 디퓨저 50ml 2개입이에요. 차 안에 두어 향기와 함께 냄새를 잡아 줍니다.">
+        <article class="rec-card" data-num="150" data-group="car" data-sub="" data-type="car" data-device="universal" data-series="" data-models="" data-style="" data-keywords="150 차량용방향제 디퓨저 코코도르 우드볼 차량용품 차량용품 차량용품 코코도르 코코도르 우드볼 차량용 디퓨저 50ml (2개입) 우드볼 캡이 달린 차량용 디퓨저 50ml 2개입이에요. 차 안에 두어 향기와 함께 냄새를 잡아 줍니다.">
           <div class="rec-thumb">
             <img src="img/item150.jpg" alt="코코도르 우드볼 차량용 디퓨저 50ml (2개입)" loading="lazy" width="900" height="675" />
             <span class="rec-num">150</span>
@@ -3565,6 +3789,98 @@
           </div>
         </article>
 <!-- AUTO:CARDS:END -->
+      </div>
+    </div>
+
+    <!-- 기종별 찾기: 전용 상품이 없을 때 / 함께 보여 줄 공용 필수 추천템 (2026-12-24) -->
+    <div class="wrap rec-fallback-wrap" id="recFallback" hidden>
+      <div class="rec-fallback-head">
+        <h3 class="rec-fallback-title" id="recFallbackTitle">함께 쓰면 좋은 공용 필수템</h3>
+        <p class="rec-fallback-sub" id="recFallbackSub">기종과 상관없이 누구나 쓰는 고속 충전기·케이블·거치대예요.</p>
+      </div>
+      <div class="rec-grid rec-grid--fallback" id="recFallbackGrid">
+<!-- AUTO:FALLBACK:START -->
+        <article class="rec-card rec-card--fallback" data-num="06" data-group="charge" data-sub="charger" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="06 6 충전기 gan 65w pd 멀티 고속충전기 노트북 접지 신지모루 신지모루 충전기 충전용품 충전기 신지모루 O PD 65W GaN 3포트 초고속 접지 충전기 USB-C 2개 + USB-A 1개, 최대 65W GaN 멀티 충전기예요. 노트북·폰·이어폰을 한 콘센트로 함께 충전할 수 있어요.">
+          <div class="rec-thumb">
+            <img src="img/item6.jpg" alt="신지모루 O PD 65W GaN 3포트 초고속 접지 충전기" loading="lazy" width="900" height="675" />
+            <span class="rec-num">06</span>
+            <span class="rec-cat">충전기</span>
+          </div>
+          <div class="rec-body">
+            <span class="rec-brand">신지모루</span>
+            <h3 class="rec-title">O PD 65W GaN 3포트 초고속 접지 충전기</h3>
+            <p class="rec-desc">USB-C 2개 + USB-A 1개, 최대 65W GaN 멀티 충전기예요. 노트북·폰·이어폰을 한 콘센트로 함께 충전할 수 있어요.</p>
+            <p class="rec-note">케이블 미포함 · 65W 사용 시 5A E-Marker 케이블 필요</p>
+            <div class="rec-price-row">
+              <span class="rec-price">22,900원</span>
+              <span class="rec-price-sub">정가 54,900원 · 로켓배송</span>
+            </div>
+            <div class="rec-actions">
+              <a class="rec-btn-main" href="https://link.coupang.com/a/jydZTzMayW" target="_blank" rel="noopener sponsored">쿠팡에서 바로 보기 →</a>
+            </div>
+          </div>
+        </article>
+        <article class="rec-card rec-card--fallback" data-num="50" data-group="charge" data-sub="charger" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="50 50 삼성 충전기 정품 25w gan c타입 삼성전자 충전기 충전용품 충전기 삼성전자 PD PPS GaN C타입 25W 충전기 갤럭시 정품 25W 초고속 충전 어댑터예요. 가볍고 발열 관리가 안정적이라 순정 충전기 찾는 분들께 딱입니다.">
+          <div class="rec-thumb">
+            <img src="img/item50.jpg" alt="삼성전자 PD PPS GaN C타입 25W 충전기" loading="lazy" width="900" height="675" />
+            <span class="rec-num">50</span>
+            <span class="rec-cat">충전기</span>
+          </div>
+          <div class="rec-body">
+            <span class="rec-brand">삼성전자</span>
+            <h3 class="rec-title">PD PPS GaN C타입 25W 충전기</h3>
+            <p class="rec-desc">갤럭시 정품 25W 초고속 충전 어댑터예요. 가볍고 발열 관리가 안정적이라 순정 충전기 찾는 분들께 딱입니다.</p>
+            <p class="rec-note">삼성 정품 · 25W GaN · 케이블 별도</p>
+            <div class="rec-price-row">
+              <span class="rec-price">13,330원</span>
+              <span class="rec-price-sub">로켓배송</span>
+            </div>
+            <div class="rec-actions">
+              <a class="rec-btn-main" href="https://link.coupang.com/a/jyivrYE05s" target="_blank" rel="noopener sponsored">쿠팡에서 바로 보기 →</a>
+            </div>
+          </div>
+        </article>
+        <article class="rec-card rec-card--fallback" data-num="66" data-group="charge" data-sub="cable" data-type="charge" data-device="universal" data-series="" data-models="" data-style="" data-keywords="66 케이블 c to 60w pd 고속충전 2m 신지모루 충전용품 충전용품 케이블 신지모루 C to C PD 고속충전 케이블 60W (2m · 2개) 60W PD를 지원하는 C to C 케이블 2개입이에요. 2m라 침대·소파에서도 넉넉하고 후기도 2만 6천 건이 넘습니다.">
+          <div class="rec-thumb">
+            <img src="img/item66.jpg" alt="신지모루 C to C PD 고속충전 케이블 60W (2m · 2개)" loading="lazy" width="900" height="675" />
+            <span class="rec-num">66</span>
+            <span class="rec-cat">케이블</span>
+          </div>
+          <div class="rec-body">
+            <span class="rec-brand">신지모루</span>
+            <h3 class="rec-title">C to C PD 고속충전 케이블 60W (2m · 2개)</h3>
+            <p class="rec-desc">60W PD를 지원하는 C to C 케이블 2개입이에요. 2m라 침대·소파에서도 넉넉하고 후기도 2만 6천 건이 넘습니다.</p>
+            <p class="rec-note">60W · 2m · 2개입</p>
+            <div class="rec-price-row">
+              <span class="rec-price">6,630원</span>
+              <span class="rec-price-sub">리뷰 26,321 · 로켓배송</span>
+            </div>
+            <div class="rec-actions">
+              <a class="rec-btn-main" href="https://link.coupang.com/a/jyszPtkcLc" target="_blank" rel="noopener sponsored">쿠팡에서 바로 보기 →</a>
+            </div>
+          </div>
+        </article>
+        <article class="rec-card rec-card--fallback" data-num="70" data-group="stand" data-sub="stand-normal" data-type="stand" data-device="universal" data-series="" data-models="" data-style="" data-keywords="70 거치대 노트북 태블릿 알루미늄 누아트 일반 거치대 거치대 일반 거치대 누아트 높이조절 알루미늄 접이식 거치대 + 파우치 각도와 높이를 조절해 아이패드·노트북을 세워 두는 알루미늄 거치대예요. 접어서 파우치에 넣으면 들고 다닐 수 있습니다.">
+          <div class="rec-thumb">
+            <img src="img/item70.jpg" alt="누아트 높이조절 알루미늄 접이식 거치대 + 파우치" loading="lazy" width="900" height="675" />
+            <span class="rec-num">70</span>
+            <span class="rec-cat">일반 거치대</span>
+          </div>
+          <div class="rec-body">
+            <span class="rec-brand">누아트</span>
+            <h3 class="rec-title">높이조절 알루미늄 접이식 거치대 + 파우치</h3>
+            <p class="rec-desc">각도와 높이를 조절해 아이패드·노트북을 세워 두는 알루미늄 거치대예요. 접어서 파우치에 넣으면 들고 다닐 수 있습니다.</p>
+            <p class="rec-note">15.6인치까지 · 파우치 포함</p>
+            <div class="rec-price-row">
+              <span class="rec-price">6,900원</span>
+              <span class="rec-price-sub">리뷰 2,735 · 로켓배송</span>
+            </div>
+            <div class="rec-actions">
+              <a class="rec-btn-main" href="https://link.coupang.com/a/jysExCJPeC" target="_blank" rel="noopener sponsored">쿠팡에서 바로 보기 →</a>
+            </div>
+          </div>
+        </article>
+<!-- AUTO:FALLBACK:END -->
       </div>
     </div>
   </section>
@@ -3684,98 +4000,440 @@
     </a>
   </div>
 
-  <!-- 카테고리 필터 · 검색 -->
+  <!-- 기종 카탈로그 (recommend/models.json → build.py 가 주입) -->
+  <script>
+<!-- AUTO:MODELDATA:START -->
+window.REC_CATALOG = {"brands": [{"key": "samsung", "label": "삼성", "emoji": "📱", "series": [{"key": "S", "label": "S 시리즈"}, {"key": "Z", "label": "Z 시리즈"}, {"key": "A", "label": "A 시리즈"}, {"key": "kids", "label": "키즈·기타"}]}, {"key": "apple", "label": "아이폰", "emoji": "🍎", "series": [{"key": "18", "label": "18 시리즈"}, {"key": "17", "label": "17 시리즈"}, {"key": "air", "label": "에어"}, {"key": "15", "label": "15 시리즈"}]}], "models": [{"id": "s26", "brand": "samsung", "series": "S", "name": "갤럭시 S26", "codes": ["SM-S942N", "SM-S942NK", "SM-S942"], "aliases": ["S26", "갤럭시S26", "갤26"], "current": true}, {"id": "s26plus", "brand": "samsung", "series": "S", "name": "갤럭시 S26+", "codes": ["SM-S947N", "SM-S947NK", "SM-S947"], "aliases": ["S26+", "S26 플러스", "갤럭시 S26 플러스", "S26플러스"], "current": true}, {"id": "s26ultra", "brand": "samsung", "series": "S", "name": "갤럭시 S26 울트라", "codes": ["SM-S948N", "SM-S948NK", "SM-S948"], "aliases": ["S26 울트라", "S26울트라", "S26 Ultra", "S26U"], "current": true}, {"id": "s26fe", "brand": "samsung", "series": "S", "name": "갤럭시 S26 FE", "codes": ["SM-S741N", "SM-S741NK", "SM-S741"], "aliases": ["S26 FE", "S26FE", "갤럭시 S26FE"], "current": true}, {"id": "s25edge", "brand": "samsung", "series": "S", "name": "갤럭시 S25 엣지", "codes": ["SM-S937N", "SM-S937NK", "SM-S937"], "aliases": ["S25 엣지", "S25엣지", "S25 Edge"], "current": true}, {"id": "fold8", "brand": "samsung", "series": "Z", "name": "갤럭시 Z 폴드8", "codes": ["SM-F971N", "SM-F971NK", "SM-F971"], "aliases": ["Z폴드8", "Z 폴드8", "폴드8", "Fold8"], "current": true}, {"id": "fold8ultra", "brand": "samsung", "series": "Z", "name": "갤럭시 Z 폴드8 울트라", "codes": ["SM-F976N", "SM-F976NK", "SM-F976"], "aliases": ["Z폴드8 울트라", "Z폴드8울트라", "폴드8 울트라", "Fold8 Ultra"], "current": true}, {"id": "flip8", "brand": "samsung", "series": "Z", "name": "갤럭시 Z 플립8", "codes": ["SM-F776N", "SM-F776NK", "SM-F776"], "aliases": ["Z플립8", "Z 플립8", "플립8", "Flip8"], "current": true}, {"id": "wide9", "brand": "samsung", "series": "A", "name": "갤럭시 Wide9", "codes": ["SM-M176S", "M176"], "aliases": ["와이드9", "Wide9", "갤럭시 와이드9", "SM-M176"], "current": true}, {"id": "jump5", "brand": "samsung", "series": "A", "name": "갤럭시 Jump5", "codes": ["SM-A276K"], "aliases": ["점프5", "Jump5", "갤럭시 점프5"], "current": true}, {"id": "jump4", "brand": "samsung", "series": "A", "name": "갤럭시 Jump4", "codes": ["SM-M366", "SM-M366K"], "aliases": ["점프4", "Jump4", "갤럭시 점프4"], "current": true}, {"id": "a18", "brand": "samsung", "series": "A", "name": "갤럭시 A18", "codes": ["SM-A185N", "SM-A185NK", "A185"], "aliases": ["A18", "갤럭시A18"], "current": true}, {"id": "a185zem", "brand": "samsung", "series": "A", "name": "갤럭시 A185 ZEM (포켓몬 파이리 에디션)", "codes": ["SM-A185N-ZEM", "SM-A185NZEM"], "aliases": ["A185 ZEM", "A185ZEM", "ZEM 포켓몬", "포켓몬 파이리", "파이리 에디션"], "current": true}, {"id": "buddy5", "brand": "samsung", "series": "A", "name": "갤럭시 버디5", "codes": ["SM-A176L", "SM-A176", "A176"], "aliases": ["버디5", "Buddy5", "갤럭시 버디5"], "current": true}, {"id": "zem3", "brand": "samsung", "series": "kids", "name": "ZEM폰 포켓몬에디션3", "codes": ["AT-M150S", "M150S", "M150"], "aliases": ["ZEM폰", "ZEM폰 포켓몬에디션3", "포켓몬에디션3", "포켓몬 에디션3"], "current": true}, {"id": "sanrio-kids", "brand": "samsung", "series": "kids", "name": "산리오캐릭터즈 키즈폰", "codes": ["SM-A185NK-KP"], "aliases": ["산리오", "산리오 키즈폰", "산리오캐릭터즈"], "current": true}, {"id": "moono2", "brand": "samsung", "series": "kids", "name": "무너키즈폰2", "codes": [], "aliases": ["무너키즈폰2", "무너2", "무너 키즈폰 2"], "current": true}, {"id": "moono3", "brand": "samsung", "series": "kids", "name": "무너키즈폰3", "codes": ["SM-A175N-M3", "A175N-M3", "A175-M3"], "aliases": ["무너키즈폰3", "무너3", "무너에디션3", "무너에디션 3", "무너 키즈폰 3"], "current": true}, {"id": "style-folder2", "brand": "samsung", "series": "kids", "name": "스타일폴더2 (폴더폰2)", "codes": [], "aliases": ["스타일폴더2", "스타일폴더", "폴더폰2"], "current": true}, {"id": "ip18-pro", "brand": "apple", "series": "18", "name": "아이폰 18 프로", "codes": ["AIP18P", "IP18P"], "aliases": ["아이폰18프로", "iPhone 18 Pro", "18 프로"], "current": true}, {"id": "ip18-pro-max", "brand": "apple", "series": "18", "name": "아이폰 18 프로 맥스", "codes": ["AIP18PM", "IP18PM"], "aliases": ["아이폰18프로맥스", "아이폰 18 프로맥스", "iPhone 18 Pro Max", "18 프로 맥스", "18프로맥스"], "current": true}, {"id": "iphone-duo", "brand": "apple", "series": "18", "name": "아이폰 Duo", "codes": ["AIPD", "IP_DUO"], "aliases": ["Duo", "아이폰듀오", "아이폰 듀오", "듀오"], "current": true}, {"id": "ip17-pro", "brand": "apple", "series": "17", "name": "아이폰 17 프로", "codes": ["AIP17P", "IP17P"], "aliases": ["아이폰17프로", "iPhone 17 Pro", "17 프로"], "current": true}, {"id": "ip17", "brand": "apple", "series": "17", "name": "아이폰 17", "codes": ["AIP17", "IP17"], "aliases": ["아이폰17", "iPhone 17"], "current": true}, {"id": "iphone-air", "brand": "apple", "series": "air", "name": "아이폰 에어", "codes": ["AIPA", "IPA"], "aliases": ["아이폰에어", "iPhone Air", "에어"], "current": true}, {"id": "ip15-pro", "brand": "apple", "series": "15", "name": "아이폰 15 프로", "codes": ["IP15P"], "aliases": ["아이폰15프로", "iPhone 15 Pro", "15 프로"], "current": true}, {"id": "galaxy-s22", "brand": "samsung", "series": "S", "name": "갤럭시 S22", "codes": [], "aliases": ["S22", "갤럭시 S22"], "current": false}, {"id": "galaxy-a16", "brand": "samsung", "series": "A", "name": "갤럭시 A16", "codes": ["SM-A165N"], "aliases": ["A16", "갤럭시 A16"], "current": false}, {"id": "galaxy-z-fold-line", "brand": "samsung", "series": "Z", "name": "갤럭시 Z 폴드 (공통)", "codes": [], "aliases": ["Z폴드", "Z 폴드", "폴드"], "current": false}, {"id": "iphone-line", "brand": "apple", "series": "", "name": "아이폰 공용", "codes": [], "aliases": ["아이폰"], "current": false}]};
+<!-- AUTO:MODELDATA:END -->
+  </script>
+
+  <!-- 카테고리 필터 · 검색 · 기종별 찾기 -->
   <script>
     (function () {
       var activeGroup = "all";   // 대분류
       var activeSub = "all";     // 소분류
+      var activeStyle = "all";   // 케이스·필름 세부 유형
+      var activeBrand = "all";   // 기종 브랜드 (samsung | apple | all)
+      var activeSeries = "all";  // 기종 시리즈
+      var activeModel = null;    // 선택한 기종 (window.REC_CATALOG.models 항목)
       var grid = document.getElementById("recGrid");
       var cards = Array.prototype.slice.call(grid.querySelectorAll(".rec-card"));
       var TOTAL = cards.length;
       var pills = Array.prototype.slice.call(document.querySelectorAll(".rec-pill"));
-      var rows = Array.prototype.slice.call(document.querySelectorAll(".rec-subrow"));
+      var rows = Array.prototype.slice.call(document.querySelectorAll(".rec-subrow:not(.rec-stylerow)"));
+      var styleRows = Array.prototype.slice.call(document.querySelectorAll(".rec-stylerow"));
+      var stylePills = Array.prototype.slice.call(document.querySelectorAll(".rec-stylepill"));
       var input = document.getElementById("recSearch");
       var empty = document.getElementById("recEmpty");
       var countEl = document.getElementById("recCount");
       var defaultCount = countEl.textContent;
+      var emptyDefaultText = "조건에 맞는 상품이 없어요. 다른 종류나 단어로 다시 찾아보세요.";
+
+      var banner = document.getElementById("recModelBanner");
+      var bannerTitle = document.getElementById("recModelBannerTitle");
+      var bannerDesc = document.getElementById("recModelBannerDesc");
+      var allBtn = document.getElementById("recModelAllBtn");
+      var changeBtn = document.getElementById("recModelChangeBtn");
+      var fallbackWrap = document.getElementById("recFallback");
+      var fallbackTitle = document.getElementById("recFallbackTitle");
+      var fallbackSub = document.getElementById("recFallbackSub");
+      var fallbackCards = document.querySelectorAll("#recFallbackGrid .rec-card");
+
+      var finder = document.getElementById("recModelFinder");
+      var mfPanel = document.getElementById("recModelPanel");
+      var mfToggle = document.getElementById("recModelToggle");
+      var mfSummary = document.getElementById("recModelSummary");
+      var brandPills = Array.prototype.slice.call(document.querySelectorAll(".rec-mf-row--brand .rec-mf-pill"));
+      var seriesPills = Array.prototype.slice.call(document.querySelectorAll(".rec-mf-row--series .rec-mf-pill"));
+      var modelPills = Array.prototype.slice.call(document.querySelectorAll(".rec-mf-row--models .rec-mf-pill"));
+      var seriesRow = document.querySelector(".rec-mf-row--series");
+      var modelRow = document.querySelector(".rec-mf-row--models");
+
+      var CATALOG = (window.REC_CATALOG && Array.isArray(window.REC_CATALOG.models)) ? window.REC_CATALOG.models : [];
+      var BRANDS = (window.REC_CATALOG && Array.isArray(window.REC_CATALOG.brands)) ? window.REC_CATALOG.brands : [];
+      var CURRENT_MODELS = CATALOG.filter(function (m) { return m.current; });
 
       function norm(s) {
         return (s || "").toLowerCase().replace(/\s+/g, " ").trim();
       }
-
-      function subPills(row) {
-        return Array.prototype.slice.call(row.querySelectorAll(".rec-subpill"));
+      function compact(s) {
+        return norm(s).replace(/\s+/g, "");
+      }
+      function modelKey(s) {
+        return String(s || "").toLowerCase()
+          .replace(/아이폰/g, "iphone")
+          .replace(/갤럭시/g, "galaxy")
+          .replace(/\+/g, "plus")
+          .replace(/[^0-9a-z가-힣]/g, "");
+      }
+      function modelTokens(m) { return [m.id, m.name].concat(m.aliases || [], m.codes || []); }
+      function findModelByQuery(q) {
+        var key = modelKey(q);
+        if (!key) return null;
+        var ordered = CURRENT_MODELS.concat(CATALOG.filter(function (m) { return !m.current; }));
+        for (var i = 0; i < ordered.length; i++) {
+          var toks = modelTokens(ordered[i]);
+          for (var j = 0; j < toks.length; j++) if (modelKey(toks[j]) === key) return ordered[i];
+        }
+        var best = null, bestLen = 0;
+        for (var k = 0; k < ordered.length; k++) {
+          var tk = modelTokens(ordered[k]);
+          for (var n = 0; n < tk.length; n++) {
+            var kv = modelKey(tk[n]);
+            if (kv.length < 2) continue;
+            if (key.indexOf(kv) !== -1 && kv.length > bestLen) { best = ordered[k]; bestLen = kv.length; }
+          }
+        }
+        return best;
+      }
+      function brandLabel(key) {
+        for (var i = 0; i < BRANDS.length; i++) if (BRANDS[i].key === key) return BRANDS[i].label;
+        return key;
+      }
+      function seriesLabel(brand, series) {
+        for (var i = 0; i < BRANDS.length; i++) {
+          if (BRANDS[i].key !== brand) continue;
+          var ss = BRANDS[i].series || [];
+          for (var j = 0; j < ss.length; j++) if (String(ss[j].key) === String(series)) return ss[j].label;
+        }
+        return series;
       }
 
+      function subPills(row) {
+        return Array.prototype.slice.call(row.querySelectorAll(".rec-subpill, .rec-stylepill"));
+      }
       function resetSubRow(row) {
         subPills(row).forEach(function (b) {
-          var on = b.getAttribute("data-sub") === "all";
+          var key = b.hasAttribute("data-style") ? "data-style" : "data-sub";
+          var on = b.getAttribute(key) === "all";
           b.classList.toggle("is-active", on);
           b.setAttribute("aria-pressed", on ? "true" : "false");
         });
       }
-
-      // 대분류 선택 상태에 맞춰 소분류 줄을 보이거나 숨긴다
       function syncSubRows() {
-        rows.forEach(function (row) {
+        rows.concat(styleRows).forEach(function (row) {
           row.hidden = !(activeGroup !== "all" && row.getAttribute("data-group") === activeGroup);
         });
       }
+      function setStyle(key) {
+        activeStyle = key;
+        stylePills.forEach(function (p) {
+          var on = p.getAttribute("data-style") === key;
+          p.classList.toggle("is-active", on);
+          p.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      }
+      function resetGroupUi() {
+        activeGroup = "all"; activeSub = "all"; activeStyle = "all";
+        pills.forEach(function (p) {
+          var on = p.getAttribute("data-group") === "all";
+          p.classList.toggle("is-active", on);
+          p.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        rows.concat(styleRows).forEach(resetSubRow);
+        syncSubRows();
+      }
+      function resetRecFilters() {
+        activeModel = null; activeBrand = "all"; activeSeries = "all";
+        resetGroupUi();
+        if (input.value) input.value = "";
+        syncMfUi();
+      }
 
-      function applyFilter() {
-        var q = norm(input.value);
+      /* ---- 기종별 찾기 패널 ---- */
+      function setPanel(open) {
+        mfPanel.hidden = !open;
+        mfToggle.setAttribute("aria-expanded", open ? "true" : "false");
+        finder.classList.toggle("is-open", open);
+      }
+      function syncMfUi() {
+        if (activeBrand === "all") { activeSeries = "all"; activeModel = null; }
+        brandPills.forEach(function (p) {
+          var on = p.getAttribute("data-brand") === activeBrand;
+          p.classList.toggle("is-active", on);
+          p.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        if (seriesRow) seriesRow.hidden = activeBrand === "all";
+        seriesPills.forEach(function (p) {
+          var b = p.getAttribute("data-series-brand");
+          var sv = p.getAttribute("data-series");
+          p.hidden = b !== activeBrand;
+          var on = (b === activeBrand) && (sv === activeSeries);
+          p.classList.toggle("is-active", on);
+          p.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        if (modelRow) modelRow.hidden = !(activeBrand !== "all" && activeSeries !== "all");
+        modelPills.forEach(function (p) {
+          var b = p.getAttribute("data-brand"), s = p.getAttribute("data-series"), mid = p.getAttribute("data-model");
+          var inScope = (b === activeBrand && s === activeSeries);
+          p.hidden = !inScope;
+          var on = inScope && ((mid === "all" && !activeModel) || (activeModel && mid === activeModel.id));
+          p.classList.toggle("is-active", on);
+          p.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        if (activeModel) mfSummary.textContent = activeModel.name;
+        else if (activeBrand !== "all") {
+          mfSummary.textContent = brandLabel(activeBrand) + (activeSeries !== "all" ? " · " + seriesLabel(activeBrand, activeSeries) : "");
+        } else mfSummary.textContent = "삼성 · 아이폰 전 기종";
+      }
+
+      function selectModel(m) {
+        activeModel = m;
+        activeBrand = m.brand;
+        activeSeries = m.series || "all";
+        resetGroupUi();
+        input.value = "";
+        syncMfUi();
+        setPanel(false);
+        applyAll();
+      }
+      function clearAllFilters() {
+        resetRecFilters();
+        setPanel(false);
+        applyAll();
+        try { history.replaceState(null, "", location.pathname); } catch (e) {}
+      }
+
+      /* ---- 카드 필터 ---- */
+      function applyFilterBase() {
+        var raw = input.value;
+        var q = norm(raw);
+        var qc = compact(raw);
         var visible = 0;
 
         cards.forEach(function (card) {
           var g = card.getAttribute("data-group");
           var s = card.getAttribute("data-sub") || "";
-          var kw = norm(card.getAttribute("data-keywords"));
+          var st = card.getAttribute("data-style") || "";
+          var dv = card.getAttribute("data-device") || "universal";
+          var sr = card.getAttribute("data-series") || "";
+          var kws = norm(card.getAttribute("data-keywords"));
+          var kwc = compact(card.getAttribute("data-keywords"));
           var ok = (activeGroup === "all" || g === activeGroup)
             && (activeSub === "all" || s === activeSub)
-            && (!q || kw.indexOf(q) !== -1);
+            && (activeStyle === "all" || st === activeStyle)
+            && (!q || kws.indexOf(q) !== -1 || (qc && kwc.indexOf(qc) !== -1));
+          if (ok && activeModel) {
+            var ms = (card.getAttribute("data-models") || "").split(/\s+/);
+            ok = ms.indexOf(activeModel.id) !== -1;
+          } else if (ok && activeBrand !== "all") {
+            ok = dv === activeBrand;
+            if (ok && activeSeries !== "all") ok = sr === activeSeries;
+          }
           card.classList.toggle("is-hidden", !ok);
           if (ok) visible += 1;
         });
-
-        empty.style.display = visible === 0 ? "block" : "none";
-        countEl.textContent = (visible === TOTAL && !q)
-          ? defaultCount
-          : visible + "종 보기 / 전체 " + TOTAL + "종";
+        return visible;
       }
 
+      function renderEmptyHint(visible, q) {
+        if (visible !== 0 || !q) { empty.textContent = emptyDefaultText; return; }
+        var m = findModelByQuery(input.value);
+        if (!m) { empty.textContent = emptyDefaultText; return; }
+        empty.textContent = "";
+        empty.appendChild(document.createTextNode("‘" + input.value.trim() + "’ 기종의 전용 상품은 아직 준비 중이에요. "));
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "rec-empty-btn";
+        b.textContent = m.name + " 기종별 보기";
+        b.addEventListener("click", function () { input.value = ""; selectModel(m); });
+        empty.appendChild(b);
+      }
+
+      function applyAll() {
+        var q = norm(input.value);
+        var visible = applyFilterBase();
+        if (activeModel) {
+          banner.hidden = false;
+          bannerTitle.textContent = "🔎 " + activeModel.name;
+          fallbackWrap.hidden = false;
+          if (visible === 0) {
+            grid.classList.add("is-hidden");
+            empty.style.display = "none";
+            fallbackTitle.textContent = "공용 필수 추천템";
+            fallbackSub.textContent = "선택하신 " + activeModel.name + " 전용 케이스·필름은 준비 중이에요. 아래 공용 필수 추천템을 먼저 확인해 보세요!";
+            bannerDesc.textContent = "선택하신 기종 전용 케이스·필름을 준비 중이에요. 아래 공용 필수 추천템을 먼저 확인해 보세요!";
+            countEl.textContent = "전용 상품 준비 중 · 공용 필수템 " + fallbackCards.length + "종";
+          } else {
+            grid.classList.remove("is-hidden");
+            fallbackTitle.textContent = "함께 쓰면 좋은 공용 필수템";
+            fallbackSub.textContent = "기종과 상관없이 누구나 쓰는 고속 충전기·케이블·거치대예요.";
+            bannerDesc.textContent = activeModel.name + " 전용 케이스·필름 " + visible + "종을 찾았어요.";
+            countEl.textContent = visible + "종 보기 / 전체 " + TOTAL + "종";
+          }
+        } else {
+          grid.classList.remove("is-hidden");
+          banner.hidden = true;
+          fallbackWrap.hidden = true;
+          empty.style.display = visible === 0 ? "block" : "none";
+          renderEmptyHint(visible, q);
+          var clean = !q && activeGroup === "all" && activeSub === "all" && activeStyle === "all" && activeBrand === "all";
+          countEl.textContent = (clean && visible === TOTAL) ? defaultCount : visible + "종 보기 / 전체 " + TOTAL + "종";
+        }
+      }
+
+      /* ---- 이벤트 ---- */
       pills.forEach(function (pill) {
         pill.addEventListener("click", function () {
           activeGroup = pill.getAttribute("data-group");
           activeSub = "all";
+          activeStyle = "all";
           pills.forEach(function (p) {
             var on = p === pill;
             p.classList.toggle("is-active", on);
             p.setAttribute("aria-pressed", on ? "true" : "false");
           });
-          rows.forEach(resetSubRow);
+          rows.concat(styleRows).forEach(resetSubRow);
           syncSubRows();
-          applyFilter();
+          applyAll();
         });
       });
 
       rows.forEach(function (row) {
-        subPills(row).forEach(function (btn) {
+        Array.prototype.slice.call(row.querySelectorAll(".rec-subpill")).forEach(function (btn) {
           btn.addEventListener("click", function () {
             activeSub = btn.getAttribute("data-sub");
-            subPills(row).forEach(function (b) {
+            Array.prototype.slice.call(row.querySelectorAll(".rec-subpill")).forEach(function (b) {
               var on = b === btn;
               b.classList.toggle("is-active", on);
               b.setAttribute("aria-pressed", on ? "true" : "false");
             });
-            applyFilter();
+            applyAll();
           });
         });
       });
 
-      input.addEventListener("input", applyFilter);
-      input.addEventListener("search", applyFilter);
-      syncSubRows();
-      applyFilter();
+      stylePills.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setStyle(btn.getAttribute("data-style"));
+          applyAll();
+        });
+      });
+
+      input.addEventListener("input", applyAll);
+      input.addEventListener("search", applyAll);
+
+      mfToggle.addEventListener("click", function () { setPanel(mfPanel.hidden); });
+      brandPills.forEach(function (p) {
+        p.addEventListener("click", function () {
+          activeBrand = p.getAttribute("data-brand");
+          activeSeries = "all";
+          activeModel = null;
+          syncMfUi();
+          applyAll();
+        });
+      });
+      seriesPills.forEach(function (p) {
+        p.addEventListener("click", function () {
+          if (p.getAttribute("data-series-brand") !== activeBrand) return;
+          activeSeries = p.getAttribute("data-series");
+          activeModel = null;
+          syncMfUi();
+          applyAll();
+        });
+      });
+      modelPills.forEach(function (p) {
+        p.addEventListener("click", function () {
+          var mid = p.getAttribute("data-model");
+          if (mid === "all") { activeModel = null; syncMfUi(); applyAll(); return; }
+          for (var i = 0; i < CATALOG.length; i++) if (CATALOG[i].id === mid) { selectModel(CATALOG[i]); return; }
+        });
+      });
+      changeBtn.addEventListener("click", function () {
+        setPanel(true);
+        if (finder && finder.scrollIntoView) finder.scrollIntoView({ behavior: "smooth", block: "center" });
+        mfToggle.focus();
+      });
+      allBtn.addEventListener("click", clearAllFilters);
+
+      /* ---- URL 파라미터 직링크 (?model= / ?brand=&series= / ?cat=&sub= / ?style=) ---- */
+      function parseParams() {
+        var params = {};
+        String(location.search || "").replace(/^\?/, "").split("&").forEach(function (p) {
+          if (!p) return;
+          var kv = p.split("=");
+          try { params[decodeURIComponent(kv[0])] = decodeURIComponent((kv.slice(1).join("=") || "").replace(/\+/g, " ")); } catch (e) {}
+        });
+        return params;
+      }
+      function matchStyleParam(v) {
+        var c = compact(v);
+        if (!c) return "";
+        for (var i = 0; i < stylePills.length; i++) {
+          var p = stylePills[i];
+          var key = p.getAttribute("data-style");
+          if (!key || key === "all") continue;
+          var lab = compact(p.getAttribute("data-style-label") || "");
+          if (key.toLowerCase() === c || lab === c || (c.length >= 2 && lab.indexOf(c) === 0)) return key;
+        }
+        return "";
+      }
+      function applyUrlParams() {
+        var params = parseParams();
+        var cat = params.cat || params.group || "";
+        if (cat) {
+          var found = null;
+          pills.forEach(function (p) { if (p.getAttribute("data-group") === cat) found = p; });
+          if (found) {
+            activeGroup = cat; activeSub = "all"; activeStyle = "all";
+            pills.forEach(function (p) {
+              var on = p === found;
+              p.classList.toggle("is-active", on);
+              p.setAttribute("aria-pressed", on ? "true" : "false");
+            });
+            rows.concat(styleRows).forEach(resetSubRow);
+            syncSubRows();
+          }
+        }
+        var sub = params.sub || "";
+        if (sub) {
+          var hitSub = null;
+          rows.forEach(function (row) {
+            if (activeGroup !== "all" && row.getAttribute("data-group") !== activeGroup) return;
+            Array.prototype.slice.call(row.querySelectorAll(".rec-subpill")).forEach(function (b) {
+              if (b.getAttribute("data-sub") === sub) hitSub = b;
+            });
+          });
+          if (hitSub) {
+            activeSub = sub;
+            hitSub.classList.add("is-active");
+            hitSub.setAttribute("aria-pressed", "true");
+          } else {
+            var st = matchStyleParam(sub);
+            if (st) setStyle(st);
+          }
+        }
+        var sty = params.style || "";
+        if (sty) { var st2 = matchStyleParam(sty); if (st2) setStyle(st2); }
+        var brand = String(params.brand || "").toLowerCase();
+        if (brand === "samsung" || brand === "삼성") activeBrand = "samsung";
+        else if (brand === "apple" || brand === "아이폰" || brand === "iphone") activeBrand = "apple";
+        var series = params.series || "";
+        if (series) {
+          series = String(series);
+          if (/^(S|Z|A)$/i.test(series)) series = series.toUpperCase();
+          else if (/키즈/.test(series)) series = "kids";
+          else if (/에어|air/i.test(series)) series = "air";
+          activeSeries = series;
+          if (activeBrand === "all") {
+            for (var bi = 0; bi < BRANDS.length; bi++) {
+              var ss = BRANDS[bi].series || [];
+              for (var si = 0; si < ss.length; si++) if (String(ss[si].key) === String(series)) activeBrand = BRANDS[bi].key;
+            }
+          }
+        }
+        if (params.model) {
+          var m = findModelByQuery(params.model);
+          if (m) {
+            activeModel = m; activeBrand = m.brand; activeSeries = m.series || "all";
+            if (!cat) resetGroupUi();
+          } else {
+            input.value = params.model;
+          }
+        }
+        syncMfUi();
+        return params;
+      }
 
       /* ★ AI 상담 추천 상품 딥링크 (2026-12-19): ?item=01 / ?q=검색어 / #item-01 → 해당 카드로 스크롤·강조 */
       function clearRecFocus() {
@@ -3793,23 +4451,8 @@
         try { history.replaceState(null, "", location.pathname + location.search + "#item-" + card.getAttribute("data-num")); } catch (e) {}
         setTimeout(function () { card.classList.remove("is-focus"); }, 6000);
       }
-      function resetRecFilters() {
-        activeGroup = "all"; activeSub = "all";
-        pills.forEach(function (p) {
-          var on = p.getAttribute("data-group") === "all";
-          p.classList.toggle("is-active", on);
-          p.setAttribute("aria-pressed", on ? "true" : "false");
-        });
-        rows.forEach(resetSubRow);
-        syncSubRows();
-      }
       function applyRecDeepLink() {
-        var params = {};
-        String(location.search || "").replace(/^\?/, "").split("&").forEach(function (p) {
-          if (!p) return;
-          var kv = p.split("=");
-          try { params[decodeURIComponent(kv[0])] = decodeURIComponent((kv.slice(1).join("=") || "").replace(/\+/g, " ")); } catch (e) {}
-        });
+        var params = parseParams();
         var item = String(params.item || params.num || "").replace(/[^0-9]/g, "");
         var q = params.q || "";
         var hm = String(location.hash || "").replace(/^#/, "").match(/^item-?(\d+)$/i);
@@ -3820,19 +4463,27 @@
           card = cards.filter(function (c) { return c.getAttribute("data-num") === item; })[0] || null;
           if (card) {
             resetRecFilters();
-            if (input.value) input.value = "";
-            applyFilter();
+            applyAll();
           }
         }
         if (!card && q) {
-          resetRecFilters();
+          if (!activeModel && activeBrand === "all") resetRecFilters();
           input.value = q;
-          applyFilter();
+          applyAll();
           card = cards.filter(function (c) { return !c.classList.contains("is-hidden"); })[0] || null;
         }
         if (card) focusRecCard(card, false);
       }
+
+      // 초기화: URL 파라미터 → 기종 패널 상태 → 필터 적용 → 아이템 딥링크
+      applyUrlParams();
+      var desktop = window.matchMedia ? window.matchMedia("(min-width: 768px)").matches : true;
+      if (activeModel) setPanel(false);
+      else if (activeBrand !== "all" || activeGroup !== "all" || activeStyle !== "all") setPanel(true);
+      else setPanel(desktop);
+      applyAll();
       applyRecDeepLink();
+
       window.addEventListener("hashchange", function () {
         if (/^#item-\d+$/i.test(location.hash || "")) applyRecDeepLink();
       });
