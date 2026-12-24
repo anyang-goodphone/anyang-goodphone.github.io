@@ -1229,8 +1229,8 @@
           <div id="wrap-vendor-step" class="hidden">
             <label class="block text-xs font-bold text-slate-700 mb-1.5">2-1. SKT 거래처 선택</label>
             <div id="opt-vendor" class="grid grid-cols-2 gap-2">
-              <button type="button" data-vendor="PS" class="vendor-btn py-2 px-2 rounded-xl border text-xs font-extrabold transition"><span class="block">PS</span><span class="block text-[10px] font-semibold opacity-80">기본 · 기존 정책</span></button>
-              <button type="button" data-vendor="고려" class="vendor-btn py-2 px-2 rounded-xl border text-xs font-extrabold transition"><span class="block">고려</span><span class="block text-[10px] font-semibold opacity-80">고려 12/24 · 스팟 자동</span></button>
+              <button type="button" data-vendor="PS" class="vendor-btn py-2 px-2 rounded-xl border text-xs font-extrabold transition"><span class="block">PS</span><span class="block text-[10px] font-semibold opacity-80">기본 · 부가 세트 3만</span></button>
+              <button type="button" data-vendor="고려" class="vendor-btn py-2 px-2 rounded-xl border text-xs font-extrabold transition"><span class="block">고려</span><span class="block text-[10px] font-semibold opacity-80">고려 12/24 · 스팟 자동 · 부가 세트 2만</span></button>
             </div>
             <p id="vendor-hint" class="mt-1.5 text-[10px] leading-snug font-semibold text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 tabular-nums"></p>
           </div>
@@ -1315,6 +1315,8 @@
                 <span id="badge-addon-3" class="text-[11px] font-semibold text-emerald-700">+300 (3만)</span>
               </label>
             </div>
+            <!-- ★ SKT 거래처(PS/고려) 부가서비스 지급 안내 — 고려는 2개 세트 2만(PS 3만 대비 −1만), LTE MNP는 고려 정책 제외 (2026-12-24) -->
+            <p id="addon-vendor-hint" class="hidden mt-1.5 text-[10px] leading-snug font-semibold rounded-lg px-2.5 py-1.5 border tabular-nums"></p>
           </div>
 
           <!-- Card Discount -->
@@ -18993,12 +18995,27 @@ function batchMarkRegulars_(data, now) {
 
       function syncAddonRebates() {
         var cfg = getAddonConfig(state.modal.carrier);
+        var key = getCarrierKey(state.modal.carrier);
         var a1 = !!state.modal.addon1;
         var a2 = !!state.modal.addon2;
         var a3 = cfg.hasThird ? !!state.modal.addon3 : false;
 
+        // ★ 2026-12-24: SKT 거래처(PS/고려) 부가서비스 지급 기준
+        //    PS = 개당 1만 · 2개 세트 3만(1.5+1.5) / 고려 = 개당 1만 · 2개도 2만(1+1) / 고려 LTE MNP = 정책 제외(0)
+        var sktVendor = (key === 'SKT') ? (state.modal.vendor === '고려' ? '고려' : 'PS') : '';
+        var sktVasExcluded = (sktVendor === '고려' && isKoreaLteMnpNow());
+
         var r1 = 0, r2 = 0, r3 = 0;
-        if (cfg.bothBonus) {
+        if (key === 'SKT') {
+          if (sktVasExcluded) {
+            r1 = 0; r2 = 0;
+          } else if (sktVendor === '고려') {
+            r1 = a1 ? 100 : 0;   // 개당 1만 — 2개 모두 가입해도 세트 보너스 없음(총 2만)
+            r2 = a2 ? 100 : 0;
+          } else if (a1 && a2) { r1 = cfg.bothEach; r2 = cfg.bothEach; }   // PS 세트 3만
+          else if (a1) { r1 = cfg.reb1; }
+          else if (a2) { r2 = cfg.reb2; }
+        } else if (cfg.bothBonus) {
           if (a1 && a2) { r1 = cfg.bothEach; r2 = cfg.bothEach; }
           else if (a1) { r1 = cfg.reb1; }
           else if (a2) { r2 = cfg.reb2; }
@@ -19031,16 +19048,16 @@ function batchMarkRegulars_(data, now) {
 
         var fmtM = function (w) { return (w / 10000) + '만'; };
         document.getElementById('badge-addon-1').textContent = a1
-          ? ('+' + r1 + ' (' + (r1 / 100) + '만)')
+          ? (sktVasExcluded ? '제외 (LTE MNP · 0만)' : ('+' + r1 + ' (' + (r1 / 100) + '만)'))
           : ('미가입 (+' + fmtM(cfg.miss1) + ')');
-        document.getElementById('badge-addon-1').className = a1
+        document.getElementById('badge-addon-1').className = (a1 && !sktVasExcluded)
           ? 'text-[11px] font-semibold text-emerald-700'
           : 'text-[11px] font-semibold text-amber-600';
 
         document.getElementById('badge-addon-2').textContent = a2
-          ? ('+' + r2 + ' (' + (r2 / 100) + '만)')
+          ? (sktVasExcluded ? '제외 (LTE MNP · 0만)' : ('+' + r2 + ' (' + (r2 / 100) + '만)'))
           : ('미가입 (+' + fmtM(cfg.miss2) + ')');
-        document.getElementById('badge-addon-2').className = a2
+        document.getElementById('badge-addon-2').className = (a2 && !sktVasExcluded)
           ? 'text-[11px] font-semibold text-emerald-700'
           : 'text-[11px] font-semibold text-amber-600';
 
@@ -19054,9 +19071,38 @@ function batchMarkRegulars_(data, now) {
         }
 
         var totalR = r1 + r2 + r3;
-        document.getElementById('addon-rebate-summary').textContent = totalR > 0
+        var summaryTxt = totalR > 0
           ? ('리베이트 +' + totalR + ' (' + (totalR / 100) + '만원)')
           : '부가 리베이트 없음';
+        if (key === 'SKT') {
+          if (sktVasExcluded) summaryTxt = 'LTE MNP · 고려 부가서비스 제외 (0만원 · PS 세트 3만)';
+          else if (sktVendor === '고려' && a1 && a2) summaryTxt = '리베이트 +200 (2만원) · PS 세트 3만 대비 −1만';
+        }
+        document.getElementById('addon-rebate-summary').textContent = summaryTxt;
+
+        // ★ SKT 거래처 부가서비스 안내 — 고려 선택 시 '부가 2개 세트 2만(PS 3만 대비 −1만)'을 한눈에 (2026-12-24)
+        var vhint = document.getElementById('addon-vendor-hint');
+        if (vhint) {
+          if (key !== 'SKT') {
+            vhint.textContent = '';
+            vhint.classList.add('hidden');
+          } else {
+            vhint.classList.remove('hidden');
+            if (sktVendor === '고려') {
+              if (sktVasExcluded) {
+                vhint.textContent = '⚠ LTE MNP(번호이동)는 고려 부가서비스 정책 제외 → 부가 리베이트 0원 (PS는 2개 세트 3만)'
+                  + ' · 우주패스(T우주·OTT)는 선택약정 가입건만 산정 · T폼 010/번이/기변 미사용 시 1만 차감';
+              } else {
+                vhint.textContent = '고려 부가서비스: 마이스마트콜3 1만 · T All Care 플러스6 1만 → 2개 모두 가입해도 세트 2만 (PS 세트 3만 대비 −1만)'
+                  + ' · 우주패스(T우주·OTT)는 선택약정 가입건만 산정 · LTE MNP는 부가서비스 정책 제외 · T폼 010/번이/기변 미사용 시 1만 차감';
+              }
+              vhint.className = 'mt-1.5 text-[10px] leading-snug font-semibold rounded-lg px-2.5 py-1.5 border tabular-nums text-amber-800 bg-amber-50 border-amber-300';
+            } else {
+              vhint.textContent = 'PS 부가서비스: 마이스마트콜3 1만 · T All Care 플러스6 1만 → 2개 모두 가입 시 세트 3만 (고려는 2개도 2만)';
+              vhint.className = 'mt-1.5 text-[10px] leading-snug font-semibold rounded-lg px-2.5 py-1.5 border tabular-nums text-emerald-800 bg-emerald-50 border-emerald-200';
+            }
+          }
+        }
       }
 
       function getDefaultPbDate(carrier) {
@@ -19518,6 +19564,35 @@ function batchMarkRegulars_(data, now) {
         '갤럭시 Z 플립7': { '256GB': 'SM-F766N', '512GB': 'SM-F766N_512G' }
       };
 
+      //  · SKT 거래처 부가서비스(마이스마트콜3 + T All Care 플러스6 / 시트 'All케어' 열) 지급 기준 — 2026-12-24 16:14 사용자 확인
+      //    - PS(SKT PS&M): 개당 1만 · 2개 모두 가입하면 세트 3만 (시트 J·K열 1.5 + 1.5)
+      //    - 고려: 개당 1만 · 2개 모두 가입해도 2만 (PS 세트 3만 대비 −1만, 시트 J·K열 1 + 1)
+      //    - 고려는 LTE MNP(번호이동) 건 부가서비스 정책 제외(도매 기타 정책서 7차) → 고려 부가 0원
+      //    ※ 정책(R/B)에는 부가서비스가 포함돼 있지 않다 — 부가서비스 리베이트는 시트 J·K열에만 1번 들어간다(이중 계산 없음).
+      var SKT_VAS_LTE_CODES = { 'SM-A185N': 1, 'SM-A185N_ZEM': 1, 'AT-M150S': 1, 'AT-M140S': 1 };  // LTE 단말 (A18·A185 ZEM·ZEM폰 포켓몬에디션3·스타일폴더2)
+
+      // 지금 모달 상태가 '고려 + LTE MNP(번호이동)' 인지 — 고려 부가서비스 정책 제외 조건
+      function isKoreaLteMnpNow() {
+        if (state.modal.vendor !== '고려') return false;
+        if (state.modal.joinType !== '번호이동') return false;
+        var m = state.modal.model;
+        if (!m) return false;
+        var code = koreaSktCodeForModel(m.name, state.modal.storage);
+        return !!SKT_VAS_LTE_CODES[code];
+      }
+
+      // 지금 체크된 부가서비스(마이스마트콜3·All케어) 조합과 SKT 거래처 기준 부가 리베이트(원)
+      //   반환: { won, count, excluded } — excluded=true 면 고려 LTE MNP 제외로 0원
+      function sktVendorVasWon(vendor) {
+        var cnt = (state.modal.addon1 ? 1 : 0) + (state.modal.addon2 ? 1 : 0);
+        if (!cnt) return { won: 0, count: 0, excluded: false };
+        if (vendor === '고려') {
+          if (isKoreaLteMnpNow()) return { won: 0, count: cnt, excluded: true };
+          return { won: cnt * 10000, count: cnt, excluded: false };   // 개당 1만 · 2개=2만
+        }
+        return { won: cnt === 2 ? 30000 : 10000, count: cnt, excluded: false };   // PS: 2개 세트 3만
+      }
+
       // 화면에서 고른 기종·용량 → 고려 단가표 코드
       function koreaSktCodeForModel(modelName, storage) {
         var n = String(modelName || '').trim();
@@ -19611,18 +19686,30 @@ function batchMarkRegulars_(data, now) {
         return formatWon(n);
       }
 
-      // SKT 거래처(PS/고려) 예상 합계(정책+히든+스팟 · 부가 제외) 한 줄 힌트
+      // SKT 거래처(PS/고려) 예상 합계(정책+히든+스팟+부가서비스) 한 줄 힌트
+      //  ★ 2026-12-24: 부가서비스 세트 차이 포함 — PS 2개 세트 3만 vs 고려 2개 세트 2만(고려 −1만)
+      //    · 단 고려 LTE MNP(번호이동)는 고려 부가서비스 정책 제외 → 고려 부가 0원 (PS 3만 대비 −3만)
+      //    · 부가 체크(마이스마트콜3·All케어)가 1개거나 0개면 그 조합 기준으로 계산한다
       function updateVendorHint() {
         var hint = document.getElementById('vendor-hint');
         if (!hint) return;
         if (normalizeCarrierKey(state.modal.carrier) !== 'SKT' || !state.modal.model) { hint.textContent = ''; return; }
         var supportLbl = state.modal.supportType === '공시지원금' ? '공시 기준' : '선택약정 기준';
         var hiddenWon = isSktDecemberHiddenEligible() ? (SKT_HIDDEN_FREE_UNIT * 100) : 0;
+        var psVas = sktVendorVasWon('PS');
+        var koreaVas = sktVendorVasWon('고려');
+        var vasNote = (psVas.excluded || koreaVas.excluded)
+          ? 'LTE MNP는 고려 부가서비스 정책 제외'
+          : (psVas.count === 2 ? '부가 2개 세트 가입 기준' : (psVas.count === 1 ? '부가 1개 가입 기준' : '부가 미가입 기준'));
         var psPol = psSktPolicyWonNow();
         var kq = koreaSktQuoteForCurrent();
         if (!kq || !kq.found) {
           var noCodeTxt = '고려 12/24 단가표에 이 기종 코드 없음'
-            + (psPol !== null ? ' · PS 정책 ' + vendorHintManWon(psPol) + (hiddenWon ? ' + 히든 ' + vendorHintManWon(hiddenWon) : '') : '');
+            + (psPol !== null ? ' · PS 정책 ' + vendorHintManWon(psPol)
+              + (hiddenWon ? ' + 히든 ' + vendorHintManWon(hiddenWon) : '')
+              + (psVas.won ? ' + 부가 ' + vendorHintManWon(psVas.won) : '')
+              + ' = ' + vendorHintManWon(psPol + hiddenWon + psVas.won) : '')
+            + ' (' + supportLbl + ')';
           hint.textContent = noCodeTxt;
           hint.className = 'mt-1.5 text-[10px] leading-snug font-semibold tabular-nums rounded-lg px-2 py-1.5 border ' + (state.modal.vendor === '고려'
             ? 'text-amber-700 bg-amber-50 border-amber-200'
@@ -19630,13 +19717,17 @@ function batchMarkRegulars_(data, now) {
           return;
         }
         if (psPol === null) { hint.textContent = 'PS 정책 데이터 없음'; return; }
-        var psTotal = psPol + hiddenWon;
-        var kTotal = kq.policyWon + hiddenWon + kq.spotWon;
+        var psTotal = psPol + hiddenWon + psVas.won;
+        var kTotal = kq.policyWon + hiddenWon + kq.spotWon + koreaVas.won;
         var diff = kTotal - psTotal;
-        var left = 'PS 정책 ' + vendorHintManWon(psPol) + (hiddenWon ? ' + 히든 ' + vendorHintManWon(hiddenWon) : '') + ' = ' + vendorHintManWon(psTotal);
-        var right = '고려 정책 ' + vendorHintManWon(kq.policyWon) + (kq.spotWon ? ' + 스팟 ' + vendorHintManWon(kq.spotWon) : '') + (hiddenWon ? ' + 히든 ' + vendorHintManWon(hiddenWon) : '') + ' = ' + vendorHintManWon(kTotal);
+        var left = 'PS 정책 ' + vendorHintManWon(psPol) + (hiddenWon ? ' + 히든 ' + vendorHintManWon(hiddenWon) : '')
+          + (psVas.won ? ' + 부가 ' + vendorHintManWon(psVas.won) : '') + ' = ' + vendorHintManWon(psTotal);
+        var right = '고려 정책 ' + vendorHintManWon(kq.policyWon) + (kq.spotWon ? ' + 스팟 ' + vendorHintManWon(kq.spotWon) : '')
+          + (hiddenWon ? ' + 히든 ' + vendorHintManWon(hiddenWon) : '')
+          + (koreaVas.excluded ? ' + 부가 0(제외)' : (koreaVas.won ? ' + 부가 ' + vendorHintManWon(koreaVas.won) : ''))
+          + ' = ' + vendorHintManWon(kTotal);
         var verdict = diff > 0 ? ('고려 +' + vendorHintManWon(diff) + ' 유리') : (diff < 0 ? ('PS +' + vendorHintManWon(-diff) + ' 유리') : '동일');
-        hint.textContent = left + ' ↔ ' + right + ' → ' + verdict + ' (' + supportLbl + ' · 부가 제외)';
+        hint.textContent = left + ' ↔ ' + right + ' → ' + verdict + ' (' + supportLbl + ' · ' + vasNote + ')';
         hint.className = 'mt-1.5 text-[10px] leading-snug font-semibold tabular-nums rounded-lg px-2 py-1.5 border ' +
           (diff > 0 ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
             : diff < 0 ? 'text-sky-700 bg-sky-50 border-sky-200'
@@ -19953,8 +20044,8 @@ function batchMarkRegulars_(data, now) {
           if (policyElUsed) policyElUsed.value = '0';
         }
         syncDefaultExtraSubsidy();
-        // 부가서비스(마스콜3·All케어) 리베이트는 기종과 무관하다 — 통신사가 바뀔 때만 새 통신사 기준으로 다시 잡는다
-        if (carrierChanged) syncAddonRebates();
+        // 부가서비스(마스콜3·All케어) 리베이트는 기종과 무관하다 — 통신사가 바뀔 때, 그리고 고려(LTE MNP 제외·부가 세트 2만)일 때 다시 잡는다 (2026-12-24)
+        if (carrierChanged || (state.modal.vendor === '고려' && normalizeCarrierKey(state.modal.carrier) === 'SKT')) syncAddonRebates();
         syncKtHiddenAuto();   // LG 스팟은 기종에 따라 대상이 달라 기종을 바꿀 때도 항상 다시 맞춘다 (2026-12-18)
         renderCardOptions(state.modal.carrier);
         renderTargetPlanOptions(state.modal.carrier);
@@ -21864,11 +21955,14 @@ function batchMarkRegulars_(data, now) {
             state.modal.vendor = nextVendor;
             syncDefaultPolicy();     // 고려면 고려 12/24 단가표 R/B, PS면 기존 시세표 R/B로 정책 칸 재기입
             syncKtHiddenAuto();      // 고려 스팟 자동 기입 / PS 복귀 시 자동 스팟 0
+            syncAddonRebates();      // 고려 부가서비스 세트 2만(PS 3만) · LTE MNP 제외 반영 (2026-12-24)
             renderModalOptions();    // 버튼 강조 + 힌트 갱신
             recalcModal();           // 예상 실마진 · 할부원금 미리보기 갱신
             showToast(nextVendor === '고려'
-              ? 'SKT 거래처를 고려로 바꿨습니다 · 고려 12/24 정책·스팟을 자동 기입했습니다.'
-              : 'SKT 거래처를 PS로 되돌렸습니다.');
+              ? (isKoreaLteMnpNow()
+                ? 'SKT 거래처를 고려로 바꿨습니다 · LTE MNP는 고려 부가서비스 정책 제외(부가 리베이트 0원)입니다.'
+                : 'SKT 거래처를 고려로 바꿨습니다 · 고려 12/24 정책·스팟·부가 2만 세트를 자동 기입했습니다.')
+              : 'SKT 거래처를 PS로 되돌렸습니다 · 부가서비스 세트 3만으로 맞췄습니다.');
           });
         }
 
@@ -21878,6 +21972,7 @@ function batchMarkRegulars_(data, now) {
           state.modal.joinType = btn.dataset.join;
           syncDefaultExtraSubsidy();
           syncKtHiddenAuto();   // 신규가입이면 자동으로 넣은 700 해제
+          syncAddonRebates();   // 고려 + LTE MNP(번호이동)면 부가서비스 정책 제외 — 가입유형에 따라 부가 리베이트 갱신 (2026-12-24)
           renderModalOptions();
           recalcModal();
         });
