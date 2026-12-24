@@ -566,10 +566,24 @@
     #price-modal #pm-store,#price-modal #pm-card-discount{color:#6ee7b7}
     #price-modal .pm-final{margin-top:6px;padding-top:5px;border-top:1px solid rgba(255,255,255,.12);display:flex;align-items:baseline;justify-content:space-between;gap:6px}
     #price-modal .pm-final-label{font-size:10px;font-weight:900;letter-spacing:.04em;color:#fbbf24;opacity:.95;white-space:nowrap}
-    #price-modal .pm-final-value{line-height:1;text-align:right}
+    #price-modal .pm-final-value{display:inline-flex;align-items:center;justify-content:flex-end;gap:5px;line-height:1;text-align:right;flex-wrap:nowrap}
     #price-modal #pm-final-price{display:inline-block;font-size:24px;font-weight:900;letter-spacing:-.03em;line-height:1.05;color:#fcd34d;font-variant-numeric:tabular-nums;text-shadow:0 0 20px rgba(252,211,77,.38)}
-    .p-u{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
-    .price-chip .p-u{text-underline-offset:2.5px;text-decoration-thickness:1.2px}
+    /* ★ 포인트 배지(인기·추천) — 2026-12-24 */
+    .t-badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:800;line-height:1.15;letter-spacing:-.01em;white-space:nowrap;vertical-align:middle;color:#fff;text-shadow:none;box-shadow:0 1px 3px rgba(15,23,42,.18)}
+    .t-badge[hidden]{display:none !important}
+    .t-badge.t-pop{background:linear-gradient(135deg,#fb7185 0%,#e11d48 100%)}
+    .t-badge.t-rec{background:linear-gradient(135deg,#3b82f6 0%,#1d4ed8 100%)}
+    .price-chip .t-badge{padding:1px 3.5px;font-size:9px;line-height:1.2;letter-spacing:-.03em;box-shadow:0 1px 2px rgba(15,23,42,.16)}
+    .price-chip:has(.t-badge){padding:2px 3px;gap:1.5px}
+    #price-modal .pm-final-value .t-badge{font-size:10px;padding:2.5px 6px;letter-spacing:.01em;box-shadow:0 2px 6px rgba(2,6,23,.5)}
+    @media (max-width:767px){
+      .price-card .pc-row .flex-nowrap{flex-wrap:wrap !important;row-gap:3px}
+      .price-chip .t-badge{font-size:10px;padding:1.5px 5px}
+      .price-chip:has(.t-badge){padding:2px 4px;gap:2px}
+    }
+    @media (max-width:640px){
+      #price-modal .pm-final-value .t-badge{font-size:9px;padding:2px 5px}
+    }
     #price-modal .pm-badges,#price-modal .pm-choice,#price-modal .pm-meta,#price-modal .pm-chips,#price-modal .pm-diff-note{display:none !important}
     #price-modal .pm-oos{margin-top:6px;padding:4px 8px;border-radius:7px;font-size:10.5px;font-weight:800;text-align:center;color:#fda4af;background:rgba(244,63,94,.18);border:1px solid rgba(244,63,94,.42);letter-spacing:-.01em}
     /* ★ 결제 방식(할부/일시불) + 할부 개월수 + 예상 월 요금 (2026-12-09) */
@@ -708,7 +722,7 @@
                   </div>
                   <div class="pm-final">
                     <div id="pm-final-label" class="pm-final-label">최종 할부원금</div>
-                    <div class="pm-final-value"><span id="pm-final-price">16만원</span></div>
+                    <div class="pm-final-value"><span id="pm-tag-badge" class="t-badge" hidden></span><span id="pm-final-price">16만원</span></div>
                     <div class="pm-badges">
                       <span id="pm-card-badge" class="bg-amber-400/20 text-amber-300 text-[10px] font-bold px-1.5 py-0.5 rounded leading-none whitespace-nowrap">카드결합 없음</span>
                       <span id="pm-discount" class="hidden bg-emerald-400/15 text-emerald-300 border border-emerald-400/30 text-[10px] font-extrabold px-2 py-0.5 rounded-lg whitespace-nowrap">-</span>
@@ -2362,24 +2376,51 @@ SKT 갤럭시 Z폴드8 개통하시면서 궁금하셨던 부분들도 알기 �
       return normalizeModel(String(name || "").replace(/\s*(128GB|256GB|512GB|1TB|2TB)\s*$/i, ""));
     }
 
-    // 밑줄 표식(.p-u) 적용 대상 — 통신사별 모델·가입유형 매핑 (수정은 이 표만)
-    const PU_MAP = {
-      SKT: {
-        "SM-S937N": ["MNP"],          // 갤럭시 S25 엣지 256GB
-        "SM-S937N_512G": ["MNP"],     // 갤럭시 S25 엣지 512GB
-        "SM-S741N": ["MNP", "CHG"]    // 갤럭시 S26 FE
-      }
+    // ★ 포인트 배지(인기·추천) — 모델(용량)·가입유형 기준 한 곳에서만 관리 (통신사 공통 표시)
+    //   값: "pop" = 인기 · "rec" = 추천 / 표에 없는 모델·가입유형은 배지 없음
+    const TAG_MAP = {
+      // 갤럭시
+      "갤럭시 Z 폴드8 256GB": { MNP: "rec", CHG: "rec", NEW: "rec" },
+      "갤럭시 Z 폴드8 512GB": { MNP: "rec", CHG: "rec", NEW: "rec" },
+      "갤럭시 Z 폴드8 울트라 256GB": { MNP: "rec", CHG: "rec", NEW: "rec" },
+      "갤럭시 Z 폴드8 울트라 512GB": { MNP: "rec", CHG: "rec", NEW: "rec" },
+      "갤럭시 Z 플립8 256GB": { MNP: "rec", CHG: "rec", NEW: "rec" },
+      "갤럭시 Z 플립8 512GB": { MNP: "rec", CHG: "rec", NEW: "rec" },
+      "갤럭시 S26 256GB": { MNP: "rec", CHG: "rec", NEW: "rec" },
+      "갤럭시 S26 512GB": { MNP: "rec", CHG: "rec", NEW: "rec" },
+      "갤럭시 S26 New 256GB": { MNP: "rec", CHG: "rec", NEW: "rec" },
+      "갤럭시 S26 울트라 256GB": { MNP: "rec", CHG: "rec", NEW: "rec" },
+      "갤럭시 S26 울트라 512GB": { MNP: "rec", CHG: "rec", NEW: "rec" },
+      "갤럭시 S25 256GB": { MNP: "rec", CHG: "rec", NEW: "rec" },
+      "갤럭시 S25 엣지 256GB": { MNP: "rec", CHG: "rec", NEW: "rec" },
+      "갤럭시 S25 엣지 512GB": { MNP: "rec", CHG: "rec", NEW: "rec" },
+      "갤럭시 S26 FE": { MNP: "rec", CHG: "rec", NEW: "rec" },
+      "갤럭시 Wide9": { NEW: "rec" },
+      "갤럭시 A37": { MNP: "pop", NEW: "rec" },
+      "갤럭시 퀀텀7": { MNP: "pop", NEW: "rec" },
+      // 아이폰
+      "아이폰 18 프로 256GB": { MNP: "rec", CHG: "rec", NEW: "rec" },
+      "아이폰 18 프로 512GB": { MNP: "rec", CHG: "rec", NEW: "rec" },
+      "아이폰 18 프로 맥스 256GB": { MNP: "rec", CHG: "rec", NEW: "rec" },
+      "아이폰 18 프로 맥스 512GB": { MNP: "rec", CHG: "rec", NEW: "rec" },
+      "아이폰 Duo 256GB": { MNP: "pop", CHG: "pop", NEW: "pop" },
+      "아이폰 Duo 512GB": { MNP: "pop", CHG: "pop", NEW: "pop" },
+      "아이폰 17 256GB": { MNP: "pop", CHG: "pop", NEW: "rec" },
+      "아이폰 에어 256GB": { MNP: "pop", CHG: "pop", NEW: "rec" },
+      "아이폰 에어 512GB": { MNP: "pop", CHG: "pop", NEW: "rec" },
+      "아이폰 에어 1TB": { MNP: "pop", CHG: "pop", NEW: "rec" },
+      // 키즈·실속
+      "ZEM폰 포켓몬에디션3": { MNP: "pop", CHG: "pop", NEW: "rec" }
     };
-    const PU_CODES = {
-      "갤럭시 S25 엣지 256GB": "SM-S937N",
-      "갤럭시 S25 엣지 512GB": "SM-S937N_512G",
-      "갤럭시 S26 FE": "SM-S741N"
-    };
-    function isPuTarget(item, carrier, type) {
-      if (!item || carrier !== "SKT") return false;
-      const code = PU_CODES[dbRealModelName(item)] || PU_CODES[item.model];
-      const types = (code && PU_MAP.SKT) ? PU_MAP.SKT[code] : null;
-      return !!types && types.indexOf(type) >= 0;
+    const TAG_LABELS = { pop: "인기", rec: "추천" };
+    function getModelTag(item, type) {
+      if (!item || !type) return null;
+      const row = TAG_MAP[dbRealModelName(item)] || TAG_MAP[item.model];
+      return (row && row[type]) ? row[type] : null;
+    }
+    function modelTagHtml(item, type) {
+      const tag = getModelTag(item, type);
+      return tag ? `<span class="t-badge t-${tag}">${TAG_LABELS[tag]}</span>` : "";
     }
 
     // 가격 표기에서 "(33요금제)" 같은 요금제 괄호를 떼어낸다 (요금제는 선택 버튼·요약에만 표시)
@@ -2945,7 +2986,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
         const clickAttr = canSelect
           ? `data-card-chip="${item.originalIndex}" data-chip-type="${type}" data-chip-carrier="${c}" data-chip-won="${wonVal}" onclick="selectCardPriceChip(event, ${item.originalIndex}, '${type}', '${c}', ${wonVal})"`
           : (canPcOpen ? `onclick="openPriceModalWithChip(event, ${item.originalIndex}, '${type}', '${c}')"` : "");
-        const chipHtml = `<span class="price-chip ${(canSelect || canPcOpen) ? "cursor-pointer hover:opacity-80" : ""}" ${clickAttr} style="${color};${activeRing}"><span class="cp-tag">${dbCarrierTag(c)}</span>${selTag}${isPuTarget(item, c, type) ? `<span class="p-u">${label}</span>` : label}</span>`;
+        const chipHtml = `<span class="price-chip ${(canSelect || canPcOpen) ? "cursor-pointer hover:opacity-80" : ""}" ${clickAttr} style="${color};${activeRing}"><span class="cp-tag">${dbCarrierTag(c)}</span>${selTag}${modelTagHtml(item, type)}${label}</span>`;
         if (oos) {
           parts.push(`<span class="inline-flex flex-col items-center">${chipHtml}<span class="text-[8.5px] font-bold text-rose-500 leading-tight mt-0.5 whitespace-nowrap">재고 소진</span></span>`);
         } else {
@@ -4976,7 +5017,12 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       }
 
       const finalEl = document.getElementById("pm-final-price");
-      if (finalEl) finalEl.classList.toggle("p-u", isPuTarget(item, activeModalCarrier, activeModalType));
+      const tagEl = document.getElementById("pm-tag-badge");
+      if (tagEl) {
+        const tagKey = getModelTag(item, activeModalType);
+        if (tagKey) { tagEl.className = "t-badge t-" + tagKey; tagEl.textContent = TAG_LABELS[tagKey]; tagEl.hidden = false; }
+        else { tagEl.hidden = true; tagEl.textContent = ""; }
+      }
       animateWonText(finalEl, displayFinalWon, "", displayFinalText);
       const oosEl = document.getElementById("pm-out-of-stock");
       if (oosEl) oosEl.classList.toggle("hidden", !isOutOfStockCarrier(item, activeModalCarrier));
