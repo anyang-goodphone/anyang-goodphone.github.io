@@ -10883,10 +10883,11 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
       var head = '<div class="hv-deal-head"><span class="hv-kicker"><span class="dot"></span>' + (active ? "오늘의 인하 특가" : "오늘의 실시간 특가") + '</span><span class="hv-date">' + (active ? "12/25 기준" : "실시간 기준") + "</span></div>";
       var zero = '<button type="button" class="hv-zero" data-hv-zero="1"><span class="hv-zero-num">0원</span><span class="hv-zero-txt"><b>오늘 진짜 0원 특가</b><small>제휴카드 없이 할부원금 0원인 기종 보러가기 ›</small></span></button>';
       var dropCount = Object.keys(PRICE_DROP_META.items).length;
+      var meta = chips.length ? '<div class="hv-deal-meta">오늘 인하 <b>' + dropCount + '개</b> 기종 · 조건별 견적은 시세표에서</div>' : '';
       var body = chips.length
-        ? '<div class="hv-drops">' + chips.join("") + '</div><div class="hv-deal-meta">오늘 인하 <b>' + dropCount + '개</b> 기종 · 조건별 견적은 시세표에서</div><button type="button" class="hv-more" data-hv-price="1">인하 기종 전체 시세표 보기 ›</button>'
+        ? '<div class="hv-drops">' + chips.join("") + '</div><button type="button" class="hv-more" data-hv-price="1">인하 기종 전체 시세표 보기 ›</button>'
         : '<button type="button" class="hv-more" data-hv-price="1">실시간 시세표에서 오늘 특가 보기 ›</button>';
-      box.innerHTML = head + zero + body;
+      box.innerHTML = head + zero + meta + body;
     }
     function renderHvRecFallback() {
       var box = document.getElementById("hv-rec-body");
