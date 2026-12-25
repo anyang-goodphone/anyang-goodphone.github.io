@@ -263,22 +263,30 @@
           <div class="hero-stat"><b>당일</b><span>개통 · 데이터 이전</span></div>
         </div>
       </div>
-      <div class="hero-visual">
-        <figure class="hero-shot">
-          <img src="assets/store-front-1000.jpg"
-               srcset="assets/store-front-400.jpg 400w, assets/store-front-800.jpg 800w, assets/store-front-1000.jpg 1000w"
-               sizes="(min-width:1024px) 520px, 92vw" width="1000" height="959" fetchpriority="high"
-               alt="우리동네 착한휴대폰 매장 정면 — 경기도 안양시 동안구 관악대로287번길 33" />
-          <span class="hero-shot-tag"><span class="live"></span>영업시간 10:00–20:00 · 일요일 휴무</span>
-        </figure>
-        <div class="float-card float-card--tl">
-          <span class="fc-icon"><svg class="icon" style="width:16px;height:16px"><use href="#i-check"></use></svg></span>
-          <span><b>당일 개통</b><span>재고 확인 후 바로</span></span>
+      <div class="hero-visual hv" id="hv-root">
+        <!-- ★ 2026-12-25 히어로 슬라이드 캐러셀 (매장 사진 · 오늘의 특가 · 오늘의 추천템) -->
+        <div class="hv-viewport" aria-roledescription="carousel" aria-label="매장 소식 슬라이드">
+          <div class="hv-track" id="hv-track">
+            <div class="hv-slide hv-slide--store is-active" data-slide="0" role="group" aria-roledescription="slide" aria-label="1 / 3 매장 사진">
+              <figure class="hero-shot">
+                <img src="assets/store-front-1000.jpg"
+                     srcset="assets/store-front-400.jpg 400w, assets/store-front-800.jpg 800w, assets/store-front-1000.jpg 1000w"
+                     sizes="(min-width:1024px) 520px, 92vw" width="1000" height="959" fetchpriority="high"
+                     alt="우리동네 착한휴대폰 매장 정면 — 경기도 안양시 동안구 관악대로287번길 33" />
+                <span class="hero-shot-tag"><span class="live"></span>영업시간 10:00–20:00 · 일요일 휴무</span>
+              </figure>
+            </div>
+            <div class="hv-slide hv-slide--deal" data-slide="1" id="hv-slide-deal" role="group" aria-roledescription="slide" aria-label="2 / 3 오늘의 특가" aria-hidden="true" inert>
+              <div class="hv-panel" id="hv-deal-body"></div>
+            </div>
+            <div class="hv-slide hv-slide--rec" data-slide="2" id="hv-slide-rec" role="group" aria-roledescription="slide" aria-label="3 / 3 오늘의 추천템" aria-hidden="true" inert>
+              <div class="hv-panel" id="hv-rec-body"></div>
+            </div>
+          </div>
+          <button type="button" class="hv-arrow hv-arrow--prev" id="hv-prev" aria-label="이전 슬라이드">&#8249;</button>
+          <button type="button" class="hv-arrow hv-arrow--next" id="hv-next" aria-label="다음 슬라이드">&#8250;</button>
         </div>
-        <div class="float-card float-card--br">
-          <span class="fc-icon"><svg class="icon" style="width:16px;height:16px"><use href="#i-store"></use></svg></span>
-          <span><b>관악대로287번길 33</b><span>1층 · 평일·토 10–20시</span></span>
-        </div>
+        <div class="hv-dots" id="hv-dots" role="tablist" aria-label="슬라이드 선택"></div>
       </div>
     </div>
   </section>
@@ -451,6 +459,20 @@
                  class="w-full pl-8 pr-3 py-1.5 text-xs md:text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600" />
           <span class="absolute left-2.5 top-2 text-slate-400 text-xs">🔍</span>
         </div>
+      </div>
+
+      <div class="border-t border-slate-100"></div>
+
+      <!-- 3단: 내 통신사 기준 (2026-12-25) — 기기변경 vs 타사 번호이동 최저가 -->
+      <div class="flex flex-wrap items-center gap-2" id="my-carrier-row">
+        <span class="text-xs font-extrabold text-slate-400 w-16 shrink-0">내 통신사</span>
+        <div class="flex flex-wrap gap-1.5" id="my-carrier-tabs">
+          <button type="button" class="myc-btn is-on" data-myc="ALL" onclick="setMyCarrier('ALL')">전체</button>
+          <button type="button" class="myc-btn" data-myc="SKT" onclick="setMyCarrier('SKT')">SKT</button>
+          <button type="button" class="myc-btn" data-myc="KT" onclick="setMyCarrier('KT')">KT</button>
+          <button type="button" class="myc-btn" data-myc="LG" onclick="setMyCarrier('LG')">LG U+</button>
+        </div>
+        <span class="text-[11px] font-semibold text-slate-400" id="my-carrier-hint">통신사를 고르면 기기변경과 타사 번호이동 최저가를 나란히 보여드려요</span>
       </div>
     </div>
 
@@ -821,6 +843,7 @@
           </div>
         </div>
         <p id="pm-addon-diff-note" class="pm-diff-note">기본 최대 지원금 조건 적용됨</p>
+        <div id="pm-drop-note" class="pm-drop-note" hidden></div>
       </div>
 
       <!-- 모달 본문 -->
@@ -969,6 +992,11 @@
                   class="flex-1 bg-green-600 hover:bg-green-700 text-white font-extrabold py-3 px-4 rounded-xl text-center text-sm shadow transition">
             📅 네이버 예약 (조건 자동 복사)
           </button>
+        </div>
+        <!-- ★ 견적 1장 공유 (2026-12-25) -->
+        <div class="pm-share" id="pm-share">
+          <button type="button" class="pm-share-btn pm-share-btn--img" onclick="shareQuoteImage()">🖼️ 견적 이미지 저장</button>
+          <button type="button" class="pm-share-btn pm-share-btn--link" onclick="shareQuoteLink()">🔗 견적 링크 복사</button>
         </div>
         <a href="tel:0507-1355-8088"
            class="bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 px-5 rounded-xl text-center text-xs sm:text-sm transition">
@@ -4180,8 +4208,10 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
                       ${renderCapBadges(item)}
                       ${newMode ? "" : listDealBadges(item)}
                       ${listStockBadge(item)}
+                      ${newMode ? "" : gpListPriceDropHtml(item, currentCarrierFilter, false)}
                     </div>
                     ${listNote(item) ? `<div class="text-xs text-slate-400 mt-0.5">${listNote(item)}</div>` : ""}
+                    ${newMode ? "" : gpMyCarrierLineHtml(item)}
                   </td>
                   <td class="py-3.5 px-2 text-center text-xs text-slate-600 font-semibold whitespace-nowrap">${item.carrier}</td>
                   ${newMode
@@ -4189,9 +4219,12 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
                     : `<td class="py-3.5 px-3 text-right">${dbPriceBadges(item, "pub", "MNP", currentCarrierFilter)}</td>
                   <td class="py-3.5 px-3 text-right">${dbPriceBadges(item, "pub", "CHG", currentCarrierFilter)}</td>`}
                   <td class="py-3.5 px-3 text-center whitespace-nowrap">
-                    <span class="inline-block bg-blue-50 group-hover:bg-blue-600 text-blue-600 group-hover:text-white text-xs font-bold px-3 py-1.5 rounded-lg transition whitespace-nowrap">
-                      조건선택 ›
-                    </span>
+                    <div class="flex items-center justify-center gap-1.5">
+                      <span class="inline-block bg-blue-50 group-hover:bg-blue-600 text-blue-600 group-hover:text-white text-xs font-bold px-3 py-1.5 rounded-lg transition whitespace-nowrap">
+                        조건선택 ›
+                      </span>
+                      ${gpCompareBtnHtml(item.originalIndex, "row")}
+                    </div>
                   </td>
                 </tr>
               `).join("")}
@@ -4211,10 +4244,13 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
                     <span class="pc-cat">${item.category}</span>
                     <span class="text-[11px] text-slate-400 font-semibold">${item.carrier}</span>
                   </div>
-                  <h3 class="font-extrabold text-base text-slate-900 flex items-center gap-1.5 flex-wrap"><span>${item.model}</span>${renderCapBadges(item)}${newMode ? "" : listDealBadges(item)}${listStockBadge(item)}</h3>
+                  <h3 class="font-extrabold text-base text-slate-900 flex items-center gap-1.5 flex-wrap"><span>${item.model}</span>${renderCapBadges(item)}${newMode ? "" : listDealBadges(item)}${listStockBadge(item)}${newMode ? "" : gpListPriceDropHtml(item, currentCarrierFilter, false)}</h3>
                 </div>
-                <span class="shrink-0 bg-blue-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg">
-                  상세·부가선택 ›
+                <span class="shrink-0 flex flex-col items-end gap-1">
+                  <span class="shrink-0 bg-blue-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg">
+                    상세·부가선택 ›
+                  </span>
+                  ${gpCompareBtnHtml(item.originalIndex, "card")}
                 </span>
               </div>
               <div class="pc-body text-xs">
@@ -4232,6 +4268,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
                   <span class="pc-label text-emerald-700 shrink-0">기기변경</span>
                   <div class="text-right">${dbPriceBadges(item, "pub", "CHG", currentCarrierFilter, null, true)}</div>
                 </div>`}
+                ${newMode ? "" : gpMyCarrierLineHtml(item)}
                 <div class="pc-row">
                   <span class="pc-label text-slate-500 shrink-0">24개월 할부 시</span>
                   <span class="month-badge" data-card-monthly="${item.originalIndex}">${formatCardMonthlyHtml(item)}</span>
@@ -5098,6 +5135,12 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
         if (tagKey) { tagEl.className = "t-badge t-" + tagKey; tagEl.textContent = TAG_LABELS[tagKey]; tagEl.hidden = false; }
         else { tagEl.hidden = true; tagEl.textContent = ""; }
       }
+      const dropNoteEl = document.getElementById("pm-drop-note");
+      if (dropNoteEl) {
+        const dropTxt = (typeof gpDropForModal === "function") ? gpDropForModal(item, activeModalCarrier, activeModalType, finalWon) : "";
+        if (dropTxt) { dropNoteEl.innerHTML = "<span>" + dropTxt + "</span>"; dropNoteEl.hidden = false; }
+        else { dropNoteEl.hidden = true; dropNoteEl.innerHTML = ""; }
+      }
       animateWonText(finalEl, displayFinalWon, "", displayFinalText);
       const oosEl = document.getElementById("pm-out-of-stock");
       if (oosEl) oosEl.classList.toggle("hidden", !isOutOfStockCarrier(item, activeModalCarrier));
@@ -5272,6 +5315,30 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
         monthly: monthlyQuoteText,
         monthlyWon: monthlyTotalWon
       };
+      // ★ 견적 공유 상태 저장 (이미지·링크·요약 공유용, 2026-12-25)
+      if (typeof gpSetQuoteShareState === "function") {
+        const sharePlanObj = planOptions ? (planOptions.find(p => p.id === activeModalPlan) || planOptions[0]) : null;
+        const shareBasePlan = CARRIER_BASE_PLANS[activeModalCarrier];
+        gpSetQuoteShareState({
+          item: item,
+          msrp: msrp,
+          subWon: commonShowWon,
+          storeWon: storeShowWon,
+          finalWon: displayFinalWon,
+          finalText: displayFinalText,
+          monthlyWon: monthlyTotalWon,
+          payLabel: payMethodLabel,
+          carrierCode: activeModalCarrier,
+          carrierName: carrierDisplayName,
+          typeCode: activeModalType,
+          typeName: typeDisplayName,
+          planId: activeModalPlan,
+          planName: sharePlanObj ? sharePlanObj.label : (shareBasePlan ? shareBasePlan.name : ""),
+          cardDisc: cardDiscountWon,
+          cardName: selectedCard ? selectedCard.name : "",
+          tradein: tradeinWon
+        });
+      }
 
       // ★ STEP 5. 내 폰 중고보상 적용 영역 갱신 (2026-12-17)
       renderPmUsed();
@@ -10010,5 +10077,954 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
       }
     })();
   </script>
+
+  <!-- ===== ★ 2026-12-25 신규 기능 스타일: 인하 배지 · 2대 비교 · 내 통신사 · 견적 공유 · 히어로 슬라이드 ===== -->
+  <style id="sprint-a-style">
+    /* A1 가격 인하 배지 */
+    .pd-badge{display:inline-flex;align-items:center;flex:0 0 auto;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:900;line-height:1.15;letter-spacing:-.02em;white-space:nowrap;vertical-align:middle;color:#fff;background:linear-gradient(135deg,#f97316 0%,#dc2626 100%);box-shadow:0 2px 6px rgba(220,38,38,.28)}
+    .pd-badge--hot{background:linear-gradient(135deg,#7c3aed 0%,#db2777 100%);box-shadow:0 2px 6px rgba(124,58,237,.3)}
+
+    /* A2 비교 토글 · 하단 비교 바 · 비교 모달 */
+    .cmp-btn{display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:6px 9px;border-radius:9px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:11px;font-weight:900;line-height:1.1;white-space:nowrap;cursor:pointer;transition:all .15s ease;font-family:inherit}
+    .cmp-btn:hover{border-color:#2563eb;color:#1d4ed8;background:#eff6ff}
+    .cmp-btn.is-on{border-color:#2563eb;background:#2563eb;color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.28)}
+    .cmp-btn .cmp-box{display:inline-block;width:11px;height:11px;border-radius:3px;border:1.5px solid currentColor;position:relative;flex:0 0 auto}
+    .cmp-btn.is-on .cmp-box{background:#fff;border-color:#fff}
+    .cmp-btn.is-on .cmp-box::after{content:"";position:absolute;left:2.5px;top:0;width:4px;height:7px;border:solid #2563eb;border-width:0 2px 2px 0;transform:rotate(40deg)}
+    .cmp-btn--card{padding:5px 8px;font-size:10.5px}
+    #cmp-bar{position:fixed;left:0;right:0;bottom:0;z-index:62;pointer-events:none;display:flex;justify-content:center;padding:0 .6rem calc(74px + env(safe-area-inset-bottom))}
+    #cmp-bar[hidden]{display:none !important}
+    .cmp-bar-in{pointer-events:auto;width:100%;max-width:720px;display:flex;align-items:center;gap:10px;background:#0b1633;color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:8px 10px 8px 12px;box-shadow:0 20px 44px -18px rgba(2,6,23,.75)}
+    body.vip .cmp-bar-in{background:#1a1408;border-color:rgba(233,200,124,.32)}
+    .cmp-bar-info{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:2px}
+    .cmp-bar-count{font-size:10px;font-weight:900;color:#fcd34d;letter-spacing:.02em}
+    .cmp-bar-names{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:11px;font-weight:800;color:#e2e8f0;line-height:1.25}
+    .cmp-bar-names span{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .cmp-bar-names i{font-style:normal;color:#94a3b8;font-weight:900}
+    .cmp-bar-actions{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+    .cmp-open{background:linear-gradient(135deg,#FFD451,#FFBE1A);color:#2a2100;border:0;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:900;font-family:inherit;cursor:pointer;white-space:nowrap}
+    .cmp-open:disabled{background:#334155;color:#94a3b8;cursor:not-allowed}
+    .cmp-clear{background:rgba(255,255,255,.1);color:#cbd5e1;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:9px 10px;font-size:11.5px;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap}
+    .cmp-clear:hover{background:rgba(255,255,255,.18)}
+    @media (min-width:768px){ #cmp-bar{padding-bottom:1rem} }
+    #cmp-modal{position:fixed;inset:0;z-index:72;display:none;align-items:center;justify-content:center;padding:10px;background:rgba(15,23,42,.68);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+    #cmp-modal.is-on{display:flex}
+    .cmp-sheet{background:#fff;border-radius:22px;width:100%;max-width:640px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 70px -25px rgba(2,6,23,.75)}
+    .cmp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:linear-gradient(135deg,#0b1633,#16306c);color:#fff}
+    body.vip .cmp-head{background:linear-gradient(135deg,#1a1408,#3d2c10)}
+    .cmp-head h3{margin:0;font-size:15px;font-weight:900;letter-spacing:-.02em}
+    .cmp-head p{margin:2px 0 0;font-size:10.5px;font-weight:700;color:#a5b4d4}
+    .cmp-x{background:transparent;border:0;color:#cbd5e1;font-size:24px;line-height:1;font-weight:800;cursor:pointer;padding:0 2px}
+    .cmp-body{overflow-y:auto;padding:10px;background:#f8fafc}
+    .cmp-grid{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:stretch}
+    .cmp-corner{display:flex;align-items:flex-end;justify-content:center;font-size:9px;font-weight:900;color:#94a3b8;padding-bottom:6px}
+    .cmp-colhead{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0}
+    .cmp-colhead img{width:74px;height:74px;object-fit:contain}
+    .cmp-ph{width:74px;height:74px;display:flex;align-items:center;justify-content:center;font-size:26px;background:#eef2ff;border-radius:12px}
+    .cmp-colhead b{font-size:11.5px;font-weight:900;color:#0f172a;line-height:1.25;word-break:keep-all}
+    .cmp-colhead .cmp-sub{font-size:9.5px;font-weight:800;color:#64748b}
+    .cmp-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
+    .cmp-rowlab{display:flex;align-items:center;justify-content:center;text-align:center;font-size:9.5px;font-weight:900;color:#475569;background:#eef2f7;border-radius:10px;padding:4px 2px;line-height:1.2;letter-spacing:-.03em}
+    .cmp-cell{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:6px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:11.5px;font-weight:900;color:#0f172a;font-variant-numeric:tabular-nums;line-height:1.25;min-width:0;word-break:keep-all}
+    .cmp-cell small{display:block;font-size:9px;font-weight:800;color:#64748b;margin-top:1px}
+    .cmp-cell.is-best{border-color:#f59e0b;background:#fffbeb}
+    .cmp-best{display:inline-block;margin-top:2px;font-size:8.5px;font-weight:900;color:#b45309;background:#fde68a;border-radius:999px;padding:1px 5px}
+    .cmp-cell.is-off{color:#94a3b8;font-weight:800;font-size:10.5px}
+    .cmp-cell.is-final{font-size:13px;color:#b45309;background:#fffbeb;border-color:#fcd34d}
+    .cmp-summary{margin:8px 2px 0;border-radius:14px;padding:9px 12px;font-size:12px;font-weight:900;text-align:center;line-height:1.4;color:#1e3a8a;background:#dbeafe;border:1px solid #bfdbfe}
+    .cmp-summary b{color:#1d4ed8}
+    .cmp-actions{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr);gap:6px;margin-top:6px}
+    .cmp-act{display:block;text-align:center;background:#2563eb;color:#fff;border:0;border-radius:10px;padding:9px 4px;font-size:11px;font-weight:900;font-family:inherit;cursor:pointer;text-decoration:none;white-space:nowrap}
+    .cmp-act:hover{background:#1d4ed8}
+    @media (max-width:420px){
+      .cmp-grid,.cmp-actions{grid-template-columns:46px minmax(0,1fr) minmax(0,1fr);gap:4px}
+      .cmp-colhead{padding:6px 4px}
+      .cmp-colhead img,.cmp-ph{width:56px;height:56px}
+      .cmp-colhead b{font-size:10px}
+      .cmp-cell{font-size:10.5px;padding:5px 3px}
+      .cmp-cell.is-final{font-size:11.5px}
+      .cmp-rowlab{font-size:8.5px}
+      .cmp-act{font-size:10px;padding:8px 2px}
+    }
+
+    /* A3 내 통신사 기준 */
+    .myc-btn{padding:6px 12px;border-radius:9px;font-size:12px;font-weight:800;font-family:inherit;border:1px solid #e2e8f0;background:#f1f5f9;color:#475569;cursor:pointer;transition:all .15s ease;line-height:1.15;white-space:nowrap}
+    .myc-btn:hover{background:#e2e8f0}
+    .myc-btn.is-on{color:#fff;border-color:transparent;box-shadow:0 2px 8px rgba(15,23,42,.18)}
+    .myc-btn.is-on[data-myc="ALL"]{background:#0f172a}
+    .myc-btn.is-on[data-myc="SKT"]{background:#e11d48}
+    .myc-btn.is-on[data-myc="KT"]{background:#0f172a}
+    .myc-btn.is-on[data-myc="LG"]{background:#db2777}
+    .myc-line{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px 6px;margin-top:3px;padding:2px 7px;border-radius:8px;font-size:10.5px;font-weight:800;line-height:1.35;letter-spacing:-.02em;background:#eef4ff;color:#1e3a8a;border:1px solid #d6e0f7;word-break:keep-all}
+    .myc-line b{font-weight:900}
+    .myc-line .myc-move{color:#b91c1c;font-weight:900}
+    .myc-line .myc-keep{color:#047857;font-weight:900}
+    .myc-line .myc-same{color:#475569;font-weight:900}
+    .price-card .myc-line{display:flex;width:100%;margin-top:6px}
+    @media (max-width:767px){ .myc-line{font-size:10px;padding:3px 6px} }
+
+    /* A4 견적 공유 */
+    .pm-share{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .pm-share-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:12px;padding:11px 8px;font-size:12.5px;font-weight:900;font-family:inherit;cursor:pointer;line-height:1.15;border:1.5px solid #cbd5e1;background:#fff;color:#1e293b;transition:all .15s ease;white-space:nowrap}
+    .pm-share-btn:hover{border-color:#2563eb;color:#1d4ed8;background:#eff6ff}
+    .pm-share-btn--img{border-color:#fcd34d;background:#fffbeb;color:#92400e}
+    .pm-share-btn--img:hover{border-color:#f59e0b;background:#fef3c7;color:#78350f}
+    @media (max-width:420px){ .pm-share-btn{font-size:11.5px;padding:10px 4px} }
+    #price-modal .pm-drop-note{margin:6px 0 0;position:relative;z-index:1;display:flex;justify-content:center}
+    #price-modal .pm-drop-note[hidden]{display:none !important}
+    #price-modal .pm-drop-note span{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:900;color:#fde68a;background:rgba(251,191,36,.18);border:1px solid rgba(251,191,36,.5);padding:3px 10px;border-radius:999px;letter-spacing:-.01em;white-space:nowrap}
+
+    /* A5 히어로 슬라이드 캐러셀 */
+    .hv{position:relative}
+    .hv-viewport{position:relative;overflow:hidden;border-radius:22px;aspect-ratio:4/3.55;max-height:520px;border:1px solid rgba(255,255,255,.22);box-shadow:0 40px 80px -40px rgba(0,0,0,.85),0 0 0 6px rgba(255,255,255,.05);background:#0B1633;touch-action:pan-y}
+    .hv-track{display:flex;height:100%;will-change:transform;transition:transform .55s cubic-bezier(.22,.8,.24,1)}
+    .hv-track.is-dragging{transition:none}
+    .hv-slide{flex:0 0 100%;width:100%;height:100%;position:relative;overflow:hidden;border-radius:21px}
+    .hv-slide .hero-shot{position:absolute;inset:0;width:100%;height:100%;transform:none !important;border:0;border-radius:0;box-shadow:none;margin:0}
+    .hv-slide .hero-shot img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover}
+    .hv-panel{position:absolute;inset:0;padding:clamp(14px,2.2vw,24px);display:flex;flex-direction:column;gap:10px;color:#fff;background:radial-gradient(680px 320px at 88% 4%,rgba(255,198,41,.22),transparent 62%),linear-gradient(150deg,#0d1a3c 0%,#12275a 52%,#1b3a86 100%)}
+    body.vip .hv-panel{background:radial-gradient(680px 320px at 88% 4%,rgba(233,200,124,.26),transparent 62%),linear-gradient(150deg,#1a1408 0%,#2a1f0a 52%,#3d2c10 100%)}
+    .hv-deal-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .hv-kicker{display:inline-flex;align-items:center;gap:.45rem;font-size:.72rem;font-weight:900;letter-spacing:.02em;color:#FFE08A;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);padding:.3rem .6rem;border-radius:999px;white-space:nowrap}
+    .hv-kicker .dot{width:6px;height:6px;border-radius:50%;background:#FFC629;box-shadow:0 0 0 3px rgba(255,198,41,.25)}
+    .hv-date{font-size:.68rem;font-weight:800;color:#b9c6e6;white-space:nowrap}
+    .hv-head-more{flex:0 0 auto;font-size:.7rem;font-weight:900;color:#FFE08A;text-decoration:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:4px 9px;white-space:nowrap}
+    .hv-zero{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;font-family:inherit;cursor:pointer;text-decoration:none;background:linear-gradient(135deg,#FFD451,#FFB300);color:#2a2100;border-radius:14px;padding:9px 12px;box-shadow:0 14px 26px -16px rgba(255,198,41,.9);transition:transform .15s ease}
+    .hv-zero:hover{transform:translateY(-1px)}
+    .hv-zero-num{font-size:clamp(1.4rem,2.6vw,1.9rem);font-weight:900;letter-spacing:-.04em;line-height:1}
+    .hv-zero-txt{min-width:0;display:flex;flex-direction:column;line-height:1.2}
+    .hv-zero-txt b{font-size:clamp(.82rem,1.2vw,.95rem);font-weight:900}
+    .hv-zero-txt small{font-size:.68rem;font-weight:800;color:#5b4300;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .hv-drops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+    .hv-drop{display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:11px;padding:7px 9px;color:#fff;font-family:inherit;cursor:pointer;text-align:left;min-width:0;transition:background .15s ease}
+    .hv-drop:hover{background:rgba(255,255,255,.2)}
+    .hv-drop-txt{min-width:0;display:flex;flex-direction:column;line-height:1.2}
+    .hv-drop-txt b{font-size:.79rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .hv-drop-txt small{font-size:.63rem;font-weight:800;color:#a5b4d4}
+    .hv-drop em{flex:0 0 auto;font-style:normal;font-size:.82rem;font-weight:900;color:#fca5a5;letter-spacing:-.02em}
+    .hv-drop em.is-hot{color:#fde68a}
+    .hv-more{align-self:flex-start;margin-top:auto;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.26);color:#fff;border-radius:10px;padding:7px 11px;font-size:.72rem;font-weight:900;font-family:inherit;cursor:pointer;white-space:nowrap}
+    .hv-more:hover{background:rgba(255,255,255,.2)}
+    .hv-rec-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1 1 auto;min-height:0}
+    .hv-rec-card{display:flex;flex-direction:column;min-width:0;min-height:0;text-decoration:none;color:inherit;background:rgba(255,255,255,.96);border-radius:13px;overflow:hidden;box-shadow:0 16px 30px -20px rgba(0,0,0,.8);transition:transform .15s ease}
+    .hv-rec-card:hover{transform:translateY(-2px)}
+    .hv-rec-thumb{display:block;flex:1 1 auto;min-height:0;background:#eef2f7;overflow:hidden}
+    .hv-rec-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+    .hv-rec-info{display:flex;flex-direction:column;gap:2px;padding:6px 7px 7px;min-width:0}
+    .hv-rec-info b{font-size:.68rem;font-weight:800;color:#1e293b;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+    .hv-rec-info em{font-style:normal;font-size:.72rem;font-weight:900;color:#0f172a}
+    .hv-rec-disc{margin:0;font-size:.6rem;font-weight:700;color:#cbd5e1;line-height:1.4;letter-spacing:-.01em}
+    .hv-rec-cta{flex:1 1 auto;align-items:center}
+    .hv-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(9,16,36,.55);color:#fff;font-size:22px;line-height:1;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:0 0 3px}
+    .hv-arrow:hover{background:rgba(9,16,36,.8)}
+    .hv-arrow--prev{left:10px}
+    .hv-arrow--next{right:10px}
+    .hv-dots{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:12px}
+    .hv-dot{width:8px;height:8px;border-radius:999px;border:0;padding:0;background:rgba(255,255,255,.28);cursor:pointer;transition:all .2s ease}
+    .hv-dot.is-on{width:22px;background:#FFC629}
+    body.vip .hv-dot.is-on{background:#E9C87C}
+    @media (max-width:899px){ .hv-viewport{max-height:460px} }
+    @media (max-width:767px){
+      .hv-viewport{aspect-ratio:16/12.4;max-height:none;border-radius:18px}
+      .hv-panel{padding:11px;gap:6px}
+      .hv-kicker{font-size:.64rem;padding:.22rem .5rem}
+      .hv-date{font-size:.6rem}
+      .hv-zero{padding:6px 9px;gap:7px;border-radius:11px}
+      .hv-zero-txt small{font-size:.62rem}
+      .hv-drops{gap:4px}
+      .hv-drop{padding:5px 6px;border-radius:9px}
+      .hv-drop-txt b{font-size:.68rem}
+      .hv-drop-txt small{font-size:.58rem}
+      .hv-drop em{font-size:.68rem}
+      .hv-more{padding:5px 9px;font-size:.66rem;margin-top:2px}
+      .hv-rec-cards{gap:5px}
+      .hv-rec-info{padding:4px 5px 5px}
+      .hv-rec-info b{font-size:.6rem}
+      .hv-rec-info em{font-size:.64rem}
+      .hv-rec-disc{font-size:.54rem;line-height:1.3}
+      .hv-arrow{width:28px;height:28px;font-size:18px}
+      .hv-arrow--prev{left:6px}
+      .hv-arrow--next{right:6px}
+      .hv-dots{margin-top:8px}
+    }
+  </style>
+
+  <!-- ★ 2026-12-25 신규: 기종 2대 비교 바 · 비교 모달 -->
+  <div id="cmp-bar" hidden>
+    <div class="cmp-bar-in">
+      <div class="cmp-bar-info">
+        <span class="cmp-bar-count" id="cmp-count">선택 0/2</span>
+        <div class="cmp-bar-names" id="cmp-names"></div>
+      </div>
+      <div class="cmp-bar-actions">
+        <button type="button" class="cmp-clear" onclick="clearCompare()">초기화</button>
+        <button type="button" class="cmp-open" id="cmp-open" onclick="openCompareModal()" disabled>2대 선택 시 비교하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cmp-modal" onclick="closeCompareModal(event)" role="dialog" aria-modal="true" aria-labelledby="cmp-modal-title">
+    <div class="cmp-sheet" onclick="event.stopPropagation()">
+      <div class="cmp-head">
+        <div>
+          <h3 id="cmp-modal-title">기종 2대 나란히 비교</h3>
+          <p>3사 최저 조건(번호이동·기기변경) 기준 · 24개월 할부 예상 월 요금 포함</p>
+        </div>
+        <button type="button" class="cmp-x" onclick="closeCompareModal()" aria-label="비교 닫기">×</button>
+      </div>
+      <div class="cmp-body" id="cmp-body"></div>
+    </div>
+  </div>
+
+  <!-- ===== ★ 2026-12-25 신규 기능: A1 인하 배지 · A2 기종 비교함 · A3 내 통신사 · A4 견적 공유 · A5 히어로 슬라이드 ===== -->
+  <script>
+  (function () {
+    "use strict";
+    var IS_VIP = document.body.classList.contains("vip");
+    var STORE_PHONE = "0507-1355-8088";
+    var OFFICIAL_URL = "https://anyang-goodphone.github.io/";
+    var REC_PREFIX = IS_VIP ? "../recommend/" : "./recommend/";
+    var CARRIER_NAME = { SKT: "SKT", KT: "KT", LG: "LG U+" };
+    var FONT_STACK = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+
+    function escHtml(s) {
+      return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, function (m) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+      });
+    }
+    function manShort(won) {
+      var man = Math.round(won / 1000) / 10;
+      return (man % 1 === 0 ? String(man) : man.toFixed(1)) + "만";
+    }
+
+    /* ============================================================
+       A1. 가격 인하 배지 — 12/25 단가 반영 인하분 (만원 단위)
+       ============================================================ */
+    window.PRICE_DROP_META = {
+      asOf: "2026-12-25",
+      expiresAt: "2026-12-27T23:59:59+09:00",
+      items: {"갤럭시 Z 폴드8 울트라 256GB":{"KT":{"MNP":5},"LG":{"MNP":11,"CHG":11}},"갤럭시 Z 폴드8 울트라 512GB":{"KT":{"MNP":5},"LG":{"MNP":11,"CHG":11}},"갤럭시 Z 폴드8 256GB":{"KT":{"MNP":5}},"갤럭시 Z 폴드8 512GB":{"KT":{"MNP":5}},"갤럭시 Z 플립8 256GB":{"KT":{"MNP":5}},"갤럭시 Z 플립8 512GB":{"KT":{"MNP":5}},"갤럭시 S26 256GB":{"KT":{"MNP":5}},"갤럭시 S26 512GB":{"KT":{"MNP":5}},"갤럭시 S26 울트라 256GB":{"KT":{"MNP":5}},"갤럭시 S26 울트라 512GB":{"KT":{"MNP":5}},"갤럭시 S26+ 256GB":{"KT":{"MNP":5}},"갤럭시 S26+ 512GB":{"KT":{"MNP":5}},"갤럭시 S26 New 256GB":{"KT":{"MNP":5}},"갤럭시 S26+ New 256GB":{"KT":{"MNP":5}},"갤럭시 A37":{"KT":{"MNP":10}},"갤럭시 Jump5":{"KT":{"MNP":10}},"갤럭시 A18":{"KT":{"MNP":10}},"산리오캐릭터즈 키즈폰":{"KT":{"MNP":5}},"아이폰 18 프로 256GB":{"KT":{"MNP":5}},"아이폰 18 프로 512GB":{"KT":{"MNP":5}},"아이폰 18 프로 맥스 256GB":{"KT":{"MNP":5}},"아이폰 18 프로 맥스 512GB":{"KT":{"MNP":5}}},
+      featured: [
+        { model: "갤럭시 Z 폴드8 울트라 256GB", carrier: "LG", type: "MNP" },
+        { model: "갤럭시 S26 256GB", carrier: "KT", type: "MNP" },
+        { model: "갤럭시 A18", carrier: "KT", type: "MNP" },
+        { model: "아이폰 18 프로 256GB", carrier: "KT", type: "MNP" }
+      ]
+    };
+    function pdActive() {
+      try {
+        var now = Date.now();
+        var start = Date.parse(PRICE_DROP_META.asOf + "T00:00:00+09:00");
+        var end = Date.parse(PRICE_DROP_META.expiresAt);
+        return now >= start && now < end;
+      } catch (e) { return false; }
+    }
+    function pdMan(modelName, carrier, type) {
+      if (!pdActive()) return 0;
+      var it = PRICE_DROP_META.items[modelName];
+      if (!it || !it[carrier]) return 0;
+      var v = it[carrier][type];
+      return (typeof v === "number" && v > 0) ? v : 0;
+    }
+    function pdModelMax(modelName) {
+      if (!pdActive()) return 0;
+      var it = PRICE_DROP_META.items[modelName];
+      if (!it) return 0;
+      var best = 0;
+      Object.keys(it).forEach(function (c) {
+        Object.keys(it[c]).forEach(function (t) { if (it[c][t] > best) best = it[c][t]; });
+      });
+      return best;
+    }
+    function pdBadgeHtml(man, priceWon) {
+      if (!man) return "";
+      if (priceWon !== null && priceWon !== undefined && priceWon <= 0) return '<span class="pd-badge pd-badge--hot" title="오늘 인하 최대 폭">오늘 특가</span>';
+      return '<span class="pd-badge" title="오늘 인하 최대 폭">▼' + man + '만</span>';
+    }
+    window.gpListPriceDropHtml = function (item, carrierFilter, newMode) {
+      if (!item || !pdActive()) return "";
+      var real = dbRealModelName(item);
+      var carriers = (carrierFilter && carrierFilter !== "ALL") ? [carrierFilter] : ["SKT", "KT", "LG"];
+      var types = newMode ? ["NEW"] : ["MNP", "CHG"];
+      var bestMan = 0, bestWon = null;
+      carriers.forEach(function (c) {
+        if (!itemSupportsCarrier(item, c)) return;
+        types.forEach(function (t) {
+          var man = pdMan(real, c, t);
+          if (!man || man <= bestMan) return;
+          var pid = dbBasePlan(item, c);
+          bestMan = man;
+          bestWon = pid ? dbPrice(item, c, pid, "pub", t) : null;
+        });
+      });
+      if (!bestMan) return "";
+      return pdBadgeHtml(bestMan, bestWon);
+    };
+    window.gpDropForModal = function (item, carrier, type, finalWon) {
+      if (!item) return "";
+      var man = pdMan(dbRealModelName(item), carrier, type);
+      if (!man) return "";
+      if (finalWon !== null && finalWon !== undefined && finalWon <= 0) return "오늘 0원 특가";
+      return "오늘 ▼" + man + "만 인하";
+    };
+
+    /* ============================================================
+       A3. 내 통신사 기준 (기기변경 vs 타사 번호이동 최저가)
+       ============================================================ */
+    var MYC_KEY = "gp_my_carrier_v1";
+    var gpMyCarrier = "ALL";
+    try {
+      var savedMyc = localStorage.getItem(MYC_KEY);
+      if (savedMyc === "SKT" || savedMyc === "KT" || savedMyc === "LG") gpMyCarrier = savedMyc;
+    } catch (e) { }
+    window.gpGetMyCarrier = function () { return gpMyCarrier; };
+    function gpSyncMyCarrierUI() {
+      var btns = document.querySelectorAll("#my-carrier-tabs .myc-btn");
+      for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("is-on", btns[i].getAttribute("data-myc") === gpMyCarrier);
+      var hint = document.getElementById("my-carrier-hint");
+      if (hint) hint.textContent = gpMyCarrier === "ALL"
+        ? "통신사를 고르면 기기변경과 타사 번호이동 최저가를 나란히 보여드려요"
+        : (CARRIER_NAME[gpMyCarrier] + " 기준 · 기기변경과 타사 번호이동 최저가를 비교해 보여드려요");
+    }
+    window.setMyCarrier = function (c) {
+      if (["ALL", "SKT", "KT", "LG"].indexOf(c) < 0) c = "ALL";
+      gpMyCarrier = c;
+      try { localStorage.setItem(MYC_KEY, c); } catch (e) { }
+      gpSyncMyCarrierUI();
+      renderPriceList();
+      if (typeof gtag === "function") gtag("event", "my_carrier_filter", { carrier: c });
+    };
+    function gpOtherMinMnp(item, skip) {
+      var best = null;
+      ["SKT", "KT", "LG"].forEach(function (c) {
+        if (c === skip || !itemSupportsCarrier(item, c)) return;
+        var pid = dbBasePlan(item, c);
+        if (!pid) return;
+        var won = dbPrice(item, c, pid, "pub", "MNP");
+        if (won !== null && (best === null || won < best.won)) best = { won: won, c: c };
+      });
+      return best;
+    }
+    window.gpMyCarrierLineHtml = function (item) {
+      if (!item || gpMyCarrier === "ALL") return "";
+      var mc = gpMyCarrier, mcName = CARRIER_NAME[mc];
+      var curWon = null;
+      if (itemSupportsCarrier(item, mc)) {
+        var pid = dbBasePlan(item, mc);
+        if (pid) curWon = dbPrice(item, mc, pid, "pub", "CHG");
+      }
+      var other = gpOtherMinMnp(item, mc);
+      if (curWon === null && !other) return "";
+      var body;
+      if (curWon === null) {
+        body = "<b>타사 번이 전용</b><span>최저 " + fmtListPrice(other.won) + " (" + CARRIER_NAME[other.c] + ")</span>";
+      } else if (!other) {
+        body = "<b>" + mcName + " 기변 " + fmtListPrice(curWon) + '</b><span class="myc-keep">' + mcName + " 기변만 취급</span>";
+      } else {
+        var diff = curWon - other.won;
+        var base = "<b>" + mcName + " 기변 " + fmtListPrice(curWon) + "</b><span>↔ 타사 번이 " + fmtListPrice(other.won) + " (" + CARRIER_NAME[other.c] + ")</span>";
+        if (Math.abs(diff) < 1000) body = base + '<span class="myc-same">동일</span>';
+        else if (diff > 0) body = base + '<span class="myc-move">타사 이동 ▼' + manShort(diff) + "</span>";
+        else body = base + '<span class="myc-keep">' + mcName + " 기변 유리</span>";
+      }
+      return '<div class="myc-line" data-myc-line="1">' + body + "</div>";
+    };
+
+    /* ============================================================
+       A2. 기종 2대 비교함
+       ============================================================ */
+    var gpCompare = [];
+    window.gpCompareBtnHtml = function (idx, kind) {
+      var on = gpCompare.indexOf(idx) >= 0;
+      return '<button type="button" class="cmp-btn' + (kind === "card" ? " cmp-btn--card" : "") + (on ? " is-on" : "") + '" data-cmp-idx="' + idx + '" onclick="toggleCompareItem(event, ' + idx + ')" aria-pressed="' + (on ? "true" : "false") + '"><span class="cmp-box" aria-hidden="true"></span>' + (on ? "비교중" : "비교") + "</button>";
+    };
+    window.toggleCompareItem = function (ev, idx) {
+      if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+      if (!phoneData[idx]) return;
+      var at = gpCompare.indexOf(idx);
+      if (at >= 0) gpCompare.splice(at, 1);
+      else {
+        if (gpCompare.length >= 2) { showPriceToast("최대 2대까지 비교할 수 있어요"); return; }
+        gpCompare.push(idx);
+      }
+      renderPriceList();
+      updateCompareBar();
+    };
+    window.clearCompare = function () {
+      gpCompare = [];
+      renderPriceList();
+      updateCompareBar();
+    };
+    function updateCompareBar() {
+      var bar = document.getElementById("cmp-bar");
+      if (!bar) return;
+      var count = document.getElementById("cmp-count");
+      var names = document.getElementById("cmp-names");
+      var open = document.getElementById("cmp-open");
+      var n = gpCompare.length;
+      if (!n) { bar.hidden = true; return; }
+      bar.hidden = false;
+      if (count) count.textContent = "선택 " + n + "/2";
+      if (names) names.innerHTML = gpCompare.map(function (i) { var it = phoneData[i]; return "<span>" + escHtml(it ? it.model : "") + "</span>"; }).join("<i>↔</i>");
+      if (open) { open.disabled = n < 2; open.textContent = n < 2 ? "2대 선택 시 비교하기" : "2대 비교하기"; }
+    }
+    function cmpCarrierBest(item, c) {
+      if (!item || !itemSupportsCarrier(item, c)) return null;
+      var pid = dbBasePlan(item, c);
+      if (!pid) return null;
+      var best = null;
+      ["MNP", "CHG"].forEach(function (t) {
+        var won = dbPrice(item, c, pid, "pub", t);
+        if (won !== null && (best === null || won < best.won)) best = { won: won, type: t, pid: pid };
+      });
+      return best;
+    }
+    function cmpRep(item) {
+      var order = (gpMyCarrier !== "ALL" && itemSupportsCarrier(item, gpMyCarrier)) ? [gpMyCarrier] : ["SKT", "KT", "LG"];
+      var best = null;
+      order.forEach(function (c) {
+        ["MNP", "CHG"].forEach(function (t) {
+          if (!itemSupportsCarrier(item, c)) return;
+          var pid = dbBasePlan(item, c);
+          if (!pid) return;
+          var won = dbPrice(item, c, pid, "pub", t);
+          if (won !== null && (best === null || won < best.won)) best = { c: c, t: t, pid: pid, won: won };
+        });
+      });
+      return best;
+    }
+    function cmpTypeShort(t) { return t === "CHG" ? "기변" : (t === "NEW" ? "신규" : "번이"); }
+    function cmpLineText(rep) { return rep ? (CARRIER_NAME[rep.c] + " " + cmpTypeShort(rep.t)) : ""; }
+    function cmpHeadCol(item) {
+      var slug = (typeof devicePhotoSlug === "function") ? devicePhotoSlug(item.model) : "";
+      var src = (slug && typeof DEVICE_PHOTOS !== "undefined") ? (DEVICE_PHOTOS[slug] || "") : "";
+      var img = src ? '<img src="' + escHtml(src) + '" alt="' + escHtml(item.model) + '" loading="lazy" />' : '<span class="cmp-ph" aria-hidden="true">📱</span>';
+      var tag = null;
+      try { tag = (typeof getModelTag === "function") ? (getModelTag(item, "MNP") || getModelTag(item, "CHG") || getModelTag(item, "NEW")) : null; } catch (e) { tag = null; }
+      var badges = "";
+      if (tag) badges += '<span class="t-badge t-' + tag + '">' + TAG_LABELS[tag] + "</span>";
+      var dmax = pdModelMax(dbRealModelName(item));
+      if (dmax) badges += pdBadgeHtml(dmax, null);
+      var info = splitModelCapacity(item.model);
+      return '<div class="cmp-colhead">' + img +
+        "<b>" + escHtml(info.baseModel) + "</b>" +
+        (info.capacity ? '<span class="cmp-sub">' + escHtml(info.capacity) + "</span>" : "") +
+        (badges ? '<div class="cmp-badges">' + badges + "</div>" : "") +
+        "</div>";
+    }
+    function cmpPriceRow(label, aWon, bWon, subA, subB, noBest, finalCls, offA, offB) {
+      var out = '<div class="cmp-rowlab">' + label + "</div>";
+      var hasA = (aWon !== null && aWon !== undefined), hasB = (bWon !== null && bWon !== undefined);
+      var best = null;
+      if (!noBest && hasA && hasB) { if (aWon < bWon) best = "a"; else if (bWon < aWon) best = "b"; }
+      ["a", "b"].forEach(function (k) {
+        var v = k === "a" ? aWon : bWon, has = k === "a" ? hasA : hasB, sub = k === "a" ? subA : subB;
+        var off = (k === "a" ? offA : offB) || "상담 문의";
+        if (!has) { out += '<div class="cmp-cell is-off">' + off + "</div>"; return; }
+        out += '<div class="cmp-cell' + (best === k ? " is-best" : "") + (finalCls ? " is-final" : "") + '">' + formatWon(v) + (sub ? "<small>" + sub + "</small>" : "") + (best === k ? '<span class="cmp-best">더 저렴</span>' : "") + "</div>";
+      });
+      return out;
+    }
+    function renderCompareModal() {
+      var body = document.getElementById("cmp-body");
+      if (!body) return;
+      var A = phoneData[gpCompare[0]], B = phoneData[gpCompare[1]];
+      if (!A || !B) return;
+      var repA = cmpRep(A), repB = cmpRep(B);
+      var mA = dbEntry(A) ? dbEntry(A).m : null; if (!mA) mA = getMsrp(A);
+      var mB = dbEntry(B) ? dbEntry(B).m : null; if (!mB) mB = getMsrp(B);
+      var html = '<div class="cmp-grid">';
+      html += '<div class="cmp-corner">2대 비교</div>' + cmpHeadCol(A) + cmpHeadCol(B);
+      html += cmpPriceRow("출고가", mA, mB, "", "", true, false);
+      ["SKT", "KT", "LG"].forEach(function (c) {
+        var ba = cmpCarrierBest(A, c), bb = cmpCarrierBest(B, c);
+        var oosA = ba && isOutOfStockCarrier(A, c) ? "재고 소진" : "";
+        var oosB = bb && isOutOfStockCarrier(B, c) ? "재고 소진" : "";
+        var subA = ba ? (cmpTypeShort(ba.type) + (oosA ? " · " + oosA : "")) : "";
+        var subB = bb ? (cmpTypeShort(bb.type) + (oosB ? " · " + oosB : "")) : "";
+        html += cmpPriceRow((c === "LG" ? "LG U+" : c) + "<br />최저", ba ? ba.won : null, bb ? bb.won : null, subA, subB, false, false, itemSupportsCarrier(A, c) ? "상담 문의" : "미취급", itemSupportsCarrier(B, c) ? "상담 문의" : "미취급");
+      });
+      var subA = repA ? dbSub(A, repA.c, repA.pid, repA.t) : null;
+      var subB = repB ? dbSub(B, repB.c, repB.pid, repB.t) : null;
+      html += cmpPriceRow("공통<br />지원금", subA, subB, cmpLineText(repA), cmpLineText(repB), true, false);
+      html += cmpPriceRow("대표<br />할부원금", repA ? repA.won : null, repB ? repB.won : null, cmpLineText(repA), cmpLineText(repB), false, true);
+      var mA2 = repA ? (dbPlanMonthly(repA.pid) + calcMonthlyInstallment24(repA.won)) : null;
+      var mB2 = repB ? (dbPlanMonthly(repB.pid) + calcMonthlyInstallment24(repB.won)) : null;
+      var mSubA = repA ? ("통신 " + dbPlanMonthly(repA.pid).toLocaleString("ko-KR") + " + 기기 " + calcMonthlyInstallment24(repA.won).toLocaleString("ko-KR")) : "";
+      var mSubB = repB ? ("통신 " + dbPlanMonthly(repB.pid).toLocaleString("ko-KR") + " + 기기 " + calcMonthlyInstallment24(repB.won).toLocaleString("ko-KR")) : "";
+      html += cmpPriceRow("월 요금<br />24개월", mA2, mB2, mSubA, mSubB, false, false);
+      html += "</div>";
+
+      var summary;
+      if (!repA || !repB) summary = "일부 기종은 조건마다 상담 문의가 필요해요.";
+      else if (repA.won === repB.won) summary = "두 기종 모두 같은 조건의 최저가예요.";
+      else {
+        var aCheap = repA.won < repB.won;
+        var cheaper = aCheap ? A : B;
+        var diffWon = Math.abs(repA.won - repB.won);
+        summary = "<b>" + escHtml(splitModelCapacity(cheaper.model).baseModel) + (splitModelCapacity(cheaper.model).capacity ? " " + escHtml(splitModelCapacity(cheaper.model).capacity) : "") + "</b>가 " + manShort(diffWon) + " 원 저렴해요";
+      }
+      html += '<div class="cmp-summary">' + summary + "</div>";
+      html += '<div class="cmp-actions"><div></div>' +
+        '<button type="button" class="cmp-act" onclick="cmpOpenQuote(0)">자세히/견적 보기</button>' +
+        '<button type="button" class="cmp-act" onclick="cmpOpenQuote(1)">자세히/견적 보기</button></div>';
+      body.innerHTML = html;
+    }
+    window.openCompareModal = function () {
+      if (gpCompare.length < 2) { showPriceToast("2대를 선택하면 비교할 수 있어요"); return; }
+      renderCompareModal();
+      var modal = document.getElementById("cmp-modal");
+      if (modal) modal.classList.add("is-on");
+      document.body.style.overflow = "hidden";
+    };
+    window.closeCompareModal = function (ev) {
+      var modal = document.getElementById("cmp-modal");
+      if (!modal) return;
+      if (ev && ev.target !== modal) return;
+      modal.classList.remove("is-on");
+      document.body.style.overflow = "";
+    };
+    window.cmpOpenQuote = function (i) {
+      var idx = gpCompare[i];
+      var item = phoneData[idx];
+      var modal = document.getElementById("cmp-modal");
+      if (modal) modal.classList.remove("is-on");
+      if (!item) return;
+      var rep = cmpRep(item);
+      openPriceModal(idx, rep ? { carrier: rep.c, type: rep.t } : undefined);
+    };
+
+    /* ============================================================
+       A4. 견적 공유 — 견적 이미지 저장 / 링크·요약 복사
+       ============================================================ */
+    var gpShare = null;
+    window.gpSetQuoteShareState = function (s) { gpShare = s || null; };
+    function gpWonTxt(n) { return (n === null || n === undefined) ? "상담 문의" : (n <= 0 ? "0원" : formatWon(n)); }
+    function gpNegTxt(n) {
+      if (n === null || n === undefined) return "확인 중";
+      return n > 0 ? "-" + formatWon(n) : "0원";
+    }
+    function gpShareDate() {
+      try {
+        var d = new Date(Date.now() + 9 * 3600 * 1000);
+        var y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, day = d.getUTCDate();
+        return y + "." + (m < 10 ? "0" : "") + m + "." + (day < 10 ? "0" : "") + day;
+      } catch (e) { return ""; }
+    }
+    function gpFileSafe(s) {
+      return String(s || "").replace(/\s+/g, "").replace(/[\\/:*?"<>|()+]/g, "");
+    }
+    function gpShareFileName(s) {
+      return "굿폰_견적_" + gpFileSafe(s.item.model) + "_" + gpFileSafe(s.carrierName) + ".png";
+    }
+    function gpRoundRect(ctx, x, y, w, h, r) {
+      var rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.lineTo(x + w - rr, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+      ctx.lineTo(x + w, y + h - rr);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+      ctx.lineTo(x + rr, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+      ctx.lineTo(x, y + rr);
+      ctx.quadraticCurveTo(x, y, x + rr, y);
+      ctx.closePath();
+    }
+    function gpDrawQuoteCard() {
+      var s = gpShare;
+      if (!s || !s.item) return null;
+      var W = 1080, H = 1350;
+      var cv = document.createElement("canvas");
+      cv.width = W; cv.height = H;
+      var x = cv.getContext("2d");
+      if (!x) return null;
+      var g = x.createLinearGradient(0, 0, W, H);
+      if (IS_VIP) { g.addColorStop(0, "#1b1408"); g.addColorStop(0.55, "#2a1f0a"); g.addColorStop(1, "#3d2c10"); }
+      else { g.addColorStop(0, "#0b1633"); g.addColorStop(0.55, "#12275a"); g.addColorStop(1, "#1b3a86"); }
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+      var g2 = x.createRadialGradient(W * 0.9, 0, 0, W * 0.9, 0, 520);
+      g2.addColorStop(0, IS_VIP ? "rgba(233,200,124,.30)" : "rgba(255,198,41,.24)"); g2.addColorStop(1, "rgba(0,0,0,0)");
+      x.fillStyle = g2; x.fillRect(0, 0, W, H);
+      var g3 = x.createRadialGradient(0, H, 0, 0, H, 520);
+      g3.addColorStop(0, "rgba(46,90,201,.34)"); g3.addColorStop(1, "rgba(0,0,0,0)");
+      x.fillStyle = g3; x.fillRect(0, 0, W, H);
+
+      var pad = 72, innerW = W - pad * 2;
+      x.textBaseline = "alphabetic";
+      x.textAlign = "left";
+      x.fillStyle = "#ffffff";
+      x.font = "900 44px " + FONT_STACK;
+      x.fillText("우리동네 착한휴대폰", pad, 116);
+      x.fillStyle = IS_VIP ? "#E9C87C" : "#FFD451";
+      x.font = "800 28px " + FONT_STACK;
+      x.fillText(IS_VIP ? "지인 전용 견적" : "실시간 견적 카드", pad, 160);
+      x.fillStyle = "#B9C6E6";
+      x.textAlign = "right";
+      x.font = "700 28px " + FONT_STACK;
+      x.fillText(gpShareDate() + " 기준", W - pad, 116);
+      x.textAlign = "left";
+      x.fillStyle = "rgba(255,255,255,.18)"; x.fillRect(pad, 190, innerW, 2);
+
+      var modelName = s.item.model;
+      var mSize = 64;
+      while (mSize > 28) { x.font = "900 " + mSize + "px " + FONT_STACK; if (x.measureText(modelName).width <= innerW) break; mSize -= 2; }
+      x.fillStyle = "#ffffff"; x.font = "900 " + mSize + "px " + FONT_STACK;
+      x.fillText(modelName, pad, 280);
+      var cond = s.carrierName + " · " + s.typeName + " · " + (s.planName || "기준 요금제");
+      var cSize = 32;
+      while (cSize > 20) { x.font = "800 " + cSize + "px " + FONT_STACK; if (x.measureText(cond).width <= innerW) break; cSize -= 2; }
+      x.fillStyle = "#CBD5EA"; x.font = "800 " + cSize + "px " + FONT_STACK;
+      x.fillText(cond, pad, 332);
+
+      var cardX = pad, cardY = 372, cardW = innerW, cardH = 500;
+      gpRoundRect(x, cardX, cardY, cardW, cardH, 32);
+      x.fillStyle = "rgba(255,255,255,.97)"; x.fill();
+      var px = cardX + 44, rx = cardX + cardW - 44;
+      var lineY = cardY + 72;
+      function drawRow(label, val, color) {
+        x.textAlign = "left";
+        x.fillStyle = "#64748B"; x.font = "700 31px " + FONT_STACK;
+        x.fillText(label, px, lineY);
+        x.textAlign = "right";
+        x.fillStyle = color || "#0F172A"; x.font = "800 33px " + FONT_STACK;
+        x.fillText(val, rx, lineY);
+        x.textAlign = "left";
+        lineY += 60;
+      }
+      drawRow("출고가", gpWonTxt(s.msrp), "#0F172A");
+      drawRow("통신사 공통지원금", gpNegTxt(s.subWon), "#0B5CD5");
+      drawRow("매장 추가지원금", gpNegTxt(s.storeWon), "#047857");
+      if (s.cardDisc > 0) drawRow("제휴카드 할인", "-" + formatWon(s.cardDisc), "#0F172A");
+      if (s.tradein > 0) drawRow("중고폰 보상", "-" + formatWon(s.tradein), "#0F172A");
+      // 구분선 (점선)
+      var dashY = cardY + cardH - 116;
+      x.strokeStyle = "#CBD5E1"; x.lineWidth = 2;
+      x.setLineDash([8, 8]);
+      x.beginPath(); x.moveTo(px, dashY); x.lineTo(rx, dashY); x.stroke();
+      x.setLineDash([]);
+      x.textAlign = "left";
+      x.fillStyle = "#B45309"; x.font = "900 34px " + FONT_STACK;
+      x.fillText(s.payLabel && s.payLabel.indexOf("일시불") >= 0 ? "일시불 결제금액" : "최종 할부원금", px, dashY + 62);
+      var finalStr = s.finalText || gpWonTxt(s.finalWon);
+      var fSize = 84;
+      while (fSize > 40) { x.font = "900 " + fSize + "px " + FONT_STACK; if (x.measureText(finalStr).width <= innerW * 0.52) break; fSize -= 4; }
+      x.textAlign = "right";
+      x.fillStyle = "#B45309"; x.font = "900 " + fSize + "px " + FONT_STACK;
+      x.fillText(finalStr, rx, dashY + 82);
+      x.textAlign = "left";
+
+      // 예상 월 요금 박스
+      var boxY = 896, boxH = 152;
+      gpRoundRect(x, pad, boxY, innerW, boxH, 28);
+      x.fillStyle = "rgba(56,189,248,.14)"; x.fill();
+      x.strokeStyle = "rgba(125,211,252,.5)"; x.lineWidth = 2; x.stroke();
+      x.fillStyle = "#7DD3FC"; x.font = "800 29px " + FONT_STACK;
+      x.fillText("예상 월 요금 (24개월 할부 · 24개월 기준)", pad + 36, boxY + 54);
+      var mTxt = (s.monthlyWon === null || s.monthlyWon === undefined) ? "상담 문의" : formatWon(s.monthlyWon);
+      x.textAlign = "right"; x.fillStyle = "#38BDF8"; x.font = "900 62px " + FONT_STACK;
+      x.fillText(mTxt, W - pad - 36, boxY + 126);
+      x.textAlign = "left";
+
+      // 안내 문구
+      x.fillStyle = "#CBD5EA"; x.font = "700 24px " + FONT_STACK;
+      x.fillText("※ 부가서비스 조건·통신사 정책·재고에 따라 금액이 변동될 수 있습니다.", pad, 1112);
+      x.fillText("정확한 조건은 방문 전 매장으로 확인해 주세요.", pad, 1150);
+
+      x.fillStyle = "rgba(255,255,255,.2)"; x.fillRect(pad, 1196, innerW, 2);
+      x.fillStyle = IS_VIP ? "#FFE08A" : "#FFD451"; x.font = "900 38px " + FONT_STACK;
+      x.fillText("가격·재고 문의 " + STORE_PHONE, pad, 1272);
+      x.textAlign = "right";
+      x.fillStyle = "#CBD5EA"; x.font = "800 30px " + FONT_STACK;
+      x.fillText(IS_VIP ? "VIP 지인 혜택가" : OFFICIAL_URL, W - pad, 1272);
+      x.textAlign = "left";
+      return cv;
+    }
+    window.shareQuoteImage = function () {
+      if (!gpShare) { showPriceToast("견적을 불러오지 못했습니다. 잠시 후 다시 눌러주세요."); return; }
+      var cv = null;
+      try { cv = gpDrawQuoteCard(); } catch (e) { cv = null; }
+      if (!cv) { showPriceToast("견적 이미지를 만들지 못했습니다. 잠시 후 다시 시도해 주세요."); return; }
+      var name = gpShareFileName(gpShare);
+      function trigger(url) {
+        var a = document.createElement("a");
+        a.href = url; a.download = name; a.rel = "noopener";
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 1200);
+      }
+      if (cv.toBlob) {
+        cv.toBlob(function (blob) {
+          if (!blob) { showPriceToast("견적 이미지를 저장하지 못했습니다."); return; }
+          var url = URL.createObjectURL(blob);
+          trigger(url);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+          showPriceToast("견적 이미지가 저장되었습니다. 카톡·문자로 공유해 보세요.");
+          if (typeof gtag === "function") gtag("event", "quote_image_save", { site: SITE_LABEL });
+        }, "image/png");
+      } else {
+        trigger(cv.toDataURL("image/png"));
+        showPriceToast("견적 이미지가 저장되었습니다.");
+      }
+    };
+
+    window.shareQuoteLink = function () {
+      if (!gpShare) { showPriceToast("견적을 불러오지 못했습니다. 잠시 후 다시 눌러주세요."); return; }
+      var q = [];
+      q.push("model=" + encodeURIComponent(gpShare.item.model));
+      var cap = splitModelCapacity(gpShare.item.model).capacity;
+      if (cap) q.push("cap=" + encodeURIComponent(cap));
+      if (gpShare.carrierCode) q.push("carrier=" + encodeURIComponent(gpShare.carrierCode));
+      if (gpShare.typeCode) q.push("type=" + encodeURIComponent(gpShare.typeCode));
+      if (gpShare.planId) q.push("plan=" + encodeURIComponent(gpShare.planId));
+      var base = location.origin + location.pathname.replace(/index\.html$/i, "");
+      if (base.charAt(base.length - 1) !== "/") base += "/";
+      var url = base + "?" + q.join("&");
+      copyTextToClipboard(url).then(function (ok) {
+        showPriceToast(ok ? "견적 링크가 복사되었습니다. 붙여넣기로 공유해 보세요." : "브라우저가 복사를 막았습니다. 주소창의 링크를 복사해 주세요.");
+        if (ok && typeof gtag === "function") gtag("event", "quote_link_copy", { site: SITE_LABEL });
+      });
+    };
+    function gpCarrierParam(v) {
+      var s = String(v || "").trim().toUpperCase().replace(/\s+/g, "");
+      if (!s) return "";
+      if (s === "SK" || s === "SKT" || s === "SK텔레콤") return "SKT";
+      if (s === "KT") return "KT";
+      if (s === "LG" || s === "LGU" || s === "LGU+" || s === "U+" || s === "LG유플러스") return "LG";
+      return "";
+    }
+    window.applyDeepLinkFromQuery = function () {
+      var qs = null;
+      try { qs = new URLSearchParams(location.search || ""); } catch (e) { return false; }
+      var model = qs.get("model");
+      if (!model) return false;
+      var cap = String(qs.get("cap") || "").trim().toUpperCase();
+      var carrier = gpCarrierParam(qs.get("carrier"));
+      var type = String(qs.get("type") || "").trim().toUpperCase();
+      var plan = String(qs.get("plan") || "").trim();
+      var cands = [];
+      for (var i = 0; i < phoneData.length; i++) {
+        if (String(phoneData[i].category || "").indexOf("010") >= 0) continue;
+        cands.push({ it: phoneData[i], idx: i });
+      }
+      var hit = null, k;
+      for (k = 0; k < cands.length && !hit; k++) if (cands[k].it.model === model) hit = cands[k];
+      if (!hit) for (k = 0; k < cands.length && !hit; k++) {
+        var it = cands[k].it;
+        if (baseModelKey(it.model) !== baseModelKey(model)) continue;
+        if (cap && splitModelCapacity(it.model).capacity !== cap) continue;
+        hit = cands[k];
+      }
+      if (!hit) for (k = 0; k < cands.length && !hit; k++) {
+        var sl = devicePhotoSlug(cands[k].it.model);
+        if (!sl || sl !== String(model).toLowerCase()) continue;
+        if (cap && splitModelCapacity(cands[k].it.model).capacity !== cap) continue;
+        hit = cands[k];
+      }
+      if (!hit) return false;
+      var item = hit.it;
+      var opts = {};
+      if (carrier && itemSupportsCarrier(item, carrier)) opts.carrier = carrier;
+      if (type === "MNP" || type === "CHG") opts.type = type;
+      else if (type === "NEW" && is010PhoneModel(item)) opts.type = "NEW";
+      openPriceModal(hit.idx, opts);
+      if (plan) {
+        var pOpts = getPlanOptions(item, activeModalCarrier, activeModalType);
+        if (pOpts && pOpts.some(function (p) { return p.id === plan; })) { activeModalPlan = plan; renderPriceModalUI(); }
+      }
+      return true;
+    };
+
+
+    /* ============================================================
+       A5. 히어로 슬라이드 캐러셀
+       ============================================================ */
+    var hvState = { i: 0, n: 0, timer: null, paused: false, touchPauseUntil: 0, swipedAt: 0 };
+    function hvFindIdx(modelName) {
+      for (var i = 0; i < phoneData.length; i++) {
+        if (String(phoneData[i].category || "").indexOf("010") >= 0) continue;
+        if (phoneData[i].model === modelName) return i;
+      }
+      return -1;
+    }
+    function hvShortModel(modelName) {
+      return String(modelName || "")
+        .replace(/^갤럭시\s+/, "").replace(/^Z\s+/, "")
+        .replace(/^아이폰\s+/, "")
+        .replace(/\s*(\d+)\s*GB\s*$/i, " $1")
+        .replace(/\s*1\s*TB\s*$/i, " 1TB")
+        .trim();
+    }
+    function hvTypeShort(t) { return t === "CHG" ? "기변" : (t === "NEW" ? "신규" : "번이"); }
+    function hvDealChip(feature) {
+      var idx = hvFindIdx(feature.model);
+      if (idx < 0) return "";
+      var item = phoneData[idx];
+      var man = pdMan(dbRealModelName(item), feature.carrier, feature.type);
+      if (!man) return "";
+      var pid = dbBasePlan(item, feature.carrier);
+      var won = pid ? dbPrice(item, feature.carrier, pid, "pub", feature.type) : null;
+      var hot = (won !== null && won <= 0);
+      var label = hot ? "오늘 특가" : ("▼" + man + "만");
+      return '<button type="button" class="hv-drop" data-hv-idx="' + idx + '" data-hv-carrier="' + feature.carrier + '" data-hv-type="' + feature.type + '">' +
+        '<span class="hv-drop-txt"><b>' + escHtml(hvShortModel(item.model)) + "</b><small>" + escHtml(CARRIER_NAME[feature.carrier] + " " + hvTypeShort(feature.type)) + "</small></span>" +
+        '<em' + (hot ? ' class="is-hot"' : "") + ">" + label + "</em></button>";
+    }
+    function renderHvDeal() {
+      var box = document.getElementById("hv-deal-body");
+      if (!box) return;
+      var active = pdActive();
+      var chips = [];
+      if (active) PRICE_DROP_META.featured.forEach(function (f) { var h = hvDealChip(f); if (h) chips.push(h); });
+      var head = '<div class="hv-deal-head"><span class="hv-kicker"><span class="dot"></span>' + (active ? "오늘의 인하 특가" : "오늘의 실시간 특가") + '</span><span class="hv-date">' + (active ? "12/25 기준" : "실시간 기준") + "</span></div>";
+      var zero = '<button type="button" class="hv-zero" data-hv-zero="1"><span class="hv-zero-num">0원</span><span class="hv-zero-txt"><b>오늘 진짜 0원 특가</b><small>제휴카드 없이 할부원금 0원인 기종 보러가기 ›</small></span></button>';
+      var body = chips.length
+        ? '<div class="hv-drops">' + chips.join("") + '</div><button type="button" class="hv-more" data-hv-price="1">인하 기종 전체 시세표 보기 ›</button>'
+        : '<button type="button" class="hv-more" data-hv-price="1">실시간 시세표에서 오늘 특가 보기 ›</button>';
+      box.innerHTML = head + zero + body;
+    }
+    function renderHvRecFallback() {
+      var box = document.getElementById("hv-rec-body");
+      if (!box) return;
+      box.innerHTML = '<div class="hv-deal-head"><span class="hv-kicker"><span class="dot"></span>오늘의 추천템</span><a class="hv-head-more" href="' + REC_PREFIX + '">전체 보기 ›</a></div>' +
+        '<a class="hv-zero hv-rec-cta" href="' + REC_PREFIX + '"><span class="hv-zero-num" aria-hidden="true">🛍️</span><span class="hv-zero-txt"><b>오늘의 추천템 전체 보기</b><small>케이스·보호필름·충전기 등 실사용 후기 좋은 추천템</small></span></a>' +
+        '<p class="hv-rec-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>';
+    }
+    function renderHvRec(items) {
+      var box = document.getElementById("hv-rec-body");
+      if (!box) return;
+      var list = (items || []).filter(function (it) { return it && it.image; });
+      if (!list.length) { renderHvRecFallback(); return; }
+      var picks = [];
+      ["case", "film", "charge"].forEach(function (g) {
+        for (var i = 0; i < list.length; i++) if (list[i].group === g) { picks.push(list[i]); break; }
+      });
+      if (picks.length < 3) picks = list.slice(0, 3);
+      var cards = picks.map(function (it) {
+        return '<a class="hv-rec-card" href="' + REC_PREFIX + '" aria-label="' + escHtml(it.title) + ' — 추천템 전체 보기">' +
+          '<span class="hv-rec-thumb"><img src="' + escHtml(REC_PREFIX + it.image) + '" alt="' + escHtml(it.alt || it.title) + '" loading="lazy" /></span>' +
+          '<span class="hv-rec-info"><b>' + escHtml(it.title) + "</b><em>" + escHtml(it.price || "") + "</em></span></a>";
+      }).join("");
+      box.innerHTML = '<div class="hv-deal-head"><span class="hv-kicker"><span class="dot"></span>오늘의 추천템</span><a class="hv-head-more" href="' + REC_PREFIX + '">전체 보기 ›</a></div>' +
+        '<div class="hv-rec-cards">' + cards + "</div>" +
+        '<p class="hv-rec-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>';
+    }
+    function loadHvRec() {
+      renderHvRecFallback();
+      if (typeof fetch !== "function") return;
+      fetch(REC_PREFIX + "products.json", { cache: "no-cache" })
+        .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+        .then(function (d) { renderHvRec((d && d.items) || []); })
+        .catch(function () { });
+    }
+    function hvGoPrice(where) {
+      try { if (typeof switchTab === "function") switchTab(null, "price", false, true); } catch (e) { }
+      var target = (where === "zero") ? (document.getElementById("ob-banner") || document.getElementById("price")) : document.getElementById("price");
+      if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    function initHeroCarousel() {
+      var root = document.getElementById("hv-root");
+      var track = document.getElementById("hv-track");
+      if (!root || !track) return;
+      var slides = Array.prototype.slice.call(track.querySelectorAll(".hv-slide"));
+      if (!slides.length) return;
+      hvState.n = slides.length;
+      var dotsEl = document.getElementById("hv-dots");
+      var prevBtn = document.getElementById("hv-prev");
+      var nextBtn = document.getElementById("hv-next");
+      function buildDots() {
+        if (!dotsEl) return;
+        dotsEl.innerHTML = slides.map(function (_, k) {
+          return '<button type="button" class="hv-dot' + (k === hvState.i ? " is-on" : "") + '" role="tab" aria-label="슬라이드 ' + (k + 1) + ' 보기" data-hv-dot="' + k + '"></button>';
+        }).join("");
+      }
+      function apply() {
+        track.style.transform = "translateX(-" + (hvState.i * 100) + "%)";
+        slides.forEach(function (sl, k) {
+          var on = k === hvState.i;
+          sl.classList.toggle("is-active", on);
+          if (on) { sl.removeAttribute("aria-hidden"); sl.removeAttribute("inert"); }
+          else { sl.setAttribute("aria-hidden", "true"); sl.setAttribute("inert", ""); }
+        });
+        if (dotsEl) {
+          var ds = dotsEl.querySelectorAll(".hv-dot");
+          for (var i = 0; i < ds.length; i++) ds[i].classList.toggle("is-on", i === hvState.i);
+        }
+      }
+      function go(i) {
+        hvState.i = ((i % hvState.n) + hvState.n) % hvState.n;
+        apply();
+      }
+      function stop() { if (hvState.timer) { clearInterval(hvState.timer); hvState.timer = null; } }
+      function start() {
+        stop();
+        if (hvState.n < 2) return;
+        try { if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) { }
+        hvState.timer = setInterval(function () {
+          if (document.hidden || hvState.paused || !root.offsetParent || Date.now() < hvState.touchPauseUntil) return;
+          go(hvState.i + 1);
+        }, 4500);
+      }
+      root.addEventListener("mouseenter", function () { hvState.paused = true; });
+      root.addEventListener("mouseleave", function () { hvState.paused = false; });
+      root.addEventListener("focusin", function () { hvState.paused = true; });
+      root.addEventListener("focusout", function () { hvState.paused = false; });
+      var touchX = 0, touchY = 0;
+      root.addEventListener("touchstart", function (e) {
+        if (!e.touches || !e.touches.length) return;
+        hvState.paused = true;
+        touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
+      }, { passive: true });
+      root.addEventListener("touchend", function (e) {
+        var ch = (e.changedTouches && e.changedTouches[0]) || null;
+        if (ch) {
+          var dx = ch.clientX - touchX, dy = ch.clientY - touchY;
+          if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            hvState.swipedAt = Date.now();
+            go(hvState.i + (dx < 0 ? 1 : -1));
+          }
+        }
+        hvState.touchPauseUntil = Date.now() + 6000;
+        hvState.paused = false;
+        start();
+      }, { passive: true });
+      track.addEventListener("click", function (e) {
+        if (Date.now() - hvState.swipedAt < 380) { e.preventDefault(); e.stopPropagation(); }
+      }, true);
+      if (prevBtn) prevBtn.addEventListener("click", function () { go(hvState.i - 1); start(); });
+      if (nextBtn) nextBtn.addEventListener("click", function () { go(hvState.i + 1); start(); });
+      root.addEventListener("click", function (e) {
+        var t = e.target; if (!t || !t.closest) return;
+        var dot = t.closest("[data-hv-dot]");
+        if (dot) { go(Number(dot.getAttribute("data-hv-dot"))); start(); return; }
+        var drop = t.closest("[data-hv-idx]");
+        if (drop) {
+          var idx = Number(drop.getAttribute("data-hv-idx"));
+          if (!isNaN(idx) && phoneData[idx]) openPriceModal(idx, { carrier: drop.getAttribute("data-hv-carrier") || undefined, type: drop.getAttribute("data-hv-type") || undefined });
+          return;
+        }
+        if (t.closest("[data-hv-zero]")) { hvGoPrice("zero"); return; }
+        if (t.closest("[data-hv-price]")) { hvGoPrice("price"); return; }
+      });
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) start(); });
+      buildDots();
+      apply();
+      start();
+      renderHvDeal();
+      loadHvRec();
+    }
+
+    /* ---------- 초기화 ---------- */
+    function gpInitSprintA() {
+      gpSyncMyCarrierUI();
+      if (gpMyCarrier !== "ALL" && typeof renderPriceList === "function") renderPriceList();
+      updateCompareBar();
+      initHeroCarousel();
+      applyDeepLinkFromQuery();
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", gpInitSprintA);
+    else gpInitSprintA();
+  })();
+  </script>
+
 </body>
 </html>
