@@ -10678,7 +10678,8 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
       x.fillStyle = "#CBD5EA"; x.font = "800 " + cSize + "px " + FONT_STACK;
       x.fillText(cond, pad, 332);
 
-      var cardX = pad, cardY = 372, cardW = innerW, cardH = 500;
+      var _rowCount = 3 + (s.cardDisc > 0 ? 1 : 0) + (s.tradein > 0 ? 1 : 0);
+      var cardX = pad, cardY = 372, cardW = innerW, cardH = 72 + _rowCount * 60 + 116;
       gpRoundRect(x, cardX, cardY, cardW, cardH, 32);
       x.fillStyle = "rgba(255,255,255,.97)"; x.fill();
       var px = cardX + 44, rx = cardX + cardW - 44;
