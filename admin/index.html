@@ -22511,7 +22511,12 @@ function batchMarkRegulars_(data, now) {
         if (usePub) sub = Array.isArray(subArr) ? (Number(subArr[typeIdx]) || 0) : (typeof subArr === 'number' ? subArr : 0);
         var msrp = Number(m.storages && m.storages[state.modal.storage]) || 0;
         var siteMargin = state.modal.vip ? (HOMEPAGE_PRICING.vipSiteMargin || DEFAULT_VIP_SITE_MARGIN) : undefined;
-        return homeKtAirSeasonExtra(m.name, c, planId, type, rb, msrp, sub, siteMargin) > 0;
+        if (!(homeKtAirSeasonExtra(m.name, c, planId, type, rb, msrp, sub, siteMargin) > 0)) return false;
+        // 정책 원문: '90K이상 아이폰Air 전유형 추가지원금 입력 금액 10만원이상 10만추가'
+        //  → 판매등록 모달에 입력된 매장 추가지원금(input-extra-subsidy)이 10만원 미만이면 +10만을 적용하지 않는다
+        var exEl = document.getElementById('input-extra-subsidy');
+        var extraNow = (exEl && String(exEl.value).trim() !== '') ? Number(exEl.value) : Number(state.modal.extraSubsidy);
+        return (extraNow >= 100000);
       }
 
       // 지금 모달 상태가 'LG + 번호이동/기기변경 + 스팟 대상 기종 + 월 85,000원 이상 요금제' 인지 (2026-12-18)
@@ -23035,6 +23040,7 @@ function batchMarkRegulars_(data, now) {
         var exEl = document.getElementById('input-extra-subsidy');
         if (exEl) exEl.value = String(next);
         clearManualFinalPrice();   // 할부원금을 직접 고쳐 둔 상태면 자동 계산으로 되돌린다
+        syncKtHiddenAuto();        // 2026-12-26: 정책상 최대(10만 이상)로 놓으면 KT 수능시즌 +10만이 다시 붙는다
         recalcModal();             // 할부원금 · 예상 실마진 · 차액 배지 즉시 갱신
         showToast('정책상 최대 추가지원금 ' + formatWon(next) + '을 넣었습니다'
           + ((cap !== null && policyMax > cap) ? ' (출고가 − 공통지원금 한도)' : '') + '.');
@@ -24869,6 +24875,7 @@ function batchMarkRegulars_(data, now) {
         document.getElementById('input-extra-subsidy').addEventListener('input', function (e) {
           state.modal.extraSubsidy = Math.max(0, Number(e.target.value) || 0);
           clearManualFinalPrice();       // 추가지원금을 고쳤으면 할부원금은 자동 재계산
+          syncKtHiddenAuto();            // 2026-12-26: 매장 추가지원금 10만 미만이면 KT 수능시즌 +10만(1000) 자동 해제·복원
           recalcModal();
         });
 
@@ -24879,6 +24886,7 @@ function batchMarkRegulars_(data, now) {
             state.modal.extraSubsidy = nextVal;
             document.getElementById('input-extra-subsidy').value = String(nextVal);
             clearManualFinalPrice();
+            syncKtHiddenAuto();            // 2026-12-26: 매장 추가지원금 10만 경계에 따라 KT 수능시즌 +10만 자동 반영
             recalcModal();
           });
         });
@@ -24894,6 +24902,7 @@ function batchMarkRegulars_(data, now) {
           state.modal.extraSubsidy = Math.max(0, state.modal.defaultExtraSubsidy - feeNow);
           document.getElementById('input-extra-subsidy').value = String(state.modal.extraSubsidy);
           clearManualFinalPrice();
+          syncKtHiddenAuto();            // 2026-12-26: 기본 추가지원금 복원 후 KT 수능시즌 +10만 자동 재적용
           recalcModal();
           showToast('기본 추가지원금으로 복원했습니다.');
         });
