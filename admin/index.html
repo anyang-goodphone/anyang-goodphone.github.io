@@ -204,6 +204,94 @@
     <!-- Main Content -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
 
+      <!-- ★ 2026-12-25 B3: 환수 · 미입금 경고 칩 바 (슬림 · 클릭 이동) -->
+      <section id="alert-chip-bar" class="flex flex-wrap items-center gap-1.5" aria-label="환수·미입금 경고 칩"></section>
+
+      <!-- ★ 2026-12-25 B1: 오늘의 추천 마진 TOP 5 -->
+      <section id="top-margin-widget" class="bg-white rounded-2xl border border-emerald-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-2.5 bg-emerald-50/70 border-b border-emerald-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h2 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">
+              <i data-lucide="flame" class="w-4 h-4 text-emerald-600"></i>
+              <span>오늘의 추천 마진 TOP 5</span>
+            </h2>
+            <p id="top-margin-sub" class="text-[10px] text-slate-500 mt-0.5 leading-snug">기준: 대표 요금제 · 부가서비스 전부 가입 · 공시지원금 · 공식몰 단가 · 탭하면 판매등록이 바로 열립니다</p>
+          </div>
+          <button id="btn-top-margin-refresh" type="button" title="시세표 기준으로 다시 계산"
+            class="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-emerald-200 hover:bg-emerald-50 text-emerald-700 text-[11px] font-semibold transition">
+            <i data-lucide="refresh-cw" class="w-3 h-3"></i><span>다시 계산</span>
+          </button>
+        </div>
+        <div id="top-margin-list" class="p-2 sm:p-2.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-1.5 sm:gap-2"></div>
+        <div id="top-margin-empty" class="hidden px-4 py-5 text-center text-xs text-slate-500">시세표를 불러오면 마진 TOP 5를 계산합니다.</div>
+      </section>
+
+      <!-- ★ 2026-12-25 B4: 이번 달 목표 달성률 & 전월 동기 대비 그래프 -->
+      <section id="monthly-goal-card" class="hidden bg-white rounded-2xl border border-indigo-200 shadow-sm overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-2">
+          <!-- 왼쪽: 월 목표 달성률 -->
+          <div class="p-4 space-y-2.5 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="target" class="w-4 h-4 text-indigo-600"></i>
+                <span>이번 달 목표 &amp; 전월 대비</span>
+                <span id="goal-month-label" class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-bold tabular-nums">2026년 12월</span>
+              </h2>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-goal-refresh-prev" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition">
+                  <i data-lucide="refresh-cw" class="w-3 h-3"></i><span>전월 불러오기</span>
+                </button>
+                <button id="btn-goal-edit" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition">
+                  <i data-lucide="pencil" class="w-3 h-3"></i><span id="btn-goal-edit-label">목표 수정</span>
+                </button>
+              </div>
+            </div>
+            <div id="goal-view" class="space-y-2"></div>
+            <div id="goal-edit-form" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/50 p-3 space-y-2">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div>
+                  <label for="goal-metric" class="block text-[10px] font-semibold text-slate-600 mb-0.5">달성률 기준</label>
+                  <select id="goal-metric" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="net">실 매출(순수익)</option>
+                    <option value="sales">매출(정책 합계)</option>
+                    <option value="count">판매 건수</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="goal-net" class="block text-[10px] font-semibold text-slate-600 mb-0.5">월 목표 금액 (원)</label>
+                  <input id="goal-net" type="number" min="0" step="10000" inputmode="numeric" placeholder="예: 10000000"
+                    class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div>
+                  <label for="goal-count" class="block text-[10px] font-semibold text-slate-600 mb-0.5">월 목표 건수 (건)</label>
+                  <input id="goal-count" type="number" min="0" step="1" inputmode="numeric" placeholder="예: 20"
+                    class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div>
+                  <label for="goal-stretch" class="block text-[10px] font-semibold text-slate-600 mb-0.5">도전 목표 (원·선택)</label>
+                  <input id="goal-stretch" type="number" min="0" step="10000" inputmode="numeric" placeholder="예: 15000000"
+                    class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+              </div>
+              <p class="text-[10px] text-slate-500 leading-snug">선택한 기준의 목표를 정합니다. 0이나 빈칸은 '목표 미설정'으로 표시됩니다. 저장은 이 기기(localStorage)에만 됩니다.</p>
+              <div class="flex gap-2">
+                <button id="btn-goal-save" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">목표 저장</button>
+                <button id="btn-goal-cancel" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold">취소</button>
+              </div>
+            </div>
+          </div>
+          <!-- 오른쪽: 전월 동기 대비 SVG 막대 그래프 -->
+          <div class="p-4 border-t lg:border-t-0 lg:border-l border-slate-100 space-y-1.5 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-bold text-slate-800">전월 동기 대비 <span id="goal-prev-range" class="text-[10px] font-semibold text-slate-500 tabular-nums"></span></div>
+              <span id="goal-prev-status" class="text-[10px] font-semibold text-slate-400"></span>
+            </div>
+            <div id="goal-prev-chart"></div>
+            <p id="goal-prev-note" class="text-[10px] text-slate-500 leading-snug"></p>
+          </div>
+        </div>
+      </section>
+
       <!-- KPI Summary Row -->
       <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
@@ -248,6 +336,9 @@
             기준 요금제: SKT 109 / KT 110 / LG 115 (6개월 유지)
           </div>
         </div>
+
+        <!-- ★ 2026-12-25 B5: 방금 등록한 판매 건 올인원 안내 문자 빠른 실행 바 -->
+        <div id="last-sale-allinone-bar" class="hidden bg-violet-50 border border-violet-200 rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-violet-900"></div>
 
         <!-- 상품군별 판매 등록 (휴대폰 / 유선 / 알뜰폰) -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -1247,7 +1338,10 @@
               <button type="button" data-vendor="PS" class="vendor-btn py-2 px-2 rounded-xl border text-xs font-extrabold transition"><span class="block">PS</span><span class="block text-[10px] font-semibold opacity-80">기본 · 부가 세트 3만 · 12월 히든 3만</span></button>
               <button type="button" data-vendor="고려" class="vendor-btn py-2 px-2 rounded-xl border text-xs font-extrabold transition"><span class="block">고려</span><span class="block text-[10px] font-semibold opacity-80">고려 12/24 · 스팟 자동 · 히든 0 · 부가 세트 2만</span></button>
             </div>
+            <!-- ★ 2026-12-25 B2: 우세 거래처 배지 + 비교 기준 1줄 -->
+            <div id="vendor-verdict-row" class="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] font-extrabold tabular-nums"></div>
             <p id="vendor-hint" class="mt-1.5 text-[10px] leading-snug font-semibold text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 tabular-nums"></p>
+            <p id="vendor-basis-line" class="mt-1 text-[10px] leading-snug text-slate-500"></p>
           </div>
 
           <!-- Join Type -->
@@ -4528,6 +4622,43 @@ function batchMarkRegulars_(data, now) {
     </div>
   </div>
 
+  <!-- ★ 2026-12-25 B5: MODAL 4-B — 개통 당일 올인원 안내 문자 (기본형 / 짧은형 / 키즈·부모님용) -->
+  <div id="allinone-sms-modal" class="hidden fixed inset-0 z-[75] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div class="min-w-0">
+          <h3 class="text-sm font-bold flex items-center gap-1.5"><span>📨</span><span>올인원 안내 문자</span></h3>
+          <p id="allinone-sms-sub" class="text-[11px] text-slate-300 mt-0.5 truncate"></p>
+        </div>
+        <button id="btn-close-allinone-sms" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto">
+        <div id="allinone-variant-tabs" class="flex flex-wrap gap-1.5" role="tablist" aria-label="올인원 안내 문자 종류">
+          <button type="button" data-allinone-variant="basic" class="allinone-variant-btn px-3 py-1.5 rounded-lg text-[11px] font-bold border transition">기본형</button>
+          <button type="button" data-allinone-variant="short" class="allinone-variant-btn px-3 py-1.5 rounded-lg text-[11px] font-bold border transition">짧은형</button>
+          <button type="button" data-allinone-variant="family" class="allinone-variant-btn px-3 py-1.5 rounded-lg text-[11px] font-bold border transition">키즈·부모님용</button>
+        </div>
+        <div>
+          <label for="allinone-sms-phone" class="block text-[11px] font-semibold text-slate-600 mb-1">받는 사람 연락처</label>
+          <input id="allinone-sms-phone" type="tel" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-violet-500" />
+        </div>
+        <div>
+          <label for="allinone-sms-body" class="block text-[11px] font-semibold text-slate-600 mb-1">문자 내용 (보내기 전에 자유롭게 수정하세요)</label>
+          <textarea id="allinone-sms-body" rows="18" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-[11px] leading-relaxed focus:outline-none focus:ring-2 focus:ring-violet-500"></textarea>
+        </div>
+        <p class="text-[10px] text-slate-500 leading-relaxed">매장 번호 <b>010-7666-8088</b> · 홈페이지 후기 링크와 네이버 리뷰 링크, 해당 기종 추천 액세서리 링크가 들어갑니다. 고객 계좌번호·주민번호·VIP 주소는 넣지 않습니다.</p>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-allinone-sms-open" type="button" class="flex-1 min-w-[140px] py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+            <i data-lucide="message-square" class="w-4 h-4"></i><span>📱 문자 앱 열기</span>
+          </button>
+          <button id="btn-allinone-sms-copy" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">📋 문자 내용 복사</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL 3: ACTION CONFIRMATION (RESEND DUPLICATE / DELETE PASSWORD) -->
   <div id="action-confirm-modal" class="hidden fixed inset-0 z-[80] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
@@ -4686,7 +4817,8 @@ function batchMarkRegulars_(data, now) {
         NOTICE_DONE_TS: 'goodphone_notice_done_ts_v1',       // 2026-12-20: 항목별 수정 시각(ms) — 기기 간 병합용
         PAST_NOTICE_DONE_TS: 'goodphone_past_notices_done_ts_v1',
         PB_DONE: 'goodphone_pb_done_v1',                        // 2026-12-24: 페이백 이체 완료 로컬 보조 표시 (구버전 Code.gs·오프라인용 — 시트 초록색이 오면 시트 우선)
-        PAST_NOTICE_CACHE: 'goodphone_past_notices_cache_v4'  // 지난 6개월 약속·페이백 조회 결과 임시 캐시 (sessionStorage)
+        PAST_NOTICE_CACHE: 'goodphone_past_notices_cache_v4', // 지난 6개월 약속·페이백 조회 결과 임시 캐시 (sessionStorage)
+        MONTHLY_GOAL: 'goodphone_monthly_goal_v1'               // ★ 2026-12-25 B4: 월 목표 (실 매출/건수 목표·도전 목표·기준 지표) — owner 전용 localStorage
       };
       // 2026-12-20: 고객과의 약속 안내완료 이력 기기 간 동기화 API
       //  (숨고 접수 메일 Apps Script v5 — GET action=noticeDoneList / POST op=noticeDoneSync)
@@ -11417,7 +11549,13 @@ function batchMarkRegulars_(data, now) {
           hiddenUserEdited: false, // 사용자가 sale-hidden 을 직접 고친 경우 자동 규칙이 덮어쓰지 않도록
           spotAuto: false,      // sale-spot 자동 입력 상태 (LG 스팟 85↑ 번이 7만 700 / 기변 3만 300, 2026-12-23)
           spotUserEdited: false // 사용자가 sale-spot 을 직접 고친 경우 자동 규칙이 덮어쓰지 않도록
-        }
+        },
+        // ★ 2026-12-25 B4: 전월 동기 대비 데이터 (전월 시트에서 실제 집계 · 없으면 null)
+        prevMonthGoal: { ym: '', loading: false, error: '', agg: null, rows: 0, at: 0 },
+        // ★ 2026-12-25 B5: 올인원 안내 문자 모달 상태
+        allInOne: null,
+        lastSavedSale: null,
+        goalEditing: false
       };
 
       // Helpers
@@ -11625,10 +11763,11 @@ function batchMarkRegulars_(data, now) {
       // 2026-12-21: 5분 무조작 자동 로그아웃 제거 — 한 번 로그인하면 수동 로그아웃(#btn-logout) 전까지 로그인을 유지한다.
       //  · daom-admin.apk v1.2 호환을 위해 STORAGE_KEYS.SESSION·LAST_ACTIVITY 키와 이름은 그대로 둔다.
       function closeOpenModals() {
-        ['quote-modal', 'wired-modal', 'mvno-modal', 'settings-modal', 'action-confirm-modal'].forEach(function (id) {
+        ['quote-modal', 'wired-modal', 'mvno-modal', 'settings-modal', 'action-confirm-modal', 'allinone-sms-modal'].forEach(function (id) {
           var el = document.getElementById(id);
           if (el) el.classList.add('hidden');
         });
+        state.allInOne = null;
         state.editingIndex = -1;
         state.editingWiredIndex = -1;
         state.editingMvnoIndex = -1;
@@ -11807,6 +11946,11 @@ function batchMarkRegulars_(data, now) {
         renderSalesTable();
         updateKPIs();
         renderNoticeView();
+        // ★ 2026-12-25 B1·B3·B4: 첫 화면 위젯 초기 렌더 (동기화 전 내장 시세로 먼저 그리고, syncFromHomepage 후 다시 계산)
+        renderTopMarginWidget();
+        renderAlertChipBar();
+        renderMonthlyGoalCard();
+        autoLoadPrevMonthGoalData();
         autoImportSalesFromSheet();   // 로그인 직후 이번 달 시트 내역과 병합 (직원용 포함)
         // 숨고 유선 접수: 사장님·직원용(admin) 모두 로그인 직후 미리 불러와 탭 배지·목록을 바로 보여 준다 (2026-12-21)
         if (canAccessSomgo()) loadSomgoList();
@@ -11974,6 +12118,9 @@ function batchMarkRegulars_(data, now) {
         document.getElementById('kpi-synced-sales').textContent = String(synced);
         updateNoticeBadge();
         renderRevenue();
+        // ★ 2026-12-25 B3·B4: 판매·숨고 데이터가 바뀔 때마다 경고 칩과 월 목표 카드 갱신
+        if (typeof renderAlertChipBar === 'function') renderAlertChipBar();
+        if (typeof renderMonthlyGoalCard === 'function') renderMonthlyGoalCard();
       }
 
       // 판매일(soldAt)의 달이 이번 달인지 — 시트에서 불러온 예전 달 건이 이번 달 목록에 섮이지 않게 한다
@@ -12145,6 +12292,981 @@ function batchMarkRegulars_(data, now) {
             + '<td class="py-2.5 px-4 tabular-nums ' + (a.net < 0 ? 'text-rose-600' : 'text-emerald-700') + ' font-bold">' + netCell + '</td>'
             + '</tr>';
         }).join('');
+      }
+
+      // ==========================================================================
+      // ★ 2026-12-25 B1: 오늘의 추천 마진 TOP 5
+      //  · 시세표 MODELS(실시간 PRICE_DB + 시트 오버라이드)와 기존 계산 함수를 그대로 재사용해
+      //    대표 요금제(기본) · 부가서비스 전부 가입 · 공시지원금 · P/B 없음 기준의
+      //    '오프라인 예상 순마진'(예상 실마진) TOP 5를 계산한다.
+      //  · SKT는 PS(시세표 R/B + 12월 한정 히든 3만 + 부가 3만 세트)와
+      //    고려(고려 12/24 단가표 + 스팟 + 부가 2만 세트, LTE MNP 부가 제외, 히든 0)를 각각 후보로 넣는다.
+      //  · 고려 12/24 단가표에 없는 기종(S26+·아이폰 17 프로·아이폰 15 프로 등)은 고려 후보에서 제외한다.
+      //  · 고객가(할부원금)는 0원 하한 클램프(homeDisplayWon 의 max(0, …))가 반영된 priceByStorage 값을 쓴다.
+      //  · 예상 마진도 0원 하한 클램프한다(max(0, …)).
+      //  · 부가서비스 미가입 기준(참고): GT 미가입 2만×3=6만 · PS 4만 · KT 5만이 추가지원금에서 차감된다(getAddonConfig·getAddonFee).
+      // ==========================================================================
+      var TOP_MARGIN_LIMIT = 5;
+      var TOP_MARGIN_JOIN_TYPES = ['번호이동', '기기변경', '신규가입'];
+      var TOP_MARGIN_CARRIER_ORDER = { SKT: 0, KT: 1, LG: 2 };
+
+      // 부가서비스 전부 가입 기준 리베이트(원) — syncAddonRebates 와 같은 값
+      //  · SKT PS: 2개 세트 3만 / 고려: 개당 1만 × 2 = 2만 (LTE MNP 제외 0)
+      //  · KT: 필수팩L 4만 + 보험 1만 = 5만 / LG: 보험 2만 + VAS1 3만 + VAS2 3만 = 8만
+      function topMarginAddonRebateWon(carrier, vendor, code, joinType) {
+        if (carrier === 'LG') {
+          var lgCfg = getAddonConfig('LG');
+          return (Number(lgCfg.reb1) || 0) * 100 + (Number(lgCfg.reb2) || 0) * 100 + (Number(lgCfg.reb3) || 0) * 100;
+        }
+        if (carrier === 'KT') {
+          var ktCfg = getAddonConfig('KT');
+          return (Number(ktCfg.reb1) || 0) * 100 + (Number(ktCfg.reb2) || 0) * 100;
+        }
+        if (carrier === 'SKT') {
+          if (vendor === '고려') {
+            if (joinType === '번호이동' && SKT_VAS_LTE_CODES[code]) return 0;
+            return 20000;
+          }
+          return 30000;
+        }
+        return 0;
+      }
+
+      // 모델·용량·통신사·가입유형의 고객가(최종 할부원금) — syncDefaultExtraSubsidy 와 같은 규칙(내장 모델 폴백 포함)
+      // ★ 2026-12-25: 모델·용량에서 실제 시세가 있는 통신사 목록 (홈페이지 연동 모델 전용 — 내장 모델은 null → 기존 그대로)
+      //   예: 아이폰 17 512GB(SKT 전용)를 고르면 KT·LG U+ 버튼을 비활성화하는 데 쓴다.
+      function modalCarriersForStorage(m, storage) {
+        if (!m || !m.priceByStorage || !m.priceByStorage[storage]) return null;
+        var sp = m.priceByStorage[storage];
+        var out = [];
+        (m.carriers || []).forEach(function (c) {
+          var has = ['번호이동', '기기변경', '신규가입'].some(function (t) { return sp[t] && typeof sp[t][c] === 'number'; });
+          if (has) out.push(normalizeCarrierKey(c));
+        });
+        return out;
+      }
+
+      function topMarginCustomerPrice(m, storage, carrier, joinType) {
+        // ★ 2026-12-25: 홈페이지 연동 모델(priceByStorage 있음)은 그 용량의 시세가 없으면 다른 용량 값으로 대체하지 않는다.
+        //   예: 아이폰 17 512GB는 SKT 전용인데 256GB LG 값(84만)을 끌어와 가짜 후보가 되던 것을 막는다.
+        if (m.priceByStorage && m.priceByStorage[storage]) {
+          var sp = m.priceByStorage[storage];
+          if (sp[joinType] && typeof sp[joinType][carrier] === 'number') return sp[joinType][carrier];
+          return null;
+        }
+        var keys = Object.keys(m.storages || {});
+        var baseStorageKey = keys[0];
+        var retail = Number(m.storages[storage]) || 0;
+        var baseRetail = (baseStorageKey && Number(m.storages[baseStorageKey])) || 0;
+        if (m.prices && m.prices[joinType] && typeof m.prices[joinType][carrier] === 'number') {
+          return Math.max(0, m.prices[joinType][carrier] + (retail - baseRetail));
+        }
+        return null;
+      }
+
+      function computeTopMarginCandidates() {
+        var out = [];
+        var now = new Date();
+        var selMonth = saleTargetMonthKey(now);
+        var decSktHidden = (selMonth === SKT_HIDDEN_FREE_MONTH);   // PS · 2026-12월 한정 히든 3만
+        (MODELS || []).forEach(function (m) {
+          if (!m || isUsedPhoneModel(m) || !m.storages) return;
+          var storageKeys = Object.keys(m.storages);
+          storageKeys.forEach(function (storage) {
+            var retail = Number(m.storages[storage]) || 0;
+            ['SKT', 'KT', 'LG'].forEach(function (carrier) {
+              if (!m.carriers || m.carriers.indexOf(carrier) < 0) return;
+              var pd = m.planDetail ? m.planDetail[carrier] : null;
+              if (!pd || !pd.plans) return;
+              var pid = pd.base || Object.keys(pd.plans)[0];
+              var pObj = pd.plans[pid] || pd.plans[Object.keys(pd.plans)[0]];
+              if (!pObj) return;
+              var planLabel = cleanHomepagePlanName((m.plans && m.plans[carrier]) || PLAN_LABEL_KO[pid] || pid);
+              var vendors = (carrier === 'SKT') ? ['PS', '고려'] : [''];
+              TOP_MARGIN_JOIN_TYPES.forEach(function (jt) {
+                var price = topMarginCustomerPrice(m, storage, carrier, jt);
+                if (price === null || price === undefined) return;
+                var typeIdx = JOIN_TYPE_INDEX[jt];
+                if (typeIdx === undefined) return;
+                var carrierSub = modelCarrierSub(m, carrier, jt);
+                var defaultExtra = Math.max(0, Math.round(retail - carrierSub - price));   // 0원 하한 클램프
+                vendors.forEach(function (vendor) {
+                  var policy = 0, addon = 0, hidden = 0, spot = 0, code = '';
+                  if (carrier === 'SKT') {
+                    if (vendor === '고려') {
+                      code = koreaSktCodeForModel(m.name, storage);
+                      var tier = koreaSktTierForPlan(planLabel);
+                      var row = (code && tier && KOREA_SKT_DB[code]) ? KOREA_SKT_DB[code][tier] : null;
+                      if (!row) return;   // 고려 단가 미취급 기종 — 후보에서 제외
+                      policy = Math.round((Number(row[typeIdx * 2]) || 0) * 10000);   // 공시지원금 기준
+                      spot = (tier === 'P_119' && (jt === '번호이동' || jt === '기기변경')) ? (Number(KOREA_SKT_SPOT[code]) || 0) : 0;
+                      hidden = 0;
+                      addon = topMarginAddonRebateWon(carrier, vendor, code, jt);
+                    } else {
+                      policy = Number(homeTotalRb(pObj, m.name, carrier, pid, jt, typeIdx)) || 0;
+                      hidden = decSktHidden ? (SKT_HIDDEN_FREE_UNIT * 100) : 0;
+                      addon = topMarginAddonRebateWon(carrier, vendor, '', jt);
+                    }
+                  } else {
+                    policy = Number(homeTotalRb(pObj, m.name, carrier, pid, jt, typeIdx)) || 0;   // KT 히든 7만·LG 스팟+히든 포함
+                    addon = topMarginAddonRebateWon(carrier, '', '', jt);
+                  }
+                  var margin = Math.max(0, Math.round(policy + addon + hidden + spot - defaultExtra));
+                  out.push({
+                    modelId: m.id, modelName: m.name, storage: storage, carrier: carrier, vendor: vendor,
+                    joinType: jt, price: price, margin: margin, plan: planLabel,
+                    policy: policy, addon: addon, hidden: hidden, spot: spot, extra: defaultExtra
+                  });
+                });
+              });
+            });
+          });
+        });
+        out.sort(function (a, b) {
+          if (b.margin !== a.margin) return b.margin - a.margin;
+          var c = (TOP_MARGIN_CARRIER_ORDER[a.carrier] || 0) - (TOP_MARGIN_CARRIER_ORDER[b.carrier] || 0);
+          if (c !== 0) return c;
+          var nm = String(a.modelName).localeCompare(String(b.modelName), 'ko');
+          if (nm !== 0) return nm;
+          var st = String(a.storage).localeCompare(String(b.storage));
+          if (st !== 0) return st;
+          var vd = (a.vendor === 'PS' ? 0 : (a.vendor === '고려' ? 1 : 2)) - (b.vendor === 'PS' ? 0 : (b.vendor === '고려' ? 1 : 2));
+          if (vd !== 0) return vd;
+          return TOP_MARGIN_JOIN_TYPES.indexOf(a.joinType) - TOP_MARGIN_JOIN_TYPES.indexOf(b.joinType);
+        });
+        return out;
+      }
+
+      function topMarginText(won) {
+        var n = Math.round(Number(won) || 0);
+        if (n <= 0) return '0원';
+        if (n >= 10000) {
+          var man = n / 10000;
+          var txt = (man >= 10 ? Math.round(man) : Math.round(man * 10) / 10);
+          return '+' + String(txt) + '만';
+        }
+        return '+' + n.toLocaleString('ko-KR') + '원';
+      }
+
+      function renderTopMarginWidget() {
+        var list = document.getElementById('top-margin-list');
+        var empty = document.getElementById('top-margin-empty');
+        if (!list) return;
+        var all = computeTopMarginCandidates();
+        state.topMarginTop = all.slice(0, TOP_MARGIN_LIMIT);
+        if (!state.topMarginTop.length) {
+          list.innerHTML = '';
+          if (empty) empty.classList.remove('hidden');
+          return;
+        }
+        if (empty) empty.classList.add('hidden');
+        list.innerHTML = state.topMarginTop.map(function (c, i) {
+          var carrierCls = c.carrier === 'SKT' ? 'bg-rose-50 text-rose-700 border-rose-200'
+            : (c.carrier === 'KT' ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200');
+          var carrierLbl = c.carrier === 'LG' ? 'LG U+' : c.carrier;
+          var vendorBadge = c.vendor === '고려'
+            ? '<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-amber-400 text-slate-900">고려</span>'
+            : (c.vendor === 'PS' ? '<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-600 text-white">PS</span>' : '');
+          var modelFull = c.modelName + (c.storage && c.storage !== '기본' ? ' ' + c.storage : '');
+          return '<button type="button" class="top-margin-item group text-left rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 active:bg-emerald-50 px-2.5 py-2 transition flex sm:block items-center gap-2 min-w-0"'
+            + ' data-top-idx="' + i + '" title="' + escapeHtml(modelFull + ' · ' + carrierLbl + (c.vendor ? ' ' + c.vendor : '') + ' · ' + c.joinType + ' · 고객가 ' + formatWon(c.price) + ' · 예상 마진 ' + formatWon(c.margin)) + '">'
+            + '<div class="flex items-center gap-1.5 shrink-0 sm:mb-1">'
+            + '<span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">' + (i + 1) + '</span>'
+            + '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md border ' + carrierCls + '">' + carrierLbl + '</span>'
+            + vendorBadge
+            + '<span class="text-[10px] font-semibold text-slate-500 whitespace-nowrap">' + escapeHtml(c.joinType) + '</span>'
+            + '</div>'
+            + '<div class="min-w-0 flex-1 sm:flex-none">'
+            + '<div class="text-xs font-bold text-slate-900 leading-snug break-words">' + escapeHtml(modelFull) + '</div>'
+            + '<div class="text-[10px] text-slate-500 mt-0.5 truncate">고객가 <b class="text-slate-700 tabular-nums">' + formatListMan(c.price) + '</b> · <span class="text-slate-400">' + escapeHtml(c.plan) + '</span></div>'
+            + '</div>'
+            + '<div class="shrink-0 sm:mt-1 text-right sm:text-left text-sm font-extrabold text-emerald-600 tabular-nums whitespace-nowrap">' + topMarginText(c.margin) + '</div>'
+            + '</button>';
+        }).join('');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function openTopMarginItem(i) {
+        var c = (state.topMarginTop || [])[Number(i)];
+        if (!c) return;
+        var m = MODELS.filter(function (x) { return x.id === c.modelId; })[0];
+        if (!m) return;
+        if (state.activeNav !== 'prices') switchView('prices');
+        openQuoteModal(m, -1, null, { carrier: c.carrier, joinType: c.joinType, vendor: c.vendor, storage: c.storage });
+      }
+
+      // ==========================================================================
+      // ★ 2026-12-25 B3: 환수 · 미입금 경고 칩 (첫 화면 상단)
+      //  · 💸 P/B 미입금: collectPaybackItems() 의 미입금 건수(금액 포함)
+      //  · ⏰ 유지조건 임박: '고객과의 약속'(부가 해지·요금제 변경) + P/B 입금 예정일 중 D-7 이내·기한 초과 건
+      //  · 📞 첫콜: 시트·판매 기록에 실제 첫콜 체크 필드(firstCallDone)가 없으면 가짜 0건 대신 '미연동' 표시
+      // ==========================================================================
+      function collectAllOpenNoticeTasks() {
+        var today = todayStr();
+        var tasks = dedupeNoticeTasks(collectNoticeTasks());
+        var claimed = {};
+        tasks.forEach(function (t) { var k = noticeTaskKey(t); if (k) claimed[k] = true; });
+        var doneMap = pastNoticeDoneMap();
+        var persistDone = noticeDoneMap();
+        var out = tasks.slice();
+        (state.pastNotices || []).forEach(function (n) {
+          if (!n || !n.id) return;
+          var pKey = noticePersonKey(n.customerName, n.customerPhone, n.type, n.due);
+          if (pKey && claimed[pKey]) return;
+          if (pKey) claimed[pKey] = true;
+          if (n.due < today && isPastNoticeMonthExpired(n.month)) return;
+          var rawDone = doneMap[n.id];
+          if (rawDone !== '0') {
+            var at = rawDone || (pKey ? persistDone[pKey] : '') || n.doneAt || '';
+            if (at) return;
+          }
+          out.push({ idx: -1, past: true, id: n.id, type: n.type, due: n.due, sale: n, month: n.month });
+        });
+        return out;
+      }
+
+      function computeAlertChipStats() {
+        var today = todayStr();
+        var soonLimit = ymdLocal(new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() + 7));
+        var pbItems = collectPaybackItems();
+        var unpaid = pbItems.filter(function (it) { return !it.done; });
+        var unpaidSum = unpaid.reduce(function (a, it) { return a + (Number(it.amount) || 0); }, 0);
+        var noticeList = collectAllOpenNoticeTasks();
+        var noticeDue = noticeList.filter(function (t) { return t.due && t.due <= soonLimit; });
+        var payDueSoon = unpaid.filter(function (it) { return it.due && it.due <= soonLimit; });
+        var firstCallFieldSeen = false;
+        var firstCallMissing = 0;
+        (state.sales || []).forEach(function (s) {
+          if (!s) return;
+          if (Object.prototype.hasOwnProperty.call(s, 'firstCallDone')) {
+            firstCallFieldSeen = true;
+            if (carrierKeyOf(s.carrier) === 'KT' && s.firstCallDone !== true) firstCallMissing++;
+          }
+        });
+        return {
+          today: today, soonLimit: soonLimit,
+          pbUnpaidCount: unpaid.length, pbUnpaidSum: unpaidSum,
+          noticeDueCount: noticeDue.length, pbDueSoonCount: payDueSoon.length,
+          retentionCount: noticeDue.length + payDueSoon.length,
+          firstCallFieldSeen: firstCallFieldSeen, firstCallMissing: firstCallMissing
+        };
+      }
+
+      function renderAlertChipBar() {
+        var host = document.getElementById('alert-chip-bar');
+        if (!host) return;
+        var st = computeAlertChipStats();
+        state.alertChipStats = st;
+        var base = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold border transition whitespace-nowrap';
+        var pbCls = st.pbUnpaidCount > 0
+          ? 'bg-rose-600 text-white border-rose-600 hover:bg-rose-700 shadow-sm'
+          : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50';
+        var retCls = st.retentionCount > 0
+          ? 'bg-amber-100 text-amber-900 border-amber-300 hover:bg-amber-200'
+          : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50';
+        var html = '<button type="button" data-alert-action="payback" class="' + base + ' ' + pbCls + '" title="고객과의 약속 > 페이백 입금 (미입금만)으로 이동">💸 P/B 미입금 <span class="tabular-nums">' + st.pbUnpaidCount + '</span>건'
+          + (st.pbUnpaidCount > 0 ? ' · <span class="tabular-nums">' + formatShortMan(st.pbUnpaidSum) + '</span>' : '') + '</button>';
+        html += '<button type="button" data-alert-action="retention" class="' + base + ' ' + retCls + '" title="부가 해지·요금제 변경·P/B 입금 예정일 D-7 이내/기한 초과 건 (부가·요금제 ' + st.noticeDueCount + ' · P/B ' + st.pbDueSoonCount + ')">⏰ 유지조건 임박 <span class="tabular-nums">' + st.retentionCount + '</span>건</button>';
+        if (st.firstCallFieldSeen) {
+          var fcCls = st.firstCallMissing > 0 ? 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100' : 'bg-white text-slate-500 border-slate-200';
+          html += '<button type="button" data-alert-action="firstcall" class="' + base + ' ' + fcCls + '" title="KT 개통 건 매장 내 첫콜 미체크">📞 첫콜 미체크 <span class="tabular-nums">' + st.firstCallMissing + '</span>건</button>';
+        } else {
+          html += '<span class="' + base + ' bg-slate-50 text-slate-500 border-slate-200 cursor-default" title="판매 시트·Code.gs에 첫콜 체크 항목(firstCallDone)이 아직 없어 집계하지 않습니다 (추후 연동 후보)">📞 첫콜 미연동(시트 항목 없음)</span>';
+        }
+        host.innerHTML = html;
+      }
+
+      function handleAlertChipClick(action) {
+        if (action === 'payback') {
+          state.noticeFilter = 'payback';
+          state.paybackSubFilter = 'unpaid';
+          if (state.activeNav === 'notice') renderNoticeView(); else switchView('notice');
+          try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+        } else if (action === 'retention') {
+          state.noticeFilter = 'all';
+          state.noticeMonthFilter = 'all';
+          if (state.activeNav === 'notice') renderNoticeView(); else switchView('notice');
+          try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+        } else if (action === 'firstcall') {
+          showToast('첫콜 체크는 아직 시트에 연동되지 않았습니다. (추후 연동 후보)', 'warn');
+        }
+      }
+
+      // ==========================================================================
+      // ★ 2026-12-25 B4: 월 목표 달성률 & 전월 동기 대비 그래프
+      //  · 스펙(비서3 2026-12-25): progress_pct·expected_pace_pct·pace_delta_pct·remaining_won·daily_needed_won
+      //  · 저장: localStorage goodphone_monthly_goal_v1 (owner 전용)
+      //  · 초기 상태는 '목표 미설정' — 사장님이 [목표 수정]에서 직접 입력·저장
+      //  · 전월 데이터는 시트(GET action=list, 읽기 전용)에서 실제 집계, 실패하면 가짜 숫자 없이 상태 문구
+      // ==========================================================================
+      var GOAL_METRIC_LABELS = { net: '실 매출(순수익)', sales: '매출(정책 합계)', count: '판매 건수' };
+      var PREV_GOAL_CACHE_KEY = 'goodphone_prev_month_goal_cache_v1';
+
+      function readMonthlyGoalRaw() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEYS.MONTHLY_GOAL);
+          if (!raw) return null;
+          var o = JSON.parse(raw);
+          return (o && typeof o === 'object') ? o : null;
+        } catch (e) { return null; }
+      }
+      function getMonthlyGoal() {
+        var o = readMonthlyGoalRaw();
+        if (!o) return null;
+        var metric = (o.monthly_goal_metric === 'sales' || o.monthly_goal_metric === 'count') ? o.monthly_goal_metric : 'net';
+        var net = Number(o.monthly_goal_net_won);
+        var cnt = Number(o.monthly_goal_count);
+        var stretch = Number(o.monthly_goal_stretch_net_won);
+        return {
+          metric: metric,
+          monthly_goal_net_won: (isFinite(net) && net > 0) ? Math.round(net) : 0,
+          monthly_goal_count: (isFinite(cnt) && cnt > 0) ? Math.round(cnt) : 0,
+          monthly_goal_stretch_net_won: (isFinite(stretch) && stretch > 0) ? Math.round(stretch) : 0,
+          monthly_goal_updated_at: o.monthly_goal_updated_at || ''
+        };
+      }
+      function saveMonthlyGoal(o) {
+        try { localStorage.setItem(STORAGE_KEYS.MONTHLY_GOAL, JSON.stringify(o)); return true; } catch (e) { return false; }
+      }
+
+      // 이번 달(KST) 정산 행 — 시트 정산(state.settleRows)이 이번 달이면 우선, 없으면 로컬 판매 + 숨고 유선
+      function goalCurrentMonthRows() {
+        var ym = todayStr().slice(0, 7);
+        if (state.settleRows && state.settleRows.length && state.settleMonth === ym) return state.settleRows.slice();
+        var monthSales = state.sales.filter(function (x) { return String(x.soldAt || '').slice(0, 7) === ym; });
+        var rows = localSettlementRows(ym).map(function (r, i) {
+          var s = monthSales[i];
+          r.carrier = s ? (s.carrier === 'LG' ? 'LG U+' : s.carrier) : '';
+          r.card = 0;
+          return r;
+        });
+        var sg = somgoRowsToSettleRows((state.somgoRows || []).filter(isCurrentMonthSomgo));
+        return rows.concat(sg);
+      }
+
+      function goalRowDayOf(r, ym) {
+        var ymd = settleRowYmd(r, ym) || '';
+        if (/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return Number(ymd.slice(8, 10));
+        return null;
+      }
+
+      function prevMonthYm(ym) {
+        var p = String(ym || todayStr().slice(0, 7)).split('-');
+        var y = Number(p[0]), m = Number(p[1]);
+        m -= 1; if (m < 1) { m = 12; y -= 1; }
+        return y + '-' + pad2(m);
+      }
+      function ymLabelKo(ym) {
+        var p = String(ym || '').split('-');
+        if (p.length !== 2) return String(ym || '');
+        return Number(p[0]) + '년 ' + Number(p[1]) + '월';
+      }
+
+      function computeMonthlyGoalStats(goal, agg, now) {
+        var d = now || new Date();
+        var ym = d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+        var elapsedDays = d.getDate();
+        var daysInMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+        var metric = goal ? goal.metric : 'net';
+        var achieved = agg ? Number(agg[metric]) || 0 : null;
+        var goalVal = goal ? (metric === 'count' ? goal.monthly_goal_count : goal.monthly_goal_net_won) : 0;
+        var goalSet = !!goal && goalVal > 0;
+        var expected = Math.round((elapsedDays / daysInMonth) * 1000) / 10;
+        var stats = {
+          ym: ym, metric: metric, elapsedDays: elapsedDays, daysInMonth: daysInMonth,
+          daysLeftInclToday: daysInMonth - elapsedDays + 1,
+          achieved: achieved, goal: goalVal, goalSet: goalSet,
+          expectedPacePct: expected,
+          status: !goalSet ? 'goal_unset' : (agg === null ? 'no_data' : 'ok'),
+          progressPct: null, paceDeltaPct: null, remaining: null, dailyNeeded: null, onTrack: false
+        };
+        if (goalSet && agg !== null) {
+          stats.progressPct = Math.round((achieved / goalVal) * 1000) / 10;
+          stats.paceDeltaPct = Math.round((stats.progressPct - expected) * 10) / 10;
+          stats.remaining = Math.max(0, goalVal - achieved);
+          stats.dailyNeeded = Math.ceil(stats.remaining / Math.max(1, stats.daysLeftInclToday));
+          stats.onTrack = stats.progressPct >= expected;
+        }
+        return stats;
+      }
+
+      function goalCompactWon(won) {
+        var n = Math.round(Number(won) || 0);
+        var sign = n < 0 ? '-' : '';
+        var a = Math.abs(n);
+        if (a >= 10000) {
+          var man = a / 10000;
+          return sign + (man >= 100 ? Math.round(man).toLocaleString('ko-KR') : (Math.round(man * 10) / 10).toLocaleString('ko-KR')) + '만';
+        }
+        return sign + a.toLocaleString('ko-KR') + '원';
+      }
+      function goalAmountText(metric, won) {
+        if (metric === 'count') return Math.round(Number(won) || 0).toLocaleString('ko-KR') + '건';
+        return formatWon(won);
+      }
+
+      function renderMonthlyGoalCard() {
+        var card = document.getElementById('monthly-goal-card');
+        if (!card) return;
+        if (!isOwner()) { card.classList.add('hidden'); return; }
+        card.classList.remove('hidden');
+        var now = new Date();
+        var ym = todayStr().slice(0, 7);
+        var goal = getMonthlyGoal();
+        var curRows = goalCurrentMonthRows();
+        var curAgg = computeRevenue(curRows)['전체'];
+        var stats = computeMonthlyGoalStats(goal, curAgg, now);
+        var labelEl = document.getElementById('goal-month-label');
+        if (labelEl) labelEl.textContent = ymLabelKo(ym);
+        var editBtnLabel = document.getElementById('btn-goal-edit-label');
+        if (editBtnLabel) editBtnLabel.textContent = stats.goalSet ? '목표 수정' : '목표 설정';
+
+        var view = document.getElementById('goal-view');
+        if (view) {
+          if (stats.status === 'goal_unset') {
+            view.innerHTML = '<div class="rounded-xl bg-indigo-50 border border-indigo-200 px-3 py-3 text-xs text-indigo-900 leading-relaxed">'
+              + '<div class="font-extrabold">목표 미설정</div>'
+              + '<div class="text-[11px] mt-1">이번 달 <b>' + ymLabelKo(ym) + '</b> 현재 실 매출(순수익) <b class="tabular-nums">' + formatWon(curAgg.net) + '</b> · 매출 <b class="tabular-nums">' + formatWon(curAgg.sales) + '</b> · <b class="tabular-nums">' + curAgg.count + '건</b></div>'
+              + '<button type="button" data-goal-open-edit class="mt-2 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">목표 설정하기</button>'
+              + '</div>';
+          } else if (stats.status === 'no_data') {
+            view.innerHTML = '<div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-3 text-xs text-slate-600"><div class="font-extrabold">데이터 없음</div><div class="text-[11px] mt-1">이번 달 매출 데이터를 불러오지 못해 달성률을 계산하지 않았습니다.</div></div>';
+          } else {
+            var pct = stats.progressPct;
+            var barW = Math.max(0, Math.min(100, pct));
+            var pacePos = Math.max(0, Math.min(100, stats.expectedPacePct));
+            var pctCls = (pct >= 100 || stats.onTrack) ? 'text-emerald-600' : 'text-slate-900';
+            var badge = pct >= 100
+              ? '<span id="goal-status-badge" class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold">목표 달성</span>'
+              : (stats.onTrack
+                ? '<span id="goal-status-badge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold">페이스 이상</span>'
+                : '<span id="goal-status-badge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold">페이스 미달</span>');
+            var deltaCls = stats.paceDeltaPct >= 0 ? 'text-emerald-600' : 'text-rose-600';
+            var deltaTxt = (stats.paceDeltaPct >= 0 ? '+' : '') + stats.paceDeltaPct.toFixed(1) + '%p';
+            var remainLabel = stats.metric === 'count' ? '남은 건수' : '남은 금액';
+            var stretchHtml = '';
+            if (goal.monthly_goal_stretch_net_won > 0) {
+              var sAchieved = Number(curAgg.net) || 0;
+              var sPct = Math.round((sAchieved / goal.monthly_goal_stretch_net_won) * 1000) / 10;
+              stretchHtml = '<div class="text-[10px] text-slate-500">도전 목표(실 매출) <b class="tabular-nums">' + formatWon(goal.monthly_goal_stretch_net_won) + '</b> · 달성 <b class="tabular-nums">' + sPct.toFixed(1) + '%</b></div>';
+            }
+            var updated = goal.monthly_goal_updated_at ? '<span class="text-slate-400 text-[10px] w-full">목표 저장 ' + escapeHtml(String(goal.monthly_goal_updated_at).slice(0, 16).replace('T', ' ')) + '</span>' : '';
+            view.innerHTML = '<div class="flex flex-wrap items-end justify-between gap-2">'
+              + '<div class="min-w-0">'
+              + '<div class="text-[11px] text-slate-500 font-semibold">' + GOAL_METRIC_LABELS[stats.metric] + ' 달성</div>'
+              + '<div class="mt-0.5 flex items-baseline gap-1.5 flex-wrap"><span id="goal-achieved" class="text-lg sm:text-xl font-extrabold text-slate-900 tabular-nums">' + goalAmountText(stats.metric, stats.achieved) + '</span>'
+              + '<span class="text-[11px] text-slate-500">/ 목표 <b class="tabular-nums">' + goalAmountText(stats.metric, stats.goal) + '</b></span></div></div>'
+              + '<div class="text-right"><div class="flex items-center gap-1.5 justify-end flex-wrap"><span id="goal-progress-pct" class="text-2xl font-extrabold tabular-nums ' + pctCls + '">' + pct.toFixed(1) + '%</span>' + badge + '</div>'
+              + '<div class="text-[10px] text-slate-500 mt-0.5">오늘 페이스 <b class="tabular-nums">' + stats.expectedPacePct.toFixed(1) + '%</b> · 대비 <b id="goal-pace-delta" class="tabular-nums ' + deltaCls + '">' + deltaTxt + '</b></div></div>'
+              + '</div>'
+              + '<div class="relative h-2.5 rounded-full bg-slate-100 overflow-hidden" title="달성률 ' + pct + '% · 오늘 페이스 ' + stats.expectedPacePct + '%">'
+              + '<div id="goal-bar-fill" class="h-full rounded-full ' + (pct >= 100 || stats.onTrack ? 'bg-emerald-500' : 'bg-indigo-500') + '" style="width:' + barW + '%"></div>'
+              + '<div id="goal-pace-marker" class="absolute top-0 bottom-0 w-0.5 bg-slate-700/70" style="left:' + pacePos + '%"></div></div>'
+              + '<div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-600">'
+              + '<span>' + remainLabel + ' <b id="goal-remaining" class="text-slate-900 tabular-nums">' + goalAmountText(stats.metric, stats.remaining) + '</b></span>'
+              + '<span>하루 필요 <b id="goal-daily-needed" class="text-slate-900 tabular-nums">' + goalAmountText(stats.metric, stats.dailyNeeded) + '</b> <span class="text-slate-400">(남은 <span id="goal-days-left" class="tabular-nums">' + stats.daysLeftInclToday + '</span>일)</span></span>'
+              + updated + '</div>' + stretchHtml;
+          }
+        }
+        // 전월 동기 비교용 이번 달 1~오늘 행
+        var day = now.getDate();
+        var curPeriodRows = curRows.filter(function (r) { var dd = goalRowDayOf(r, ym); return dd === null || dd <= day; });
+        var curPeriodAgg = computeRevenue(curPeriodRows)['전체'];
+        renderPrevMonthGoalChart(curPeriodAgg, ym, now);
+      }
+
+      function buildGoalCompareSvg(cur, prev, day) {
+        var W = 340, H = 178, top = 34, bottom = 44;
+        var chartH = H - top - bottom;
+        var maxV = Math.max(Number(cur.sales) || 0, Number(cur.net) || 0, prev ? (Number(prev.sales) || 0) : 0, prev ? (Number(prev.net) || 0) : 0, 0);
+        if (maxV <= 0) maxV = 1;
+        function bar(x, w, val, fill, labelFill) {
+          var v = Math.max(0, Number(val) || 0);
+          var h = v <= 0 ? 2 : Math.max(4, Math.round((v / maxV) * chartH));
+          var y = top + chartH - h;
+          return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="3" fill="' + fill + '"></rect>'
+            + '<text x="' + (x + w / 2) + '" y="' + (y - 4) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="' + labelFill + '">' + escapeHtml(goalCompactWon(val)) + '</text>';
+        }
+        var g1x = 26, g2x = 196, gw = 48, gap = 8;
+        var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="w-full h-auto" role="img" aria-label="전월 동기 대비 매출·순이익 막대 그래프">';
+        svg += '<rect x="10" y="6" width="9" height="9" rx="2" fill="#cbd5e1"></rect><text x="23" y="14" font-size="9.5" fill="#64748b">지난달 동기(1~' + day + '일)</text>';
+        svg += '<rect x="136" y="6" width="9" height="9" rx="2" fill="#10b981"></rect><text x="149" y="14" font-size="9.5" fill="#64748b">이번 달(1~' + day + '일)</text>';
+        svg += '<line x1="8" y1="' + (top + chartH) + '" x2="332" y2="' + (top + chartH) + '" stroke="#e2e8f0" stroke-width="1"></line>';
+        svg += bar(g1x, gw, prev ? prev.sales : 0, '#cbd5e1', '#64748b');
+        svg += bar(g1x + gw + gap, gw, cur.sales, '#10b981', '#059669');
+        svg += '<text x="' + (g1x + gw + gap / 2) + '" y="' + (H - 22) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#334155">매출</text>';
+        svg += bar(g2x, gw, prev ? prev.net : 0, '#cbd5e1', '#64748b');
+        svg += bar(g2x + gw + gap, gw, cur.net, '#10b981', '#059669');
+        svg += '<text x="' + (g2x + gw + gap / 2) + '" y="' + (H - 22) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#334155">순이익</text>';
+        svg += '</svg>';
+        return svg;
+      }
+
+      function renderPrevMonthGoalChart(curPeriodAgg, ym, now) {
+        var chartEl = document.getElementById('goal-prev-chart');
+        var statusEl = document.getElementById('goal-prev-status');
+        var rangeEl = document.getElementById('goal-prev-range');
+        var noteEl = document.getElementById('goal-prev-note');
+        if (!chartEl) return;
+        var day = now.getDate();
+        var pm = prevMonthYm(ym);
+        var pmShort = Number(pm.slice(5, 7));
+        var curShort = Number(ym.slice(5, 7));
+        if (rangeEl) rangeEl.textContent = '(' + curShort + '/1~' + curShort + '/' + day + ' vs ' + pmShort + '/1~' + pmShort + '/' + day + ') · ' + ymLabelKo(ym) + ' 기준';
+        var st = state.prevMonthGoal || {};
+        if (st.ym !== pm || !st.at) {
+          if (st.loading) {
+            if (statusEl) statusEl.textContent = '전월 불러오는 중…';
+            chartEl.innerHTML = '<div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-6 text-center text-[11px] text-slate-500">지난달(' + ymLabelKo(pm) + ') 시트를 불러오는 중입니다…</div>';
+            if (noteEl) noteEl.textContent = '전월 데이터를 불러오면 같은 날짜(1~' + day + '일) 기준으로 매출·순이익을 실제 수치로 비교합니다.';
+          } else {
+            if (statusEl) statusEl.textContent = st.error ? '전월 데이터 없음' : '전월 미조회';
+            var canLoad = sheetUrlReady();
+            chartEl.innerHTML = '<div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-5 text-center text-[11px] text-slate-500 space-y-2">'
+              + '<div>' + (st.error ? ('전월 데이터를 불러오지 못했습니다: ' + escapeHtml(String(st.error).slice(0, 120))) : '전월 데이터를 아직 불러오지 않았습니다.') + '</div>'
+              + (canLoad ? '<button type="button" data-goal-load-prev class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">전월 불러오기</button>' : '<div class="text-[10px] text-slate-400">시트 연동(설정) 후 전월 데이터를 불러올 수 있습니다.</div>')
+              + '</div>';
+            if (noteEl) noteEl.textContent = '가짜 숫자로 채우지 않고, 전월 시트를 실제로 읽었을 때만 비교 그래프를 그립니다.';
+          }
+          return;
+        }
+        var prev = st.agg;
+        if (statusEl) statusEl.textContent = '전월 시트 실측' + (st.file ? ' · ' + st.file : '') + (st.day && st.day !== day ? ' · 1~' + st.day + '일 기준(다시 불러오기)' : '');
+        chartEl.innerHTML = buildGoalCompareSvg(curPeriodAgg, prev, day);
+        var dSales = (Number(curPeriodAgg.sales) || 0) - (Number(prev.sales) || 0);
+        var dNet = (Number(curPeriodAgg.net) || 0) - (Number(prev.net) || 0);
+        function deltaTxt(v) { return (v >= 0 ? '+' : '-') + goalCompactWon(Math.abs(v)); }
+        if (noteEl) {
+          noteEl.innerHTML = '이번 달 1~' + day + '일 매출 <b>' + formatWon(curPeriodAgg.sales) + '</b> · 순이익 <b>' + formatWon(curPeriodAgg.net) + '</b> / '
+            + '지난달 1~' + day + '일 매출 <b>' + formatWon(prev.sales) + '</b> · 순이익 <b>' + formatWon(prev.net) + '</b><br>'
+            + '전월 동기 대비 매출 <b class="' + (dSales >= 0 ? 'text-emerald-600' : 'text-rose-600') + '">' + deltaTxt(dSales) + '</b> · 순이익 <b class="' + (dNet >= 0 ? 'text-emerald-600' : 'text-rose-600') + '">' + deltaTxt(dNet) + '</b> (모빙 선불 부가세 0원 규칙 반영)';
+        }
+      }
+
+      async function loadPrevMonthGoalData(force) {
+        if (!isOwner()) return;
+        if (!sheetUrlReady()) {
+          state.prevMonthGoal = { ym: '', loading: false, error: '시트 URL 미설정', agg: null, rows: 0, at: 0 };
+          renderMonthlyGoalCard();
+          return;
+        }
+        var ym = todayStr().slice(0, 7);
+        var pm = prevMonthYm(ym);
+        var cur = state.prevMonthGoal || {};
+        if (cur.loading) return;
+        if (!force && cur.ym === pm && cur.at && cur.agg) return;
+        state.prevMonthGoal = { ym: pm, loading: true, error: '', agg: null, rows: 0, at: 0, day: 0 };
+        renderMonthlyGoalCard();
+        try {
+          var json = await fetchSheetRowsOnce(pm);
+          var rows = sheetRowsToWon((json && json.rows) || []);
+          var sg = [];
+          try { sg = await fetchSomgoSettleRows((json && json.month) || pm); } catch (e0) { sg = []; }
+          if (sg && sg.length) rows = rows.concat(sg);
+          var day = new Date().getDate();
+          var periodRows = rows.filter(function (r) { var d = goalRowDayOf(r, pm); return d === null || d <= day; });
+          var agg = computeRevenue(periodRows)['전체'];
+          state.prevMonthGoal = { ym: pm, loading: false, error: '', agg: agg, rows: rows.length, file: (json && json.file) || '', at: Date.now(), day: day };
+          try { sessionStorage.setItem(PREV_GOAL_CACHE_KEY, JSON.stringify(state.prevMonthGoal)); } catch (e1) {}
+          renderMonthlyGoalCard();
+        } catch (err) {
+          var msg = (err && err.message) || String(err);
+          state.prevMonthGoal = { ym: pm, loading: false, error: msg, agg: null, rows: 0, at: 0, day: 0 };
+          renderMonthlyGoalCard();
+        }
+      }
+
+      function autoLoadPrevMonthGoalData() {
+        if (!isOwner()) return;
+        var ym = todayStr().slice(0, 7);
+        var pm = prevMonthYm(ym);
+        var day = new Date().getDate();
+        if (state.prevMonthGoal && state.prevMonthGoal.agg && state.prevMonthGoal.ym === pm && state.prevMonthGoal.day === day) return;
+        try {
+          var raw = sessionStorage.getItem(PREV_GOAL_CACHE_KEY);
+          if (raw) {
+            var o = JSON.parse(raw);
+            if (o && o.ym === pm && o.agg && o.at && o.day === day && (Date.now() - o.at) < 5 * 60 * 1000) { state.prevMonthGoal = o; return; }
+          }
+        } catch (e) {}
+        if (!sheetUrlReady()) return;
+        loadPrevMonthGoalData(false);
+      }
+
+      function openGoalEditForm() {
+        var form = document.getElementById('goal-edit-form');
+        if (!form) return;
+        var g = getMonthlyGoal();
+        var metricEl = document.getElementById('goal-metric');
+        if (metricEl) metricEl.value = g ? g.metric : 'net';
+        var netEl = document.getElementById('goal-net');
+        if (netEl) netEl.value = (g && g.monthly_goal_net_won) ? String(g.monthly_goal_net_won) : '';
+        var cntEl = document.getElementById('goal-count');
+        if (cntEl) cntEl.value = (g && g.monthly_goal_count) ? String(g.monthly_goal_count) : '';
+        var strEl = document.getElementById('goal-stretch');
+        if (strEl) strEl.value = (g && g.monthly_goal_stretch_net_won) ? String(g.monthly_goal_stretch_net_won) : '';
+        form.classList.remove('hidden');
+        state.goalEditing = true;
+        try { if (netEl) netEl.focus(); } catch (e) {}
+      }
+      function closeGoalEditForm() {
+        var form = document.getElementById('goal-edit-form');
+        if (form) form.classList.add('hidden');
+        state.goalEditing = false;
+      }
+      function saveGoalFromForm() {
+        var metricEl = document.getElementById('goal-metric');
+        var metric = metricEl ? String(metricEl.value || 'net') : 'net';
+        if (['net', 'sales', 'count'].indexOf(metric) < 0) metric = 'net';
+        function readNum(id) {
+          var el = document.getElementById(id);
+          var raw = String((el && el.value) || '').trim();
+          if (raw === '') return 0;
+          var n = Number(raw);
+          if (!isFinite(n) || n < 0) return NaN;
+          return Math.round(n);
+        }
+        var net = readNum('goal-net'), cnt = readNum('goal-count'), stretch = readNum('goal-stretch');
+        if (isNaN(net) || isNaN(cnt) || isNaN(stretch)) { showToast('목표는 0 이상의 숫자만 입력할 수 있습니다.', 'warn'); return; }
+        var obj = {
+          monthly_goal_net_won: net, monthly_goal_count: cnt, monthly_goal_stretch_net_won: stretch,
+          monthly_goal_metric: metric, monthly_goal_updated_at: new Date().toISOString()
+        };
+        if (!saveMonthlyGoal(obj)) { showToast('이 기기에 목표를 저장하지 못했습니다.', 'error'); return; }
+        closeGoalEditForm();
+        renderMonthlyGoalCard();
+        var msgGoal = metric === 'count' ? (cnt > 0 ? cnt + '건' : '목표 미설정') : (net > 0 ? formatWon(net) : '목표 미설정');
+        showToast('월 목표를 저장했습니다. (' + msgGoal + ')', 'success');
+      }
+
+      // ==========================================================================
+      // ★ 2026-12-25 B5: 개통 당일 올인원 안내 문자 (비서3 스펙 2026-12-25)
+      //  · 템플릿 3종(basic / short / family) + 조건부 블록 제거 + 실제 링크만 사용
+      //  · 010-7666-8088 (STORE_PHONE) · /vip/·계좌번호·주민번호 절대 미포함
+      // ==========================================================================
+      var ALLINONE_REVIEW_URL = 'https://anyang-goodphone.github.io/#review-write';
+      var ALLINONE_NAVER_REVIEW_URL = 'https://m.place.naver.com/place/2092559756/review/visitor';
+      var ALLINONE_RECOMMEND_BASE = 'https://anyang-goodphone.github.io/recommend/?model=';
+      var ALLINONE_REC_MODEL_IDS = {
+        '갤럭시 Z 폴드8': 'fold8', '갤럭시 Z 폴드8 울트라': 'fold8ultra', '갤럭시 Z 플립8': 'flip8',
+        '갤럭시 S26': 's26', '갤럭시 S26 울트라': 's26ultra', '갤럭시 S26+': 's26plus', '갤럭시 S26 New': 's26', '갤럭시 S26+ New': 's26plus',
+        '갤럭시 S25 엣지': 's25edge', '갤럭시 S26 FE': 's26fe',
+        '아이폰 18 프로': 'ip18-pro', '아이폰 18 프로 맥스': 'ip18-pro-max', '아이폰 Duo': 'iphone-duo',
+        '아이폰 17': 'ip17', '아이폰 17 프로': 'ip17-pro', '아이폰 에어': 'iphone-air', '아이폰 15 프로': 'ip15-pro',
+        '갤럭시 Wide9': 'wide9', '갤럭시 A18': 'a18', '스타일폴더2 (폴더폰2)': 'style-folder2',
+        '갤럭시 Jump5': 'jump5', '갤럭시 Jump4': 'jump4',
+        '산리오캐릭터즈 키즈폰': 'sanrio-kids', '무너키즈폰2': 'moono2', '무너키즈폰3': 'moono3',
+        '갤럭시 버디5': 'buddy5', '갤럭시 A185 ZEM (포켓몬 파이리 에디션)': 'a185zem', 'ZEM폰 포켓몬에디션3': 'zem3'
+      };
+      var ALLINONE_TEMPLATES = {
+        basic: [
+          '[우리동네 착한휴대폰] 안녕하세요, {고객명}님!',
+          '{기종명} 개통을 축하드립니다. ({개통일} 개통)',
+          '',
+          '■ 이용 중인 요금제',
+          '· {요금제}',
+          '',
+          '■ 유지기간 안내',
+          '· 부가서비스 해지 안내일: {부가해지일}',
+          '· 요금제 변경 안내일: {요금제변경일}',
+          '위 날짜가 되면 해지·변경 방법을 다시 안내드립니다. 약속된 기간 전에 해지하시면 가입 조건에 따라 지원금이 환수될 수 있으니 꼭 확인해 주세요.',
+          '',
+          '■ 부가서비스 해지 방법',
+          '1) 휴대폰에서 114 전화(무료) → 상담사 연결 → "{부가서비스목록} 해지해 주세요"',
+          '2) {고객센터앱} 앱 → 마이페이지 → 가입정보(부가서비스)에서 직접 해지',
+          '※ 휴대폰 보험은 114 고객센터 전화로만 해지됩니다.',
+          '',
+          '■ 궁금하신 점은 매장으로 편하게 연락 주세요',
+          '· 매장 전화: {매장전화} (월~토 10:00~20:00, 일요일 휴무)',
+          '· 주소: 경기 안양시 동안구 관악대로287번길 33 1층',
+          '',
+          '■ 개통 후기 남겨 주시면 보호필름·케이블 등 소정의 사은품을 드립니다',
+          '· 홈페이지 후기 작성: {후기링크}',
+          '· 네이버 리뷰 남기기: {네이버리뷰링크}',
+          '',
+          '■ 새 휴대폰에 어울리는 케이스·보호필름 모음',
+          '{추천링크}'
+        ].join('\n'),
+        short: [
+          '[우리동네 착한휴대폰] {고객명}님, {기종명} 개통 축하드립니다! ({개통일})',
+          '',
+          '· 부가서비스 해지 안내일: {부가해지일}',
+          '· 요금제 변경 안내일: {요금제변경일}',
+          '해지·변경은 114 전화 또는 {고객센터앱} 앱에서 하실 수 있어요.',
+          '',
+          '개통 후기 남겨 주시면 사은품을 드립니다: {후기링크}',
+          '추천 케이스·보호필름: {추천링크}',
+          '매장 문의: {매장전화}'
+        ].join('\n'),
+        family: [
+          '[우리동네 착한휴대폰] {고객명}님, {기종명} 개통을 축하드립니다! ({개통일})',
+          '',
+          '이제 {기종명}으로 전화·문자·데이터를 쓰실 수 있어요.',
+          '',
+          '· 부가서비스 해지 안내일: {부가해지일}',
+          '· 요금제 변경 안내일: {요금제변경일}',
+          '이 날짜가 되면 다시 안내 문자를 보내드려요. 그 전에 해지하시면 지원금이 환수될 수 있어요.',
+          '',
+          '부가서비스를 해지하실 때는',
+          '① 휴대폰으로 114 전화(무료) → 상담사 연결',
+          '② 또는 {고객센터앱} 앱 → 마이페이지 → 가입정보에서 직접 해지',
+          '어렵거나 잘 모르시겠으면 매장 {매장전화}로 편하게 전화 주세요. (월~토 10:00~20:00, 일요일 휴무)',
+          '',
+          '개통 후기: {후기링크}',
+          '추천 케이스·보호필름: {추천링크}'
+        ].join('\n')
+      };
+
+      function formatKoDateLongYmd(ymd) {
+        var s = String(ymd || '').slice(0, 10);
+        var p = s.split('-');
+        if (p.length !== 3) return '';
+        return Number(p[0]) + '년 ' + Number(p[1]) + '월 ' + Number(p[2]) + '일';
+      }
+      function saleOpenDateObj(sale) {
+        var s = String((sale && sale.soldAt) || '').slice(0, 10);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return new Date(Number(s.slice(0, 4)), Number(s.slice(5, 7)) - 1, Number(s.slice(8, 10)));
+        var sd = String((sale && sale.saleDay) || '').replace(/[^0-9]/g, '');
+        var now = new Date();
+        if (sd) return new Date(now.getFullYear(), now.getMonth(), Number(sd));
+        return null;
+      }
+      function saleDefaultAddonCancelYmd(sale) {
+        var base = saleOpenDateObj(sale);
+        if (!base || isNaN(base.getTime())) return '';
+        var key = carrierKeyOf(sale && sale.carrier);
+        var target = key === 'KT' ? new Date(base.getFullYear(), base.getMonth() + 4, 1)
+          : (key === 'LG' ? new Date(base.getFullYear(), base.getMonth(), base.getDate() + 93)
+            : new Date(base.getFullYear(), base.getMonth() + 1, 1));
+        return ymdLocal(target);
+      }
+      function saleDefaultPlanChangeYmd(sale) {
+        var base = saleOpenDateObj(sale);
+        if (!base || isNaN(base.getTime())) return '';
+        var t = String((sale && sale.supportType) || '');
+        var target = t === '선택약정'
+          ? new Date(base.getFullYear(), base.getMonth() + 4, base.getDate())
+          : new Date(base.getFullYear(), base.getMonth(), base.getDate() + 183);
+        return ymdLocal(target);
+      }
+      function allInOneAddons(sale) {
+        var addonCfg = getAddonConfig(sale && sale.carrier);
+        var out = String((sale && sale.addons) || '').split(',').map(function (v) { return normalizeNoticeAddonName(v, addonCfg); })
+          .filter(function (v, i, arr) { return v && arr.indexOf(v) === i; });
+        if (!out.length) {
+          if (Number(sale && sale.addon1Rebate) > 0) out.push(normalizeNoticeAddonName(addonCfg.name1 || addonCfg.sheet1, addonCfg));
+          if (Number(sale && sale.addon2Rebate) > 0) out.push(normalizeNoticeAddonName(addonCfg.name2 || addonCfg.sheet2, addonCfg));
+          if (addonCfg.hasThird && Number(sale && sale.addon3Rebate) > 0) out.push(normalizeNoticeAddonName(addonCfg.name3 || addonCfg.sheet3, addonCfg));
+          out = out.filter(function (v, i, arr) { return v && arr.indexOf(v) === i; });
+        }
+        return out;
+      }
+      function allInOneModelBaseName(sale) {
+        var name = saleModelDisplayName(sale) || (sale && sale.modelName) || '';
+        name = baseModelKeyLocal(String(name || '').trim());
+        return name || '스마트폰';
+      }
+      function allInOneRecommendUrl(sale) {
+        var base = allInOneModelBaseName(sale);
+        var id = ALLINONE_REC_MODEL_IDS[base];
+        if (id) return ALLINONE_RECOMMEND_BASE + encodeURIComponent(id);
+        return ALLINONE_RECOMMEND_BASE + encodeURIComponent(base);
+      }
+      function allInOnePlanText(sale) {
+        var raw = String((sale && sale.plan) || (sale && sale.form && sale.form.plan) || '').trim();
+        var ck = carrierKeyOf(sale && sale.carrier);
+        if (!raw) {
+          var m = modelByName(saleModelDisplayName(sale) || (sale && sale.modelName) || '');
+          if (m && m.plans && m.plans[normalizeCarrierKey(sale.carrier)]) raw = cleanHomepagePlanName(m.plans[normalizeCarrierKey(sale.carrier)]);
+        }
+        if (!raw) return '가입하신 요금제';
+        var prefix = ck === 'LG' ? 'LG U+ ' : (ck === 'KT' ? 'KT ' : 'SKT ');
+        if (raw.indexOf('SKT ') === 0 || raw.indexOf('KT ') === 0 || raw.indexOf('LG U+ ') === 0 || raw.indexOf('LG ') === 0) return raw;
+        return prefix + raw;
+      }
+      function allInOneDates(sale) {
+        var isPastTask = !!(sale && sale.past);
+        var addonOff = !!(sale && sale.form && sale.form.cancelGuide === false);
+        var planOff = !!(sale && sale.form && sale.form.planGuide === false);
+        var addonDue = '', planDue = '';
+        if (isPastTask) {
+          if (sale.type === 'addon' && sale.due) addonDue = sale.due;
+          if (sale.type === 'plan' && sale.due) planDue = sale.due;
+        }
+        if (!addonDue && !addonOff) addonDue = sale.addonCancelDate || saleDefaultAddonCancelYmd(sale);
+        if (!planDue && !planOff) planDue = sale.planChangeDate || saleDefaultPlanChangeYmd(sale);
+        return { addonDue: addonDue, planDue: planDue };
+      }
+      function buildAllInOneSms(sale, variant) {
+        var v = (variant === 'short' || variant === 'family') ? variant : 'basic';
+        var name = (sale && sale.customerName) || '고객';
+        var model = (saleModelDisplayName(sale) || (sale && sale.modelName) || '스마트폰') + (saleStorageDisplayName(sale) ? ' ' + saleStorageDisplayName(sale) : '');
+        var soldYmd = String((sale && sale.soldAt) || '').slice(0, 10);
+        var openDate = formatKoDate(soldYmd) || '';
+        var carrierKey = carrierKeyOf(sale && sale.carrier);
+        var appName = CARRIER_APP_NAME[carrierKey] || '통신사';
+        var addons = allInOneAddons(sale);
+        var dates = allInOneDates(sale);
+        var addonDueLong = dates.addonDue ? formatKoDateLongYmd(dates.addonDue) : '';
+        var planDueLong = dates.planDue ? formatKoDateLongYmd(dates.planDue) : '';
+        var hasInsurance = addons.some(function (a) { return String(a).indexOf('보험') >= 0; });
+        var body = ALLINONE_TEMPLATES[v];
+        // 조건부: 날짜 없음 → 해당 줄 삭제
+        if (!addonDueLong) body = body.replace(/^· 부가서비스 해지 안내일: \{부가해지일\}\n/m, '');
+        if (!planDueLong) body = body.replace(/^· 요금제 변경 안내일: \{요금제변경일\}\n/m, '');
+        if (v === 'basic') {
+          if (!addons.length) {
+            body = body.replace(/■ 부가서비스 해지 방법\n[\s\S]*?※ 휴대폰 보험은 114 고객센터 전화로만 해지됩니다\.\n\n/, '');
+          } else if (hasInsurance) {
+            body = body.replace(/^2\) \{고객센터앱\} 앱 → 마이페이지 → 가입정보\(부가서비스\)에서 직접 해지\n/m, '');
+          }
+        } else if (v === 'family') {
+          if (!addons.length) {
+            body = body.replace(/부가서비스를 해지하실 때는\n① 휴대폰으로 114 전화\(무료\) → 상담사 연결\n② 또는 \{고객센터앱\} 앱 → 마이페이지 → 가입정보에서 직접 해지\n어렵거나 잘 모르시겠으면 매장 \{매장전화\}로 편하게 전화 주세요\. \(월~토 10:00~20:00, 일요일 휴무\)/, '궁금하신 점은 매장 {매장전화}로 편하게 전화 주세요. (월~토 10:00~20:00, 일요일 휴무)');
+          }
+        }
+        var map = {
+          '{고객명}': name, '{기종명}': model, '{개통일}': openDate,
+          '{부가해지일}': addonDueLong || '-', '{요금제변경일}': planDueLong || '-',
+          '{요금제}': allInOnePlanText(sale),
+          '{부가서비스목록}': addons.join(', ') || '가입하신 부가서비스',
+          '{고객센터앱}': appName, '{매장전화}': STORE_PHONE,
+          '{후기링크}': ALLINONE_REVIEW_URL, '{네이버리뷰링크}': ALLINONE_NAVER_REVIEW_URL,
+          '{추천링크}': allInOneRecommendUrl(sale)
+        };
+        body = body.replace(/\{(?:고객명|기종명|개통일|부가해지일|요금제변경일|요금제|부가서비스목록|고객센터앱|매장전화|후기링크|네이버리뷰링크|추천링크)\}/g, function (k) { return (map[k] !== undefined) ? map[k] : k; });
+        return body;
+      }
+      function defaultAllInOneVariant(sale) {
+        var nm = String((sale && (saleModelDisplayName(sale) || sale.modelName)) || '');
+        if (/(키즈|산리오|ZEM|무너|스타일폴더)/i.test(nm)) return 'family';
+        return 'basic';
+      }
+      function openAllInOneSms(sale, variant) {
+        if (!sale) return;
+        if (recordProductType(sale) !== 'mobile') { showToast('올인원 안내 문자는 휴대폰 판매 건에서 사용할 수 있습니다.', 'warn'); return; }
+        state.allInOne = { sale: sale, variant: variant || defaultAllInOneVariant(sale) };
+        var sub = document.getElementById('allinone-sms-sub');
+        if (sub) sub.textContent = (sale.customerName || '') + ' · ' + (saleModelDisplayName(sale) || '') + (saleStorageDisplayName(sale) ? ' ' + saleStorageDisplayName(sale) : '') + (sale.joinType ? ' · ' + sale.joinType : '');
+        var ph = document.getElementById('allinone-sms-phone');
+        if (ph) ph.value = sale.customerPhone || '';
+        renderAllInOneSms();
+        var modal = document.getElementById('allinone-sms-modal');
+        if (modal) modal.classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      }
+      function closeAllInOneSms() {
+        var modal = document.getElementById('allinone-sms-modal');
+        if (modal) modal.classList.add('hidden');
+        state.allInOne = null;
+      }
+      function renderAllInOneSms() {
+        var st = state.allInOne;
+        if (!st || !st.sale) return;
+        var bodyEl = document.getElementById('allinone-sms-body');
+        if (bodyEl) bodyEl.value = buildAllInOneSms(st.sale, st.variant);
+        document.querySelectorAll('.allinone-variant-btn').forEach(function (btn) {
+          var active = (btn.dataset.allinoneVariant === st.variant);
+          btn.className = 'allinone-variant-btn px-3 py-1.5 rounded-lg text-[11px] font-bold border transition ' + (active
+            ? 'bg-violet-600 text-white border-violet-600 shadow-sm'
+            : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50');
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+      }
+      function sendAllInOneSmsFromModal() {
+        var bodyEl = document.getElementById('allinone-sms-body');
+        var phoneEl = document.getElementById('allinone-sms-phone');
+        var body = bodyEl ? bodyEl.value : '';
+        if (!String(body || '').trim()) { showToast('문자 내용이 비어 있습니다.', 'warn'); return; }
+        var phone = phoneEl ? phoneEl.value.trim() : '';
+        var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+        if (!isMobile) {
+          copyText(body);
+          showToast('PC에서는 문자 앱을 바로 열 수 없어 안내 문구를 복사했습니다. 휴대폰 문자에 붙여넣어 보내 주세요.', 'warn');
+          return;
+        }
+        window.location.href = buildSmsUri(phone, body);
+        showToast('문자 앱으로 이동합니다. 문구를 확인한 뒤 보내 주세요.');
+      }
+      function showLastSaleAllInOneBar(rec) {
+        if (!rec || recordProductType(rec) !== 'mobile') return;
+        state.lastSavedSale = rec;
+        var bar = document.getElementById('last-sale-allinone-bar');
+        if (!bar) return;
+        bar.innerHTML = '<span class="min-w-0">✅ 방금 등록 완료: <b>' + escapeHtml(rec.customerName || '') + '</b> · ' + escapeHtml(saleDisplayName(rec)) + '</span>'
+          + '<span class="flex items-center gap-1.5 shrink-0">'
+          + '<button type="button" data-last-allinone-open class="px-2.5 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-[11px] font-bold">📨 올인원 안내 문자</button>'
+          + '<button type="button" data-last-allinone-close class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-violet-100 text-violet-700 border border-violet-200 text-[11px] font-semibold">닫기</button>'
+          + '</span>';
+        bar.classList.remove('hidden');
+      }
+      function hideLastSaleAllInOneBar() {
+        var bar = document.getElementById('last-sale-allinone-bar');
+        if (bar) { bar.classList.add('hidden'); bar.innerHTML = ''; }
+        state.lastSavedSale = null;
+      }
+
+      function bindNewFeatureEvents() {
+        var btnEdit = document.getElementById('btn-goal-edit');
+        if (btnEdit) btnEdit.addEventListener('click', function () {
+          var form = document.getElementById('goal-edit-form');
+          if (form && form.classList.contains('hidden')) openGoalEditForm(); else closeGoalEditForm();
+        });
+        var btnCancel = document.getElementById('btn-goal-cancel');
+        if (btnCancel) btnCancel.addEventListener('click', closeGoalEditForm);
+        var btnSave = document.getElementById('btn-goal-save');
+        if (btnSave) btnSave.addEventListener('click', saveGoalFromForm);
+        var btnPrev = document.getElementById('btn-goal-refresh-prev');
+        if (btnPrev) btnPrev.addEventListener('click', function () { loadPrevMonthGoalData(true); });
+        var viewEl = document.getElementById('goal-view');
+        if (viewEl) viewEl.addEventListener('click', function (e) {
+          var open = e.target.closest('[data-goal-open-edit]');
+          if (open) openGoalEditForm();
+        });
+        var chartEl = document.getElementById('goal-prev-chart');
+        if (chartEl) chartEl.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-goal-load-prev]');
+          if (b) loadPrevMonthGoalData(true);
+        });
+        var topList = document.getElementById('top-margin-list');
+        if (topList) topList.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-top-idx]');
+          if (b) openTopMarginItem(b.dataset.topIdx);
+        });
+        var topRefresh = document.getElementById('btn-top-margin-refresh');
+        if (topRefresh) topRefresh.addEventListener('click', function () {
+          renderTopMarginWidget();
+          showToast('오늘의 추천 마진 TOP 5를 다시 계산했습니다.', 'success');
+        });
+        var alertBar = document.getElementById('alert-chip-bar');
+        if (alertBar) alertBar.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-alert-action]');
+          if (b) handleAlertChipClick(b.dataset.alertAction);
+        });
+        var closeAi = document.getElementById('btn-close-allinone-sms');
+        if (closeAi) closeAi.addEventListener('click', closeAllInOneSms);
+        var aiModal = document.getElementById('allinone-sms-modal');
+        if (aiModal) aiModal.addEventListener('click', function (e) { if (e.target === aiModal) closeAllInOneSms(); });
+        var tabs = document.getElementById('allinone-variant-tabs');
+        if (tabs) tabs.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-allinone-variant]');
+          if (!b || !state.allInOne) return;
+          state.allInOne.variant = b.dataset.allinoneVariant || 'basic';
+          renderAllInOneSms();
+        });
+        var aiCopy = document.getElementById('btn-allinone-sms-copy');
+        if (aiCopy) aiCopy.addEventListener('click', function () {
+          var body = document.getElementById('allinone-sms-body');
+          copyText(body ? body.value : '');
+          showToast('올인원 안내 문자 내용을 복사했습니다.', 'success');
+        });
+        var aiOpen = document.getElementById('btn-allinone-sms-open');
+        if (aiOpen) aiOpen.addEventListener('click', sendAllInOneSmsFromModal);
+        var lastBar = document.getElementById('last-sale-allinone-bar');
+        if (lastBar) lastBar.addEventListener('click', function (e) {
+          if (e.target.closest('[data-last-allinone-open]')) { if (state.lastSavedSale) openAllInOneSms(state.lastSavedSale); return; }
+          if (e.target.closest('[data-last-allinone-close]')) hideLastSaleAllInOneBar();
+        });
       }
 
       // ===== 공식 홈페이지 시세표 실시간 자동 연동 =====
@@ -13022,6 +14144,10 @@ function batchMarkRegulars_(data, now) {
           renderPriceTable();
           updateModelCount();
           updateNoticeBadge();
+          // ★ 2026-12-25 B1: 실시간 PRICE_DB 동기화 후 TOP 5·경고 칩·목표 카드 재계산
+          renderTopMarginWidget();
+          renderAlertChipBar();
+          renderMonthlyGoalCard();
           if (lbl) {
             var d = state.lastSync;
             var hhmm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
@@ -13492,11 +14618,20 @@ function batchMarkRegulars_(data, now) {
 
         var storageKeys = Object.keys(m.storages);
         var defaultStorage = storageKeys[0];
+        // ★ 2026-12-25 B1: TOP 5 에서 누른 용량·거래처로 바로 열기
+        if (opts && opts.storage && m.storages && Object.prototype.hasOwnProperty.call(m.storages, String(opts.storage))) {
+          defaultStorage = String(opts.storage);
+        }
         var defaultCarrier = state.carrierFilter !== 'ALL' && m.carriers.indexOf(state.carrierFilter) !== -1
           ? state.carrierFilter
           : m.carriers[0];
         // 눌린 통신사 배지가 있으면 그 통신사로, 없으면 지금 필터/첫 통신사로 연다
         if (wantCarrier && modelCarriers.indexOf(wantCarrier) >= 0) defaultCarrier = wantCarrier;
+        // ★ 2026-12-25: 그 용량에 시세가 없는 통신사(예: 아이폰 17 512GB는 SKT 전용)면 가능한 통신사로 바꿔 연다
+        var availCarriers = modalCarriersForStorage(m, defaultStorage);
+        if (availCarriers && availCarriers.length && availCarriers.indexOf(normalizeCarrierKey(defaultCarrier)) < 0) {
+          defaultCarrier = availCarriers[0];
+        }
 
         state.editingIndex = (typeof editIndex === 'number' && editIndex >= 0 && state.sales[editIndex]) ? editIndex : -1;
         var rec = state.editingPastRecord || (state.editingIndex >= 0 ? state.sales[state.editingIndex] : null);
@@ -13510,6 +14645,7 @@ function batchMarkRegulars_(data, now) {
         state.modal.vip = false;   // 새 판매는 공식몰 단가로 시작 (기존 내역을 열면 applySaleFields 가 VIP 표시를 보고 다시 켠다)
         state.modal.somgo = false; // 새 판매는 숨고 판매도 꺼진 상태로 시작 (기존 내역을 열면 applySaleFields 가 숨고 표시를 보고 다시 켠다)
         state.modal.vendor = 'PS';  // 새 판매는 SKT 거래처 PS로 시작 (기존 내역을 열면 applySaleFields 가 저장된 거래처를 복원)
+        if (opts && opts.vendor) state.modal.vendor = (String(opts.vendor) === '고려') ? '고려' : 'PS';   // ★ 2026-12-25 B1: TOP 5 원탭 연동
         state.modal.hiddenAuto = false;
         state.modal.hiddenUserEdited = false;
         state.modal.spotAuto = false;
@@ -17287,6 +18423,12 @@ function batchMarkRegulars_(data, now) {
                 + ' data-notice-type="' + task.type + '" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">문자 보내기</button>'))
             + '<button type="button" ' + (task.past ? 'data-past-done="' + escapeHtml(task.id) + '"' : 'data-notice-done="' + task.idx + '"')
             + ' data-notice-type="' + task.type + '" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold">안내완료</button>';
+          // ★ 2026-12-25 B5: 판매 건별 올인원 안내 문자 바로 열기 (휴대폰 판매 건)
+          var noticeRecType = s.productType || ((String(s.joinCode || s.joinType || '').trim() === '인') ? 'wired' : 'mobile');
+          if (noticeRecType === 'mobile' && !isCustom) {
+            actions += '<button type="button" ' + (task.past ? 'data-allinone-past="' + escapeHtml(task.id) + '"' : 'data-allinone-idx="' + task.idx + '"')
+              + ' class="px-2.5 py-1.5 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 text-[11px] font-bold">📨 올인원</button>';
+          }
         }
         return '<div class="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-slate-100 last:border-0 hover:bg-slate-50/70">'
           + '<div class="min-w-0 flex-1">'
@@ -18065,6 +19207,8 @@ function batchMarkRegulars_(data, now) {
         }
         renderPastNoticeSummary();
         updateNoticeBadge();
+        // ★ 2026-12-25 B3: 약속 목록이 바뀌면 상단 경고 칩도 갱신
+        if (typeof renderAlertChipBar === 'function') renderAlertChipBar();
         if (window.lucide) window.lucide.createIcons();
       }
 
@@ -20043,6 +21187,8 @@ function batchMarkRegulars_(data, now) {
           state.settleMonth = json.month || month;
           renderSettlement(rows, { note: json.file || '' });
           renderRevenue();
+          // ★ 2026-12-25 B4: 정산 시트를 불러오면 월 목표 카드도 시트 기준으로 다시 계산
+          if (typeof renderMonthlyGoalCard === 'function') renderMonthlyGoalCard();
           statusEl.textContent = json.month + ' · ' + (json.file || '') + ' · ' + rows.length + '건 (시트 총 열의 계산값 기준'
             + (somgoRows.length ? ' · 숨고 유선 ' + somgoRows.length + '건 포함' : '') + ')';
           if (jsonBtn) jsonBtn.classList.remove('hidden');
@@ -20173,6 +21319,17 @@ function batchMarkRegulars_(data, now) {
         var listEl = document.getElementById('notice-list');
         if (listEl) {
           listEl.addEventListener('click', function (e) {
+            // ★ 2026-12-25 B5: 고객과의 약속 목록에서 올인원 안내 문자
+            var aiIdxBtn = e.target.closest('[data-allinone-idx]');
+            if (aiIdxBtn) { openAllInOneSms(state.sales[Number(aiIdxBtn.dataset.allinoneIdx)]); return; }
+            var aiPastBtn = e.target.closest('[data-allinone-past]');
+            if (aiPastBtn) {
+              var aiId = aiPastBtn.dataset.allinonePast;
+              var aiN = null;
+              (state.pastNotices || []).forEach(function (x) { if (x && x.id === aiId) aiN = x; });
+              if (aiN) openAllInOneSms(aiN);
+              return;
+            }
             var pbSub = e.target.closest('[data-payback-sub]');
             if (pbSub) { state.paybackSubFilter = pbSub.dataset.paybackSub || 'unpaid'; renderNoticeView(); return; }
             var pbCopy = e.target.closest('[data-payback-copy]');
@@ -20463,6 +21620,8 @@ function batchMarkRegulars_(data, now) {
             }
           }
         }
+        // ★ 2026-12-25 B2: 부가서비스 체크를 바꾸면 거래처 비교 배지·기준 줄도 바로 갱신
+        if (typeof updateVendorHint === 'function') updateVendorHint();
       }
 
       function getDefaultPbDate(carrier) {
@@ -21089,10 +22248,30 @@ function batchMarkRegulars_(data, now) {
       //  ★ 2026-12-24: 부가서비스 세트 차이 포함 — PS 2개 세트 3만 vs 고려 2개 세트 2만(고려 −1만)
       //    · 단 고려 LTE MNP(번호이동)는 고려 부가서비스 정책 제외 → 고려 부가 0원 (PS 3만 대비 −3만)
       //    · 부가 체크(마이스마트콜3·All케어)가 1개거나 0개면 그 조합 기준으로 계산한다
+      // ★ 2026-12-25 B2: 비교 차액 표시용 — 1만 원 단위면 'N만 원', 아니면 원 단위
+      function vendorGapLabel(won) {
+        var n = Math.abs(Math.round(Number(won) || 0));
+        if (n > 0 && n % 10000 === 0) return (n / 10000).toLocaleString('ko-KR') + '만 원';
+        return formatWon(n);
+      }
+
       function updateVendorHint() {
         var hint = document.getElementById('vendor-hint');
+        var verdictEl = document.getElementById('vendor-verdict-row');
+        var basisEl = document.getElementById('vendor-basis-line');
+        var setVerdict = function (html) { if (verdictEl) verdictEl.innerHTML = html || ''; };
+        var setBasis = function (txt) {
+          if (!basisEl) return;
+          basisEl.textContent = txt || '';
+          if (txt) basisEl.classList.remove('hidden'); else basisEl.classList.add('hidden');
+        };
         if (!hint) return;
-        if (normalizeCarrierKey(state.modal.carrier) !== 'SKT' || !state.modal.model) { hint.textContent = ''; return; }
+        if (normalizeCarrierKey(state.modal.carrier) !== 'SKT' || !state.modal.model) {
+          hint.textContent = '';
+          setVerdict('');
+          setBasis('');
+          return;
+        }
         var supportLbl = state.modal.supportType === '공시지원금' ? '공시 기준' : '선택약정 기준';
         // ★ 2026-12-24 16:38 사용자 확인: 히든 3만 원은 'PS · 2026년 12월 한정'만! 고려는 히든 0원, 2027년 1월부터 PS도 0원.
         var psHiddenWon = isSktDecemberHiddenEligible() ? (SKT_HIDDEN_FREE_UNIT * 100) : 0;
@@ -21103,10 +22282,30 @@ function batchMarkRegulars_(data, now) {
         var vasNote = (psVas.excluded || koreaVas.excluded)
           ? 'LTE MNP는 고려 부가서비스 정책 제외'
           : (psVas.count === 2 ? '부가 2개 세트 가입 기준' : (psVas.count === 1 ? '부가 1개 가입 기준' : '부가 미가입 기준'));
+        // ★ 2026-12-25 B2: 비교 기준 1줄 (공시/선택 · 부가 세트 · PS 12월 히든 · 고려 히든 0)
+        var addonCnt = (state.modal.addon1 ? 1 : 0) + (state.modal.addon2 ? 1 : 0);
+        var basisParts = [];
+        basisParts.push(state.modal.supportType === '공시지원금' ? '공시지원금' : '선택약정');
+        if (psVas.excluded || koreaVas.excluded) {
+          basisParts.push('부가 가입 ' + addonCnt + '개(PS ' + (psVas.won ? vendorHintManWon(psVas.won) : '0') + ' / 고려 0·LTE MNP 제외)');
+        } else if (addonCnt === 2) {
+          basisParts.push('부가 2개 세트 가입(PS +3만 / 고려 +2만)');
+        } else if (addonCnt === 1) {
+          basisParts.push('부가 1개 가입(PS +1만 / 고려 +1만)');
+        } else {
+          basisParts.push('부가 미가입');
+        }
+        basisParts.push(psHiddenWon ? 'PS 12월 한정 히든 3만 포함' : 'PS 히든 0(12월 한정 종료)');
+        basisParts.push('고려 히든 0');
+        var basisTxt = '비교 기준: ' + basisParts.join(' · ');
         var psPol = psSktPolicyWonNow();
         var kq = koreaSktQuoteForCurrent();
         if (!kq || !kq.found) {
-          var noCodeTxt = '고려 12/24 단가표에 이 기종 코드 없음'
+          // ★ 2026-12-25: 고려 12/24 단가표에 없는 기종(갤럭시 S26+·아이폰 17 프로·아이폰 15 프로 등)은 '고려 단가 미확인'으로 명확히 표시 — PS 우세·0원으로 표기하지 않는다.
+          var psTotalNoK = (psPol !== null) ? (psPol + psHiddenWon + psVas.won) : null;
+          setVerdict('<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-extrabold">⚠ 고려 단가 미확인</span>'
+            + (psTotalNoK !== null ? '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold">PS 기준 ' + vendorHintManWon(psTotalNoK) + '</span>' : ''));
+          var noCodeTxt = '고려 단가 미확인 — 고려 12/24 단가표에 이 기종 코드 없음'
             + (psPol !== null ? ' · PS 정책 ' + vendorHintManWon(psPol)
               + (psHiddenWon ? ' + 히든 ' + vendorHintManWon(psHiddenWon) : '')
               + (psVas.won ? ' + 부가 ' + vendorHintManWon(psVas.won) : '')
@@ -21116,9 +22315,15 @@ function batchMarkRegulars_(data, now) {
           hint.className = 'mt-1.5 text-[10px] leading-snug font-semibold tabular-nums rounded-lg px-2 py-1.5 border ' + (state.modal.vendor === '고려'
             ? 'text-amber-700 bg-amber-50 border-amber-200'
             : 'text-slate-500 bg-slate-50 border-slate-200');
+          setBasis(basisTxt);
           return;
         }
-        if (psPol === null) { hint.textContent = 'PS 정책 데이터 없음'; return; }
+        if (psPol === null) {
+          hint.textContent = 'PS 정책 데이터 없음';
+          setVerdict('<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-[11px] font-extrabold">비교 불가 · PS 정책 데이터 없음</span>');
+          setBasis(basisTxt);
+          return;
+        }
         var psTotal = psPol + psHiddenWon + psVas.won;
         var kTotal = kq.policyWon + kq.spotWon + koreaHiddenWon + koreaVas.won;
         var diff = kTotal - psTotal;
@@ -21134,6 +22339,16 @@ function batchMarkRegulars_(data, now) {
           (diff > 0 ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
             : diff < 0 ? 'text-sky-700 bg-sky-50 border-sky-200'
             : 'text-slate-600 bg-slate-50 border-slate-200');
+        // ★ 2026-12-25 B2: 유리한 쪽을 +N만 원 유리 배지로 또렷하게
+        var pairBadge = '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold">PS ' + vendorHintManWon(psTotal) + ' ↔ 고려 ' + vendorHintManWon(kTotal) + '</span>';
+        if (diff > 0) {
+          setVerdict('<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-400 text-slate-900 border border-amber-500 shadow-sm text-[11px] font-extrabold">고려 +' + vendorGapLabel(diff) + ' 유리</span>' + pairBadge);
+        } else if (diff < 0) {
+          setVerdict('<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-600 text-white border border-sky-700 shadow-sm text-[11px] font-extrabold">PS +' + vendorGapLabel(diff) + ' 유리</span>' + pairBadge);
+        } else {
+          setVerdict('<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-extrabold">PS · 고려 동일 (' + vendorHintManWon(psTotal) + ')</span>');
+        }
+        setBasis(basisTxt);
       }
 
       // 선택한 요금제 기준으로 '정책'(R/B) 입력칸을 다시 채운다. 결과({matched,key,baseKey})를 돌려준다.
@@ -21428,6 +22643,11 @@ function batchMarkRegulars_(data, now) {
         var keepCarrier = normalizeCarrierKey(state.modal.carrier);
         // 기존 통신사가 새 기종에도 있으면 그대로 유지 (LG U+ → 'LG' 키 차이로 SKT로 튀지 않게)
         state.modal.carrier = (nextCarrierKeys.indexOf(keepCarrier) >= 0) ? keepCarrier : (nextCarrierKeys[0] || 'SKT');
+        // ★ 2026-12-25: 그 용량에 시세가 없는 통신사면 가능한 통신사로 (예: 아이폰 17 512GB는 SKT 전용)
+        var availNextCh = modalCarriersForStorage(m, state.modal.storage);
+        if (availNextCh && availNextCh.length && availNextCh.indexOf(normalizeCarrierKey(state.modal.carrier)) < 0) {
+          state.modal.carrier = availNextCh[0];
+        }
         var carrierChanged = oldCarrier !== state.modal.carrier;
         document.getElementById('modal-cat-badge').textContent = m.cat || '';
         document.getElementById('modal-model-name').textContent = m.name;
@@ -21489,9 +22709,15 @@ function batchMarkRegulars_(data, now) {
         var carrierKeys = (m.carriers || []).map(function (c) { return normalizeCarrierKey(c); })
           .filter(function (c, i, arr) { return c && arr.indexOf(c) === i; });
         var activeCarrier = normalizeCarrierKey(state.modal.carrier);
+        // ★ 2026-12-25: 그 용량에 시세가 없는 통신사는 비활성 (예: 아이폰 17 512GB는 SKT 전용 — KT/LG U+ 버튼 비활성)
+        var availForStorage = modalCarriersForStorage(m, state.modal.storage);
         carrierEl.innerHTML = carrierKeys.map(function (c) {
           var active = c === activeCarrier;
           var label = c === 'LG' ? 'LG U+' : c;
+          var unavailable = !!(availForStorage && availForStorage.indexOf(c) < 0);
+          if (unavailable) {
+            return '<button type="button" data-carrier="' + c + '" disabled aria-disabled="true" title="' + label + '은 이 용량 시세가 없습니다" class="carrier-opt-btn py-2 px-2 rounded-xl border text-xs font-semibold border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed opacity-60">' + label + '</button>';
+          }
           return '<button type="button" data-carrier="' + c + '" class="carrier-opt-btn py-2 px-2 rounded-xl border text-xs font-semibold transition ' +
             (active ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50') + '">' + label + '</button>';
         }).join('');
@@ -22119,9 +23345,11 @@ function batchMarkRegulars_(data, now) {
             '<td class="py-3 px-4 text-right whitespace-nowrap space-x-2">' +
               (isPast
                 ? '<button type="button" data-row-idx="' + rIdx + '" class="edit-past-sale-btn text-emerald-600 hover:text-emerald-800 text-xs font-semibold">수정</button>'
+                  + (type === 'mobile' ? '<button type="button" data-row-idx="' + rIdx + '" class="allinone-past-sms-btn text-violet-600 hover:text-violet-800 text-xs font-semibold">📨 안내문자</button>' : '')
                   + (isOwner() ? '<button type="button" data-row-idx="' + rIdx + '" class="del-past-sale-btn text-rose-600 hover:text-rose-800 text-xs font-semibold">삭제</button>' : '')
                 : '<button type="button" data-idx="' + idx + '" class="edit-sale-btn text-emerald-600 hover:text-emerald-800 text-xs font-semibold">수정</button>' +
                   '<button type="button" data-idx="' + idx + '" class="resend-sale-btn text-blue-600 hover:text-blue-800 text-xs font-semibold">재전송</button>' +
+                  (type === 'mobile' ? '<button type="button" data-idx="' + idx + '" class="allinone-sms-btn text-violet-600 hover:text-violet-800 text-xs font-semibold">📨 안내문자</button>' : '') +
                   (isOwner() ? '<button type="button" data-idx="' + idx + '" class="del-sale-btn text-rose-600 hover:text-rose-800 text-xs font-semibold">삭제</button>' : '')) +
             '</td>' +
           '</tr>';
@@ -23331,6 +24559,18 @@ function batchMarkRegulars_(data, now) {
           var btn = e.target.closest('.storage-opt-btn');
           if (!btn) return;
           state.modal.storage = btn.dataset.storage;
+          // ★ 2026-12-25: 이 용량에 시세가 없는 통신사가 선택돼 있으면 가능한 통신사 버튼으로 자동 전환 (예: 아이폰 17 512GB는 SKT 전용)
+          var availStorage = modalCarriersForStorage(state.modal.model, state.modal.storage);
+          var curCarrierKey = normalizeCarrierKey(state.modal.carrier);
+          if (availStorage && availStorage.length && availStorage.indexOf(curCarrierKey) < 0) {
+            var autoCarrier = availStorage[0];
+            var autoBtn = document.querySelector('#opt-carrier .carrier-opt-btn[data-carrier="' + autoCarrier + '"]');
+            if (autoBtn) {
+              autoBtn.click();   // 기존 통신사 전환 흐름을 그대로 탄다 (기본요금제·정책·부가·정산 재계산)
+              showToast((autoCarrier === 'LG' ? 'LG U+' : autoCarrier) + '만 이 용량 시세가 있어 ' + (autoCarrier === 'LG' ? 'LG U+' : autoCarrier) + '로 바꿨습니다.', 'warn');
+              return;
+            }
+          }
           syncDefaultExtraSubsidy();
           renderModalOptions();
           recalcModal();
@@ -23563,6 +24803,7 @@ function batchMarkRegulars_(data, now) {
         bindSettleEvents();
         bindRevenueEvents();
         bindWiredMvnoEvents();
+        bindNewFeatureEvents();   // ★ 2026-12-25 B1·B3·B4·B5 첫 화면 위젯·모달 이벤트
 
         // Editable extra subsidy input & quick buttons (원 단위)
         document.getElementById('input-extra-subsidy').addEventListener('input', function (e) {
@@ -23936,6 +25177,8 @@ function batchMarkRegulars_(data, now) {
             } else {
               showToast('로컬 저장됨 · 시트 전송 실패: ' + (res.msg || '설정 확인'), 'warn');
             }
+            // ★ 2026-12-25 B5: 판매 등록 완료 직후 올인원 안내 문자 빠른 실행 바
+            showLastSaleAllInOneBar(record);
           } catch (submitErr) {
             document.getElementById('quote-modal').classList.add('hidden');
             showToast('저장 중 오류가 발생했습니다: ' + (submitErr && submitErr.message ? submitErr.message : '다시 시도해 주세요'), 'error');
@@ -23979,6 +25222,19 @@ function batchMarkRegulars_(data, now) {
 
         // Sales history delete & individual resend
         document.getElementById('sales-table-body').addEventListener('click', async function (e) {
+          // ★ 2026-12-25 B5: 판매내역 행에서 올인원 안내 문자
+          var allInOneBtn = e.target.closest('.allinone-sms-btn');
+          if (allInOneBtn) {
+            var aiRec = state.sales[Number(allInOneBtn.dataset.idx)];
+            if (aiRec) openAllInOneSms(aiRec);
+            return;
+          }
+          var allInOnePastBtn = e.target.closest('.allinone-past-sms-btn');
+          if (allInOnePastBtn) {
+            var aiRow = (state.renderedSalesRows || [])[Number(allInOnePastBtn.dataset.rowIdx)];
+            if (aiRow && aiRow.s) openAllInOneSms(aiRow.s);
+            return;
+          }
           var pastEditBtn = e.target.closest('.edit-past-sale-btn');
           if (pastEditBtn) {
             var rowItem = (state.renderedSalesRows || [])[Number(pastEditBtn.dataset.rowIdx)];
