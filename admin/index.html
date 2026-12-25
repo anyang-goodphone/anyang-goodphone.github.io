@@ -12403,12 +12403,12 @@ function batchMarkRegulars_(data, now) {
                       hidden = 0;
                       addon = topMarginAddonRebateWon(carrier, vendor, code, jt);
                     } else {
-                      policy = Number(homeTotalRb(pObj, m.name, carrier, pid, jt, typeIdx)) || 0;
+                      policy = Number(homeTotalRb(pObj, m.name, carrier, pid, jt, typeIdx, retail, carrierSub)) || 0;
                       hidden = decSktHidden ? (SKT_HIDDEN_FREE_UNIT * 100) : 0;
                       addon = topMarginAddonRebateWon(carrier, vendor, '', jt);
                     }
                   } else {
-                    policy = Number(homeTotalRb(pObj, m.name, carrier, pid, jt, typeIdx)) || 0;   // KT 히든 7만·LG 스팟+히든 포함
+                    policy = Number(homeTotalRb(pObj, m.name, carrier, pid, jt, typeIdx, retail, carrierSub)) || 0;   // KT 히든 7만·수능시즌 아이폰 에어 +10만·LG 스팟+히든 포함
                     addon = topMarginAddonRebateWon(carrier, '', '', jt);
                   }
                   var margin = Math.max(0, Math.round(policy + addon + hidden + spot - defaultExtra));
@@ -13442,6 +13442,21 @@ function batchMarkRegulars_(data, now) {
       function homeKtAddon(pid, type) {
         return (homePlanMonthly(pid) >= 100000 && (type === 'MNP' || type === 'CHG')) ? 70000 : 0;
       }
+      // ★ 2026-12-26: KT 별도정책(수능시즌 특화모델) — 90K 이상 요금제 '아이폰 에어' 전 유형, 추가지원금(매장분) 10만원 이상이면 총리베 +10만
+      //   홈페이지 index.html ktAirSeasonExtra() 와 같은 조건 (시트 'KT 수능시즌 아이폰Air +10만' 표기와 일치)
+      //   · rb = 지금 가입유형의 R/B, msrp = 출고가, sub = 지금 가입유형 공시지원금(선택약정 줄은 0), siteMargin = 공식 25 / VIP 15
+      function homeKtAirSeasonExtra(base, carrier, planId, type, rb, msrp, sub, siteMargin) {
+        if (carrier !== 'KT' || baseModelKeyLocal(base) !== '아이폰 에어') return 0;
+        if (homePlanMonthly(planId) < 90000) return 0;
+        if (rb === undefined || rb === null) return 0;
+        var total0 = Number(rb) + homeKtAddon(planId, type);
+        var store0 = Math.max(0, total0 - homeMarginWon(carrier, siteMargin));
+        var subVal = (sub === undefined || sub === null) ? 0 : Number(sub);
+        var extra0 = (typeof msrp === 'number' && isFinite(msrp) && msrp > 0)
+          ? Math.min(Math.max(0, msrp - subVal), store0)
+          : store0;
+        return (extra0 >= 100000) ? 100000 : 0;
+      }
       // LG: 히든 +2만 + 스팟정책 대상 기종 + 85요금제 이상 → 번이 +9만(스팟 7만+히든 2만) / 기변 +5만(스팟 3만+히든 2만) (2026-12-23)
       function homeLgAddon(pid, base, type) {
         var spot = HOMEPAGE_PRICING.lgSpotModels || [];
@@ -13451,7 +13466,8 @@ function batchMarkRegulars_(data, now) {
         return 0;
       }
       // 홈페이지 dbTotalRb — 2026-12-12 선택약정 폐지로 항상 공시 줄(rbp) 기준
-      function homeTotalRb(plan, base, carrier, planId, joinType, typeIdx) {
+      //  ★ 2026-12-26: msrp·sub·siteMargin 을 넘기면 KT 아이폰 에어 수능시즌 +10만(homeKtAirSeasonExtra)까지 반영한다
+      function homeTotalRb(plan, base, carrier, planId, joinType, typeIdx, msrp, sub, siteMargin) {
         var rbArr = plan ? plan.rbp : null;
         if (!rbArr) return null;
         var type = JOIN_TYPE_CODE[joinType] || 'MNP';
@@ -13461,7 +13477,8 @@ function batchMarkRegulars_(data, now) {
         if (typeof ov === 'number') rb = ov;
         if (rb === undefined || rb === null) return null;
         if (carrier === 'SKT') return Number(rb);            // SKT 공시 줄은 R/B 그대로
-        if (carrier === 'KT') return Number(rb) + homeKtAddon(planId, type);
+        if (carrier === 'KT') return Number(rb) + homeKtAddon(planId, type)
+          + homeKtAirSeasonExtra(base, carrier, planId, type, rb, msrp, sub, siteMargin);
         if (carrier === 'LG') {
           // 키즈폰(무너키즈폰2) 신규는 확정 리베이트 그대로 (스팟 가산 없음)
           if (ovs[base + '|LG|' + type] !== undefined && type === 'NEW') return Number(rb);
@@ -13485,7 +13502,7 @@ function batchMarkRegulars_(data, now) {
         if (sub === null || sub === undefined) return null;      // 공시지원금 미확인 → 상담 문의
         var typeIdx = JOIN_TYPE_INDEX[joinType];
         if (typeIdx === undefined) return null;
-        var totalRb = homeTotalRb(plan, base, carrier, planId, joinType, typeIdx);
+        var totalRb = homeTotalRb(plan, base, carrier, planId, joinType, typeIdx, msrp, sub, siteMargin);
         if (totalRb === null) return null;
         var store = Math.max(0, totalRb - homeMarginWon(carrier, siteMargin, base));
         var floor = homepageStoreFloorWon(base, carrier, planId, joinType);
@@ -21987,7 +22004,8 @@ function batchMarkRegulars_(data, now) {
             carrierSubBase = planSub;
           }
           if (!somgoPicked) {
-            var planTotalRb = homeTotalRb(planObj, m.name, c, planPick.key, j, typeIdx);
+            var planTotalRb = homeTotalRb(planObj, m.name, c, planPick.key, j, typeIdx, retail, carrierSubBase,
+              vipOn ? (HOMEPAGE_PRICING.vipSiteMargin || DEFAULT_VIP_SITE_MARGIN) : undefined);
             if (typeof planTotalRb === 'number' && isFinite(planTotalRb) && retail) {
               var planMargin = homeMarginWon(c, vipOn ? (HOMEPAGE_PRICING.vipSiteMargin || DEFAULT_VIP_SITE_MARGIN) : undefined, m.name);
               var planStore = Math.max(0, planTotalRb - planMargin);
@@ -22411,7 +22429,10 @@ function batchMarkRegulars_(data, now) {
           }
           return { hidden: sktHidden, spot: sktSpot };
         }
-        if (c === 'KT' && isKtHighPlanHiddenEligible()) return { hidden: 700, spot: 0 };
+        if (c === 'KT') {
+          var ktHiddenNow = (isKtHighPlanHiddenEligible() ? 700 : 0) + (isKtAirSeasonExtraEligible() ? 1000 : 0);
+          return { hidden: ktHiddenNow, spot: 0 };
+        }
         if (c === 'LG' && isLgSpotAddonEligible()) return { hidden: 200, spot: (state.modal.joinType === '번호이동') ? 700 : 300 };
         return { hidden: 0, spot: 0 };
       }
@@ -22454,6 +22475,43 @@ function batchMarkRegulars_(data, now) {
         var selEl = document.getElementById('sel-base-plan');
         var selText = (selEl && selEl.value) ? String(selEl.value) : (state.modal.basePlan || '');
         return saleSelectedPlanMonthlyWon('KT', selText) >= 100000;
+      }
+
+      // 지금 모달 상태가 'KT + 아이폰 에어 + 월 90,000원 이상 요금제 + 추가지원금(매장분) 10만원 이상' 인지 (2026-12-26 KT 수능시즌 +10만)
+      //  홈페이지 index.html ktAirSeasonExtra() 와 같은 조건 — 판매등록 모달에서는 히든(sale-hidden) 1000(10만원)으로 잡아
+      //  정책(R/B) + 히든 = 홈페이지 총리베(시트 총리베)가 되게 해 둔다
+      function isKtAirSeasonExtraEligible() {
+        var m = state.modal.model;
+        if (!m) return false;
+        var c = getCarrierKey(normalizeCarrierKey(state.modal.carrier));
+        if (c !== 'KT') return false;
+        if (baseModelKeyLocal(m.name) !== '아이폰 에어') return false;
+        var selEl = document.getElementById('sel-base-plan');
+        var selText = (selEl && selEl.value) ? String(selEl.value) : (state.modal.basePlan || '');
+        if (saleSelectedPlanMonthlyWon('KT', selText) < 90000) return false;
+        var pd = m.planDetail ? m.planDetail[c] : null;
+        if (!pd || !pd.plans) return false;
+        var pick = resolvePlanDetailKey(pd, selText, c);
+        var planId = (pick && pick.key) || pd.base || '';
+        var pObj = (pick && pd.plans[pick.key]) || pd.plans[pd.base] || null;
+        if (!pObj) return false;
+        var j = state.modal.joinType;
+        var type = JOIN_TYPE_CODE[j] || 'MNP';
+        var typeIdx = JOIN_TYPE_INDEX[j];
+        if (typeIdx === undefined) typeIdx = 1;
+        var usePub = (state.modal.supportType === '공시지원금');
+        var arr = usePub ? pObj.rbp : pObj.rbs;
+        if (!arr || arr[typeIdx] === undefined || arr[typeIdx] === null) return false;
+        var rb = Number(arr[typeIdx]);
+        if (!isFinite(rb)) return false;
+        var ov = (HOMEPAGE_PRICING.rbOverride || {})[m.name + '|KT|' + type];
+        if (typeof ov === 'number') rb = ov;
+        var subArr = pObj.sub;
+        var sub = 0;
+        if (usePub) sub = Array.isArray(subArr) ? (Number(subArr[typeIdx]) || 0) : (typeof subArr === 'number' ? subArr : 0);
+        var msrp = Number(m.storages && m.storages[state.modal.storage]) || 0;
+        var siteMargin = state.modal.vip ? (HOMEPAGE_PRICING.vipSiteMargin || DEFAULT_VIP_SITE_MARGIN) : undefined;
+        return homeKtAirSeasonExtra(m.name, c, planId, type, rb, msrp, sub, siteMargin) > 0;
       }
 
       // 지금 모달 상태가 'LG + 번호이동/기기변경 + 스팟 대상 기종 + 월 85,000원 이상 요금제' 인지 (2026-12-18)
@@ -22550,10 +22608,12 @@ function batchMarkRegulars_(data, now) {
           updateVendorHint();
           return;
         }
-        // KT: 100K↑ 번이·기변 히든 7만(700)만 — KT에는 히든 2만(200)을 절대 넣지 않는다
-        if (c === 'KT' && isKtHighPlanHiddenEligible()) {
-          setAutoMarginUnit('sale-hidden', 700, 'hiddenAuto', 'hiddenUserEdited', true);
-          setAutoMarginUnit('sale-spot', 700, 'spotAuto', 'spotUserEdited', false);
+        // KT: 100K↑ 번이·기변 히든 7만(700) + 수능시즌 아이폰 에어(90K↑ 전 유형 · 추가지원금 10만 이상) +10만(1000)
+        //     — KT에는 히든 2만(200)을 절대 넣지 않는다
+        if (c === 'KT') {
+          var ktHiddenUnit = (isKtHighPlanHiddenEligible() ? 700 : 0) + (isKtAirSeasonExtraEligible() ? 1000 : 0);
+          setAutoMarginUnit('sale-hidden', ktHiddenUnit, 'hiddenAuto', 'hiddenUserEdited', ktHiddenUnit > 0);
+          setAutoMarginUnit('sale-spot', 0, 'spotAuto', 'spotUserEdited', false);
           return;
         }
         // LG U+ 스팟 대상 기종 85↑ 번이·기변: 히든 2만(200) + 스팟 번이 7만(700)/기변 3만(300) — 오직 LG에만 적용
