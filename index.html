@@ -10184,7 +10184,7 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
     .hv-slide .hero-shot img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover}
     .hv-panel{position:absolute;inset:0;padding:clamp(14px,2.2vw,24px);display:flex;flex-direction:column;gap:10px;color:#fff;background:radial-gradient(680px 320px at 88% 4%,rgba(255,198,41,.22),transparent 62%),linear-gradient(150deg,#0d1a3c 0%,#12275a 52%,#1b3a86 100%)}
     body.vip .hv-panel{background:radial-gradient(680px 320px at 88% 4%,rgba(233,200,124,.26),transparent 62%),linear-gradient(150deg,#1a1408 0%,#2a1f0a 52%,#3d2c10 100%)}
-    .hv-deal-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .hv-deal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 40px;min-height:34px}
     .hv-kicker{display:inline-flex;align-items:center;gap:.45rem;font-size:.72rem;font-weight:900;letter-spacing:.02em;color:#FFE08A;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);padding:.3rem .6rem;border-radius:999px;white-space:nowrap}
     .hv-kicker .dot{width:6px;height:6px;border-radius:50%;background:#FFC629;box-shadow:0 0 0 3px rgba(255,198,41,.25)}
     .hv-date{font-size:.68rem;font-weight:800;color:#b9c6e6;white-space:nowrap}
@@ -10215,10 +10215,10 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
     .hv-rec-info em{font-style:normal;font-size:.72rem;font-weight:900;color:#0f172a}
     .hv-rec-disc{margin:0;font-size:.6rem;font-weight:700;color:#cbd5e1;line-height:1.4;letter-spacing:-.01em}
     .hv-rec-cta{flex:1 1 auto;align-items:center}
-    .hv-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(9,16,36,.55);color:#fff;font-size:22px;line-height:1;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:0 0 3px}
+    .hv-arrow{position:absolute;top:8px;z-index:5;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(9,16,36,.55);color:#fff;font-size:22px;line-height:1;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:0 0 3px}
     .hv-arrow:hover{background:rgba(9,16,36,.8)}
-    .hv-arrow--prev{left:10px}
-    .hv-arrow--next{right:10px}
+    .hv-arrow--prev{left:8px}
+    .hv-arrow--next{right:8px}
     .hv-dots{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:12px}
     .hv-dot{width:8px;height:8px;border-radius:999px;border:0;padding:0;background:rgba(255,255,255,.28);cursor:pointer;transition:all .2s ease}
     .hv-dot.is-on{width:22px;background:#FFC629}
@@ -10242,9 +10242,10 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
       .hv-rec-info b{font-size:.6rem}
       .hv-rec-info em{font-size:.64rem}
       .hv-rec-disc{font-size:.54rem;line-height:1.3}
-      .hv-arrow{width:28px;height:28px;font-size:18px}
-      .hv-arrow--prev{left:6px}
-      .hv-arrow--next{right:6px}
+      .hv-arrow{width:28px;height:28px;font-size:18px;top:6px}
+      .hv-arrow--prev{left:5px}
+      .hv-arrow--next{right:5px}
+      .hv-deal-head{padding:0 34px;min-height:28px}
       .hv-dots{margin-top:8px}
     }
   </style>
