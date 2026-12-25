@@ -10112,8 +10112,8 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
     .cmp-sheet{background:#fff;border-radius:22px;width:100%;max-width:640px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 70px -25px rgba(2,6,23,.75)}
     .cmp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:linear-gradient(135deg,#0b1633,#16306c);color:#fff}
     body.vip .cmp-head{background:linear-gradient(135deg,#1a1408,#3d2c10)}
-    .cmp-head h3{margin:0;font-size:15px;font-weight:900;letter-spacing:-.02em}
-    .cmp-head p{margin:2px 0 0;font-size:10.5px;font-weight:700;color:#a5b4d4}
+    #cmp-modal .cmp-head h3{margin:0;font-size:15px;font-weight:900;letter-spacing:-.02em;color:#fff}
+    #cmp-modal .cmp-head p{margin:2px 0 0;font-size:10.5px;font-weight:700;color:#a5b4d4}
     .cmp-x{background:transparent;border:0;color:#cbd5e1;font-size:24px;line-height:1;font-weight:800;cursor:pointer;padding:0 2px}
     .cmp-body{overflow-y:auto;padding:10px;background:#f8fafc}
     .cmp-grid{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:stretch}
@@ -10417,12 +10417,12 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
       if (curWon === null && !other) return "";
       var body;
       if (curWon === null) {
-        body = "<b>타사 번이 전용</b><span>최저 " + fmtListPrice(other.won) + " (" + CARRIER_NAME[other.c] + ")</span>";
+        body = "<b>타사 번이 전용</b><span>최저 " + fmtListPrice(other.won) + "</span>";
       } else if (!other) {
         body = "<b>" + mcName + " 기변 " + fmtListPrice(curWon) + '</b><span class="myc-keep">' + mcName + " 기변만 취급</span>";
       } else {
         var diff = curWon - other.won;
-        var base = "<b>" + mcName + " 기변 " + fmtListPrice(curWon) + "</b><span>↔ 타사 번이 " + fmtListPrice(other.won) + " (" + CARRIER_NAME[other.c] + ")</span>";
+        var base = "<b>" + mcName + " 기변 " + fmtListPrice(curWon) + "</b><span>↔ 타사 번이 " + fmtListPrice(other.won) + "</span>";
         if (Math.abs(diff) < 1000) body = base + '<span class="myc-same">동일</span>';
         else if (diff > 0) body = base + '<span class="myc-move">타사 이동 ▼' + manShort(diff) + "</span>";
         else body = base + '<span class="myc-keep">' + mcName + " 기변 유리</span>";
@@ -10697,8 +10697,8 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
       drawRow("매장 추가지원금", gpNegTxt(s.storeWon), "#047857");
       if (s.cardDisc > 0) drawRow("제휴카드 할인", "-" + formatWon(s.cardDisc), "#0F172A");
       if (s.tradein > 0) drawRow("중고폰 보상", "-" + formatWon(s.tradein), "#0F172A");
-      // 구분선 (점선)
-      var dashY = cardY + cardH - 116;
+      // 구분선 (점선) — 행 수에 맞춰 카드 높이를 줄인다
+      var dashY = lineY - 8;
       x.strokeStyle = "#CBD5E1"; x.lineWidth = 2;
       x.setLineDash([8, 8]);
       x.beginPath(); x.moveTo(px, dashY); x.lineTo(rx, dashY); x.stroke();
@@ -10714,8 +10714,8 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
       x.fillText(finalStr, rx, dashY + 82);
       x.textAlign = "left";
 
-      // 예상 월 요금 박스
-      var boxY = 896, boxH = 152;
+      // 예상 월 요금 박스 (가격 카드 바로 아래)
+      var boxY = dashY + 116 + 30, boxH = 152;
       gpRoundRect(x, pad, boxY, innerW, boxH, 28);
       x.fillStyle = "rgba(56,189,248,.14)"; x.fill();
       x.strokeStyle = "rgba(125,211,252,.5)"; x.lineWidth = 2; x.stroke();
@@ -10727,17 +10727,22 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
       x.textAlign = "left";
 
       // 안내 문구
+      var noteY = boxY + boxH + 56;
       x.fillStyle = "#CBD5EA"; x.font = "700 24px " + FONT_STACK;
-      x.fillText("※ 부가서비스 조건·통신사 정책·재고에 따라 금액이 변동될 수 있습니다.", pad, 1112);
-      x.fillText("정확한 조건은 방문 전 매장으로 확인해 주세요.", pad, 1150);
+      x.fillText("※ 부가서비스 조건·통신사 정책·재고에 따라 금액이 변동될 수 있습니다.", pad, noteY);
+      x.fillText("정확한 조건은 방문 전 매장으로 확인해 주세요.", pad, noteY + 38);
 
-      x.fillStyle = "rgba(255,255,255,.2)"; x.fillRect(pad, 1196, innerW, 2);
-      x.fillStyle = IS_VIP ? "#FFE08A" : "#FFD451"; x.font = "900 38px " + FONT_STACK;
-      x.fillText("가격·재고 문의 " + STORE_PHONE, pad, 1272);
-      x.textAlign = "right";
-      x.fillStyle = "#CBD5EA"; x.font = "800 30px " + FONT_STACK;
-      x.fillText(IS_VIP ? "VIP 지인 혜택가" : OFFICIAL_URL, W - pad, 1272);
-      x.textAlign = "left";
+      // 하단 문의처 (고정 위치)
+      x.fillStyle = "rgba(255,255,255,.2)"; x.fillRect(pad, 1200, innerW, 2);
+      x.fillStyle = IS_VIP ? "#FFE08A" : "#FFD451"; x.font = "900 36px " + FONT_STACK;
+      x.fillText("가격·재고 문의 " + STORE_PHONE, pad, 1262);
+      if (!IS_VIP) {
+        x.fillStyle = "#B9C6E6"; x.font = "800 27px " + FONT_STACK;
+        x.fillText(OFFICIAL_URL, pad, 1310);
+      } else {
+        x.fillStyle = "#E9C87C"; x.font = "800 27px " + FONT_STACK;
+        x.fillText("우리동네 착한휴대폰 · 지인 전용 견적", pad, 1310);
+      }
       return cv;
     }
     window.shareQuoteImage = function () {
