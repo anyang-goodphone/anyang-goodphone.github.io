@@ -201,16 +201,16 @@
         </a>
       </div>
     </div>
-    <!-- 모바일용 상단 서브 메뉴바 -->
+    <!-- 모바일용 상단 서브 메뉴바 (2026-12-25: 4열×2행 · 짧은 라벨로 터치 편하게 정돈) -->
     <div class="mobile-nav">
       <a href="#price" data-tab="price" onclick="switchTab(event, 'price')" class="tab-nav-btn border-b-2 border-blue-600 text-blue-600 font-extrabold">스마트폰</a>
       <a href="#internet" data-tab="internet" onclick="switchTab(event, 'internet')" class="tab-nav-btn border-b-2 border-transparent">인터넷·TV</a>
       <a href="#mvno" data-tab="mvno" onclick="switchTab(event, 'mvno')" class="tab-nav-btn border-b-2 border-transparent">알뜰폰</a>
-      <a href="./recommend/" class="tab-nav-btn border-b-2 border-transparent">추천 인기 악세사리</a>
-      <a href="#used" data-tab="used" onclick="switchTab(event, 'used')" class="tab-nav-btn border-b-2 border-transparent">중고 시세·보상판매</a>
-      <a href="#tips" data-tab="tips" onclick="switchTab(event, 'tips')" class="tab-nav-btn border-b-2 border-transparent">휴대폰 꿀팁</a>
-      <a href="#reviews" data-tab="reviews" onclick="switchTab(event, 'reviews')" class="tab-nav-btn border-b-2 border-transparent">실제 개통 후기</a>
-      <a href="#guide" data-tab="guide" onclick="switchTab(event, 'guide')" class="tab-nav-btn border-b-2 border-transparent">개통·오시는 길</a>
+      <a href="./recommend/" class="tab-nav-btn border-b-2 border-transparent">추천템</a>
+      <a href="#used" data-tab="used" onclick="switchTab(event, 'used')" class="tab-nav-btn border-b-2 border-transparent">중고보상</a>
+      <a href="#tips" data-tab="tips" onclick="switchTab(event, 'tips')" class="tab-nav-btn border-b-2 border-transparent">꿀팁</a>
+      <a href="#reviews" data-tab="reviews" onclick="switchTab(event, 'reviews')" class="tab-nav-btn border-b-2 border-transparent">개통후기</a>
+      <a href="#guide" data-tab="guide" onclick="switchTab(event, 'guide')" class="tab-nav-btn border-b-2 border-transparent">오시는 길</a>
     </div>
   </header>
 
@@ -766,7 +766,7 @@
       <div class="pm-hero">
         <div class="pm-hero-glow" aria-hidden="true"></div>
         <div class="pm-hero-stage">
-          <img id="pm-device-img" class="pm-device-photo" alt="" aria-hidden="true"
+          <img id="pm-device-img" class="pm-device-photo pm-no-photo" alt="" aria-hidden="true"
                onerror="this.classList.add('pm-no-photo');this.style.display='none';" />
           <div id="pm-phone" class="pm-phone" data-family="galaxy">
             <div class="pm-phone-body">
@@ -10882,8 +10882,9 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
       if (active) PRICE_DROP_META.featured.forEach(function (f) { var h = hvDealChip(f); if (h) chips.push(h); });
       var head = '<div class="hv-deal-head"><span class="hv-kicker"><span class="dot"></span>' + (active ? "오늘의 인하 특가" : "오늘의 실시간 특가") + '</span><span class="hv-date">' + (active ? "12/25 기준" : "실시간 기준") + "</span></div>";
       var zero = '<button type="button" class="hv-zero" data-hv-zero="1"><span class="hv-zero-num">0원</span><span class="hv-zero-txt"><b>오늘 진짜 0원 특가</b><small>제휴카드 없이 할부원금 0원인 기종 보러가기 ›</small></span></button>';
+      var dropCount = Object.keys(PRICE_DROP_META.items).length;
       var body = chips.length
-        ? '<div class="hv-drops">' + chips.join("") + '</div><button type="button" class="hv-more" data-hv-price="1">인하 기종 전체 시세표 보기 ›</button>'
+        ? '<div class="hv-drops">' + chips.join("") + '</div><div class="hv-deal-meta">오늘 인하 <b>' + dropCount + '개</b> 기종 · 조건별 견적은 시세표에서</div><button type="button" class="hv-more" data-hv-price="1">인하 기종 전체 시세표 보기 ›</button>'
         : '<button type="button" class="hv-more" data-hv-price="1">실시간 시세표에서 오늘 특가 보기 ›</button>';
       box.innerHTML = head + zero + body;
     }
@@ -11030,6 +11031,71 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
     else gpInitSprintA();
   })();
   </script>
+
+
+  <!-- ===== ★ 2026-12-25 디자인 완성도: 모바일 메뉴 정돈 · 소형 글자 가독성 상향 ===== -->
+  <style id="design-polish-style">
+    /* 1) 모바일 메뉴: 4열×2행 균등 그리드 + 터치 영역 확대 (8개 메뉴 한눈에) */
+    @media (max-width:767px){
+      .mobile-nav{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.32rem .3rem; padding:.5rem .55rem .55rem; overflow-x:visible; }
+      .mobile-nav .tab-nav-btn{ min-height:40px; display:flex; align-items:center; justify-content:center; font-size:.75rem; font-weight:800; padding:.35rem .1rem; border-radius:11px; background:#F3F6FC; color:#3B475E; line-height:1.2; white-space:nowrap; }
+      .mobile-nav .tab-nav-btn[class*="text-blue-600"]{ background:linear-gradient(180deg,#172A5C,#0B1633); color:#fff !important; box-shadow:0 8px 16px -10px rgba(11,22,51,.8); }
+      body.vip .mobile-nav .tab-nav-btn{ background:#F6F1E4; color:#4A3B1E; }
+      body.vip .mobile-nav .tab-nav-btn[class*="text-blue-600"]{ background:linear-gradient(180deg,#4B3A15,#241B08); color:#FFE9B8 !important; }
+    }
+    /* 2) 모바일 소형 글자 가독성 상향 (점검 WARN: 8~10px → 최소 10~11px+) */
+    @media (max-width:767px){
+      [class*="text-[8.5px]"], [class*="text-[9px]"], [class*="text-[9.5px]"], [class*="text-[10px]"], [class*="text-[10.5px]"]{ font-size:11px !important; }
+      [class*="text-[11px]"]{ font-size:11.5px !important; }
+      .price-card .pc-cat{ font-size:11px; padding:3px 7px; }
+      .price-card .pc-label{ font-size:11.5px; }
+      .price-card .month-badge{ font-size:11px; }
+      .price-chip .t-badge{ font-size:11px; }
+      .t-badge{ font-size:11px; }
+      .hero-stat span{ font-size:10px; }
+      .kicker{ font-size:.6875rem; }
+      .pd-badge{ font-size:11px; padding:2px 7px; }
+      .cmp-btn--card{ font-size:11px; }
+      #cmp-modal .cmp-head p{ font-size:11px; }
+      .cmp-corner{ font-size:10px; }
+      .cmp-colhead .cmp-sub{ font-size:10.5px; }
+      .cmp-colhead b{ font-size:11px; }
+      .cmp-rowlab{ font-size:10px; }
+      .cmp-cell{ font-size:11px; }
+      .cmp-cell small{ font-size:10px; }
+      .cmp-best{ font-size:9.5px; }
+      .cmp-cell.is-off{ font-size:11px; }
+      .cmp-act{ font-size:11px; }
+      .cmp-bar-count{ font-size:10.5px; }
+      .cmp-bar-names{ font-size:11.5px; }
+      .myc-line{ font-size:10.5px; }
+      .hv-drop-txt small{ font-size:.64rem; }
+      .hv-rec-info b{ font-size:.64rem; }
+      .hv-rec-disc{ font-size:.64rem; }
+      /* 견적 모달 내부 소형 글자 (8~10px → 10~11px) */
+      #price-modal .pm-quote-tag{ font-size:10px; }
+      #price-modal .pm-quote-device{ font-size:11px; }
+      #price-modal .pm-line{ font-size:11px; }
+      #price-modal .pm-final-label{ font-size:10.5px; }
+      #price-modal .pm-final-value .t-badge{ font-size:10px; }
+      #price-modal .pm-pay-label, #price-modal .pm-pay-opt{ font-size:10.5px; }
+      #price-modal .pm-month-opt{ font-size:10px; }
+      #price-modal .pm-monthly-label{ font-size:10.5px; }
+      #price-modal .pm-card-monthly, #price-modal .pm-monthly-detail{ font-size:10.5px; }
+      #price-modal .pm-monthly-note{ font-size:10px; }
+      #price-modal .pm-oos{ font-size:11px; }
+      #pm-acc .pm-acc-kicker{ font-size:10px; }
+      #pm-acc .pm-acc-badge{ font-size:10px; padding:3px 6px; }
+      #pm-acc .pm-acc-name{ font-size:11.5px; }
+      #pm-acc .pm-acc-price{ font-size:12px; }
+      #pm-acc .pm-acc-disc{ font-size:10.5px; }
+    }
+    /* 3) 공통 마감: 인하 배지·비교 버튼·슬라이드 안내의 위계 통일 */
+    .price-table .pd-badge, .price-card .pd-badge{ margin-left:2px; }
+    .hv-deal-meta{ display:flex; align-items:center; gap:5px; font-size:.7rem; font-weight:800; color:#A9B8D8; line-height:1.35; }
+    .hv-deal-meta b{ color:#FFE08A; font-weight:900; }
+    @media (max-width:767px){ .hv-deal-meta{ font-size:.64rem; } }
+  </style>
 
 </body>
 </html>
