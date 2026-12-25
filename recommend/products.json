@@ -4861,6 +4861,60 @@
       ],
       "item_type": "film",
       "universal_fallback": false
+    },
+    {
+      "num": "231",
+      "group": "case",
+      "sub": "case-normal",
+      "style": "키즈/스트랩",
+      "brand": "기타",
+      "title": "갤럭시A17 SM-A175N 그레이스 다이어리 지퍼 지갑 케이스 + 스트랩 2개",
+      "desc": "갤럭시 A17(SM-A175N) 전용 그레이스 다이어리 지퍼 지갑 케이스예요. 지퍼로 여닫는 지갑형에 스트랩 2개가 함께 들어 있습니다. 구매 전 옵션에서 A17/SM-A175N을 확인해 주세요.",
+      "note": "무너키즈폰3·무너키즈폰2는 갤럭시 A17 LTE(SM-A175) 기반 · 옵션에서 A17/SM-A175N 선택 확인 필요 · 지퍼 지갑형 · 스트랩 2개",
+      "price": "29,500원",
+      "priceSub": "2026-12-25 기준가",
+      "image": "img/item231.jpg",
+      "width": 900,
+      "height": 675,
+      "alt": "갤럭시A17 SM-A175N 그레이스 다이어리 지퍼 지갑 케이스 + 스트랩 2개",
+      "href": "https://link.coupang.com/a/jLX1O5SzFQ",
+      "review": "",
+      "keywords": "231 231 그레이스 다이어리 지퍼 지갑 케이스 스트랩 2개 A17 SM-A175N 무너키즈폰 케이스",
+      "device_brand": "samsung",
+      "series": "kids",
+      "models": [
+        "moono3",
+        "moono2"
+      ],
+      "item_type": "case",
+      "universal_fallback": false
+    },
+    {
+      "num": "232",
+      "group": "film",
+      "sub": "film-screen",
+      "style": "방탄",
+      "brand": "기타",
+      "title": "(일반우편배송) 갤럭시 A17 액정 보호 방탄필름 강화필름 지문인식 SM-A175",
+      "desc": "갤럭시 A17(SM-A175) 전면에 붙이는 방탄필름이에요. 지문인식이 되는 강화필름 타입으로, 일반우편배송 상품입니다. 옵션에서 내 기종을 골라 주세요.",
+      "note": "무너키즈폰3·무너키즈폰2(A17 SM-A175 기반) 전용 · 옵션에서 A17/SM-A175 선택 확인 필요 · 일반우편배송",
+      "price": "1,980원",
+      "priceSub": "2026-12-25 기준가",
+      "image": "img/item232.jpg",
+      "width": 900,
+      "height": 675,
+      "alt": "(일반우편배송) 갤럭시 A17 액정 보호 방탄필름 강화필름 지문인식 SM-A175",
+      "href": "https://link.coupang.com/a/jL0mVaooiP",
+      "review": "",
+      "keywords": "232 232 A17 방탄필름 강화필름 지문인식 SM-A175 무너키즈폰 보호필름",
+      "device_brand": "samsung",
+      "series": "kids",
+      "models": [
+        "moono3",
+        "moono2"
+      ],
+      "item_type": "film",
+      "universal_fallback": false
     }
   ],
   "groups": [
