@@ -1550,6 +1550,30 @@
               </div>
             </div>
 
+            <!-- ★ 2026-12-26: 미성년자 — 법정대리인 이름·연락처 (시트 특이사항 [법대: 이름 / 연락처] 저장 · 문자 기본 수신번호) -->
+            <div class="rounded-xl border border-rose-200 bg-rose-50/60 p-2.5 space-y-2">
+              <label class="flex items-center justify-between gap-2 cursor-pointer">
+                <span class="flex items-center gap-2">
+                  <input id="chk-minor" type="checkbox" class="w-4 h-4 rounded text-rose-600 focus:ring-rose-500" />
+                  <span class="text-xs font-bold text-rose-900">미성년자 <span class="font-normal text-rose-700">(법정대리인 문자 발송)</span></span>
+                </span>
+                <span id="minor-status" class="text-[10px] font-semibold text-rose-700 tabular-nums">성인</span>
+              </label>
+              <div id="minor-guardian-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label for="sale-guardian-name" class="block text-[10px] font-semibold text-rose-800 mb-0.5">법정대리인 이름</label>
+                  <input id="sale-guardian-name" type="text" placeholder="홍길동"
+                    class="w-full px-2.5 py-2 rounded-xl border border-rose-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                </div>
+                <div>
+                  <label for="sale-guardian-phone" class="block text-[10px] font-semibold text-rose-800 mb-0.5">법정대리인 연락처</label>
+                  <input id="sale-guardian-phone" type="tel" inputmode="numeric" maxlength="13" placeholder="01012345678"
+                    class="w-full px-2.5 py-2 rounded-xl border border-rose-300 bg-white text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                </div>
+              </div>
+              <p class="text-[10px] text-rose-800/80 leading-snug">체크하면 시트 특이사항에 <b>[법대: 이름 / 연락처]</b>로 저장되고, 안내문자·올인원 문자·페이백 문자의 기본 수신번호가 법정대리인 번호로 설정됩니다.</p>
+            </div>
+
             <div id="sale-sub-product-wrap">
               <label id="sale-sub-product-label" for="sale-sub-product" class="block text-[11px] font-semibold text-slate-600 mb-1">우주 / 구독 상품 (OTT · 시트 G열)</label>
               <select id="sale-sub-product" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -1805,6 +1829,30 @@
           </div>
         </div>
 
+        <!-- ★ 2026-12-26: 미성년자(법정대리인) — 유선 판매 -->
+        <div class="rounded-xl border border-rose-200 bg-rose-50/60 p-2.5 space-y-2">
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <span class="flex items-center gap-2">
+              <input id="chk-minor-wired" type="checkbox" class="w-4 h-4 rounded text-rose-600 focus:ring-rose-500" />
+              <span class="text-xs font-bold text-rose-900">미성년자 <span class="font-normal text-rose-700">(법정대리인 문자 발송)</span></span>
+            </span>
+            <span id="wired-minor-status" class="text-[10px] font-semibold text-rose-700 tabular-nums">성인</span>
+          </label>
+          <div id="wired-minor-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label for="wired-guardian-name" class="block text-[10px] font-semibold text-rose-800 mb-0.5">법정대리인 이름</label>
+              <input id="wired-guardian-name" type="text" placeholder="홍길동"
+                class="w-full px-2.5 py-2 rounded-xl border border-rose-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+            <div>
+              <label for="wired-guardian-phone" class="block text-[10px] font-semibold text-rose-800 mb-0.5">법정대리인 연락처</label>
+              <input id="wired-guardian-phone" type="tel" inputmode="numeric" maxlength="13" placeholder="01012345678"
+                class="w-full px-2.5 py-2 rounded-xl border border-rose-300 bg-white text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+          </div>
+          <p class="text-[10px] text-rose-800/80 leading-snug">체크하면 시트 특이사항에 <b>[법대: 이름 / 연락처]</b>로 저장되고, 안내문자·페이백 문자의 기본 수신번호가 법정대리인 번호로 설정됩니다.</p>
+        </div>
+
         <div class="bg-white rounded-xl p-3 border border-slate-200 space-y-2">
           <div class="text-[11px] font-bold text-slate-700">정책 · 사은품 (원 단위 입력 · 시트에는 100원 단위로 기록)</div>
           <div class="grid grid-cols-2 gap-2">
@@ -1959,6 +2007,30 @@
               class="w-full px-2.5 py-2 rounded-xl border border-violet-300 bg-violet-50/40 text-xs font-bold tabular-nums text-right focus:outline-none focus:ring-2 focus:ring-violet-500" />
             <p id="mvno-rebate-source" class="mt-1 text-[10px] text-slate-500"></p>
           </div>
+        </div>
+
+        <!-- ★ 2026-12-26: 미성년자(법정대리인) — 알뜰폰 판매 -->
+        <div class="rounded-xl border border-rose-200 bg-rose-50/60 p-2.5 space-y-2">
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <span class="flex items-center gap-2">
+              <input id="chk-minor-mvno" type="checkbox" class="w-4 h-4 rounded text-rose-600 focus:ring-rose-500" />
+              <span class="text-xs font-bold text-rose-900">미성년자 <span class="font-normal text-rose-700">(법정대리인 문자 발송)</span></span>
+            </span>
+            <span id="mvno-minor-status" class="text-[10px] font-semibold text-rose-700 tabular-nums">성인</span>
+          </label>
+          <div id="mvno-minor-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label for="mvno-guardian-name" class="block text-[10px] font-semibold text-rose-800 mb-0.5">법정대리인 이름</label>
+              <input id="mvno-guardian-name" type="text" placeholder="홍길동"
+                class="w-full px-2.5 py-2 rounded-xl border border-rose-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+            <div>
+              <label for="mvno-guardian-phone" class="block text-[10px] font-semibold text-rose-800 mb-0.5">법정대리인 연락처</label>
+              <input id="mvno-guardian-phone" type="tel" inputmode="numeric" maxlength="13" placeholder="01012345678"
+                class="w-full px-2.5 py-2 rounded-xl border border-rose-300 bg-white text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+          </div>
+          <p class="text-[10px] text-rose-800/80 leading-snug">체크하면 시트 특이사항에 <b>[법대: 이름 / 연락처]</b>로 저장되고, 안내문자·페이백 문자의 기본 수신번호가 법정대리인 번호로 설정됩니다.</p>
         </div>
 
         <!-- 알뜰폰 단말(휴대폰) 판매: 정책서 기준 자동 계산 -->
@@ -4591,6 +4663,18 @@ function batchMarkRegulars_(data, now) {
         </button>
       </div>
       <div class="p-4 space-y-3 overflow-y-auto">
+        <!-- ★ 2026-12-26: 미성년자 법정대리인 수신 표시 · [법대 번호]/[가입자 번호] 전환 -->
+        <div id="notice-preview-recipient" class="hidden rounded-xl border border-rose-200 bg-rose-50/70 px-3 py-2 space-y-1.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">법대</span>
+            <span id="notice-preview-recipient-text" class="text-[11px] font-bold text-rose-900 tabular-nums"></span>
+            <span class="ml-auto inline-flex rounded-lg overflow-hidden border border-rose-300 shrink-0">
+              <button type="button" id="btn-recip-guardian" data-recipient-target="guardian" class="recipient-target-btn px-2 py-1 text-[10px] font-bold bg-rose-600 text-white transition">법대 번호</button>
+              <button type="button" id="btn-recip-customer" data-recipient-target="customer" class="recipient-target-btn px-2 py-1 text-[10px] font-bold bg-white text-rose-700 hover:bg-rose-100 transition border-l border-rose-300">가입자 번호</button>
+            </span>
+          </div>
+          <p class="text-[10px] text-rose-800/80 leading-snug">미성년자 건입니다. 기본 수신번호를 법정대리인 번호로 설정했습니다. 가입자 번호로 보내려면 [가입자 번호]를 누르세요.</p>
+        </div>
         <div>
           <label for="notice-preview-phone" class="block text-[11px] font-semibold text-slate-600 mb-1">받는 사람 연락처</label>
           <input id="notice-preview-phone" type="tel"
@@ -4639,6 +4723,18 @@ function batchMarkRegulars_(data, now) {
           <button type="button" data-allinone-variant="basic" class="allinone-variant-btn px-3 py-1.5 rounded-lg text-[11px] font-bold border transition">기본형</button>
           <button type="button" data-allinone-variant="short" class="allinone-variant-btn px-3 py-1.5 rounded-lg text-[11px] font-bold border transition">짧은형</button>
           <button type="button" data-allinone-variant="family" class="allinone-variant-btn px-3 py-1.5 rounded-lg text-[11px] font-bold border transition">키즈·부모님용</button>
+        </div>
+        <!-- ★ 2026-12-26: 미성년자 법정대리인 수신 표시 · [법대 번호]/[가입자 번호] 전환 -->
+        <div id="allinone-recipient" class="hidden rounded-xl border border-rose-200 bg-rose-50/70 px-3 py-2 space-y-1.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">법대</span>
+            <span id="allinone-recipient-text" class="text-[11px] font-bold text-rose-900 tabular-nums"></span>
+            <span class="ml-auto inline-flex rounded-lg overflow-hidden border border-rose-300 shrink-0">
+              <button type="button" id="allinone-recip-guardian" data-recipient-target="guardian" class="recipient-target-btn px-2 py-1 text-[10px] font-bold bg-rose-600 text-white transition">법대 번호</button>
+              <button type="button" id="allinone-recip-customer" data-recipient-target="customer" class="recipient-target-btn px-2 py-1 text-[10px] font-bold bg-white text-rose-700 hover:bg-rose-100 transition border-l border-rose-300">가입자 번호</button>
+            </span>
+          </div>
+          <p class="text-[10px] text-rose-800/80 leading-snug">미성년자 건입니다. 기본 수신번호를 법정대리인 번호로 설정했습니다. 가입자 번호로 보내려면 [가입자 번호]를 누르세요.</p>
         </div>
         <div>
           <label for="allinone-sms-phone" class="block text-[11px] font-semibold text-slate-600 mb-1">받는 사람 연락처</label>
@@ -13123,7 +13219,7 @@ function batchMarkRegulars_(data, now) {
         if (!planDue && !planOff) planDue = sale.planChangeDate || saleDefaultPlanChangeYmd(sale);
         return { addonDue: addonDue, planDue: planDue };
       }
-      function buildAllInOneSms(sale, variant) {
+      function buildAllInOneSms(sale, variant, opts) {
         var v = (variant === 'short' || variant === 'family') ? variant : 'basic';
         var name = (sale && sale.customerName) || '고객';
         var model = (saleModelDisplayName(sale) || (sale && sale.modelName) || '스마트폰') + (saleStorageDisplayName(sale) ? ' ' + saleStorageDisplayName(sale) : '');
@@ -13161,6 +13257,12 @@ function batchMarkRegulars_(data, now) {
           '{추천링크}': allInOneRecommendUrl(sale)
         };
         body = body.replace(/\{(?:고객명|기종명|개통일|부가해지일|요금제변경일|요금제|부가서비스목록|고객센터앱|매장전화|후기링크|네이버리뷰링크|추천링크)\}/g, function (k) { return (map[k] !== undefined) ? map[k] : k; });
+        // ★ 2026-12-26: 미성년자 법정대리인 수신이면 첫 인사 줄만 법대 호칭으로 바꾼다 (본문 나머지 그대로)
+        var gInfo = (opts && opts.guardian) || guardianInfoOfRecord(sale);
+        if (opts && opts.recipient === 'guardian' && gInfo && gInfo.hasTag) {
+          if (v === 'basic') body = body.replace('[우리동네 착한휴대폰] 안녕하세요, ' + name + '님!', '[우리동네 착한휴대폰] 안녕하세요, ' + guardianGreetingWho(gInfo, name));
+          else body = body.replace('[우리동네 착한휴대폰] ' + name + '님, ', '[우리동네 착한휴대폰] ' + guardianShortWho(gInfo, name) + ', ');
+        }
         return body;
       }
       function defaultAllInOneVariant(sale) {
@@ -13171,15 +13273,29 @@ function batchMarkRegulars_(data, now) {
       function openAllInOneSms(sale, variant) {
         if (!sale) return;
         if (recordProductType(sale) !== 'mobile') { showToast('올인원 안내 문자는 휴대폰 판매 건에서 사용할 수 있습니다.', 'warn'); return; }
-        state.allInOne = { sale: sale, variant: variant || defaultAllInOneVariant(sale) };
+        var gInfo = guardianInfoOfRecord(sale);
+        var rec = defaultRecipientFor(gInfo, sale.customerPhone);
+        state.allInOne = { sale: sale, variant: variant || defaultAllInOneVariant(sale), guardian: gInfo, recipient: rec, customerPhone: sale.customerPhone || '' };
         var sub = document.getElementById('allinone-sms-sub');
-        if (sub) sub.textContent = (sale.customerName || '') + ' · ' + (saleModelDisplayName(sale) || '') + (saleStorageDisplayName(sale) ? ' ' + saleStorageDisplayName(sale) : '') + (sale.joinType ? ' · ' + sale.joinType : '');
+        if (sub) sub.textContent = (sale.customerName || '') + ' · ' + (saleModelDisplayName(sale) || '') + (saleStorageDisplayName(sale) ? ' ' + saleStorageDisplayName(sale) : '') + (sale.joinType ? ' · ' + sale.joinType : '') + (gInfo.hasTag ? ' · 법대: ' + (gInfo.name || '미성년자') : '');
         var ph = document.getElementById('allinone-sms-phone');
-        if (ph) ph.value = sale.customerPhone || '';
+        if (ph) ph.value = (rec === 'guardian') ? gInfo.phone : (sale.customerPhone || '');
+        fillRecipientBar('allinone', gInfo, sale.customerPhone || '', rec);
         renderAllInOneSms();
         var modal = document.getElementById('allinone-sms-modal');
         if (modal) modal.classList.remove('hidden');
         if (window.lucide) window.lucide.createIcons();
+      }
+      function setAllInOneRecipient(target) {
+        var st = state.allInOne;
+        if (!st || !st.sale) return;
+        var gInfo = st.guardian || guardianInfoOfRecord(st.sale);
+        if (target === 'guardian' && !(gInfo && gInfo.phone)) return;
+        st.recipient = (target === 'guardian') ? 'guardian' : 'customer';
+        var ph = document.getElementById('allinone-sms-phone');
+        if (ph) ph.value = (st.recipient === 'guardian') ? gInfo.phone : (st.customerPhone || st.sale.customerPhone || '');
+        fillRecipientBar('allinone', gInfo, st.customerPhone || st.sale.customerPhone || '', st.recipient);
+        renderAllInOneSms();
       }
       function closeAllInOneSms() {
         var modal = document.getElementById('allinone-sms-modal');
@@ -13190,7 +13306,7 @@ function batchMarkRegulars_(data, now) {
         var st = state.allInOne;
         if (!st || !st.sale) return;
         var bodyEl = document.getElementById('allinone-sms-body');
-        if (bodyEl) bodyEl.value = buildAllInOneSms(st.sale, st.variant);
+        if (bodyEl) bodyEl.value = buildAllInOneSms(st.sale, st.variant, { recipient: st.recipient, guardian: st.guardian || guardianInfoOfRecord(st.sale) });
         document.querySelectorAll('.allinone-variant-btn').forEach(function (btn) {
           var active = (btn.dataset.allinoneVariant === st.variant);
           btn.className = 'allinone-variant-btn px-3 py-1.5 rounded-lg text-[11px] font-bold border transition ' + (active
@@ -13212,7 +13328,8 @@ function batchMarkRegulars_(data, now) {
           return;
         }
         window.location.href = buildSmsUri(phone, body);
-        showToast('문자 앱으로 이동합니다. 문구를 확인한 뒤 보내 주세요.');
+        var toG = !!(state.allInOne && state.allInOne.recipient === 'guardian');
+        showToast(toG ? '법정대리인 번호로 문자 앱으로 이동합니다. 문구를 확인한 뒤 보내 주세요.' : '문자 앱으로 이동합니다. 문구를 확인한 뒤 보내 주세요.');
       }
       function showLastSaleAllInOneBar(rec) {
         if (!rec || recordProductType(rec) !== 'mobile') return;
@@ -13288,6 +13405,12 @@ function batchMarkRegulars_(data, now) {
         });
         var aiOpen = document.getElementById('btn-allinone-sms-open');
         if (aiOpen) aiOpen.addEventListener('click', sendAllInOneSmsFromModal);
+        var aiRecipBar = document.getElementById('allinone-recipient');
+        if (aiRecipBar) aiRecipBar.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-recipient-target]');
+          if (!b || b.disabled) return;
+          setAllInOneRecipient(b.getAttribute('data-recipient-target'));
+        });
         var lastBar = document.getElementById('last-sale-allinone-bar');
         if (lastBar) lastBar.addEventListener('click', function (e) {
           if (e.target.closest('[data-last-allinone-open]')) { if (state.lastSavedSale) openAllInOneSms(state.lastSavedSale); return; }
@@ -14580,13 +14703,16 @@ function batchMarkRegulars_(data, now) {
         document.getElementById('sale-customer-name').value = formVal(rec, 'customerName', rec.customerName) || '';
         document.getElementById('sale-customer-phone').value = formVal(rec, 'customerPhone', rec.customerPhone) || '';
         document.getElementById('sale-sub-product').value = formVal(rec, 'subProduct', rec.subProduct) || '';
+        // ★ 2026-12-26: 저장된 [법대: 이름 / 연락처] 태그(또는 form 값)를 미성년자 체크· 입력칸에 복원
+        var gInfoRec = guardianInfoOfRecord(rec);
+        setMinorGuardianUi('sale', gInfoRec.hasTag, gInfoRec.name, gInfoRec.phone);
         if (rec.form) {
           document.getElementById('sale-color').value = String(formVal(rec, 'color', '') || '');
-          document.getElementById('sale-memo').value = stripSomgoTag(stripVipTag(String(formVal(rec, 'memoText', '') || '')));
+          document.getElementById('sale-memo').value = stripGuardianTag(stripSomgoTag(stripVipTag(String(formVal(rec, 'memoText', '') || ''))));
         } else {
           var parsedPbMemo = extractPbFromMemo(rec.memo || '');
           document.getElementById('sale-color').value = '';
-          document.getElementById('sale-memo').value = stripSomgoTag(stripVipTag(parsedPbMemo.cleanMemo));
+          document.getElementById('sale-memo').value = stripGuardianTag(stripSomgoTag(stripVipTag(parsedPbMemo.cleanMemo)));
         }
       }
 
@@ -14764,6 +14890,7 @@ function batchMarkRegulars_(data, now) {
         document.getElementById('sale-join-code').value = wantJoin === '기기변경' ? '기' : (wantJoin === '신규가입' ? '신' : '번');
         document.getElementById('sale-customer-name').value = '';
         document.getElementById('sale-customer-phone').value = '';
+        setMinorGuardianUi('sale', false, '', '');
         document.getElementById('sale-sub-product').value = '';
         document.getElementById('sale-policy').value = '0';
         document.getElementById('sale-hidden').value = '0';
@@ -15295,7 +15422,9 @@ function batchMarkRegulars_(data, now) {
         var wDt = document.getElementById('wired-pb-date');
         wDt.value = pbDate || '';
         wDt.dataset.manual = pbDate ? '1' : '';
-        document.getElementById('wired-memo').value = (rec && rec.form && typeof rec.form.memoText === 'string') ? rec.form.memoText : parsedPb.cleanMemo;
+        var wGInfo = guardianInfoOfRecord(rec);
+        setMinorGuardianUi('wired', wGInfo.hasTag, wGInfo.name, wGInfo.phone);
+        document.getElementById('wired-memo').value = stripGuardianTag((rec && rec.form && typeof rec.form.memoText === 'string') ? rec.form.memoText : parsedPb.cleanMemo);
         var banner = document.getElementById('wired-edit-banner');
         if (rec) {
           banner.classList.remove('hidden');
@@ -15462,7 +15591,7 @@ function batchMarkRegulars_(data, now) {
           var rest = parts.slice(1).join(' · ');
           out.planName = mvnoDevicePlanOf(dev, rest) ? mvnoDevicePlanOf(dev, rest).n : rest;
         }
-        var memo = String((rec && rec.memo) || '');
+        var memo = stripGuardianTag(String((rec && rec.memo) || ''));
         var grab = function (re) { var m = memo.match(re); return m ? Number(String(m[1]).replace(/,/g, '')) : null; };
         out.retail = grab(/출고가\s*([\d,]+)/);
         out.pub = grab(/공시(?:지원금)?\s*([\d,]+)/);
@@ -15538,6 +15667,8 @@ function batchMarkRegulars_(data, now) {
         document.getElementById('mvno-day').value = rec ? (rec.saleDay || '') : (new Date().getDate() + '일');
         document.getElementById('mvno-name').value = rec ? (rec.customerName || '') : '';
         document.getElementById('mvno-phone').value = rec ? (rec.customerPhone || '') : '';
+        var mGInfo = guardianInfoOfRecord(rec);
+        setMinorGuardianUi('mvno', mGInfo.hasTag, mGInfo.name, mGInfo.phone);
 
         // ===== 페이백(P/B) 되살리기 =====
         //  금액은 저장값(rec.pb) → 메모에 금액이 있던 예전 형식 순서로, 계좌·날짜는 form 저장값 → 메모 순서로 찾는다.
@@ -15621,7 +15752,7 @@ function batchMarkRegulars_(data, now) {
 
           var parsedMemo = extractBirthFromMemo(parsedUsim.cleanMemo);
           document.getElementById('mvno-birth').value = (rec && rec.customerBirth) ? rec.customerBirth : parsedMemo.birth;
-          document.getElementById('mvno-memo').value = parsedMemo.cleanMemo;
+          document.getElementById('mvno-memo').value = stripGuardianTag(parsedMemo.cleanMemo);
           restoreMvnoAddonFields(rec);
           toggleMvnoBirthField();
           updateMvnoPolicyHint();
@@ -17562,6 +17693,8 @@ function batchMarkRegulars_(data, now) {
           var editingIdx = (typeof state.editingWiredIndex === 'number') ? state.editingWiredIndex : -1;
           var prev = editingIdx >= 0 ? state.sales[editingIdx] : null;
           var wMemoText = document.getElementById('wired-memo').value.trim();
+          var minorInfoW = collectMinorGuardianInput('wired');
+          if (!minorInfoW.ok) return;
           var wPbHolder = pbWon !== 0 ? document.getElementById('wired-pb-holder').value.trim() : '';
           var wPbBank = pbWon !== 0 ? document.getElementById('wired-pb-bank').value.trim() : '';
           var wPbDate = pbWon !== 0 ? document.getElementById('wired-pb-date').value : '';
@@ -17580,7 +17713,7 @@ function batchMarkRegulars_(data, now) {
             plan: planVal,
             policy: policyWon,
             pb: pbWon,
-            memo: (wPbPrefix + wMemoText).trim(),
+            memo: (wPbPrefix + (minorInfoW.tag ? minorInfoW.tag + ' ' : '') + wMemoText).trim(),
             customerName: document.getElementById('wired-name').value.trim(),
             customerPhone: document.getElementById('wired-phone').value.trim(),
             synced: false,
@@ -17589,7 +17722,10 @@ function batchMarkRegulars_(data, now) {
               pbHolder: wPbHolder,
               pbBank: wPbBank,
               pbDate: wPbDate,
-              memoText: wMemoText
+              memoText: wMemoText,
+              guardianMinor: !!minorInfoW.on,
+              guardianName: minorInfoW.name,
+              guardianPhone: minorInfoW.phone
             }
           };
           await submitNonPhoneSale(record, editingIdx, prev, 'wired-modal');
@@ -17608,6 +17744,8 @@ function batchMarkRegulars_(data, now) {
           var prev = editingIdx >= 0 ? state.sales[editingIdx] : null;
           var birthVal = (document.getElementById('mvno-birth') ? document.getElementById('mvno-birth').value : '').trim();
           var rawMemo = document.getElementById('mvno-memo').value.trim();
+          var minorInfoM = collectMinorGuardianInput('mvno');
+          if (!minorInfoM.ok) return;
           // 부가서비스는 엠모바일 '캐치콜 플러스'(월 880원 · M+3개월) 하나뿐 — 체크했을 때만 생년월일·해지 안내가 따라간다
           var catchcallOn = isKtMmobileTarget() && !!(document.getElementById('mvno-addon-catchcall') || {}).checked;
           var addonCancelDateVal = catchcallOn ? (((document.getElementById('mvno-addon-cancel-date') || {}).value) || '') : '';
@@ -17654,7 +17792,7 @@ function batchMarkRegulars_(data, now) {
             var devMemoParts = [];
             if (birthVal) devMemoParts.push('생년월일: ' + birthVal);
             if (rawMemo) devMemoParts.push(rawMemo);
-            var devMemo = (devPbText + devMemoParts.join(' / ')).trim();
+            var devMemo = (devPbText + (minorInfoM.tag ? minorInfoM.tag + ' ' : '') + devMemoParts.join(' / ')).trim();
 
             var devRecord = {
               productType: 'mvno',
@@ -17698,7 +17836,10 @@ function batchMarkRegulars_(data, now) {
                 pbHolder: devPbHolder,
                 pbBank: devPbBank,
                 pbDate: devPbDate,
-                memoText: rawMemo
+                memoText: rawMemo,
+                guardianMinor: !!minorInfoM.on,
+                guardianName: minorInfoM.name,
+                guardianPhone: minorInfoM.phone
               }
             };
             await submitNonPhoneSale(devRecord, editingIdx, prev, 'mvno-modal', devPbExtras);
@@ -17740,7 +17881,7 @@ function batchMarkRegulars_(data, now) {
           var memoParts = [];
           if (birthVal) memoParts.push('생년월일: ' + birthVal);
           if (rawMemo) memoParts.push(rawMemo);
-          var finalMemo = (pbText + memoParts.join(' / ')).trim();
+          var finalMemo = (pbText + (minorInfoM.tag ? minorInfoM.tag + ' ' : '') + memoParts.join(' / ')).trim();
           var record = {
             productType: 'mvno',
             targetFileName: '다옴 모바일 ' + yy + '년 ' + mm + '월' + (state.testMode ? ' 자동입력' : ''),
@@ -17774,7 +17915,10 @@ function batchMarkRegulars_(data, now) {
               pbHolder: pbHolder,
               pbBank: pbBank,
               pbDate: pbDate,
-              memoText: rawMemo
+              memoText: rawMemo,
+              guardianMinor: !!minorInfoM.on,
+              guardianName: minorInfoM.name,
+              guardianPhone: minorInfoM.phone
             }
           };
           await submitNonPhoneSale(record, editingIdx, prev, 'mvno-modal', pbExtras);
@@ -18528,11 +18672,19 @@ function batchMarkRegulars_(data, now) {
               + ' class="px-2.5 py-1.5 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 text-[11px] font-bold">📨 올인원</button>';
           }
         }
+        var grInfo = guardianInfoOfRecord(s);
+        var grBadgeHtml = grInfo.hasTag
+          ? '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">법대' + (grInfo.name ? ' ' + escapeHtml(grInfo.name) : '') + '</span>' : '';
+        var grLineHtml = grInfo.hasTag
+          ? '<div class="text-[11px] text-rose-700 font-semibold mt-0.5">법대: ' + escapeHtml(grInfo.name || '-') + (grInfo.phone ? ' (' + escapeHtml(grInfo.phone) + ')' : ' (연락처 미입력)') + '</div>'
+          : '';
         return '<div class="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-slate-100 last:border-0 hover:bg-slate-50/70">'
           + '<div class="min-w-0 flex-1">'
           + '<div class="flex items-center gap-2 flex-wrap">' + monthBadge + typeBadge
           + '<span class="font-bold text-slate-900 text-sm">' + (s.customerName || '고객') + '</span>'
+          + grBadgeHtml
           + '<span class="text-[11px] text-slate-500 tabular-nums">' + (s.customerPhone || '') + '</span></div>'
+          + grLineHtml
           + '<div class="text-[11px] text-slate-500 mt-0.5">' + escapeHtml(saleModelDisplayName(s) || s.plan || '') + (saleStorageDisplayName(s) ? ' ' + escapeHtml(saleStorageDisplayName(s)) : '')
           + ' · ' + carrierLabel + ' · 개통 ' + (s.soldAt || '') + sourceNote + '</div>'
           + guideNote
@@ -18793,10 +18945,13 @@ function batchMarkRegulars_(data, now) {
       function paybackDisplayHolder(item) {
         return String((item && (item.holder || item.customerName)) || '').trim();
       }
-      function buildPaybackMessage(item) {
+      function buildPaybackMessage(item, recipient, guardian) {
         var name = item.customerName || '고객';
+        // ★ 2026-12-26: 미성년자 법정대리인 수신이면 첫 인사 줄만 법대 호칭으로 바꿔 보낸다
+        var gInfo = guardian || guardianInfoOfRecord(item);
+        var toGuardian = !!(recipient === 'guardian' && gInfo && gInfo.hasTag);
         var lines = [];
-        lines.push('[우리동네 착한휴대폰] 안녕하세요, ' + name + '님!');
+        lines.push('[우리동네 착한휴대폰] 안녕하세요, ' + (toGuardian ? guardianGreetingWho(gInfo, name) : (name + '님!')));
         lines.push('지난번 저희 매장 이용하시면서 약속드린 페이백 ' + formatWon(item.amount) + '이 입금 완료되었습니다.');
         var bank = String(item.bankName || '').trim();
         var holder = paybackDisplayHolder(item);
@@ -18875,12 +19030,19 @@ function batchMarkRegulars_(data, now) {
         var smsCls = done
           ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
           : 'bg-amber-400 hover:bg-amber-500 text-slate-900';
+        var grPay = guardianInfoOfRecord(item);
+        var grPayBadge = grPay.hasTag
+          ? '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">법대' + (grPay.name ? ' ' + escapeHtml(grPay.name) : '') + '</span>' : '';
+        var grPayLine = grPay.hasTag
+          ? '<div class="text-[11px] text-rose-700 font-semibold mt-0.5">법대: ' + escapeHtml(grPay.name || '-') + (grPay.phone ? ' (' + escapeHtml(grPay.phone) + ')' : ' (연락처 미입력)') + ' · 문자는 법대 번호로 먼저 발송</div>'
+          : '';
         return '<div class="' + cardCls + '" data-payback-card="' + k + '">'
           + '<div class="flex flex-wrap items-start justify-between gap-2">'
           + '<div class="min-w-0">'
           + '<div class="flex items-center gap-1.5 flex-wrap">' + monthTag + statusBadge
           + '<span class="font-extrabold text-slate-900 text-sm">' + escapeHtml(item.customerName || '고객') + '</span>'
-          + '<span class="text-[11px] text-slate-500 tabular-nums">' + escapeHtml(item.customerPhone || '') + '</span></div>'
+          + '<span class="text-[11px] text-slate-500 tabular-nums">' + escapeHtml(item.customerPhone || '') + '</span>' + grPayBadge + '</div>'
+          + grPayLine
           + '<div class="text-[11px] text-slate-500 mt-1 break-words">' + metaBits.join(' · ') + '</div>'
           + '</div>'
           + '<div class="text-right shrink-0"><div class="text-[10px] text-slate-400 font-semibold">입금 예정일</div>'
@@ -19095,11 +19257,14 @@ function batchMarkRegulars_(data, now) {
       function openPaybackPreview(key) {
         var item = findPaybackItemByKey(key);
         if (!item) { showToast('페이백 건을 찾지 못했습니다. 새로고침 후 다시 시도해 주세요.', 'warn'); return; }
-        state.preview = { type: 'payback', paybackKey: key };
+        var gInfo = guardianInfoOfRecord(item);
+        var recMode = defaultRecipientFor(gInfo, item.customerPhone);
+        state.preview = { type: 'payback', paybackKey: key, guardian: gInfo, recipient: recMode, customerPhone: item.customerPhone || '' };
         document.getElementById('notice-preview-title').textContent = '페이백 입금완료 안내 문자';
-        document.getElementById('notice-preview-sub').textContent = (item.customerName || '') + ' · ' + (item.modelName || item.plan || '') + ' · ' + formatWon(item.amount);
-        document.getElementById('notice-preview-phone').value = item.customerPhone || '';
-        document.getElementById('notice-preview-body').value = buildPaybackMessage(item);
+        document.getElementById('notice-preview-sub').textContent = (item.customerName || '') + ' · ' + (item.modelName || item.plan || '') + ' · ' + formatWon(item.amount) + (gInfo.hasTag ? ' · 법대: ' + (gInfo.name || '미성년자') : '');
+        fillRecipientBar('notice', gInfo, item.customerPhone || '', recMode);
+        document.getElementById('notice-preview-phone').value = (recMode === 'guardian') ? gInfo.phone : (item.customerPhone || '');
+        document.getElementById('notice-preview-body').value = buildPaybackMessage(item, recMode, gInfo);
         var doneBtn = document.getElementById('btn-notice-done');
         if (doneBtn) doneBtn.classList.add('hidden');
         var hint = document.getElementById('notice-preview-hint');
@@ -19338,8 +19503,12 @@ function batchMarkRegulars_(data, now) {
         LG: { name: 'LG유플러스 홈 고객센터', tel: '101', app: 'U+one(유플러스원)' }
       };
 
-      function buildNoticeMessage(sale, type) {
+      function buildNoticeMessage(sale, type, opts) {
         var name = sale.customerName || '고객';
+        // ★ 2026-12-26: 미성년자 법정대리인 수신(recipient==='guardian')이면 첫 인사 줄을 법대 호칭으로 바꾼다 (나머지 본문은 그대로)
+        var gInfo = (opts && opts.guardian) || guardianInfoOfRecord(sale);
+        var toGuardian = !!(opts && opts.recipient === 'guardian' && gInfo && gInfo.hasTag);
+        var greetLine = '[우리동네 착한휴대폰] 안녕하세요, ' + (toGuardian ? guardianGreetingWho(gInfo, name) : (name + '님!'));
         var isWired = sale.productType === 'wired'
           || String(sale.joinCode || sale.joinType || '').trim() === '인'
           || /인터넷|유선|TV/i.test(String(sale.modelName || ''));
@@ -19368,7 +19537,7 @@ function batchMarkRegulars_(data, now) {
 
         if (isWired) {
           // ===== 유선상품 (인터넷 · TV) 안내 =====
-          lines.push('[우리동네 착한휴대폰] 안녕하세요, ' + name + '님!');
+          lines.push(greetLine);
           if (type === 'addon') {
             lines.push(openDate + '에 가입하신 유선상품의 부가서비스 해지 가능일이 되어 안내드립니다.');
             lines.push('');
@@ -19427,7 +19596,7 @@ function batchMarkRegulars_(data, now) {
         } else {
           // ===== 무선상품 (스마트폰) 안내 =====
           if (type === 'addon') {
-            lines.push('[우리동네 착한휴대폰] 안녕하세요, ' + name + '님!');
+            lines.push(greetLine);
             lines.push(openDate + '에 개통하신 ' + model + '의 부가서비스 해지 가능일이 되어 안내드립니다.');
             lines.push('');
             lines.push('■ 해지 대상 부가서비스');
@@ -19459,7 +19628,7 @@ function batchMarkRegulars_(data, now) {
             lines.push('· 해지 완료 문자를 받으시면 안내드린 부가서비스가 정상 해지되었는지 꼭 확인해 주세요.');
             lines.push('· 다음 달 요금 청구서에 부가서비스 요금이 빠져 있는지도 확인하시면 좋습니다.');
           } else {
-            lines.push('[우리동네 착한휴대폰] 안녕하세요, ' + name + '님!');
+            lines.push(greetLine);
             lines.push(openDate + '에 개통하신 ' + model + '의 요금제 변경 가능일이 되어 안내드립니다.');
             lines.push('');
             lines.push('■ 변경하실 요금제');
@@ -19565,12 +19734,15 @@ function batchMarkRegulars_(data, now) {
       function openNoticePreview(idx, type) {
         var sale = state.sales[idx];
         if (!sale) return;
-        state.preview = { idx: idx, type: type };
+        var gInfo = guardianInfoOfRecord(sale);
+        var recMode = defaultRecipientFor(gInfo, sale.customerPhone);
+        state.preview = { idx: idx, type: type, sale: sale, guardian: gInfo, recipient: recMode, customerPhone: sale.customerPhone || '' };
         var isAddon = type === 'addon';
         document.getElementById('notice-preview-title').textContent = isAddon ? '부가서비스 해지 안내 문자' : '요금제 변경 안내 문자';
-        document.getElementById('notice-preview-sub').textContent = (sale.customerName || '') + ' · ' + saleModelDisplayName(sale) + (saleStorageDisplayName(sale) ? ' ' + saleStorageDisplayName(sale) : '');
-        document.getElementById('notice-preview-phone').value = sale.customerPhone || '';
-        document.getElementById('notice-preview-body').value = buildNoticeMessage(sale, type);
+        document.getElementById('notice-preview-sub').textContent = (sale.customerName || '') + ' · ' + saleModelDisplayName(sale) + (saleStorageDisplayName(sale) ? ' ' + saleStorageDisplayName(sale) : '') + (gInfo.hasTag ? ' · 법대: ' + (gInfo.name || '미성년자') : '');
+        fillRecipientBar('notice', gInfo, sale.customerPhone || '', recMode);
+        document.getElementById('notice-preview-phone').value = (recMode === 'guardian') ? gInfo.phone : (sale.customerPhone || '');
+        document.getElementById('notice-preview-body').value = buildNoticeMessage(sale, type, { recipient: recMode, guardian: gInfo });
         var doneBtnN = document.getElementById('btn-notice-done');
         if (doneBtnN) doneBtnN.classList.remove('hidden');
         var hintN = document.getElementById('notice-preview-hint');
@@ -19586,17 +19758,42 @@ function batchMarkRegulars_(data, now) {
           showToast('불러온 지난 약속에서 이 건을 찾지 못했습니다. [🔄 지난 약속 불러오기]를 다시 눌러 주세요.', 'warn');
           return;
         }
-        state.preview = { idx: -1, pastId: id, type: n.type };
+        var gInfo = guardianInfoOfRecord(n);
+        var recMode = defaultRecipientFor(gInfo, n.customerPhone);
+        state.preview = { idx: -1, pastId: id, type: n.type, sale: n, guardian: gInfo, recipient: recMode, customerPhone: n.customerPhone || '' };
         var isAddon = n.type === 'addon';
         document.getElementById('notice-preview-title').textContent = isAddon ? '부가서비스 해지 안내 문자' : '요금제 변경 안내 문자';
-        document.getElementById('notice-preview-sub').textContent = (n.customerName || '') + ' · ' + saleModelDisplayName(n) + ' · ' + n.month + ' 시트';
-        document.getElementById('notice-preview-phone').value = n.customerPhone || '';
-        document.getElementById('notice-preview-body').value = buildNoticeMessage(n, n.type);
+        document.getElementById('notice-preview-sub').textContent = (n.customerName || '') + ' · ' + saleModelDisplayName(n) + ' · ' + n.month + ' 시트' + (gInfo.hasTag ? ' · 법대: ' + (gInfo.name || '미성년자') : '');
+        fillRecipientBar('notice', gInfo, n.customerPhone || '', recMode);
+        document.getElementById('notice-preview-phone').value = (recMode === 'guardian') ? gInfo.phone : (n.customerPhone || '');
+        document.getElementById('notice-preview-body').value = buildNoticeMessage(n, n.type, { recipient: recMode, guardian: gInfo });
         var doneBtnP = document.getElementById('btn-notice-done');
         if (doneBtnP) doneBtnP.classList.remove('hidden');
         var hintP = document.getElementById('notice-preview-hint');
         if (hintP) hintP.innerHTML = NOTICE_PREVIEW_HINT_DEFAULT;
         document.getElementById('notice-preview-modal').classList.remove('hidden');
+      }
+
+      // ★ 2026-12-26: 미리보기 모달의 [법대 번호] / [가입자 번호] 전환 — 수신번호·본문 호칭을 함께 바꾼다
+      function setPreviewRecipient(target) {
+        var pv = state.preview;
+        if (!pv) return;
+        var gInfo = pv.guardian || (pv.sale ? guardianInfoOfRecord(pv.sale) : null);
+        if (!gInfo || !gInfo.hasTag) return;
+        if (target === 'guardian' && !gInfo.phone) return;
+        pv.recipient = (target === 'guardian') ? 'guardian' : 'customer';
+        var cPhone = pv.customerPhone || (pv.sale && pv.sale.customerPhone) || '';
+        document.getElementById('notice-preview-phone').value = (pv.recipient === 'guardian') ? gInfo.phone : cPhone;
+        fillRecipientBar('notice', gInfo, cPhone, pv.recipient);
+        var bodyEl = document.getElementById('notice-preview-body');
+        if (bodyEl) {
+          if (pv.type === 'payback') {
+            var it = findPaybackItemByKey(pv.paybackKey);
+            if (it) bodyEl.value = buildPaybackMessage(it, pv.recipient, guardianInfoOfRecord(it));
+          } else if (pv.sale) {
+            bodyEl.value = buildNoticeMessage(pv.sale, pv.type, { recipient: pv.recipient, guardian: gInfo });
+          }
+        }
       }
 
       function closeNoticePreview() {
@@ -19615,8 +19812,8 @@ function batchMarkRegulars_(data, now) {
         }
         window.location.href = buildSmsUri(phone, body);
         showToast((state.preview && state.preview.type === 'payback')
-          ? '문자 앱으로 이동합니다. 문구를 확인한 뒤 보내 주세요.'
-          : '문자 앱으로 이동합니다. 발송 후 [안내완료]를 눌러 주세요.');
+          ? (state.preview.recipient === 'guardian' ? '법정대리인 번호로 문자 앱으로 이동합니다. 문구를 확인한 뒤 보내 주세요.' : '문자 앱으로 이동합니다. 문구를 확인한 뒤 보내 주세요.')
+          : (state.preview && state.preview.recipient === 'guardian' ? '법정대리인 번호로 문자 앱으로 이동합니다. 발송 후 [안내완료]를 눌러 주세요.' : '문자 앱으로 이동합니다. 발송 후 [안내완료]를 눌러 주세요.'));
       }
 
       function noticePersonKey(name, phone, type, due) {
@@ -19983,7 +20180,8 @@ function batchMarkRegulars_(data, now) {
       //  · 판매 시트의 월(monthStr)을 기준으로 연도를 추론한다:
       //    9월 판매 건의 '1월' 약속 → 다음 해(2027), '10월' 약속 → 같은 해(2026)
       function parseGuideNoticesFromMemo(memo, monthStr) {
-        var text = String(memo == null ? '' : memo);
+        // ★ 2026-12-26: [법대: 이름 / 연락처] 태그 안의 숫자가 날짜로 오인되지 않게 먼저 걷어낸다
+        var text = stripGuardianTag(String(memo == null ? '' : memo));
         if (!text) return [];
         var m = String(monthStr || '');
         var baseYear = Number(m.slice(0, 4)) || new Date().getFullYear();
@@ -21475,6 +21673,12 @@ function batchMarkRegulars_(data, now) {
         if (pastBtn) pastBtn.addEventListener('click', function () { fetchPastNotices(true); });
         var closeBtn = document.getElementById('btn-close-notice-preview');
         if (closeBtn) closeBtn.addEventListener('click', closeNoticePreview);
+        var noticeRecipBar = document.getElementById('notice-preview-recipient');
+        if (noticeRecipBar) noticeRecipBar.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-recipient-target]');
+          if (!b || b.disabled) return;
+          setPreviewRecipient(b.getAttribute('data-recipient-target'));
+        });
         var sendBtn2 = document.getElementById('btn-notice-send-sms');
         if (sendBtn2) sendBtn2.addEventListener('click', sendNoticeSmsFromPreview);
         var copyBtn = document.getElementById('btn-notice-copy');
@@ -21927,16 +22131,210 @@ function batchMarkRegulars_(data, now) {
         return stripSomgoTag(s) !== s;
       }
 
+      // ===== ★ 2026-12-26: 미성년자 · 법정대리인 문자 발송 =====
+      //  · Code.gs 수정 없이 기존 시트 '특이사항(비고)' 칸에 구조화 태그로 저장한다: [법대: 홍길동 / 010-1234-5678]
+      //  · 이름만 [법대: 홍길동] / 연락처만 [법대: 010-1234-5678] 도 자연스럽게 읽는다.
+      //  · [P/B ...] · VIP · 숨고 · 약속 문구 · 직접 메모와 공존하고, 체크 해제 시 [법대: ...]만 지운다.
+      var GUARDIAN_TAG_RE = /\[\s*법대\s*[:：]\s*([^\]]*)\]/;
+      function guardianPhoneLooksLike(v) {
+        var s = String(v == null ? '' : v).trim();
+        if (!s) return false;
+        var d = s.replace(/[^0-9]/g, '');
+        if (d.length < 8) return false;
+        return /^[0-9+\-\s().]+$/.test(s);
+      }
+      function guardianPhoneNormalize(v) {
+        var s = String(v == null ? '' : v).trim();
+        if (!s) return '';
+        return phoneForRecord(s);
+      }
+      function parseGuardianFromValue(raw) {
+        var inside = String(raw == null ? '' : raw).trim();
+        if (!inside) return { name: '', phone: '' };
+        var segs = inside.split(/\s*[\/｜|]\s*/).map(function (x) { return String(x || '').trim(); }).filter(function (x) { return x !== ''; });
+        if (segs.length >= 2) {
+          var phoneIdx = -1;
+          for (var i = segs.length - 1; i >= 0; i--) { if (guardianPhoneLooksLike(segs[i])) { phoneIdx = i; break; } }
+          var name = '', phone = '';
+          segs.forEach(function (sg, idx) {
+            if (idx === phoneIdx) phone = guardianPhoneNormalize(sg);
+            else if (!name) name = sg;
+          });
+          if (!phone) {
+            phone = guardianPhoneNormalize(segs[segs.length - 1]);
+            if (segs[0] === segs[segs.length - 1]) name = '';
+          }
+          return { name: name, phone: phone };
+        }
+        var one = segs[0] || '';
+        if (guardianPhoneLooksLike(one)) return { name: '', phone: guardianPhoneNormalize(one) };
+        return { name: one, phone: '' };
+      }
+      function parseGuardianTag(memo) {
+        var s = String(memo == null ? '' : memo);
+        var m = s.match(GUARDIAN_TAG_RE);
+        if (!m) return { hasTag: false, name: '', phone: '' };
+        var p = parseGuardianFromValue(m[1]);
+        return { hasTag: true, name: p.name, phone: p.phone };
+      }
+      function formatGuardianTag(name, phone) {
+        var n = String(name == null ? '' : name).trim();
+        var p = guardianPhoneNormalize(phone);
+        if (!n && !p) return '';
+        if (n && p) return '[법대: ' + n + ' / ' + p + ']';
+        return '[법대: ' + (n || p) + ']';
+      }
+      function stripGuardianTag(memo) {
+        var s = String(memo || '');
+        if (!s || !GUARDIAN_TAG_RE.test(s)) return s.trim();
+        s = s.replace(/\s*\[\s*법대\s*[:：]\s*[^\]]*\]\s*/g, ' ');
+        s = s.replace(/\s{2,}/g, ' ');
+        s = s.replace(/^[\s·,\/]+|[\s·,\/]+$/g, '');
+        return s.trim();
+      }
+      function memoHasGuardianTag(memo) { return parseGuardianTag(memo).hasTag; }
+      function guardianInfoOfRecord(rec) {
+        if (!rec) return { hasTag: false, name: '', phone: '' };
+        var g = parseGuardianTag(rec.memo || '');
+        if (!g.hasTag && rec.form) {
+          var fn = String(rec.form.guardianName || '').trim();
+          var fp = guardianPhoneNormalize(rec.form.guardianPhone || '');
+          if (rec.form.guardianMinor || fn || fp) return { hasTag: true, name: fn, phone: fp };
+        }
+        return g;
+      }
+      function guardianGreetingWho(guardian, customerName) {
+        var g = guardian || {};
+        var gname = String(g.name || '').trim();
+        var cname = String(customerName || '').trim() || '고객';
+        if (gname) return gname + '님! (' + cname + ' 님 법정대리인)';
+        return cname + ' 님 법정대리인님!';
+      }
+      function guardianShortWho(guardian, customerName) {
+        var g = guardian || {};
+        var gname = String(g.name || '').trim();
+        var cname = String(customerName || '').trim() || '고객';
+        if (gname) return gname + '님 (가입자 ' + cname + ' 님 법정대리인)';
+        return cname + ' 님 법정대리인님';
+      }
+      function defaultRecipientFor(g, customerPhone) {
+        if (g && g.hasTag && g.phone) return 'guardian';
+        return 'customer';
+      }
+      function fillRecipientBar(barKind, g, customerPhone, mode) {
+        var isAi = barKind === 'allinone';
+        var bar = document.getElementById(isAi ? 'allinone-recipient' : 'notice-preview-recipient');
+        if (!bar) return;
+        if (!g || !g.hasTag) { bar.classList.add('hidden'); return; }
+        bar.classList.remove('hidden');
+        var gName = String(g.name || '').trim() || '법정대리인';
+        var cPhone = String(customerPhone || '').trim() || '-';
+        var txt = document.getElementById(isAi ? 'allinone-recipient-text' : 'notice-preview-recipient-text');
+        if (txt) {
+          if (g.phone) {
+            txt.textContent = (mode === 'guardian')
+              ? ('수신: 법정대리인 ' + gName + ' (' + g.phone + ') · 가입자 ' + cPhone)
+              : ('수신: 가입자 ' + cPhone + ' · 법대: ' + gName + ' (' + g.phone + ')');
+          } else {
+            txt.textContent = '법대: ' + gName + ' (연락처 미입력 · 기본 가입자 번호)';
+          }
+        }
+        var btns = bar.querySelectorAll('[data-recipient-target]');
+        for (var i = 0; i < btns.length; i++) {
+          var b = btns[i];
+          var target = b.getAttribute('data-recipient-target');
+          var active = (target === mode);
+          var dis = (target === 'guardian' && !g.phone);
+          b.disabled = dis;
+          b.className = 'recipient-target-btn px-2 py-1 text-[10px] font-bold transition border-l border-rose-300 '
+            + (active ? 'bg-rose-600 text-white' : (dis ? 'bg-rose-50 text-rose-300 cursor-not-allowed' : 'bg-white text-rose-700 hover:bg-rose-100'));
+        }
+      }
+
+      // ----- 미성년자 체크 · 법정대리인 입력 UI (휴대폰 sale / 유선 wired / 알뜰폰 mvno) -----
+      var MINOR_UI_IDS = {
+        sale: { chk: 'chk-minor', fields: 'minor-guardian-fields', name: 'sale-guardian-name', phone: 'sale-guardian-phone', status: 'minor-status' },
+        wired: { chk: 'chk-minor-wired', fields: 'wired-minor-fields', name: 'wired-guardian-name', phone: 'wired-guardian-phone', status: 'wired-minor-status' },
+        mvno: { chk: 'chk-minor-mvno', fields: 'mvno-minor-fields', name: 'mvno-guardian-name', phone: 'mvno-guardian-phone', status: 'mvno-minor-status' }
+      };
+      function formatGuardianPhoneInput(el) {
+        if (!el) return;
+        var d = String(el.value || '').replace(/[^0-9]/g, '').slice(0, 11);
+        if (!d) { el.value = ''; return; }
+        if (d.length <= 3) el.value = d;
+        else if (d.length <= 7) el.value = d.slice(0, 3) + '-' + d.slice(3);
+        else if (d.length === 11) el.value = d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+        else if (d.length === 10) el.value = d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+        else el.value = d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+      }
+      function toggleMinorGuardianUi(kind) {
+        var ids = MINOR_UI_IDS[kind];
+        if (!ids) return;
+        var chk = document.getElementById(ids.chk);
+        var wrap = document.getElementById(ids.fields);
+        var status = document.getElementById(ids.status);
+        var on = !!(chk && chk.checked);
+        if (wrap) wrap.classList.toggle('hidden', !on);
+        if (status) status.textContent = on ? '미성년자 · 법대 문자' : '성인';
+      }
+      function setMinorGuardianUi(kind, on, name, phone) {
+        var ids = MINOR_UI_IDS[kind];
+        if (!ids) return;
+        var chk = document.getElementById(ids.chk);
+        var nEl = document.getElementById(ids.name);
+        var pEl = document.getElementById(ids.phone);
+        if (chk) chk.checked = !!on;
+        if (nEl) nEl.value = name || '';
+        if (pEl) pEl.value = phone || '';
+        toggleMinorGuardianUi(kind);
+      }
+      function bindMinorGuardianUi(kind) {
+        var ids = MINOR_UI_IDS[kind];
+        if (!ids) return;
+        var chk = document.getElementById(ids.chk);
+        if (chk && !chk.dataset.minorBound) {
+          chk.dataset.minorBound = '1';
+          chk.addEventListener('change', function () {
+            toggleMinorGuardianUi(kind);
+            if (chk.checked) { var nEl = document.getElementById(ids.name); if (nEl) try { nEl.focus(); } catch (e) {} }
+          });
+        }
+        var ph = document.getElementById(ids.phone);
+        if (ph && !ph.dataset.minorBound) {
+          ph.dataset.minorBound = '1';
+          ph.addEventListener('input', function () { formatGuardianPhoneInput(ph); });
+        }
+        toggleMinorGuardianUi(kind);
+      }
+      function collectMinorGuardianInput(kind) {
+        var ids = MINOR_UI_IDS[kind];
+        var chk = ids ? document.getElementById(ids.chk) : null;
+        var on = !!(chk && chk.checked);
+        if (!on) return { on: false, name: '', phone: '', tag: '', ok: true };
+        var nEl = ids ? document.getElementById(ids.name) : null;
+        var pEl = ids ? document.getElementById(ids.phone) : null;
+        var name = String((nEl && nEl.value) || '').trim();
+        var phoneRaw = String((pEl && pEl.value) || '').trim();
+        if (!name && !phoneRaw) {
+          showToast('미성년자 체크 시 법정대리인 이름 또는 연락처를 입력해 주세요.', 'warn');
+          if (nEl) try { nEl.focus(); } catch (e) {}
+          return { on: true, name: '', phone: '', tag: '', ok: false };
+        }
+        var phone = phoneRaw ? phoneForRecord(phoneRaw) : '';
+        return { on: true, name: name, phone: phone, tag: formatGuardianTag(name, phone), ok: true };
+      }
+
       // 판매 특이사항(시트 비고) 문구 조립 — 색상·P/B·자동 안내문구·VIP/숨고 표시 + 사용자 메모
       //  · VIP·숨고는 [색상] 바로 뒤에 가장 먼저 오게 해서 시트에서 바로 눈에 띄게 한다
-      //  · memoText 는 사용자가 쓴 메모만 (VIP·숨고 토큰 제외) — 다시 열어 수정할 때 중복되지 않게
+      //  · memoText 는 사용자가 쓴 메모만 (VIP·숨고·법대 토큰 제외) — 다시 열어 수정할 때 중복되지 않게
       function composeSaleMemo(parts) {
         var p = parts || {};
-        var memoText = stripSomgoTag(stripVipTag(p.memo || ''));
+        var memoText = stripGuardianTag(stripSomgoTag(stripVipTag(p.memo || '')));
         var guide = String(p.guide || '');
         var guideText = guide ? (guide + (memoText ? ' / ' : '')) : '';
         var colorPart = p.color ? ('[' + p.color + '] ') : '';
-        var tail = String(p.pbText || '') + guideText + memoText;
+        var guardianText = String(p.guardian || '');
+        var tail = String(p.pbText || '') + guardianText + guideText + memoText;
         var token = p.vip ? 'VIP' : (p.somgo ? '숨고' : '');
         var out = colorPart + (token ? (tail ? token + ' · ' : token) : '') + tail;
         return { memo: out.trim(), memoText: memoText };
@@ -23475,6 +23873,7 @@ function batchMarkRegulars_(data, now) {
                 : '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">시트 전송됨</span>')
               : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold">로컬 저장</span>');
           var type = recordProductType(s);
+          var grRow = guardianInfoOfRecord(s);
           var prodBadge = type === 'wired'
             ? '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold mr-1">🌐 유선</span>'
             : (type === 'mvno' ? '<span class="px-1.5 py-0.5 rounded bg-violet-100 text-violet-800 text-[10px] font-bold mr-1">📱 ' + escapeHtml(s.carrier || s.sheetName || '알뜰폰') + '</span>' : '');
@@ -23520,7 +23919,7 @@ function batchMarkRegulars_(data, now) {
 
           return '<tr class="hover:bg-slate-50">' +
             '<td class="py-3 px-4 text-slate-500 whitespace-nowrap">' + escapeHtml(s.soldAt || '') + '</td>' +
-            '<td class="py-3 px-4"><div class="font-bold text-slate-900">' + escapeHtml(s.customerName || '') + '</div><div class="text-[11px] text-slate-500">' + escapeHtml(s.customerPhone || '') + '</div></td>' +
+            '<td class="py-3 px-4"><div class="font-bold text-slate-900">' + escapeHtml(s.customerName || '') + (grRow.hasTag ? ' <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold align-middle">법대</span>' : '') + '</div><div class="text-[11px] text-slate-500">' + escapeHtml(s.customerPhone || '') + (grRow.hasTag ? ' → <span class="text-rose-600 font-semibold">법대 ' + escapeHtml(grRow.name || '') + (grRow.phone ? ' ' + escapeHtml(grRow.phone) : '') + '</span>' : '') + '</div></td>' +
             '<td class="py-3 px-4">' + modelCell + '</td>' +
             '<td class="py-3 px-4 whitespace-nowrap">' + carrierCell + '</td>' +
             '<td class="py-3 px-4 tabular-nums whitespace-nowrap">' + subCell + '</td>' +
@@ -23878,10 +24277,26 @@ function batchMarkRegulars_(data, now) {
       function regIsExcludedStatus(st) { return String(st == null ? '' : st).indexOf('제외(') === 0; }
       function regIsManualExcluded(st) { return String(st == null ? '' : st).trim() === '제외'; }
       function regIsRejected(st) { return String(st == null ? '' : st).trim() === '거부'; }
+      function regGuardianOfRow(r) {
+        if (!r) return { hasTag: false, name: '', phone: '' };
+        return parseGuardianTag(r.memo || '');
+      }
+      // ★ 2026-12-26: 단골 명단 메모에 [법대: 이름 / 연락처] 가 있으면 문자 기본 수신번호는 법정대리인 번호
+      function regRowSendPhone(r) {
+        var g = regGuardianOfRow(r);
+        if (g.hasTag && g.phone) return g.phone;
+        return r ? r.phone : '';
+      }
+      function regRowSendName(r) {
+        var g = regGuardianOfRow(r);
+        if (g.hasTag && g.name) return g.name;
+        return r ? r.name : '';
+      }
       function regCanSendRow(r) {
         if (!r) return false;
-        if (!regPhoneDigits(r.phone)) return false;
-        if (regIsBlockedPhone(r.phone)) return false;
+        var sendPhone = regRowSendPhone(r);
+        if (!regPhoneDigits(sendPhone)) return false;
+        if (regIsBlockedPhone(sendPhone) || regIsBlockedPhone(r.phone)) return false;
         if (regIsExcludedStatus(r.status) || regIsManualExcluded(r.status) || regIsRejected(r.status)) return false;
         return true;
       }
@@ -23998,7 +24413,7 @@ function batchMarkRegulars_(data, now) {
         var groups = [];
         for (var i = 0; i < roster.length; i += REG_GROUP_SIZE) {
           var members = roster.slice(i, i + REG_GROUP_SIZE);
-          var pending = members.filter(function (m) { return m.status === '대기' && !regIsBlockedPhone(m.phone) && !!regPhoneDigits(m.phone); });
+          var pending = members.filter(function (m) { var sp = regRowSendPhone(m); return m.status === '대기' && !regIsBlockedPhone(sp) && !!regPhoneDigits(sp); });
           var sent = members.filter(function (m) { return m.status === '발송완료'; });
           groups.push({ store: store, index: groups.length + 1, members: members, pending: pending, sentCount: sent.length, total: members.length });
         }
@@ -24391,10 +24806,11 @@ function batchMarkRegulars_(data, now) {
         return 'bg-slate-100 text-slate-600 border-slate-200';
       }
       function regRowCardHtml(store, r) {
-        var blocked = regIsBlockedPhone(r.phone);
+        var gReg = regGuardianOfRow(r);
+        var blocked = regIsBlockedPhone(regRowSendPhone(r));
         var canSend = regCanSendRow(r);
-        var msg = regBuildMessage(store, 'one', r.name);
-        var href = regSmsHref([r.phone], msg);
+        var msg = regBuildMessage(store, 'one', regRowSendName(r));
+        var href = regSmsHref([regRowSendPhone(r)], msg);
         var st = r.status || '대기';
         var sendHtml;
         if (canSend) {
@@ -24419,6 +24835,7 @@ function batchMarkRegulars_(data, now) {
               '<div class="flex flex-wrap items-center gap-1.5">' +
                 '<span class="text-xs font-bold text-slate-900">' + escapeHtml(r.name) + '</span>' +
                 '<span class="text-[11px] text-slate-500 tabular-nums">' + escapeHtml(r.phone) + '</span>' +
+                (gReg.hasTag ? '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">법대' + (gReg.name ? ' ' + escapeHtml(gReg.name) : '') + '</span>' : '') +
                 (blocked ? '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">영구 차단</span>' : '') +
                 '<span class="px-1.5 py-0.5 rounded-full border text-[10px] font-bold ' + regStatusBadgeClass(st) + '">' + escapeHtml(st) + '</span>' +
                 ((Number(r.visits) || 0) >= 2 ? '<span class="px-1.5 py-0.5 rounded bg-violet-100 text-violet-800 text-[10px] font-bold">' + (Number(r.visits) || 0) + '회 찐단골</span>' : '') +
@@ -24428,6 +24845,7 @@ function batchMarkRegulars_(data, now) {
               '</div>' +
               '<div class="text-[11px] text-slate-500 mt-0.5 break-words">마지막 개통 ' + escapeHtml(r.lastDate || '-') + (r.lastModel ? ' · ' + escapeHtml(r.lastModel) : '') + (r.source ? ' · ' + escapeHtml(r.source) : '') + (r.history ? ' · ' + escapeHtml(r.history) : '') + '</div>' +
               (r.memo ? '<div class="text-[10px] text-slate-400 mt-0.5 break-words">메모: ' + escapeHtml(r.memo) + '</div>' : '') +
+              (gReg.hasTag ? '<div class="text-[10px] text-rose-700 font-semibold mt-0.5 break-words">법대: ' + escapeHtml(gReg.name || '-') + (gReg.phone ? ' (' + escapeHtml(gReg.phone) + ')' : ' (연락처 미입력)') + (gReg.phone ? ' → 문자 기본 수신번호' : '') + '</div>' : '') +
             '</div>' +
             '<div class="flex flex-col items-end gap-1.5">' + sendHtml + '</div>' +
           '</div>' +
@@ -24540,7 +24958,7 @@ function batchMarkRegulars_(data, now) {
         showToast('문자 앱으로 ' + phones.length + '명을 열었습니다. “그룹 메시지 → 개별 메시지”인지 꼭 확인하세요!', 'success');
       }
       function regGroupPendingPhones(g) {
-        return (g.pending || []).map(function (m) { return m.phone; }).filter(function (p) { return !!regPhoneDigits(p) && !regIsBlockedPhone(p); });
+        return (g.pending || []).map(function (m) { return regRowSendPhone(m); }).filter(function (p) { return !!regPhoneDigits(p) && !regIsBlockedPhone(p); });
       }
       async function regGroupMarkComplete(store, groupIndex) {
         var g = regFindGroup(store, groupIndex);
@@ -24642,7 +25060,7 @@ function batchMarkRegulars_(data, now) {
               var sendA = (t && t.closest) ? t.closest('.reg-send-btn') : null;
               if (sendA) {
                 var row = regStateRow(store, sendA.getAttribute('data-id'));
-                try { window.__lastSmsHref = sendA.getAttribute('href'); window.__lastSmsPhones = row ? [row.phone] : []; } catch (e2) {}
+                try { window.__lastSmsHref = sendA.getAttribute('href'); window.__lastSmsPhones = row ? [regRowSendPhone(row)] : []; } catch (e2) {}
               }
             });
           }
@@ -24989,6 +25407,9 @@ function batchMarkRegulars_(data, now) {
         bindRevenueEvents();
         bindWiredMvnoEvents();
         bindNewFeatureEvents();   // ★ 2026-12-25 B1·B3·B4·B5 첫 화면 위젯·모달 이벤트
+        bindMinorGuardianUi('sale');
+        bindMinorGuardianUi('wired');
+        bindMinorGuardianUi('mvno');
 
         // Editable extra subsidy input & quick buttons (원 단위)
         document.getElementById('input-extra-subsidy').addEventListener('input', function (e) {
@@ -25073,6 +25494,9 @@ function batchMarkRegulars_(data, now) {
           var mm = now.getMonth() + 1;
           var colorVal = document.getElementById('sale-color').value.trim();
           var memoVal = document.getElementById('sale-memo').value.trim();
+          // ★ 2026-12-26: 미성년자 체크·법정대리인 입력 (시트 특이사항 [법대: 이름 / 연락처] 저장)
+          var minorInfo = collectMinorGuardianInput('sale');
+          if (!minorInfo.ok) return;
           var pbUnit = Number(document.getElementById('sale-pb').value) || 0;
           var pbText = '';
           var pbExtras = null;
@@ -25114,7 +25538,8 @@ function batchMarkRegulars_(data, now) {
             somgo: state.modal.somgo,
             guide: guideParts.join(' / '),
             color: colorVal,
-            pbText: pbText
+            pbText: pbText,
+            guardian: minorInfo.tag ? (minorInfo.tag + ' ') : ''
           });
           memoVal = composedMemo.memoText;
           var fullMemo = composedMemo.memo;
@@ -25215,6 +25640,9 @@ function batchMarkRegulars_(data, now) {
               cashUnit: Number(document.getElementById('sale-cash').value) || 0,
               color: colorVal,
               memoText: memoVal,
+              guardianMinor: !!minorInfo.on,
+              guardianName: minorInfo.name,
+              guardianPhone: minorInfo.phone,
               cancelGuide: !!noticeAddonDate,
               planGuide: !!noticePlanDate,
               targetPlan: document.getElementById('sel-target-plan').value,
