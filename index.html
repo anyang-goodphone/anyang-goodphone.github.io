@@ -640,24 +640,48 @@
     #price-modal .pm-final-label{font-size:10px;font-weight:900;letter-spacing:.04em;color:#fbbf24;opacity:.95;white-space:nowrap}
     #price-modal .pm-final-value{display:inline-flex;align-items:center;justify-content:flex-end;gap:5px;line-height:1;text-align:right;flex-wrap:nowrap}
     #price-modal #pm-final-price{display:inline-block;font-size:24px;font-weight:900;letter-spacing:-.03em;line-height:1.05;color:#fcd34d;font-variant-numeric:tabular-nums;text-shadow:0 0 20px rgba(252,211,77,.38)}
-    /* ★ 포인트 배지(인기·추천) — 2026-12-24 */
+    /* ★ 포인트 배지(인기·추천) — 2026-12-24 도입 / 2026-12-26 가격칩 → 모델명 앞(행·카드당 1개) 이동 */
     .t-badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:800;line-height:1.15;letter-spacing:-.01em;white-space:nowrap;vertical-align:middle;color:#fff;text-shadow:none;box-shadow:0 1px 3px rgba(15,23,42,.18)}
     .t-badge[hidden]{display:none !important}
     .t-badge.t-pop{background:linear-gradient(135deg,#fb7185 0%,#e11d48 100%)}
     .t-badge.t-rec{background:linear-gradient(135deg,#3b82f6 0%,#1d4ed8 100%)}
-    .price-chip .t-badge{padding:1px 3.5px;font-size:9px;line-height:1.2;letter-spacing:-.03em;box-shadow:0 1px 2px rgba(15,23,42,.16)}
-    .price-chip:has(.t-badge){padding:2px 3px;gap:1.5px}
-    #price-modal .pm-final-value .t-badge{font-size:10px;padding:2.5px 6px;letter-spacing:.01em;box-shadow:0 2px 6px rgba(2,6,23,.5)}
+    /* 시세표 모델명 앞 배지 — 모델명과 세로 가운데 정렬, 줄바꿈 시 모델명이 자연스럽게 이어짐 */
+    .t-badge.t-model{align-self:center;flex-shrink:0;box-shadow:0 1px 4px rgba(15,23,42,.22)}
+    /* 견적 모달: 배지를 최종가격 앞 → 모달 제목(모델명) 앞으로 이동 */
+    #price-modal #pm-model{display:flex;align-items:center;gap:8px;min-width:0}
+    #price-modal #pm-model-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #price-modal #pm-model .t-badge{font-size:11px;padding:3px 7px;letter-spacing:.01em;box-shadow:0 2px 6px rgba(2,6,23,.5)}
     @media (max-width:767px){
       .price-card .pc-row .flex-nowrap{flex-wrap:wrap !important;row-gap:3px}
-      .price-chip .t-badge{font-size:10px;padding:1.5px 5px}
-      .price-chip:has(.t-badge){padding:2px 4px;gap:2px}
+      .price-card .t-badge.t-model{font-size:11px;padding:2.5px 7px}
     }
     @media (max-width:640px){
       #price-modal .pm-final-value{gap:3px}
-      #price-modal .pm-final-value .t-badge{font-size:8.5px;padding:2px 4px}
-      #price-modal .pm-final-value:has(.t-badge:not([hidden])) #pm-final-price{font-size:18px}
+      #price-modal #pm-model{gap:6px}
+      #price-modal #pm-model .t-badge{font-size:10px;padding:2.5px 6px}
     }
+    /* ★ PC 시세표 가격 세로 3줄 (2026-12-26 지시) — 통신사 라벨 + 큰 할부원금, 번이·기변·신규가입 칸 공통 */
+    .price-table .pl-stack{display:flex;flex-direction:column;gap:3px;width:100%;max-width:178px;margin-left:auto}
+    .price-table .pl-row{display:flex;align-items:center;gap:5px;width:100%;min-height:30px;padding:3px 8px;border-radius:9px;border:1px solid transparent;text-align:left;line-height:1.1;cursor:pointer;font-family:inherit;transition:filter .15s ease,box-shadow .15s ease}
+    .price-table div.pl-row{cursor:default}
+    .price-table button.pl-row:hover{filter:brightness(.965)}
+    .price-table .pl-row--skt{background:#FFF1F3;border-color:#FBD8DE}
+    .price-table .pl-row--kt{background:#F1F4FA;border-color:#E1E7F3}
+    .price-table .pl-row--lg{background:#FFF0F8;border-color:#FAD6E9}
+    .price-table .pl-row--off{background:#F7F9FD;border-color:#E9EDF5}
+    .price-table .pl-row.is-oos{background:#F4F6FA;border:1px dashed #CBD5E1}
+    .price-table .pl-car{flex:0 0 auto;font-size:11px;font-weight:900;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+    .price-table .pl-row--skt .pl-car{color:#B3243B}
+    .price-table .pl-row--kt .pl-car{color:#26324C}
+    .price-table .pl-row--lg .pl-car{color:#B01E6B}
+    .price-table .pl-row--off .pl-car, .price-table .pl-row.is-oos .pl-car{color:#8A94A8}
+    .price-table .pl-note{flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:-.02em;line-height:1.1;color:#94A3B8;white-space:nowrap}
+    .price-table .pl-val{margin-left:auto;font-size:18px;font-weight:900;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap;color:#0F172A}
+    .price-table .pl-val--off{font-size:12px;font-weight:800;letter-spacing:-.01em;color:#94A3B8}
+    .price-table .pl-row.is-oos .pl-val{color:#64748B}
+    .price-table .pl-row.is-low{border-color:#93C5FD;box-shadow:0 0 0 1px rgba(147,197,253,.45)}
+    .price-table .pl-row.is-low .pl-val{color:#1D4ED8}
+    .price-table .pl-row.is-zero .pl-val{color:#E11D48}
     #price-modal .pm-badges,#price-modal .pm-choice,#price-modal .pm-meta,#price-modal .pm-chips,#price-modal .pm-diff-note{display:none !important}
     #price-modal .pm-oos{margin-top:6px;padding:4px 8px;border-radius:7px;font-size:10.5px;font-weight:800;text-align:center;color:#fda4af;background:rgba(244,63,94,.18);border:1px solid rgba(244,63,94,.42);letter-spacing:-.01em}
     /* ★ 결제 방식(할부/일시불) + 할부 개월수 + 예상 월 요금 (2026-12-09) */
@@ -754,7 +778,7 @@
             <span id="pm-category" class="bg-blue-600 text-white text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-md whitespace-nowrap">갤럭시</span>
             <span id="pm-note" class="text-[10px] sm:text-xs text-slate-300 truncate">256GB</span>
           </div>
-          <h3 id="pm-model" class="text-base sm:text-2xl font-extrabold leading-tight truncate">갤럭시 S26 256GB</h3>
+          <h3 id="pm-model" class="text-base sm:text-2xl font-extrabold leading-tight"><span id="pm-tag-badge" class="t-badge" hidden></span><span id="pm-model-text" class="truncate">갤럭시 S26 256GB</span></h3>
           <p class="hidden sm:block text-xs text-slate-400 mt-1">통신사와 부가서비스 조건을 선택하면 실시간 할부원금이 자동 계산됩니다.</p>
         </div>
         <button type="button" onclick="closePriceModal()" class="shrink-0 text-slate-400 hover:text-white text-2xl font-bold leading-none px-1 -mt-0.5">×</button>
@@ -796,7 +820,7 @@
                   </div>
                   <div class="pm-final">
                     <div id="pm-final-label" class="pm-final-label">최종 할부원금</div>
-                    <div class="pm-final-value"><span id="pm-tag-badge" class="t-badge" hidden></span><span id="pm-final-price">16만원</span></div>
+                    <div class="pm-final-value"><span id="pm-final-price">16만원</span></div>
                     <div class="pm-badges">
                       <span id="pm-card-badge" class="bg-amber-400/20 text-amber-300 text-[10px] font-bold px-1.5 py-0.5 rounded leading-none whitespace-nowrap">카드결합 없음</span>
                       <span id="pm-discount" class="hidden bg-emerald-400/15 text-emerald-300 border border-emerald-400/30 text-[10px] font-extrabold px-2 py-0.5 rounded-lg whitespace-nowrap">-</span>
@@ -2524,6 +2548,14 @@ SKT 갤럭시 Z폴드8 개통하시면서 궁금하셨던 부분들도 알기 �
       const tag = getModelTag(item, type);
       return tag ? `<span class="t-badge t-${tag}">${TAG_LABELS[tag]}</span>` : "";
     }
+    // ★ 시세표 목록(PC 행·모바일 카드) 모델명 앞 배지 — 행/카드당 1개 (2026-12-26)
+    //   · 010신규 탭: 신규(NEW) 기준
+    //   · 번이·기변 표: 번호이동(MNP) 기준(없으면 기기변경). 두 유형이 갈리는 모델(갤럭시 S25 엣지)은 번호이동 기준 배지 1개
+    function listModelTagHtml(item, isNewMode) {
+      if (!item) return "";
+      const tag = isNewMode ? getModelTag(item, "NEW") : (getModelTag(item, "MNP") || getModelTag(item, "CHG"));
+      return tag ? `<span class="t-badge t-${tag} t-model">${TAG_LABELS[tag]}</span>` : "";
+    }
 
     // 가격 표기에서 "(33요금제)" 같은 요금제 괄호를 떼어낸다 (요금제는 선택 버튼·요약에만 표시)
     function stripPlanSuffix(text) {
@@ -3088,7 +3120,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
         const clickAttr = canSelect
           ? `data-card-chip="${item.originalIndex}" data-chip-type="${type}" data-chip-carrier="${c}" data-chip-won="${wonVal}" onclick="selectCardPriceChip(event, ${item.originalIndex}, '${type}', '${c}', ${wonVal})"`
           : (canPcOpen ? `onclick="openPriceModalWithChip(event, ${item.originalIndex}, '${type}', '${c}')"` : "");
-        const chipHtml = `<span class="price-chip ${(canSelect || canPcOpen) ? "cursor-pointer hover:opacity-80" : ""}" ${clickAttr} style="${color};${activeRing}"><span class="cp-tag">${dbCarrierTag(c)}</span>${selTag}${modelTagHtml(item, type)}${label}</span>`;
+        const chipHtml = `<span class="price-chip ${(canSelect || canPcOpen) ? "cursor-pointer hover:opacity-80" : ""}" ${clickAttr} style="${color};${activeRing}"><span class="cp-tag">${dbCarrierTag(c)}</span>${selTag}${label}</span>`;
         if (oos) {
           parts.push(`<span class="inline-flex flex-col items-center">${chipHtml}<span class="text-[8.5px] font-bold text-rose-500 leading-tight mt-0.5 whitespace-nowrap">재고 소진</span></span>`);
         } else {
@@ -3122,6 +3154,52 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       // 키즈폰 010 신규 열은 어린이 요금제(키즈22) 기준으로 계산한다
       const kidsOnly = /키즈폰|무너/.test(String((item && item.model) || ""));
       return dbPriceBadges(item, "pub", "NEW", carrierFilter, kidsOnly ? "lg_kids22" : null, isMobileCard);
+    }
+    // ★ PC 시세표 전용 — 통신사별 할부원금을 세로 3줄(통신사 라벨 + 큰 금액)로 표시 (2026-12-26 지시)
+    //   · 번이·기변·신규가입 칸이 같은 모양을 쓰고, 클릭하면 해당 통신사·가입유형 견적 모달이 열린다
+    //   · 재고 소진(점선)·재고없음·상담 문의도 같은 높이의 줄로 맞춰 두 칸의 줄이 어긋나지 않는다
+    function dbPriceStack(item, kind, type, carrierFilter, lgPlanOverride) {
+      const list = (carrierFilter && carrierFilter !== "ALL") ? [carrierFilter] : ["SKT", "KT", "LG"];
+      const exclusive = isCarrierExclusiveModel(item);
+      const rows = [];
+      list.forEach(c => {
+        const cName = c === "LG" ? "LG U+" : c;   // 통신사명 그대로 표시 (CARRIER_NAME 은 하단 IIFE 스코프라 여기서는 쓰지 않음)
+        const cClass = c === "SKT" ? "skt" : (c === "LG" ? "lg" : "kt");
+        if (!itemSupportsCarrier(item, c)) {
+          if (!exclusive) rows.push({ c, cName, cClass, off: true, text: "재고없음" });
+          return;
+        }
+        const oos = isOutOfStockCarrier(item, c);
+        const pid = (c === "LG" && lgPlanOverride) ? lgPlanOverride : dbBasePlan(item, c);
+        const wonVal = dbPrice(item, c, pid, kind, type);
+        if (wonVal === null || wonVal === undefined) {
+          rows.push({ c, cName, cClass, oos, text: "상담 문의" });
+          return;
+        }
+        rows.push({ c, cName, cClass, oos, won: wonVal, label: dbListPriceLabel(item, c, pid, kind, type) });
+      });
+      if (!rows.length) return '<span class="text-xs text-slate-400">-</span>';
+      const priced = rows.filter(r => typeof r.won === "number" && !r.oos);
+      const minWon = priced.length > 1 ? Math.min.apply(null, priced.map(r => r.won)) : null;
+      const maxWon = priced.length > 1 ? Math.max.apply(null, priced.map(r => r.won)) : null;
+      const html = rows.map(r => {
+        const canOpen = typeof r.won === "number" && item.originalIndex !== undefined;
+        const cls = ["pl-row", "pl-row--" + r.cClass];
+        if (r.off) cls.push("pl-row--off");
+        if (r.oos) cls.push("is-oos");
+        if (minWon !== null && maxWon > minWon && !r.off && !r.oos && r.won === minWon) cls.push("is-low");
+        if (typeof r.won === "number" && r.won <= 0 && !r.oos) cls.push("is-zero");
+        const inner = `<span class="pl-car">${r.cName}</span>` + (r.oos ? `<span class="pl-note">재고 소진</span>` : "") +
+          (typeof r.won === "number" ? `<span class="pl-val">${r.label}</span>` : `<span class="pl-val pl-val--off">${r.text}</span>`);
+        if (canOpen) return `<button type="button" class="${cls.join(" ")}" onclick="openPriceModalWithChip(event, ${item.originalIndex}, '${type}', '${r.c}')">${inner}</button>`;
+        return `<div class="${cls.join(" ")}">${inner}</div>`;
+      }).join("");
+      return `<div class="pl-stack">${html}</div>`;
+    }
+    function formatDbNewStack(item, carrierFilter) {
+      // 키즈폰 010 신규 칸은 어린이 요금제(키즈22) 기준 — formatDbNewBadges 와 같은 규칙
+      const kidsOnly = /키즈폰|무너/.test(String((item && item.model) || ""));
+      return dbPriceStack(item, "pub", "NEW", carrierFilter, kidsOnly ? "lg_kids22" : null);
     }
 
     // ★ 더 이상 취급하지 않는 기종 (1TB 전 용량 · S25 울트라 · 아이폰16 시리즈 · 단종 저가형)
@@ -4001,6 +4079,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       });
       return min;
     }
+    // 2026-12-26 지시: 시세표 목록에서 '출고가 대비 XX%' 문구 제거(호출 제거, 함수는 복원용으로 유지)
     function listDealBadges(item) {
       const min = bestListPrice(item);
       const src = (typeof item.originalIndex === "number" && phoneData[item.originalIndex]) ? phoneData[item.originalIndex] : item;
@@ -4204,20 +4283,19 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
                   </td>
                   <td class="py-3.5 px-3">
                     <div class="font-extrabold text-slate-900 group-hover:text-blue-700 transition whitespace-nowrap flex items-center gap-1.5 flex-wrap">
+                      ${listModelTagHtml(item, newMode)}
                       <span>${item.model}</span>
                       ${renderCapBadges(item)}
-                      ${newMode ? "" : listDealBadges(item)}
                       ${listStockBadge(item)}
-                      ${newMode ? "" : gpListPriceDropHtml(item, currentCarrierFilter, false)}
                     </div>
                     ${listNote(item) ? `<div class="text-xs text-slate-400 mt-0.5">${listNote(item)}</div>` : ""}
                     ${newMode ? "" : gpMyCarrierLineHtml(item)}
                   </td>
                   <td class="py-3.5 px-2 text-center text-xs text-slate-600 font-semibold whitespace-nowrap">${item.carrier}</td>
                   ${newMode
-                    ? `<td class="py-3.5 px-3 text-right">${formatDbNewBadges(item, currentCarrierFilter)}</td>`
-                    : `<td class="py-3.5 px-3 text-right">${dbPriceBadges(item, "pub", "MNP", currentCarrierFilter)}</td>
-                  <td class="py-3.5 px-3 text-right">${dbPriceBadges(item, "pub", "CHG", currentCarrierFilter)}</td>`}
+                    ? `<td class="py-3 px-3 text-right align-middle">${formatDbNewStack(item, currentCarrierFilter)}</td>`
+                    : `<td class="py-3 px-3 text-right align-middle">${dbPriceStack(item, "pub", "MNP", currentCarrierFilter)}</td>
+                  <td class="py-3 px-3 text-right align-middle">${dbPriceStack(item, "pub", "CHG", currentCarrierFilter)}</td>`}
                   <td class="py-3.5 px-3 text-center whitespace-nowrap">
                     <div class="flex flex-col items-center gap-1">
                       <span class="inline-block bg-blue-50 group-hover:bg-blue-600 text-blue-600 group-hover:text-white text-xs font-bold px-3 py-1.5 rounded-lg transition whitespace-nowrap">
@@ -4244,7 +4322,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
                     <span class="pc-cat">${item.category}</span>
                     <span class="text-[11px] text-slate-400 font-semibold">${item.carrier}</span>
                   </div>
-                  <h3 class="font-extrabold text-base text-slate-900 flex items-center gap-1.5 flex-wrap"><span>${item.model}</span>${renderCapBadges(item)}${newMode ? "" : listDealBadges(item)}${listStockBadge(item)}${newMode ? "" : gpListPriceDropHtml(item, currentCarrierFilter, false)}</h3>
+                  <h3 class="font-extrabold text-base text-slate-900 flex items-center gap-1.5 flex-wrap">${listModelTagHtml(item, newMode)}<span>${item.model}</span>${renderCapBadges(item)}${listStockBadge(item)}</h3>
                 </div>
                 <span class="shrink-0 flex flex-col items-end gap-1">
                   <span class="shrink-0 bg-blue-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg">
@@ -4349,7 +4427,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
       activeModalPlan = getDefaultPlanId(item, getPlanOptions(item, activeModalCarrier, activeModalType), activeModalCarrier);
       document.getElementById("pm-category").innerText = item.category;
       document.getElementById("pm-note").innerText = (item.note || item.carrier) + (item.stockBadge ? " · " + item.stockBadge : "");
-      document.getElementById("pm-model").innerText = item.model;
+      document.getElementById("pm-model-text").innerText = item.model;
       if (typeof renderPmAcc === "function") renderPmAcc(item.model);   // ★ 기종별 추천 액세서리
       const availableCarriers = [];
       const cUpper = item.carrier.toUpperCase();
@@ -4492,7 +4570,7 @@ const PRICE_DB = {"갤럭시 Z 폴드8 256GB":{"m":2278100,"c":{"SKT":{"b":"109"
 
       document.getElementById("pm-category").innerText = item.category;
       document.getElementById("pm-note").innerText = (item.note || item.carrier) + (item.stockBadge ? " · " + item.stockBadge : "");
-      document.getElementById("pm-model").innerText = item.model;
+      document.getElementById("pm-model-text").innerText = item.model;
       if (typeof renderPmAcc === "function") renderPmAcc(item.model);   // ★ 기종별 추천 액세서리
 
       // 사용 가능한 통신사 판별
@@ -11217,7 +11295,6 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
       .price-card .pc-cat{ font-size:11px; padding:3px 7px; }
       .price-card .pc-label{ font-size:11.5px; }
       .price-card .month-badge{ font-size:11px; }
-      .price-chip .t-badge{ font-size:11px; }
       .t-badge{ font-size:11px; }
       .hero-stat span{ font-size:10px; }
       .kicker{ font-size:.6875rem; }
@@ -11244,7 +11321,7 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
       #price-modal .pm-quote-device{ font-size:11px; }
       #price-modal .pm-line{ font-size:11px; }
       #price-modal .pm-final-label{ font-size:10.5px; }
-      #price-modal .pm-final-value .t-badge{ font-size:10px; }
+      #price-modal #pm-model .t-badge{ font-size:10px; }
       #price-modal .pm-pay-label, #price-modal .pm-pay-opt{ font-size:10.5px; }
       #price-modal .pm-month-opt{ font-size:10px; }
       #price-modal .pm-monthly-label{ font-size:10.5px; }
