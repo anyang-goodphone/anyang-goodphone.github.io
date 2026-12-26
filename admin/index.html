@@ -4786,11 +4786,13 @@ function batchMarkRegulars_(data, now) {
       // 2026-12-21-4 Code.gs(코드 버전 2026-12-21-4): 비서 1·2·3 업무 현황판('비서현황' 탭) — listAssistantTasks / upsertAssistantTask / moveAssistantTask 추가 (ADMIN_API_TOKEN 검증 유지)
       // ★ 2026-12-24-1: 페이백 초록색 연동(listSales_ pbDone · markPbPaid) / 2026-12-24-2: P/B 열 없는 모빙 탭 대체 저장(noPbColumn).
       //   · 기존 배포본 2026-12-22-1도 판매 등록·조회·숨고 접수·단골 문자에는 그대로 허용한다 (영업 중 저장이 막히지 않게!)
-      //   · 페이백 [이체 완료] 시트 색 자동 변경은 2026-12-24-1 배포본에서만 켜고, 구버전이면 이 기기에만 완료 표시 + 재배포 안내.
+      //   · 페이백 [이체 완료] 시트 색 자동 변경은 2026-12-24-3 배포본에서만 켜고, 구버전이면 이 기기에만 완료 표시 + 재배포 안내.
+      // ★ 2026-12-26: 2026-12-24-1/-2는 [이체 완료] 초록색만 있고 '페이백 입금 리스트 자동 적재·주민번호·O/X·입금일' 연동이 없다.
+      //   (12/26 정춘자 님 건이 배포 v19(=2026-12-24-2)로 나가 27년 입금 리스트에 빠졌다) → PAYBACK_CODE_VERSIONS에서 -1/-2 제거.
       var EXPECTED_CODE_VERSION = '2026-12-24-3';
       var ALLOWED_CODE_VERSIONS = ['2026-12-22-1', '2026-12-24-1', '2026-12-24-2', '2026-12-24-3'];
       var PAYBACK_CODE_VERSION = '2026-12-24-3';
-      var PAYBACK_CODE_VERSIONS = ['2026-12-24-1', '2026-12-24-2', '2026-12-24-3'];   // markPbPaid(페이백 이체 완료)+입금 리스트 O/X·입금일 지원 배포본
+      var PAYBACK_CODE_VERSIONS = ['2026-12-24-3'];   // markPbPaid(페이백 이체 완료)+입금 리스트 자동 적재·주민번호·O/X·입금일 지원 배포본
       // 예전 기본 주소(구 배포판)를 기기에 저장해 둔 경우, 새 배포판 주소로 자동 전환한다.
       // (010 연락처·유피 마루나 10열을 고친 Code.gs는 새 배포판에만 들어 있어서 구 주소를 계속 쓰면 안 된다)
       var LEGACY_SHEET_URLS = [
@@ -4800,7 +4802,11 @@ function batchMarkRegulars_(data, now) {
         'https://script.google.com/macros/s/AKfycbxqUBqqUT-86hYgPWsEDNLjcrDVYyE5vqzubM8K2CZsTuewj6gao3y_WHUsacu4-FOI/exec',
         'https://script.google.com/macros/s/AKfycbzVWfUBgb1S84SNMiThyO4oyXYu6wLQ_KlnSz0SAJv0kYmpPcFzQwhjj57MdSjTL4Mo/exec',
         'https://script.google.com/macros/s/AKfycbzNRs_Z5Gs-CGt8EXHOiTpYVU6YmKqt08bHIf1atmALPJXhrFYrvHt80jnbTB97pQVr/exec',
-        'https://script.google.com/macros/s/AKfycbxQrwo6m2TnTE3aJ_5O3C2Ox0YKkkTFO-PPJtUyJUja-q7vGV3a4Ihsdpi4pEqM29nu/exec'
+        'https://script.google.com/macros/s/AKfycbxQrwo6m2TnTE3aJ_5O3C2Ox0YKkkTFO-PPJtUyJUja-q7vGV3a4Ihsdpi4pEqM29nu/exec',
+        // 2026-12-26: 12/24 18:36에 만든 '제목 없음' 배포(v19 · 2026-12-24-2) — 12/26 정춘자 님 저장이 이 주소로 나갔다.
+        //   서버 배포도 v21(2026-12-24-3)로 올렸고, 이 주소를 저장해 둔 기기는 다음 로드 때 기본 URL(...5OX8Lb)로 바뀐다.
+        //   (11:02에 호출된 v10 배포 URL = AKfycbzNRs_Z5Gs… 는 위 6번째 항목에 이미 있음 — 서버 배포도 v21로 올림)
+        'https://script.google.com/macros/s/AKfycbzIUmV5gUYdD4xjlVT5qxsL_FojooRZxK3pj-nWSOlatdrWyoFEKEYOgeRjDztnOZo0/exec'
       ];
 
       var STORAGE_KEYS = {
@@ -11955,7 +11961,7 @@ function batchMarkRegulars_(data, now) {
         // 숨고 유선 접수: 사장님·직원용(admin) 모두 로그인 직후 미리 불러와 탭 배지·목록을 바로 보여 준다 (2026-12-21)
         if (canAccessSomgo()) loadSomgoList();
         autoLoadPastNotices();        // 로그인 직후 지난 3개월 약속일도 한 번 불러온다 (5분 스로틀)
-        fetchSheetCodeVersion().then(function () { if (state.noticeFilter === 'payback') renderNoticeView(); });   // 배포본 버전 확인(페이백 안내용)
+        fetchSheetCodeVersion().then(function () { updateSheetStatusBadge(); if (state.noticeFilter === 'payback') renderNoticeView(); });   // 배포본 버전 확인(페이백 안내·상단 배지)
         syncNoticeDoneWithServer({});  // 2026-12-20: PC·모바일·APK 공용 안내완료 이력 동기화
         if (window.lucide) window.lucide.createIcons();
       }
@@ -11965,9 +11971,18 @@ function batchMarkRegulars_(data, now) {
         var dot = document.getElementById('sheet-status-dot');
         var txt = document.getElementById('sheet-status-text');
         if (state.sheetUrl && state.sheetUrl.indexOf('https://') === 0) {
-          btn.className = 'hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-emerald-200 bg-emerald-50 text-emerald-700';
-          dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-          txt.textContent = '구글 시트 연동됨';
+          var bVer = state.sheetCodeVersion || '';
+          var bVerKnown = !!bVer && bVer !== 'error' && bVer !== 'unknown' && bVer !== 'no-url';
+          if (bVerKnown && bVer !== EXPECTED_CODE_VERSION) {
+            // ★ 2026-12-26: 저장된 URL의 실제 배포 버전이 최신이 아니면 초록 대신 경고색으로 보여 준다 (v19 사태 재발 방지)
+            btn.className = 'hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-amber-300 bg-amber-50 text-amber-800';
+            dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+            txt.textContent = '구버전 배포(' + bVer + ') · 코드 재배포 필요';
+          } else {
+            btn.className = 'hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-emerald-200 bg-emerald-50 text-emerald-700';
+            dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+            txt.textContent = '구글 시트 연동됨';
+          }
         } else {
           btn.className = 'hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-amber-200 bg-amber-50 text-amber-800';
           dot.className = 'w-2 h-2 rounded-full bg-amber-500';
@@ -15564,6 +15579,9 @@ function batchMarkRegulars_(data, now) {
       }
 
       async function submitNonPhoneSale(record, editingIdx, prev, modalId, extras) {
+        // ★ 2026-12-26: 구배포본이면 기존 시트 행을 지우기 전에 먼저 막는다 (지운 뒤 전송 차단되는 것을 방지)
+        var pbGateBlock0 = await paybackVersionGate(record, extras);
+        if (pbGateBlock0) { showToast(pbGateBlock0.msg, 'warn'); return; }
         var isWired = record.productType === 'wired';
         var btn = document.getElementById(isWired ? 'btn-submit-wired' : 'btn-submit-mvno');
         var label = document.getElementById(isWired ? 'btn-submit-wired-label' : 'btn-submit-mvno-label');
@@ -18845,7 +18863,7 @@ function batchMarkRegulars_(data, now) {
           + '<span class="font-bold text-emerald-700">입금완료 <span class="tabular-nums">' + paid.length + '</span>건 · <span class="tabular-nums">' + formatWon(sumOf(paid)) + '</span></span>'
           + '<span class="text-[10px] text-slate-400 w-full">시트 P/B 열이 초록색(#00ff00)이면 이체 완료로 표시됩니다. ' + (state.pastNoticeLoading ? '지난 6개월 시트를 불러오는 중...' : '') + '</span>'
           + (pbVerOld
-            ? '<div class="w-full rounded-lg bg-amber-50 border border-amber-300 px-2.5 py-1.5 text-[10px] text-amber-900 leading-relaxed">⚠ 지금 배포된 Apps Script(<strong>' + escapeHtml(pbVer) + '</strong>)는 [이체 완료]의 <strong>시트 반영이 아직 꺼진 구버전</strong>이라 [이체 완료]가 이 기기에만 저장됩니다. [시트 연동·설정] → <strong>코드 복사</strong> → Apps Script에서 <strong>배포 관리 → 새 버전 → 배포</strong>(' + EXPECTED_CODE_VERSION + ') 후 켜집니다. 모빙처럼 P/B 열이 없는 시트는 시트 색 없이 서버에 완료로 저장됩니다.</div>'
+            ? '<div class="w-full rounded-lg bg-amber-50 border border-amber-300 px-2.5 py-1.5 text-[10px] text-amber-900 leading-relaxed">⚠ 지금 배포된 Apps Script(<strong>' + escapeHtml(pbVer) + '</strong>)는 <strong>페이백 입금 리스트(27년) 자동 적재·입금 여부(O/X) 연동이 없는 구버전</strong>이라 [이체 완료]가 이 기기에만 저장됩니다. [시트 연동·설정] → <strong>코드 복사</strong> → Apps Script에서 <strong>배포 관리 → 새 버전 → 배포</strong>(' + EXPECTED_CODE_VERSION + ') 후 켜집니다. 모빙처럼 P/B 열이 없는 시트는 시트 색 없이 서버에 완료로 저장됩니다.</div>'
             : '')
           + '</div>'
           + '<div class="flex flex-wrap items-center gap-1.5 text-[11px]">'
@@ -18897,6 +18915,11 @@ function batchMarkRegulars_(data, now) {
         var canSheet = sheetUrlReady() && item.row > 0 && item.sheet;
         if (canSheet) {
           var ver = await fetchSheetCodeVersion();
+          if (PAYBACK_CODE_VERSIONS.indexOf(ver) < 0) {
+            // 캐시된 구버전·실패 값은 버리고 실제 배포본을 한 번 더 조회한다 (방금 재배포·일시 오류)
+            state.sheetCodeVersion = '';
+            ver = await fetchSheetCodeVersion();
+          }
           if (PAYBACK_CODE_VERSIONS.indexOf(ver) >= 0) {
             var payload = attachAdminToken({
               action: 'markPbPaid',
@@ -18987,9 +19010,12 @@ function batchMarkRegulars_(data, now) {
             if (res.noRow) {
               showToast('시트 행과 연결되지 않은 기록이라 이 기기에만 ' + (nextPaid ? '완료 표시' : '미입금') + '로 저장했습니다.', 'warn');
             } else if (res.oldVersion) {
-              showToast(nextPaid
-                ? ('이 기기에만 이체 완료로 저장했어요. 시트 반영은 배포본(' + (res.codeVersion || '구버전') + ')을 새 Code.gs(' + EXPECTED_CODE_VERSION + ')로 재배포하면 켜집니다 — [시트 연동·설정] → [코드 복사]')
-                : ('이 기기에서 이체 완료 표시를 미입금으로 되돌렸어요. 시트는 새 Code.gs(' + EXPECTED_CODE_VERSION + ') 재배포 후 반영됩니다.'), 'warn');
+              var pbOldMsg = (res.codeVersion === 'error' || res.codeVersion === 'unknown')
+                ? ('배포본 확인이 네트워크 오류로 실패해 이 기기에만 ' + (nextPaid ? '이체 완료' : '미입금') + '로 저장했어요. 잠시 후 다시 눌러 주세요.')
+                : (nextPaid
+                  ? ('이 기기에만 이체 완료로 저장했어요. 시트 반영·입금 리스트 O/X 연동은 배포본(' + (res.codeVersion || '구버전') + ')을 새 Code.gs(' + EXPECTED_CODE_VERSION + ')로 재배포하면 켜집니다 — [시트 연동·설정] → [코드 복사]')
+                  : ('이 기기에서 이체 완료 표시를 미입금으로 되돌렸어요. 시트·입금 리스트 반영은 새 Code.gs(' + EXPECTED_CODE_VERSION + ') 재배포 후 켜집니다.'));
+              showToast(pbOldMsg, 'warn');
             } else if (nextPaid) {
               showToast('시트 색 자동 변경은 [시트 연동·설정]의 새 Code.gs(' + EXPECTED_CODE_VERSION + ') 재배포 후 활성화됩니다. 현재 이 기기에는 완료 표시로 저장했어요.', 'warn');
             } else {
@@ -23066,6 +23092,27 @@ function batchMarkRegulars_(data, now) {
         return state.sheetCodeVersion;
       }
 
+      // ★ 2026-12-26: P/B·페이백 정보(주민번호·계좌·입금일)가 실린 저장은 '페이백 입금 리스트 자동 적재'(2026-12-24-3~) 배포본에서만 보낸다.
+      //   구배포본(2026-12-24-2 이하)은 판매 시트에만 쓰고 27년 입금 리스트·주민번호를 아무 경고 없이 버린다(12/26 정춘자 님 사례).
+      //   · 통과 = null, 막힘 = { ok:false, codeOutdated:true, codeVersion, msg }
+      //   · 'error'(버전 조회만 네트워크 일시 오류)는 통과로 본다 — POST도 같은 네트워크를 쓰고, 성공하면 응답의 paybackList로 확인한다.
+      async function paybackVersionGate(record, extras) {
+        var pbWon = Number((record && record.pb) || 0);
+        var ex = extras || {};
+        var hasPbInfo = pbWon > 0 || !!String(ex.pbRrn || '').trim() || !!String(ex.pbBankAccount || '').trim() || !!String(ex.pbDate || '').trim();
+        if (!hasPbInfo) return null;
+        var ver = await fetchSheetCodeVersion();
+        if (ver === 'error' || ver === 'unknown' || PAYBACK_CODE_VERSIONS.indexOf(ver) < 0) {
+          state.sheetCodeVersion = '';   // 캐시된 구버전·실패 값은 버리고 실제 배포본을 한 번 더 조회한다 (방금 재배포·일시 오류)
+          ver = await fetchSheetCodeVersion();
+        }
+        if (ver === 'error' || ver === 'no-url' || PAYBACK_CODE_VERSIONS.indexOf(ver) >= 0) return null;
+        return {
+          ok: false, codeOutdated: true, codeVersion: ver,
+          msg: '배포된 Apps Script가 ' + (ver === 'unknown' ? '구버전' : ver) + '이라 저장하지 않았습니다. 이 버전에는 페이백 입금 리스트(27년) 자동 적재·주민번호 저장이 없어 저장돼도 입금 리스트에 빠집니다. [시트 연동·설정] → [코드 복사]로 새 Code.gs(' + EXPECTED_CODE_VERSION + ')를 넣고 "배포 관리 → 새 버전 → 배포" 후 다시 저장해 주세요.'
+        };
+      }
+
       async function sendToGoogleSheet(record, extras) {
         if (!state.sheetUrl || state.sheetUrl.indexOf('https://') !== 0) {
           return { ok: false, msg: '시트 URL이 설정되지 않았습니다.' };
@@ -23078,6 +23125,10 @@ function batchMarkRegulars_(data, now) {
         if (record.productType === 'mvno') {
           payload.subCarrier = subCarrierForSheet(record.sheetName || record.carrier || '', payload.subCarrier);
         }
+        // ★ 2026-12-26: P/B·페이백 정보가 실린 저장은 구배포본으로 보내지 않는다 (paybackVersionGate 주석 참고)
+        var hasPbInfo = (Number(payload.pb) > 0) || !!String(payload.pbRrn || '').trim() || !!String(payload.pbBankAccount || '').trim() || !!String(payload.pbDate || '').trim();
+        var pbGateBlock = await paybackVersionGate(record, extras);
+        if (pbGateBlock) return pbGateBlock;
         try {
           var res = await fetch(state.sheetUrl, {
             method: 'POST',
@@ -23093,7 +23144,13 @@ function batchMarkRegulars_(data, now) {
               return { ok: false, unauthorized: true, msg: '서버 인증키가 설정되지 않았거나 일치하지 않습니다. [시트 연동·설정]에서 서버 인증키를 입력해 주세요.' };
             }
             if (json && json.result === 'ok') {
-              return { ok: true, file: json.file, sheet: json.sheet, row: json.row, created: !!json.created, paybackList: json.paybackList || null };
+              var okOut = { ok: true, file: json.file, sheet: json.sheet, row: json.row, created: !!json.created, paybackList: json.paybackList || null };
+              // ★ 2026-12-26: P/B가 실린 저장인데 응답에 paybackList 키가 아예 없으면 = 페이백 리스트 기능 이전 배포본으로 저장된 것
+              if (hasPbInfo && json.paybackList === undefined) {
+                okOut.pbListMissing = true;
+                showToast('저장은 됐지만 배포본이 페이백 입금 리스트 결과를 돌려주지 않았습니다(구버전 배포). 27년 입금 리스트에 들어갔는지 확인하고, [시트 연동·설정]에서 새 코드로 재배포해 주세요.', 'warn');
+              }
+              return okOut;
             }
             return { ok: false, msg: (json && (json.msg || json.message)) ? (json.msg || json.message) : '시트 기록 오류' };
           } catch (parseErr) {
@@ -24972,6 +25029,9 @@ function batchMarkRegulars_(data, now) {
               paybackCarrier: (state.modal.carrier === 'LG U+' || state.modal.carrier === 'LG') ? 'LGU+' : state.modal.carrier
             };
           }
+          // ★ 2026-12-26: 구배포본이면 기존 시트 행을 지우기 전에 먼저 막는다 (지운 뒤 전송 차단되는 것을 방지)
+          var pbGateBlockSale = await paybackVersionGate({ pb: pbUnit * 100 }, pbExtras);
+          if (pbGateBlockSale) { showToast(pbGateBlockSale.msg, 'warn'); return; }
           var guideParts = [];
           var hasAddonGuideChk = document.getElementById('chk-cancel-addon-guide').checked;
           var hasPlanGuideChk = document.getElementById('chk-plan-change-guide').checked;
@@ -25611,14 +25671,15 @@ function batchMarkRegulars_(data, now) {
               var verMatch = String(txt).match(/코드 버전:\s*([^\s\/]+)/);
               state.sheetCodeVersion = verMatch ? verMatch[1] : 'unknown';
               if (verMatch && verMatch[1] === EXPECTED_CODE_VERSION) {
-                showToast('연결 성공: ' + txt, 'success');
+                showToast('연결 성공: ' + txt + ' · 이 배포본은 페이백 입금 리스트 자동 적재·주민번호·입금 여부(O/X)·입금일 연동까지 모두 동작합니다.', 'success');
               } else if (verMatch && ALLOWED_CODE_VERSIONS.indexOf(verMatch[1]) >= 0) {
-                showToast('연결 성공(현재 ' + verMatch[1] + '). 판매 등록·조회는 그대로 동작합니다. 새 기능(페이백 초록색 연동)은 [코드 복사]로 Code.gs ' + EXPECTED_CODE_VERSION + '을 넣고 "배포 관리 → 새 버전 → 배포"하면 켜집니다.', 'warn');
+                showToast('연결 성공(현재 ' + verMatch[1] + '). 판매 등록·조회는 그대로 동작하지만, 페이백 입금 리스트(27년) 자동 적재·주민번호·O/X 연동은 없습니다(P/B 저장은 차단됩니다). [코드 복사]로 Code.gs ' + EXPECTED_CODE_VERSION + '을 넣고 "배포 관리 → 새 버전 → 배포"하면 켜집니다.', 'warn');
               } else if (verMatch) {
                 showToast('연결은 되지만 배포된 Code.gs가 구버전(' + verMatch[1] + ')입니다. [코드 복사]로 새 코드를 넣고 다시 배포해 주세요.', 'warn');
               } else {
                 showToast('연결 성공(버전 표시 없음 = 구버전 Code.gs). 알뜰폰 전송이 실패하면 새 코드로 다시 배포해 주세요.', 'warn');
               }
+              updateSheetStatusBadge();   // 방금 확인한 배포 버전을 상단 배지에도 바로 반영
             } else {
               showToast('연결 응답 이상: Code.gs 코드 및 웹 앱 배포를 확인해 주세요.', 'warn');
             }
