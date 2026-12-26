@@ -12391,19 +12391,30 @@ function batchMarkRegulars_(data, now) {
             var retail = Number(m.storages[storage]) || 0;
             ['SKT', 'KT', 'LG'].forEach(function (carrier) {
               if (!m.carriers || m.carriers.indexOf(carrier) < 0) return;
-              var pd = m.planDetail ? m.planDetail[carrier] : null;
+              // ★ 2026-12-26: 그 용량의 정책표(planDetailByStorage[storage])를 우선 사용, 없으면 기준 용량(planDetail) 폴백
+              //   (512GB 등은 256GB와 R/B·요금제표가 다르다 — 용량별 상이)
+              var pd = modelPlanDetailForStorage(m, carrier, storage);
               if (!pd || !pd.plans) return;
               var pid = pd.base || Object.keys(pd.plans)[0];
               var pObj = pd.plans[pid] || pd.plans[Object.keys(pd.plans)[0]];
               if (!pObj) return;
-              var planLabel = cleanHomepagePlanName((m.plans && m.plans[carrier]) || PLAN_LABEL_KO[pid] || pid);
+              var basePd = m.planDetail ? m.planDetail[carrier] : null;
+              var basePid = (basePd && basePd.plans) ? (basePd.base || Object.keys(basePd.plans)[0]) : null;
+              var planLabel;
+              if (basePd && basePid !== null && pid !== basePid) {
+                var planPrefix = (carrier === 'LG' ? 'LG U+ ' : carrier + ' ');
+                planLabel = cleanHomepagePlanName(planPrefix + (PLAN_LABEL_KO[pid] || pid || '기준 요금제'));
+              } else {
+                planLabel = cleanHomepagePlanName((m.plans && m.plans[carrier]) || PLAN_LABEL_KO[pid] || pid);
+              }
               var vendors = (carrier === 'SKT') ? ['PS', '고려'] : [''];
               TOP_MARGIN_JOIN_TYPES.forEach(function (jt) {
                 var price = topMarginCustomerPrice(m, storage, carrier, jt);
                 if (price === null || price === undefined) return;
                 var typeIdx = JOIN_TYPE_INDEX[jt];
                 if (typeIdx === undefined) return;
-                var carrierSub = modelCarrierSub(m, carrier, jt);
+                // ★ 2026-12-26: 공시지원금도 그 용량 값(carrierSubByStorage[storage])을 쓴다 (기준 용량 값 재사용 금지)
+                var carrierSub = modelCarrierSubForStorage(m, carrier, jt, storage);
                 var defaultExtra = Math.max(0, Math.round(retail - carrierSub - price));   // 0원 하한 클램프
                 vendors.forEach(function (vendor) {
                   var policy = 0, addon = 0, hidden = 0, spot = 0, code = '';
@@ -13539,7 +13550,9 @@ function batchMarkRegulars_(data, now) {
             byBase[base] = { name: base, storages: {}, carriers: [], carrierSub: {}, carrierSubByType: {},
               prices: { '번호이동': {}, '기기변경': {}, '신규가입': {} },
               vipPrices: { '번호이동': {}, '기기변경': {}, '신규가입': {} },
-              priceByStorage: {}, vipPriceByStorage: {}, plans: {}, planDetail: {}, vipPolicy: {} };
+              priceByStorage: {}, vipPriceByStorage: {}, plans: {}, planDetail: {}, vipPolicy: {}, vipPolicyByStorage: {},
+              // ★ 2026-12-26: 용량별 정책표 — 512GB 등은 256GB와 R/B·요금제표가 다를 수 있다 (용량별 상이)
+              planDetailByStorage: {}, carrierSubByStorage: {}, carrierSubByTypeByStorage: {} };
             order.push(base);
           }
           var g = byBase[base];
@@ -13548,6 +13561,9 @@ function batchMarkRegulars_(data, now) {
           g.storages[storage] = e.m;
           g.priceByStorage[storage] = { '번호이동': {}, '기기변경': {}, '신규가입': {} };
           g.vipPriceByStorage[storage] = { '번호이동': {}, '기기변경': {}, '신규가입': {} };
+          if (!g.planDetailByStorage[storage]) g.planDetailByStorage[storage] = {};
+          if (!g.carrierSubByStorage[storage]) g.carrierSubByStorage[storage] = {};
+          if (!g.carrierSubByTypeByStorage[storage]) g.carrierSubByTypeByStorage[storage] = {};
           Object.keys(e.c || {}).forEach(function (c) {
             var cd = e.c[c];
             if (!cd) return;
@@ -13555,6 +13571,7 @@ function batchMarkRegulars_(data, now) {
             var pids = cd.p ? Object.keys(cd.p) : [];
             var pid = cd.b || pids[0];
             var plan = cd.p ? (cd.p[pid] || cd.p[pids[0]]) : null;
+            if (pids.length) g.planDetailByStorage[storage][c] = { base: pid, plans: cd.p };
             if (isBaseStorage) {
               g.plans[c] = (c === 'LG' ? 'LG U+ ' : c + ' ') + (PLAN_LABEL_KO[pid] || pid || '기준 요금제');
               if (cd.p) g.planDetail[c] = { base: pid, plans: cd.p };
@@ -13570,9 +13587,11 @@ function batchMarkRegulars_(data, now) {
                 var v = subArr[JOIN_TYPE_INDEX[t]];
                 subByType[t] = (typeof v === 'number') ? v : 0;
               });
+              g.carrierSubByTypeByStorage[storage][c] = subByType;
               if (isBaseStorage) g.carrierSubByType[c] = subByType;
             }
             var sub = (typeof plan.sub === 'number') ? plan.sub : (subByType ? subByType['번호이동'] : null);
+            g.carrierSubByStorage[storage][c] = (sub === null) ? 0 : sub;
             if (isBaseStorage) g.carrierSub[c] = (sub === null) ? 0 : sub;
             // ★ 홈페이지와 같은 총리베(단가표 R/B + KT/LG 가산) → 마진 차감 → 매장 추가지원금 → 최종 할부원금
             //   용량별로 단가표 R/B 자체가 달라서 모든 용량을 각자의 PRICE_DB 행으로 계산해 둔다
@@ -13613,13 +13632,17 @@ function batchMarkRegulars_(data, now) {
             priceByStorage: g.priceByStorage,
             vipPriceByStorage: g.vipPriceByStorage,
             planDetail: g.planDetail,
+            planDetailByStorage: g.planDetailByStorage,
             carriers: g.carriers,
             plans: g.plans,
             carrierSub: g.carrierSub,
             carrierSubByType: g.carrierSubByType,
+            carrierSubByStorage: g.carrierSubByStorage,
+            carrierSubByTypeByStorage: g.carrierSubByTypeByStorage,
             prices: g.prices,
             vipPrices: g.vipPrices,
-            vipPolicy: g.vipPolicy
+            vipPolicy: g.vipPolicy,
+            vipPolicyByStorage: g.vipPolicyByStorage
           });
         });
         models.sort(function (a, b) {
@@ -14018,7 +14041,7 @@ function batchMarkRegulars_(data, now) {
         if (!byCarrier) return null;
         var pid = planId;
         if (pid === null || pid === undefined) {
-          var pd = model.planDetail && model.planDetail[carrier] ? model.planDetail[carrier] : null;
+          var pd = modelPlanDetailForStorage(model, carrier, storage);
           pid = pd ? pd.base : null;
         }
         if (pid === null || pid === undefined) return null;
@@ -14038,13 +14061,44 @@ function batchMarkRegulars_(data, now) {
         return sheetNormLocal(String(model) + ' ' + st);
       }
 
-      // 그 칸의 공시지원금 (carrierSubByType 우선, 없으면 carrierSub)
+      // 그 칸의 공시지원금 (carrierSubByType 우선, 없으면 carrierSub) — 기준 용량(대표) 값
       function modelCarrierSub(model, carrier, joinType) {
         if (!model) return 0;
         var byType = model.carrierSubByType && model.carrierSubByType[carrier];
         if (byType && typeof byType[joinType] === 'number') return byType[joinType];
         var v = model.carrierSub ? model.carrierSub[carrier] : 0;
         return (typeof v === 'number') ? v : 0;
+      }
+      // ★ 2026-12-26: 용량별 정책표 — 512GB 등은 기준 용량(256GB)과 R/B·요금제표가 다르다 (용량별 상이)
+      //   · 그 용량의 정책 항목이 있으면 그대로 쓰고, 없거나 비어 있을 때만 기준 용량(planDetail)으로 폴백한다.
+      function modelPlanDetailForStorage(model, carrier, storage) {
+        if (!model) return null;
+        var bySt = (storage && model.planDetailByStorage) ? model.planDetailByStorage[storage] : null;
+        var pd = bySt ? bySt[carrier] : null;
+        if (pd && pd.plans) {
+          var keys = Object.keys(pd.plans);
+          if (keys.length) {
+            var pid = pd.base || keys[0];
+            if (pd.plans[pid] || pd.plans[keys[0]]) return pd;
+          }
+        }
+        return (model.planDetail && model.planDetail[carrier]) ? model.planDetail[carrier] : null;
+      }
+      // ★ 2026-12-26: 그 용량의 VIP 시트 R/B(참고) — 용량별 값이 있으면 우선, 없으면 기준 용량 폴백
+      function modelVipPolicyForStorage(model, carrier, storage) {
+        if (!model) return null;
+        var bySt = (storage && model.vipPolicyByStorage) ? model.vipPolicyByStorage[storage] : null;
+        if (bySt && bySt[carrier] && Object.keys(bySt[carrier]).length) return bySt[carrier];
+        return (model.vipPolicy && model.vipPolicy[carrier]) ? model.vipPolicy[carrier] : null;
+      }
+      // ★ 2026-12-26: 그 용량의 공시지원금 (용량별 값이 있으면 우선, 없으면 기준 용량 폴백)
+      function modelCarrierSubForStorage(model, carrier, joinType, storage) {
+        if (!model) return 0;
+        var byTypeSt = (storage && model.carrierSubByTypeByStorage) ? model.carrierSubByTypeByStorage[storage] : null;
+        if (byTypeSt && byTypeSt[carrier] && typeof byTypeSt[carrier][joinType] === 'number') return byTypeSt[carrier][joinType];
+        var bySt = (storage && model.carrierSubByStorage) ? model.carrierSubByStorage[storage] : null;
+        if (bySt && typeof bySt[carrier] === 'number') return bySt[carrier];
+        return modelCarrierSub(model, carrier, joinType);
       }
 
       // 시트에서 고친 최종 할부원금 (기본 요금제 기준). 없으면 null → 코드 계산값 유지
@@ -14054,7 +14108,7 @@ function batchMarkRegulars_(data, now) {
         if (!byModel) return null;
         var byCarrier = byModel[carrier];
         if (!byCarrier) return null;
-        var pd = model.planDetail && model.planDetail[carrier] ? model.planDetail[carrier] : null;
+        var pd = modelPlanDetailForStorage(model, carrier, storage);
         var pid = pd ? pd.base : null;
         if (pid === null || pid === undefined) {
           var keys = Object.keys(byCarrier);
@@ -14070,7 +14124,7 @@ function batchMarkRegulars_(data, now) {
         if (typeof v !== 'number') return null;
         var msrp = (model.storages && model.storages[storage]) || 0;
         if (!msrp) return null;
-        var sub = modelCarrierSub(model, carrier, joinType);
+        var sub = modelCarrierSubForStorage(model, carrier, joinType, storage);
         var cap = Math.max(0, msrp - (sub || 0));
         return Math.max(0, Math.min(v, msrp, cap));
       }
@@ -14082,7 +14136,7 @@ function batchMarkRegulars_(data, now) {
         if (!byModel) return null;
         var byCarrier = byModel[carrier];
         if (!byCarrier) return null;
-        var pd = model.planDetail && model.planDetail[carrier] ? model.planDetail[carrier] : null;
+        var pd = modelPlanDetailForStorage(model, carrier, storage);
         var pid = pd ? pd.base : Object.keys(byCarrier)[0];
         var byPlan = byCarrier[pid];
         if (!byPlan) return null;
@@ -14110,15 +14164,24 @@ function batchMarkRegulars_(data, now) {
               });
             });
           });
-          // VIP 정책(R/B) — 기준 용량·기본 요금제 기준으로 모델에 남겨 둔다
+          // VIP 정책(R/B) — 용량별 VIP 시트 R/B(참고). m.vipPolicy 는 기준 용량(기존 호환)으로 유지
           if (kind === 'vip') {
-            (m.carriers || []).forEach(function (c) {
-              var rb = {};
-              ['신규가입', '번호이동', '기기변경'].forEach(function (t) {
-                var v = sheetRbForModel(m, baseStorage, c, t, kind);
-                if (v !== null) rb[JOIN_TYPE_CODE[t]] = v;
+            if (!m.vipPolicyByStorage) m.vipPolicyByStorage = {};
+            storages.forEach(function (st) {
+              var rbBySt = {};
+              (m.carriers || []).forEach(function (c) {
+                var rb = {};
+                ['신규가입', '번호이동', '기기변경'].forEach(function (t) {
+                  var v = sheetRbForModel(m, st, c, t, kind);
+                  if (v !== null) rb[JOIN_TYPE_CODE[t]] = v;
+                });
+                if (Object.keys(rb).length) rbBySt[c] = rb;
               });
-              if (Object.keys(rb).length) m.vipPolicy[c] = rb;
+              if (Object.keys(rbBySt).length) m.vipPolicyByStorage[st] = rbBySt;
+            });
+            (m.carriers || []).forEach(function (c) {
+              var rbBase = (m.vipPolicyByStorage[baseStorage] || {})[c];
+              if (rbBase) m.vipPolicy[c] = rbBase;
             });
           }
         });
@@ -21827,7 +21890,7 @@ function batchMarkRegulars_(data, now) {
         var m = state.modal.model;
         var entry = null;
         if (m) {
-          var pd = m.planDetail && m.planDetail[state.modal.carrier] ? m.planDetail[state.modal.carrier] : null;
+          var pd = modelPlanDetailForStorage(m, state.modal.carrier, state.modal.storage);
           var planPick = null;
           if (pd && pd.plans) {
             var selEl = document.getElementById('sel-base-plan');
@@ -21993,13 +22056,12 @@ function batchMarkRegulars_(data, now) {
         }
 
         // 공시지원금이 가입유형별 배열이면 지금 선택한 가입유형 값을 쓴다 (2026-12-11)
-        var carrierSubBase = (m.carrierSubByType && m.carrierSubByType[c] && typeof m.carrierSubByType[c][j] === 'number')
-          ? m.carrierSubByType[c][j]
-          : (m.carrierSub[c] || 0);
+        var carrierSubBase = modelCarrierSubForStorage(m, c, j, state.modal.storage);
 
         // ★ 기준 요금제가 아닌 요금제를 골랐으면 그 요금제 기준으로 공시지원금·추가지원금을 다시 계산한다 (2026-12-16)
         //   홈페이지 dbSub/dbStore 와 같은 식: 총리베(rbp + KT 100K↑ 7만 등) − 마진 → 매장 추가지원금, 할부원금은 원 단위 그대로(2026-12-19).
-        var pd = m.planDetail ? m.planDetail[c] : null;
+        //   ★ 2026-12-26: 요금제 정책표도 그 용량의 것(planDetailByStorage[storage])을 쓴다 — 512GB가 256GB R/B를 쓰던 버그 수정
+        var pd = modelPlanDetailForStorage(m, c, state.modal.storage);
         var planPick = null;
         if (pd && pd.plans) {
           var planSelEl = document.getElementById('sel-base-plan');
@@ -22260,7 +22322,7 @@ function batchMarkRegulars_(data, now) {
       function psSktPolicyWonNow() {
         var m = state.modal.model;
         if (!m || !m.planDetail) return null;
-        var pd = m.planDetail['SKT'];
+        var pd = modelPlanDetailForStorage(m, 'SKT', state.modal.storage);
         if (!pd || !pd.plans) return null;
         var selEl = document.getElementById('sel-base-plan');
         var selText = (selEl && selEl.value) ? String(selEl.value) : (state.modal.basePlan || '');
@@ -22273,8 +22335,8 @@ function batchMarkRegulars_(data, now) {
         var arr = (state.modal.supportType === '공시지원금') ? pObj.rbp : pObj.rbs;
         var raw = Number(arr && arr[typeIdx]) || 0;
         var isBasePick = !pick.matched || !pd.base || pick.key === pd.base;
-        if (state.modal.vip && m.vipPolicy && isBasePick) {
-          var vp = m.vipPolicy['SKT'];
+        if (state.modal.vip && isBasePick) {
+          var vp = modelVipPolicyForStorage(m, 'SKT', state.modal.storage);
           var vType = (j === '신규가입') ? 'NEW' : (j === '기기변경' ? 'CHG' : 'MNP');
           if (vp && typeof vp[vType] === 'number') raw = vp[vType];
         }
@@ -22404,7 +22466,7 @@ function batchMarkRegulars_(data, now) {
         var m = state.modal.model;
         if (!m || !m.planDetail) return null;
         var c = state.modal.carrier;
-        var pd = m.planDetail[c];
+        var pd = modelPlanDetailForStorage(m, c, state.modal.storage);
         if (!pd || !pd.plans) return null;
         var plans = pd.plans;
         var planKeys = Object.keys(plans);
@@ -22423,8 +22485,8 @@ function batchMarkRegulars_(data, now) {
         // ★ VIP 체크 시에는 지인용 시트의 R/B(참고) 값을 그대로 정책 입력칸에 쓴다 (2026-12-12)
         //   단, 기준 요금제가 아닌 요금제(예: 베이직100)를 고른 경우에는 그 요금제의 요금제별 R/B(planDetail)를 쓴다 (2026-12-16)
         var isBasePick = !pick.matched || !pd.base || pick.key === pd.base;
-        if (state.modal.vip && m.vipPolicy && isBasePick) {
-          var vp = m.vipPolicy[c];
+        if (state.modal.vip && isBasePick) {
+          var vp = modelVipPolicyForStorage(m, c, state.modal.storage);
           var vType = (j === '신규가입') ? 'NEW' : (j === '기기변경' ? 'CHG' : 'MNP');
           if (vp && typeof vp[vType] === 'number') rawWon = vp[vType];
         }
@@ -22482,7 +22544,7 @@ function batchMarkRegulars_(data, now) {
         }
         // DB_PLANS 에 없는 이름(예전에 직접 입력한 요금제)은 시세표 planDetail 에서 찾은 요금제 ID 로
         var m = state.modal.model;
-        var pd = (m && m.planDetail) ? m.planDetail[carrierKey] : null;
+        var pd = modelPlanDetailForStorage(m, carrierKey, state.modal && state.modal.storage);
         if (pd && pd.plans) {
           var pick = resolvePlanDetailKey(pd, text, carrierKey);
           if (pick && pick.matched) return homePlanMonthly(pick.key);
@@ -22515,7 +22577,7 @@ function batchMarkRegulars_(data, now) {
         var selEl = document.getElementById('sel-base-plan');
         var selText = (selEl && selEl.value) ? String(selEl.value) : (state.modal.basePlan || '');
         if (saleSelectedPlanMonthlyWon('KT', selText) < 90000) return false;
-        var pd = m.planDetail ? m.planDetail[c] : null;
+        var pd = modelPlanDetailForStorage(m, c, state.modal.storage);
         if (!pd || !pd.plans) return false;
         var pick = resolvePlanDetailKey(pd, selText, c);
         var planId = (pick && pick.key) || pd.base || '';
