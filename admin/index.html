@@ -207,13 +207,13 @@
       <!-- ★ 2026-12-25 B3: 환수 · 미입금 경고 칩 바 (슬림 · 클릭 이동) -->
       <section id="alert-chip-bar" class="flex flex-wrap items-center gap-1.5" aria-label="환수·미입금 경고 칩"></section>
 
-      <!-- ★ 2026-12-25 B1: 오늘의 추천 마진 TOP 5 -->
+      <!-- ★ 2026-12-26: 오늘의 추천 마진 TOP 10 (5 → 10 확장) -->
       <section id="top-margin-widget" class="bg-white rounded-2xl border border-emerald-200 shadow-sm overflow-hidden">
         <div class="px-4 py-2.5 bg-emerald-50/70 border-b border-emerald-100 flex flex-wrap items-center justify-between gap-2">
           <div class="min-w-0">
             <h2 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">
               <i data-lucide="flame" class="w-4 h-4 text-emerald-600"></i>
-              <span>오늘의 추천 마진 TOP 5</span>
+              <span>오늘의 추천 마진 TOP 10</span>
             </h2>
             <p id="top-margin-sub" class="text-[10px] text-slate-500 mt-0.5 leading-snug">기준: 대표 요금제 · 부가서비스 전부 가입 · 공시지원금 · 공식몰 단가 · 탭하면 판매등록이 바로 열립니다</p>
           </div>
@@ -223,7 +223,7 @@
           </button>
         </div>
         <div id="top-margin-list" class="p-2 sm:p-2.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-1.5 sm:gap-2"></div>
-        <div id="top-margin-empty" class="hidden px-4 py-5 text-center text-xs text-slate-500">시세표를 불러오면 마진 TOP 5를 계산합니다.</div>
+        <div id="top-margin-empty" class="hidden px-4 py-5 text-center text-xs text-slate-500">시세표를 불러오면 마진 TOP 10을 계산합니다.</div>
       </section>
 
       <!-- ★ 2026-12-25 B4: 이번 달 목표 달성률 & 전월 동기 대비 그래프 -->
@@ -12406,10 +12406,10 @@ function batchMarkRegulars_(data, now) {
       }
 
       // ==========================================================================
-      // ★ 2026-12-25 B1: 오늘의 추천 마진 TOP 5
+      // ★ 2026-12-26: 오늘의 추천 마진 TOP 10 (5 → 10 확장)
       //  · 시세표 MODELS(실시간 PRICE_DB + 시트 오버라이드)와 기존 계산 함수를 그대로 재사용해
       //    대표 요금제(기본) · 부가서비스 전부 가입 · 공시지원금 · P/B 없음 기준의
-      //    '오프라인 예상 순마진'(예상 실마진) TOP 5를 계산한다.
+      //    '오프라인 예상 순마진'(예상 실마진) TOP 10을 계산한다.
       //  · SKT는 PS(시세표 R/B + 12월 한정 히든 3만 + 부가 3만 세트)와
       //    고려(고려 12/24 단가표 + 스팟 + 부가 2만 세트, LTE MNP 부가 제외, 히든 0)를 각각 후보로 넣는다.
       //  · 고려 12/24 단가표에 없는 기종(S26+·아이폰 17 프로·아이폰 15 프로 등)은 고려 후보에서 제외한다.
@@ -12417,7 +12417,7 @@ function batchMarkRegulars_(data, now) {
       //  · 예상 마진도 0원 하한 클램프한다(max(0, …)).
       //  · 부가서비스 미가입 기준(참고): GT 미가입 2만×3=6만 · PS 4만 · KT 5만이 추가지원금에서 차감된다(getAddonConfig·getAddonFee).
       // ==========================================================================
-      var TOP_MARGIN_LIMIT = 5;
+      var TOP_MARGIN_LIMIT = 10;
       var TOP_MARGIN_JOIN_TYPES = ['번호이동', '기기변경', '신규가입'];
       var TOP_MARGIN_CARRIER_ORDER = { SKT: 0, KT: 1, LG: 2 };
 
@@ -13379,7 +13379,7 @@ function batchMarkRegulars_(data, now) {
         var topRefresh = document.getElementById('btn-top-margin-refresh');
         if (topRefresh) topRefresh.addEventListener('click', function () {
           renderTopMarginWidget();
-          showToast('오늘의 추천 마진 TOP 5를 다시 계산했습니다.', 'success');
+          showToast('오늘의 추천 마진 TOP 10을 다시 계산했습니다.', 'success');
         });
         var alertBar = document.getElementById('alert-chip-bar');
         if (alertBar) alertBar.addEventListener('click', function (e) {
@@ -14362,7 +14362,7 @@ function batchMarkRegulars_(data, now) {
           renderPriceTable();
           updateModelCount();
           updateNoticeBadge();
-          // ★ 2026-12-25 B1: 실시간 PRICE_DB 동기화 후 TOP 5·경고 칩·목표 카드 재계산
+          // ★ 2026-12-26: 실시간 PRICE_DB 동기화 후 TOP 10·경고 칩·목표 카드 재계산
           renderTopMarginWidget();
           renderAlertChipBar();
           renderMonthlyGoalCard();
@@ -14839,7 +14839,7 @@ function batchMarkRegulars_(data, now) {
 
         var storageKeys = Object.keys(m.storages);
         var defaultStorage = storageKeys[0];
-        // ★ 2026-12-25 B1: TOP 5 에서 누른 용량·거래처로 바로 열기
+        // ★ 2026-12-26: TOP 10 에서 누른 용량·거래처로 바로 열기
         if (opts && opts.storage && m.storages && Object.prototype.hasOwnProperty.call(m.storages, String(opts.storage))) {
           defaultStorage = String(opts.storage);
         }
@@ -14866,7 +14866,7 @@ function batchMarkRegulars_(data, now) {
         state.modal.vip = false;   // 새 판매는 공식몰 단가로 시작 (기존 내역을 열면 applySaleFields 가 VIP 표시를 보고 다시 켠다)
         state.modal.somgo = false; // 새 판매는 숨고 판매도 꺼진 상태로 시작 (기존 내역을 열면 applySaleFields 가 숨고 표시를 보고 다시 켠다)
         state.modal.vendor = 'PS';  // 새 판매는 SKT 거래처 PS로 시작 (기존 내역을 열면 applySaleFields 가 저장된 거래처를 복원)
-        if (opts && opts.vendor) state.modal.vendor = (String(opts.vendor) === '고려') ? '고려' : 'PS';   // ★ 2026-12-25 B1: TOP 5 원탭 연동
+        if (opts && opts.vendor) state.modal.vendor = (String(opts.vendor) === '고려') ? '고려' : 'PS';   // ★ 2026-12-26: TOP 10 원탭 연동
         state.modal.hiddenAuto = false;
         state.modal.hiddenUserEdited = false;
         state.modal.spotAuto = false;
