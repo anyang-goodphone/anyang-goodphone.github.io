@@ -472,7 +472,7 @@
           <button type="button" class="myc-btn" data-myc="KT" onclick="setMyCarrier('KT')">KT</button>
           <button type="button" class="myc-btn" data-myc="LG" onclick="setMyCarrier('LG')">LG U+</button>
         </div>
-        <span class="text-[11px] font-semibold text-slate-400" id="my-carrier-hint">통신사를 고르면 기기변경과 타사 번호이동 최저가를 나란히 보여드려요</span>
+        <span class="text-[11px] font-semibold text-slate-400" id="my-carrier-hint" style="word-break:keep-all">선택 안 함 · 알뜰폰 → 3사 모두 번호이동(번이) 가격</span>
       </div>
     </div>
 
@@ -10130,12 +10130,50 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
     .cmp-cell.is-best{border-color:#f59e0b;background:#fffbeb}
     .cmp-best{display:inline-block;margin-top:2px;font-size:8.5px;font-weight:900;color:#b45309;background:#fde68a;border-radius:999px;padding:1px 5px}
     .cmp-cell.is-off{color:#94a3b8;font-weight:800;font-size:10.5px}
-    .cmp-cell.is-final{font-size:13px;color:#b45309;background:#fffbeb;border-color:#fcd34d}
+    .cmp-cell.is-final{font-size:19px;letter-spacing:-.04em;line-height:1.15;color:#b45309;background:#fffbeb;border-color:#fcd34d}
     .cmp-summary{margin:8px 2px 0;border-radius:14px;padding:9px 12px;font-size:12px;font-weight:900;text-align:center;line-height:1.4;color:#1e3a8a;background:#dbeafe;border:1px solid #bfdbfe}
     .cmp-summary b{color:#1d4ed8}
     .cmp-sum-note{display:block;margin-top:3px;font-size:9.5px;font-weight:800;color:#3b5b9a}
+    /* ★ 6칸 선택 버튼형 셀 — 미선택(클릭 가능)=연한 블루 tint / 선택됨=진한 블루+✓선택 / 재고소진=회색 점선 */
+    .cmp-cell--pick{appearance:none;-webkit-appearance:none;font-family:inherit;cursor:pointer;width:100%;box-sizing:border-box;border:1.5px solid #93c5fd;background:#eff6ff;color:#1e3a8a;box-shadow:0 1px 3px rgba(37,99,235,.14);transition:all .15s ease}
+    .cmp-cell--pick:hover:not(:disabled){border-color:#2563eb;background:#dbeafe;transform:translateY(-1px)}
+    .cmp-cell--pick:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+    .cmp-pick-hint{display:inline-block;margin-top:2px;padding:1px 6px;border-radius:999px;font-size:8.5px;font-weight:900;line-height:1.3;color:#2563eb;border:1px dashed #93c5fd;background:#fff;white-space:nowrap}
+    .cmp-pick-badge{display:inline-block;margin-top:2px;padding:1px 6px;border-radius:999px;font-size:8.5px;font-weight:900;line-height:1.3;color:#1d4ed8;background:#fff;white-space:nowrap}
+    .cmp-cell.cmp-cell--pick{font-size:18px;font-weight:900;letter-spacing:-.04em;line-height:1.15}
+    .cmp-cell--pick small{font-size:9px;font-weight:800;letter-spacing:0;margin-top:2px}
+    .cmp-cell--pick.is-zero{color:#dc2626}
+    body.vip .cmp-cell--pick.is-zero{color:#d92626}
+    .cmp-cell--pick.is-picked{border:2px solid #1d4ed8;background:#2563eb;color:#fff;box-shadow:0 3px 10px rgba(37,99,235,.35);padding:6px 4px}
+    .cmp-cell--pick.is-picked.is-zero{color:#fde047}
+    body.vip .cmp-cell--pick.is-picked.is-zero{color:#fff}
+    .cmp-cell--pick.is-picked small{color:#dbeafe}
+    .cmp-cell--pick.is-oos{cursor:not-allowed;border:1px dashed #cbd5e1;background:#f8fafc;color:#94a3b8;box-shadow:none}
+    .cmp-cell--pick.is-oos small{color:#94a3b8}
+    body.vip .cmp-cell--pick{border-color:#e0c070;background:#fff8e6;color:#6b4b00;box-shadow:0 1px 3px rgba(184,134,11,.18)}
+    body.vip .cmp-cell--pick:hover:not(:disabled){border-color:#b8860b;background:#ffefc4}
+    body.vip .cmp-pick-hint{color:#a9780a;border-color:#e0c070}
+    body.vip .cmp-cell--pick.is-picked{border-color:#8a6508;background:#b8860b;color:#fff;box-shadow:0 3px 10px rgba(184,134,11,.35)}
+    body.vip .cmp-cell--pick.is-picked .cmp-pick-badge{color:#7a5600;background:#fff}
+    .cmp-pick-guide{margin:0 2px 7px;text-align:center;font-size:10px;font-weight:900;color:#1d4ed8;background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px;padding:5px 8px;line-height:1.3;word-break:keep-all}
+    body.vip .cmp-pick-guide{color:#7a5600;background:#fff8e6;border-color:#e9dcc0}
+    .cmp-sum-picks{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 8px;font-size:10px;font-weight:800;color:#334155;line-height:1.35}
+    .cmp-sum-picks em{font-style:normal;font-size:9px;font-weight:900;color:#fff;background:#64748b;border-radius:999px;padding:1px 5px;margin-right:3px}
+    .cmp-sum-picks b{color:#1d4ed8;font-weight:900}
+    .cmp-sum-vs{font-size:9.5px;font-weight:900;color:#94a3b8}
+    .cmp-sum-main{margin-top:4px}
+    .cmp-sum-month{margin-top:3px;font-size:10px;font-weight:800;color:#3b5b9a}
     .cmp-myc-banner{margin:0 0 8px;padding:8px 10px;border-radius:12px;background:#eef4ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:11.5px;font-weight:900;line-height:1.35;text-align:center;word-break:keep-all}
     .cmp-myc-banner small{display:block;margin-top:2px;font-size:9.5px;font-weight:800;color:#44557a;line-height:1.3}
+    /* 비교 모달 상단 내 통신사 선택 바 — 미선택(알뜰폰 포함)=3사 모두 번이 / 선택=내 통신사 기변 vs 타사 번이 최저 */
+    .cmp-myc-bar{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;padding:9px 12px;background:#f1f5f9;border-bottom:1px solid #e2e8f0}
+    body.vip .cmp-myc-bar{background:#f6f1e4;border-bottom-color:#e9dcc0}
+    .cmp-myc-top{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+    .cmp-myc-label{font-size:11px;font-weight:900;color:#334155;margin-right:2px;white-space:nowrap}
+    body.vip .cmp-myc-label{color:#3f3216}
+    .cmp-myc-top .myc-btn{padding:5px 10px;font-size:11.5px;border-radius:8px}
+    .cmp-myc-hint{margin:0;font-size:10.5px;font-weight:800;color:#475569;line-height:1.35;word-break:keep-all}
+    body.vip .cmp-myc-hint{color:#5b4a28}
     .cmp-rowlab.is-mine{background:#dbeafe;color:#1d4ed8}
     .cmp-rowlab.is-other-min{background:#fef3c7;color:#92400e}
     .cmp-actions{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr);gap:6px;margin-top:6px}
@@ -10147,11 +10185,24 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
       .cmp-colhead img,.cmp-ph{width:56px;height:56px}
       .cmp-colhead b{font-size:10px}
       .cmp-cell{font-size:10.5px;padding:5px 3px}
-      .cmp-cell.is-final{font-size:11.5px}
+      .cmp-cell.cmp-cell--pick{font-size:15px}
+      .cmp-cell.is-final{font-size:16px}
       .cmp-rowlab{font-size:8.5px}
       .cmp-act{font-size:10px;padding:8px 2px}
       .cmp-myc-banner{font-size:10px;padding:6px 8px;margin-bottom:6px}
       .cmp-myc-banner small{font-size:8.5px}
+      .cmp-myc-bar{padding:7px 9px;gap:4px}
+      .cmp-myc-top{gap:4px}
+      .cmp-myc-label{font-size:10.5px}
+      .cmp-myc-top .myc-btn{padding:5px 9px;font-size:11px}
+      .cmp-myc-hint{font-size:10px}
+      .cmp-cell--pick.is-picked{padding:4px 3px}
+      .cmp-pick-hint,.cmp-pick-badge{font-size:8px;padding:1px 4px}
+      .cmp-pick-guide{font-size:9px;padding:4px 6px;margin-bottom:5px}
+      .cmp-sum-picks{font-size:9.5px}
+      .cmp-sum-month{font-size:9.5px}
+      .cmp-rowlab.is-disc{font-size:8px;letter-spacing:-.05em}
+      .cmp-rowlab.is-mine{font-size:8px;letter-spacing:-.05em}
     }
 
     /* A3 내 통신사 기준 */
@@ -10276,9 +10327,19 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
       <div class="cmp-head">
         <div>
           <h3 id="cmp-modal-title">기종 2대 나란히 비교</h3>
-          <p id="cmp-modal-sub">3사 최저 조건(번호이동·기기변경) 기준 · 24개월 할부 예상 월 요금 포함</p>
+          <p id="cmp-modal-sub">3사 모두 번호이동(번이) 가격 기준 · 24개월 할부 예상 월 요금 포함</p>
         </div>
         <button type="button" class="cmp-x" onclick="closeCompareModal()" aria-label="비교 닫기">×</button>
+      </div>
+      <div class="cmp-myc-bar" id="cmp-myc-bar">
+        <div class="cmp-myc-top">
+          <span class="cmp-myc-label">내 통신사</span>
+          <button type="button" class="myc-btn" data-myc="ALL" onclick="setMyCarrier('ALL')">전체</button>
+          <button type="button" class="myc-btn" data-myc="SKT" onclick="setMyCarrier('SKT')">SKT</button>
+          <button type="button" class="myc-btn" data-myc="KT" onclick="setMyCarrier('KT')">KT</button>
+          <button type="button" class="myc-btn" data-myc="LG" onclick="setMyCarrier('LG')">LG U+</button>
+        </div>
+        <p class="cmp-myc-hint" id="cmp-myc-hint">선택 안 함 · 알뜰폰 → 3사 모두 번호이동(번이) 가격</p>
       </div>
       <div class="cmp-body" id="cmp-body"></div>
     </div>
@@ -10387,15 +10448,20 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
     } catch (e) { }
     window.gpGetMyCarrier = function () { return gpMyCarrier; };
     function gpSyncMyCarrierUI() {
-      var btns = document.querySelectorAll("#my-carrier-tabs .myc-btn");
+      var btns = document.querySelectorAll("#my-carrier-tabs .myc-btn, #cmp-myc-bar .myc-btn");
       for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("is-on", btns[i].getAttribute("data-myc") === gpMyCarrier);
+      var hintTxt = gpMyCarrier === "ALL"
+        ? "선택 안 함 · 알뜰폰 → 3사 모두 번호이동(번이) 가격"
+        : (CARRIER_NAME[gpMyCarrier] + " 기변 · 타사 번이 최저 기준 · 다시 눌러 해제");
       var hint = document.getElementById("my-carrier-hint");
-      if (hint) hint.textContent = gpMyCarrier === "ALL"
-        ? "통신사를 고르면 기기변경과 타사 번호이동 최저가를 나란히 보여드려요"
-        : (CARRIER_NAME[gpMyCarrier] + " 기준 · 기기변경과 타사 번호이동 최저가를 비교해 보여드려요");
+      if (hint) hint.textContent = hintTxt;
+      var cmpHint = document.getElementById("cmp-myc-hint");
+      if (cmpHint) cmpHint.textContent = hintTxt;
     }
     window.setMyCarrier = function (c) {
       if (["ALL", "SKT", "KT", "LG"].indexOf(c) < 0) c = "ALL";
+      // ★ 선택된 통신사를 다시 누르면 해제(미선택) → 알뜰폰 포함 3사 모두 번이 가격
+      if (c !== "ALL" && c === gpMyCarrier) c = "ALL";
       gpMyCarrier = c;
       try { localStorage.setItem(MYC_KEY, c); } catch (e) { }
       gpSyncMyCarrierUI();
@@ -10485,7 +10551,8 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
       if (!item || !itemSupportsCarrier(item, c)) return null;
       var pid = dbBasePlan(item, c);
       if (!pid) return null;
-      var types = ["MNP", "CHG"];
+      // ★ 미선택(전체·알뜰폰 포함)은 3사 모두 번호이동(MNP) 가격만 — 기변 섞임 방지
+      var types = ["MNP"];
       if (cmpMyCarrierOn()) types = (c === gpMyCarrier) ? ["CHG"] : ["MNP"];
       var best = null;
       types.forEach(function (t) {
@@ -10494,33 +10561,73 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
       });
       return best;
     }
-    function cmpRep(item) {
-      var best = null;
-      if (cmpMyCarrierOn()) {
-        var mc = gpMyCarrier;
-        var own = cmpCarrierBest(item, mc);
-        if (own) best = { c: mc, t: own.type, pid: own.pid, won: own.won };
-        ["SKT", "KT", "LG"].forEach(function (c) {
-          if (c === mc) return;
-          var b = cmpCarrierBest(item, c);
-          if (b && (best === null || b.won < best.won)) best = { c: c, t: b.type, pid: b.pid, won: b.won };
-        });
-        return best;
-      }
-      var order = ["SKT", "KT", "LG"];
-      order.forEach(function (c) {
-        ["MNP", "CHG"].forEach(function (t) {
-          if (!itemSupportsCarrier(item, c)) return;
-          var pid = dbBasePlan(item, c);
-          if (!pid) return;
-          var won = dbPrice(item, c, pid, "pub", t);
-          if (won !== null && (best === null || won < best.won)) best = { c: c, t: t, pid: pid, won: won };
-        });
-      });
-      return best;
-    }
     function cmpTypeShort(t) { return t === "CHG" ? "기변" : (t === "NEW" ? "신규" : "번이"); }
     function cmpLineText(rep) { return rep ? (CARRIER_NAME[rep.c] + " " + cmpTypeShort(rep.t)) : ""; }
+    function cmpShortName(item) {
+      var info = splitModelCapacity(item.model);
+      return info.baseModel + (info.capacity ? " " + info.capacity : "");
+    }
+    /* ---- ★ 6칸 선택(기종 2대 × SK·KT·LG 3사): 양쪽에서 1칸씩 눌러 비교 조건 선택 ---- */
+    var gpCmpPick = { a: null, b: null };   // 선택된 통신사 키 (가격·가입유형은 현재 내 통신사 모드 기준으로 매번 계산)
+    function cmpCellInfo(item, c) {
+      if (!item || !itemSupportsCarrier(item, c)) return null;
+      var b = cmpCarrierBest(item, c);
+      if (!b) return null;
+      var oos = !!isOutOfStockCarrier(item, c);
+      return { c: c, won: b.won, type: b.type, pid: b.pid, oos: oos, selectable: !oos };
+    }
+    function cmpDefaultPick(item) {
+      var bestOk = null, bestAny = null;
+      ["SKT", "KT", "LG"].forEach(function (c) {
+        var info = cmpCellInfo(item, c);
+        if (!info) return;
+        if (bestAny === null || info.won < bestAny.won) bestAny = info;
+        if (info.selectable && (bestOk === null || info.won < bestOk.won)) bestOk = info;
+      });
+      var pick = bestOk || bestAny;
+      return pick ? pick.c : null;
+    }
+    function cmpResolvePick(side, item) {
+      var cur = gpCmpPick[side];
+      if (cur) {
+        var info = cmpCellInfo(item, cur);
+        if (info && info.selectable) return info;
+      }
+      var def = cmpDefaultPick(item);
+      gpCmpPick[side] = def;
+      return def ? cmpCellInfo(item, def) : null;
+    }
+    function cmpSelRep(info) { return info ? { c: info.c, t: info.type, pid: info.pid, won: info.won } : null; }
+    window.cmpPickCell = function (side, c) {
+      if (side !== "a" && side !== "b") return;
+      var item = phoneData[gpCompare[side === "a" ? 0 : 1]];
+      var info = cmpCellInfo(item, c);
+      if (!info || !info.selectable) return;
+      gpCmpPick[side] = c;
+      renderCompareModal();
+    };
+    function cmpPickRow(label, A, B, c, selA, selB, labCls) {
+      var out = '<div class="cmp-rowlab' + (labCls ? " " + labCls : "") + '">' + label + "</div>";
+      [[A, selA, "a"], [B, selB, "b"]].forEach(function (trip) {
+        var item = trip[0], sel = trip[1], side = trip[2];
+        var info = cmpCellInfo(item, c);
+        if (!info) {
+          out += '<div class="cmp-cell is-off">' + (itemSupportsCarrier(item, c) ? "상담 문의" : "미취급") + "</div>";
+          return;
+        }
+        var picked = !!(sel && sel.c === c);
+        var aria = escHtml(cmpShortName(item) + " " + CARRIER_NAME[c] + " " + cmpTypeShort(info.type) + " " + formatWon(info.won));
+        if (info.oos) {
+          out += '<button type="button" class="cmp-cell cmp-cell--pick is-oos" disabled aria-pressed="false" aria-label="' + aria + ' 재고 소진">' + formatWon(info.won) + "<small>재고 소진</small></button>";
+          return;
+        }
+        out += '<button type="button" class="cmp-cell cmp-cell--pick' + (picked ? " is-picked" : "") + (info.won <= 0 ? " is-zero" : "") + '" onclick="cmpPickCell(\'' + side + '\',\'' + c + '\')" aria-pressed="' + (picked ? "true" : "false") + '" aria-label="' + aria + ' 선택">' +
+          formatWon(info.won) +
+          (picked ? '<span class="cmp-pick-badge">✓ 선택</span>' : '<span class="cmp-pick-hint" aria-hidden="true">○ 선택</span>') +
+          "</button>";
+      });
+      return out;
+    }
     function cmpHeadCol(item) {
       var slug = (typeof devicePhotoSlug === "function") ? devicePhotoSlug(item.model) : "";
       var src = (slug && typeof DEVICE_PHOTOS !== "undefined") ? (DEVICE_PHOTOS[slug] || "") : "";
@@ -10556,45 +10663,37 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
       if (!body) return;
       var A = phoneData[gpCompare[0]], B = phoneData[gpCompare[1]];
       if (!A || !B) return;
-      var repA = cmpRep(A), repB = cmpRep(B);
+      var selInfoA = cmpResolvePick("a", A), selInfoB = cmpResolvePick("b", B);
+      var repA = cmpSelRep(selInfoA), repB = cmpSelRep(selInfoB);
       var myOn = cmpMyCarrierOn(), mc = gpMyCarrier, mcName = CARRIER_NAME[mc] || mc;
       var subTitle = document.getElementById("cmp-modal-sub");
       if (subTitle) subTitle.textContent = myOn
         ? ("내 통신사: " + mcName + " 기준 (" + mcName + " 기변 vs 타사 번이) · 24개월 할부 예상 월 요금 포함")
-        : "3사 최저 조건(번호이동·기기변경) 기준 · 24개월 할부 예상 월 요금 포함";
+        : "3사 모두 번호이동(번이) 가격 기준 · 24개월 할부 예상 월 요금 포함";
       var mA = dbEntry(A) ? dbEntry(A).m : null; if (!mA) mA = getMsrp(A);
       var mB = dbEntry(B) ? dbEntry(B).m : null; if (!mB) mB = getMsrp(B);
       var html = "";
-      if (myOn) html += '<div class="cmp-myc-banner"><b>내 통신사: ' + escHtml(mcName) + ' 기준</b> (' + escHtml(mcName) + ' 기변 vs 타사 번이)<small>' + escHtml(mcName) + '→' + escHtml(mcName) + ' 번이는 불가능해 제외 · 대표가격 = ' + escHtml(mcName) + ' 기변과 타사 번이 최저 중 낮은 금액</small></div>';
+      if (myOn) html += '<div class="cmp-myc-banner"><b>내 통신사: ' + escHtml(mcName) + ' 기준</b> (' + escHtml(mcName) + ' 기변 vs 타사 번이)<small>' + escHtml(mcName) + '→' + escHtml(mcName) + ' 번이는 불가능해 제외 · 통신사 칸을 눌러 양쪽 비교 조건을 고르세요</small></div>';
+      html += '<div class="cmp-pick-guide">각 기종에서 통신사를 눌러 비교해 보세요</div>';
       html += '<div class="cmp-grid">';
       html += '<div class="cmp-corner">2대 비교</div>' + cmpHeadCol(A) + cmpHeadCol(B);
       html += cmpPriceRow("출고가", mA, mB, "", "", true, false);
+      // ★ SK·KT·LG 3사 × 2대 = 6칸(버튼) — 양쪽에서 1칸씩 눌러 비교 조건 선택
+      ["SKT", "KT", "LG"].forEach(function (c) {
+        var isMine = myOn && (c === mc);
+        var typeLabel = myOn ? (isMine ? "기변" : "번이") : "번이";
+        html += cmpPickRow((c === "LG" ? "LG U+" : c) + "<br />" + typeLabel, A, B, c, selInfoA, selInfoB, isMine ? "is-mine" : "");
+      });
       if (myOn) {
-        ["SKT", "KT", "LG"].forEach(function (c) {
-          var ba = cmpCarrierBest(A, c), bb = cmpCarrierBest(B, c);
-          var oosA = ba && isOutOfStockCarrier(A, c) ? "재고 소진" : "";
-          var oosB = bb && isOutOfStockCarrier(B, c) ? "재고 소진" : "";
-          var isMine = (c === mc);
-          html += cmpPriceRow((c === "LG" ? "LG U+" : c) + "<br />" + (isMine ? "기변" : "번이"), ba ? ba.won : null, bb ? bb.won : null, oosA, oosB, false, false,
-            itemSupportsCarrier(A, c) ? "상담 문의" : "미취급", itemSupportsCarrier(B, c) ? "상담 문의" : "미취급", isMine ? "is-mine" : "");
-        });
         var oa = gpOtherMinMnp(A, mc), ob = gpOtherMinMnp(B, mc);
         html += cmpPriceRow("타사<br />번이최저", oa ? oa.won : null, ob ? ob.won : null,
           oa ? (CARRIER_NAME[oa.c] + " 번이") : "", ob ? (CARRIER_NAME[ob.c] + " 번이") : "",
           false, false, "미취급", "미취급", "is-other-min");
-      } else {
-        ["SKT", "KT", "LG"].forEach(function (c) {
-          var ba = cmpCarrierBest(A, c), bb = cmpCarrierBest(B, c);
-          var oosA = ba && isOutOfStockCarrier(A, c) ? "재고 소진" : "";
-          var oosB = bb && isOutOfStockCarrier(B, c) ? "재고 소진" : "";
-          var subA = ba ? (cmpTypeShort(ba.type) + (oosA ? " · " + oosA : "")) : "";
-          var subB = bb ? (cmpTypeShort(bb.type) + (oosB ? " · " + oosB : "")) : "";
-          html += cmpPriceRow((c === "LG" ? "LG U+" : c) + "<br />최저", ba ? ba.won : null, bb ? bb.won : null, subA, subB, false, false, itemSupportsCarrier(A, c) ? "상담 문의" : "미취급", itemSupportsCarrier(B, c) ? "상담 문의" : "미취급");
-        });
       }
-      var subA = repA ? dbSub(A, repA.c, repA.pid, repA.t) : null;
-      var subB = repB ? dbSub(B, repB.c, repB.pid, repB.t) : null;
-      html += cmpPriceRow("공통<br />지원금", subA, subB, cmpLineText(repA), cmpLineText(repB), true, false);
+      // ★ 착한휴대폰 할인금액 = 출고가 − 당일 최종 할부원금 (통신사 공통지원금 + 매장 추가지원금)
+      var discA = (repA && mA) ? Math.max(0, mA - repA.won) : null;
+      var discB = (repB && mB) ? Math.max(0, mB - repB.won) : null;
+      html += cmpPriceRow("착한휴대폰<br />할인금액", discA, discB, cmpLineText(repA), cmpLineText(repB), true, false, "상담 문의", "상담 문의", "is-disc");
       html += cmpPriceRow("대표<br />할부원금", repA ? repA.won : null, repB ? repB.won : null, cmpLineText(repA), cmpLineText(repB), false, true);
       var mA2 = repA ? (dbPlanMonthly(repA.pid) + calcMonthlyInstallment24(repA.won)) : null;
       var mB2 = repB ? (dbPlanMonthly(repB.pid) + calcMonthlyInstallment24(repB.won)) : null;
@@ -10603,24 +10702,41 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
       html += cmpPriceRow("월 요금<br />24개월", mA2, mB2, mSubA, mSubB, false, false);
       html += "</div>";
 
+      // ★ 하단 비교금액 = 사용자가 선택한 2칸(왼쪽 1칸 vs 오른쪽 1칸)끼리의 실시간 차액
+      var sumHtml = '<div class="cmp-summary">';
+      if (repA && repB) {
+        sumHtml += '<div class="cmp-sum-picks">' +
+          '<span class="cmp-sum-pick"><em>왼쪽</em>' + escHtml(cmpShortName(A) + " · " + cmpLineText(repA)) + " <b>" + formatWon(repA.won) + "</b></span>" +
+          '<span class="cmp-sum-vs">vs</span>' +
+          '<span class="cmp-sum-pick"><em>오른쪽</em>' + escHtml(cmpShortName(B) + " · " + cmpLineText(repB)) + " <b>" + formatWon(repB.won) + "</b></span>" +
+          "</div>";
+      }
       var summary;
-      if (!repA || !repB) summary = "일부 기종은 조건마다 상담 문의가 필요해요.";
-      else if (repA.won === repB.won) summary = "두 기종 모두 같은 조건의 최저가예요.";
+      if (!repA || !repB) summary = "선택할 수 있는 조건이 없어 상담이 필요해요.";
+      else if (repA.won === repB.won) summary = "두 선택 금액이 동일해요 (" + formatWon(repA.won) + ")";
       else {
         var aCheap = repA.won < repB.won;
-        var cheaper = aCheap ? A : B;
+        var cheaper = aCheap ? A : B, cheaperRep = aCheap ? repA : repB;
         var diffWon = Math.abs(repA.won - repB.won);
-        summary = "<b>" + escHtml(splitModelCapacity(cheaper.model).baseModel) + (splitModelCapacity(cheaper.model).capacity ? " " + escHtml(splitModelCapacity(cheaper.model).capacity) : "") + "</b>가 " + manShort(diffWon) + " 원 저렴해요";
+        summary = (aCheap ? "왼쪽" : "오른쪽") + "(" + escHtml(cmpShortName(cheaper) + " · " + cmpLineText(cheaperRep)) + ")이 <b>" + formatWon(diffWon) + "</b> 저렴해요";
       }
-      if (myOn) summary += '<small class="cmp-sum-note">내 통신사 ' + escHtml(mcName) + ' 기준 · ' + escHtml(mcName) + ' 기변 vs 타사 번이 최저</small>';
-      html += '<div class="cmp-summary">' + summary + "</div>";
+      sumHtml += '<div class="cmp-sum-main">' + summary + "</div>";
+      if (mA2 !== null && mB2 !== null) {
+        sumHtml += '<div class="cmp-sum-month">24개월 월 예상 ' + formatWon(mA2) + " vs " + formatWon(mB2) + (mA2 === mB2 ? " · 동일" : " · 차이 " + formatWon(Math.abs(mA2 - mB2)) + "/월") + "</div>";
+      }
+      sumHtml += myOn
+        ? '<small class="cmp-sum-note">내 통신사 ' + escHtml(mcName) + ' 기준 · ' + escHtml(mcName) + ' 기변 vs 타사 번이</small>'
+        : '<small class="cmp-sum-note">선택 안 함 · 알뜰폰 → 3사 모두 번이 가격 기준</small>';
+      sumHtml += "</div>";
+      html += sumHtml;
       html += '<div class="cmp-actions"><div></div>' +
-        '<button type="button" class="cmp-act" onclick="cmpOpenQuote(0)"' + (myOn && repA ? ' title="' + escHtml(cmpLineText(repA)) + ' 조건으로 열기"' : '') + '>자세히/견적 보기</button>' +
-        '<button type="button" class="cmp-act" onclick="cmpOpenQuote(1)"' + (myOn && repB ? ' title="' + escHtml(cmpLineText(repB)) + ' 조건으로 열기"' : '') + '>자세히/견적 보기</button></div>';
+        '<button type="button" class="cmp-act" onclick="cmpOpenQuote(0)"' + (repA ? ' title="' + escHtml(cmpLineText(repA)) + ' 조건으로 열기"' : '') + '>자세히/견적 보기</button>' +
+        '<button type="button" class="cmp-act" onclick="cmpOpenQuote(1)"' + (repB ? ' title="' + escHtml(cmpLineText(repB)) + ' 조건으로 열기"' : '') + '>자세히/견적 보기</button></div>';
       body.innerHTML = html;
     }
     window.openCompareModal = function () {
       if (gpCompare.length < 2) { showPriceToast("2대를 선택하면 비교할 수 있어요"); return; }
+      gpCmpPick = { a: null, b: null };   // 열 때 기본 선택 = 양쪽 기종 각각 최저가 칸
       renderCompareModal();
       var modal = document.getElementById("cmp-modal");
       if (modal) modal.classList.add("is-on");
@@ -10639,8 +10755,8 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
       var modal = document.getElementById("cmp-modal");
       if (modal) modal.classList.remove("is-on");
       if (!item) return;
-      var rep = cmpRep(item);
-      openPriceModal(idx, rep ? { carrier: rep.c, type: rep.t } : undefined);
+      var sel = cmpResolvePick(i === 0 ? "a" : "b", item);
+      openPriceModal(idx, sel ? { carrier: sel.c, type: sel.type } : undefined);
     };
 
     /* ============================================================
