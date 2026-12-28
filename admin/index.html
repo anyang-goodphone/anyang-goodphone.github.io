@@ -11469,6 +11469,102 @@ function batchMarkRegulars_(data, now) {
         ['전국권', 'LG U+', '번들', 'U+tv 프리미엄', '1G', 870000, 800000],
       ];
 
+      // ===== 숨고 유선 월 요금 DB (2026-12-28 영구 저장 · 사은품표·견적 자동 참조) =====
+      //  원본: 박광욱 님 제공 「인터넷 · 인터넷+TV 사은품 · 월 요금 안내」(2026-12-24 기준) 이미지
+      //   memory/clones/691bc65a-rhkddnr5270/pickle/2026-12-28-1420/received/0-1000065054-9c6dad33c19540ba8f98798877535ac8.jpg
+      //  기준: 3년 약정 · 부가세 포함 · Wi-Fi 공유기 포함 · 인터넷+TV는 기본 셋톱박스 포함 · 휴대폰 미결합 = base
+      //  필드: base = 결합 없이 / bundle = 휴대폰 결합 시(LG U+는 '참쉬운 결합') / together = LG U+ '투게더 결합'(500M 이상·무제한 요금제 기준, 그 외 통신사는 null)
+      //  ※ 사은품 금액은 SOMGO_RATES(12/28 최신)를 따로 사용한다. 이 표는 월 요금만 담으며 KT 번들 12/28 사은품 인하와 무관하다.
+      //  ※ build_carrier_pngs.py 가 이 객체(JSON)를 그대로 파싱한다 — 키·따옴표·쉼표 형식 유지.
+      var SOMGO_MONTHLY_FEES = {
+        "verifiedAt": "2026-12-24",
+        "publishedAt": "2026-12-28",
+        "termYears": 3,
+        "vatIncluded": true,
+        "wifiIncluded": true,
+        "stbIncluded": true,
+        "mobileUnbundled": true,
+        "sourceImage": "memory/clones/691bc65a-rhkddnr5270/pickle/2026-12-28-1420/received/0-1000065054-9c6dad33c19540ba8f98798877535ac8.jpg",
+        "notes": {
+          "SKB": "결합 시 = 같은 통신사 휴대폰 1대 결합 기준",
+          "KT": "결합 시 = 같은 통신사 휴대폰 1대 결합 기준 (요금제 구간별 상이)",
+          "LG U+": "bundle = 참쉬운 결합 / together = 투게더 결합 (500M 이상·무제한 요금제 기준, 100M 투게더 없음)"
+        },
+        "carriers": {
+          "SKB": {
+            "name": "SK브로드밴드",
+            "products": {
+              "인터넷 단독": { "kind": "단독", "channels": null, "speeds": {
+                "100M": { "base": 23100, "bundle": 18700, "together": null },
+                "500M": { "base": 34100, "bundle": 23100, "together": null },
+                "1G": { "base": 39600, "bundle": 26400, "together": null }
+              } },
+              "B tv 스탠다드": { "kind": "번들", "channels": "235채널", "speeds": {
+                "100M": { "base": 39600, "bundle": 35200, "together": null },
+                "500M": { "base": 46200, "bundle": 39600, "together": null },
+                "1G": { "base": 51700, "bundle": 42900, "together": null }
+              } },
+              "B tv 올": { "kind": "번들", "channels": "255채널", "speeds": {
+                "100M": { "base": 42900, "bundle": 38500, "together": null },
+                "500M": { "base": 49500, "bundle": 42900, "together": null },
+                "1G": { "base": 55000, "bundle": 46200, "together": null }
+              } }
+            }
+          },
+          "KT": {
+            "name": "KT",
+            "products": {
+              "인터넷 단독": { "kind": "단독", "channels": null, "speeds": {
+                "100M": { "base": 23100, "bundle": 17600, "together": null },
+                "500M": { "base": 34100, "bundle": 28600, "together": null },
+                "1G": { "base": 38500, "bundle": 33000, "together": null }
+              } },
+              "지니TV 라이트": { "kind": "번들", "channels": "240채널", "speeds": {
+                "100M": { "base": 41800, "bundle": 36300, "together": null },
+                "500M": { "base": 47300, "bundle": 42900, "together": null },
+                "1G": { "base": 51700, "bundle": 46200, "together": null }
+              } },
+              "지니TV 모든G": { "kind": "번들", "channels": "250채널", "speeds": {
+                "100M": { "base": 48400, "bundle": 42900, "together": null },
+                "500M": { "base": 53900, "bundle": 49500, "together": null },
+                "1G": { "base": 58300, "bundle": 52800, "together": null }
+              } }
+            }
+          },
+          "LG U+": {
+            "name": "LG U+",
+            "products": {
+              "인터넷 단독": { "kind": "단독", "channels": null, "speeds": {
+                "100M": { "base": 22000, "bundle": 16500, "together": null },
+                "500M": { "base": 33000, "bundle": 23100, "together": 22000 },
+                "1G": { "base": 38500, "bundle": 25300, "together": 27500 }
+              } },
+              "U+tv 실속형": { "kind": "번들", "channels": "219채널", "speeds": {
+                "100M": { "base": 39600, "bundle": 34100, "together": null },
+                "500M": { "base": 45100, "bundle": 35200, "together": 34100 },
+                "1G": { "base": 50600, "bundle": 37400, "together": 39600 }
+              } },
+              "U+tv 프리미엄": { "kind": "번들", "channels": "253채널", "speeds": {
+                "100M": { "base": 42900, "bundle": 37400, "together": null },
+                "500M": { "base": 48400, "bundle": 38500, "together": 37400 },
+                "1G": { "base": 53900, "bundle": 40700, "together": 42900 }
+              } }
+            }
+          }
+        }
+      };
+
+      // 숨고 유선 월 요금 조회 — 사은품표·견적 생성에서 자동 참조용
+      //  mode: 'base'(결합 없이, 기본) | 'bundle'(휴대폰 결합 시 · LG는 참쉬운) | 'together'(LG 투게더)
+      function somgoMonthlyFee(carrier, product, speed, mode) {
+        var c = SOMGO_MONTHLY_FEES.carriers[String(carrier || '').trim()];
+        var p = c && c.products[String(product || '').trim()];
+        var s = p && p.speeds[String(speed || '').trim()];
+        if (!s) return null;
+        var m = mode || 'base';
+        return (s[m] == null) ? null : s[m];
+      }
+
       function somgoFindRate(region, carrier, kind, product, speed) {
         var r0 = String(region || '').trim(), c0 = String(carrier || '').trim();
         var k0 = String(kind || '').trim(), p0 = String(product || '').trim(), s0 = String(speed || '').trim();
