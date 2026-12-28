@@ -773,13 +773,14 @@
                 <option value="done">개통완료</option>
               </select>
             </div>
-            <div class="text-[11px] text-slate-500">숨고 유선 마진 합계 (전체 상태 · 업체 직지급 후 실 입금 · 부가세 0원) <span id="somgo-total-margin-net" class="font-bold text-emerald-700 tabular-nums">0원</span> <span class="text-slate-400">(부가세 포함 <span id="somgo-total-margin" class="font-bold text-indigo-700 tabular-nums">0원</span>)</span></div>
+            <div class="text-[11px] text-slate-500">숨고 유선 마진 합계 (전체 상태 · 업체 직지급 후 실 입금 · 부가세 0원) <span id="somgo-total-margin-net" class="font-bold text-emerald-700 tabular-nums">0원</span> <span class="text-slate-400">(부가세 포함 <span id="somgo-total-margin" class="font-bold text-indigo-700 tabular-nums">0원</span>)</span><div id="somgo-total-margin-monthnote" class="text-[10px] text-amber-700 leading-snug mt-0.5"></div></div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 whitespace-nowrap">
                   <th class="py-2.5 px-3">상태</th>
+                  <th class="py-2.5 px-3">접수일</th>
                   <th class="py-2.5 px-3">개통일</th>
                   <th class="py-2.5 px-3">고객명 / 연락처</th>
                   <th class="py-2.5 px-3">지역</th>
@@ -12202,6 +12203,17 @@ function batchMarkRegulars_(data, now) {
         //     '숨고' 탭에 남아 있는 모든 접수 행을 센다 (삭제하면 listSomgo가 빼므로 목록에서 빠진다).
         //   · 시트 '숨고' 탭에서 읽어 온 행이므로 시트 전송 완료 건으로도 센다.
         var monthSomgo = (state.somgoRows || []).filter(isCurrentMonthSomgo);
+        // ★ 2026-12-28: 설치(정산) 기준 귀속 월이 다른 달(예: 12월 파일의 '1월 8일 설치희망' → 1월)인 건은 이번 달 KPI에서 뺀다
+        var otherSomgo = (state.somgoRows || []).filter(function (r) { return monthSomgo.indexOf(r) < 0; });
+        var otherSomgoNote = '';
+        if (otherSomgo.length) {
+          var oFileYm = somgoFileMonthYm(state.somgoFile) || todayStr().slice(0, 7);
+          var oBy = {};
+          otherSomgo.forEach(function (r) { var k = somgoAttrYm(r, oFileYm) || '?'; oBy[k] = (oBy[k] || 0) + 1; });
+          otherSomgoNote = Object.keys(oBy).sort().map(function (k) {
+            return (k === '?' ? '날짜 미상' : ymLabelKo(k)) + ' 귀속 ' + oBy[k] + '건 제외';
+          }).join(' · ');
+        }
         var somgoCount = monthSomgo.length;
         var total = monthSales.length + somgoCount;
         var synced = monthSales.filter(function (s) { return s.synced; }).length + somgoCount;
@@ -12238,10 +12250,10 @@ function batchMarkRegulars_(data, now) {
         }
         var somgoBreak = document.getElementById('kpi-somgo-breakdown');
         if (somgoBreak) {
-          if (somgoCount > 0) {
+          if (somgoCount > 0 || otherSomgo.length) {
             var breakParts = ['SKB', 'KT', 'LG U+', '기타'].filter(function (k) { return somgoByCarrier[k] > 0; })
               .map(function (k) { return k + ' ' + somgoByCarrier[k] + '건'; });
-            somgoBreak.textContent = '숨고 유선: ' + breakParts.join(' · ');
+            somgoBreak.textContent = (breakParts.length ? ('숨고 유선: ' + breakParts.join(' · ')) : '숨고 유선') + (otherSomgoNote ? ' · ' + otherSomgoNote : '');
             somgoBreak.classList.remove('hidden');
           } else {
             somgoBreak.textContent = '';
@@ -12251,9 +12263,9 @@ function batchMarkRegulars_(data, now) {
         var totalEl = document.getElementById('kpi-carrier-total');
         if (totalEl) totalEl.textContent = String(total);
         var totalNote = document.getElementById('kpi-total-sales-note');
-        if (totalNote) totalNote.textContent = somgoCount ? ('숨고 유선 ' + somgoCount + '건 포함') : '';
+        if (totalNote) totalNote.textContent = somgoCount ? ('숨고 유선 ' + somgoCount + '건 포함' + (otherSomgoNote ? ' (' + otherSomgoNote + ')' : '')) : '';
         var syncedNote = document.getElementById('kpi-synced-sales-note');
-        if (syncedNote) syncedNote.textContent = somgoCount ? ('숨고 유선 ' + somgoCount + '건 포함') : '';
+        if (syncedNote) syncedNote.textContent = somgoCount ? ('숨고 유선 ' + somgoCount + '건 포함' + (otherSomgoNote ? ' (' + otherSomgoNote + ')' : '')) : '';
         document.getElementById('sales-count-badge').textContent = String(total);
         document.getElementById('kpi-total-sales').textContent = String(total);
         document.getElementById('kpi-synced-sales').textContent = String(synced);
@@ -12272,12 +12284,15 @@ function batchMarkRegulars_(data, now) {
         return ym === now.getFullYear() + '-' + pad2(now.getMonth() + 1);
       }
 
-      // 숨고 유선 접수일(day, YYYY-MM-DD)의 달이 이번 달인지 — 날짜가 비어 있는 건은 이번 달로 본다(isCurrentMonthSale과 같은 규칙)
+      // ★ 2026-12-28 지시: 숨고 유선 접수의 매출·정산·KPI 귀속 월 = 설치(개통)·희망 설치일 기준 (somgoAttrYm).
+      //   예) 12월 파일의 '1월 8일 설치희망' 건은 12월 매출·KPI에서 빠지고 1월에 들어간다.
+      //   날짜가 모두 비어 있는 건은 이번 달로 본다(isCurrentMonthSale과 같은 규칙).
       function isCurrentMonthSomgo(r) {
-        var ym = String(somgoDateToYmd(r && r.day) || '').slice(0, 7);
+        var curYm = todayStr().slice(0, 7);
+        var fileYm = somgoFileMonthYm(state.somgoFile) || curYm;
+        var ym = somgoAttrYm(r, fileYm);
         if (!ym) return true;
-        var now = new Date();
-        return ym === now.getFullYear() + '-' + pad2(now.getMonth() + 1);
+        return ym === curYm;
       }
 
       function blankRevenue() { return { count: 0, sales: 0, payback: 0, vatBase: 0, vat: 0, net: 0, wired: 0, mobile: 0, mvno: 0, somgo: 0, somgoMargin: 0, somgoPolicy: 0, somgoPayback: 0, prepaid: 0, prepaidSales: 0 }; }
@@ -12792,7 +12807,7 @@ function batchMarkRegulars_(data, now) {
           r.card = 0;
           return r;
         });
-        var sg = somgoRowsToSettleRows((state.somgoRows || []).filter(isCurrentMonthSomgo));
+        var sg = somgoRowsToSettleRows((state.somgoRows || []).filter(isCurrentMonthSomgo), somgoFileMonthYm(state.somgoFile) || ym, state.somgoFile || '');
         return rows.concat(sg);
       }
 
@@ -17258,6 +17273,58 @@ function batchMarkRegulars_(data, now) {
         }
       }
 
+      // ===== 숨고 유선 접수 목록 정렬 (2026-12-28 사장님 지시) ==================
+      //  · 기준은 '접수 들어온 순서' — 개통일(A열)이나 희망 설치일이 아니다.
+      //    인터넷은 접수 뒤 설치일이 앞뒤로 바뀔 수 있어(빨리 접수해도 설치가 늦고, 늦게 접수해도 설치가 빠름)
+      //    개통일로 줄 세우면 목록이 뒤죽박죽이 된다.
+      //  · 1순위: 접수시각 — 숨고상세(접수 상세)의 '접수시각: YYYY-MM-DD HH:MM' (internet-apply 자동 접수 행에 기록)
+      //  · 접수시각이 없는 수기·레거시 행: 시트 원본 행 번호 순서대로, 바로 위(더 작은 행 번호)에 있는
+      //    접수시각 행 바로 뒤에 이어 붙인다. 위에 접수시각 행이 없으면 가장 이른 접수시각 앞에 둔다.
+      //  · 실효 시각이 같으면 시트 원본 행 번호 오름차순.
+      //  · 정렬 방향: 오래된 접수가 맨 위 → 새로 들어온 접수가 목록 하단.
+      function somgoReceivedAtInfo(r) {
+        var d = somgoDetailMap(r) || {};
+        var raw = String(d.receivedAt || '').trim();
+        var m = raw.match(/(\d{4})\s*[-.\/]\s*(\d{1,2})\s*[-.\/]\s*(\d{1,2})(?:[ T]+(\d{1,2}):(\d{2}))?/);
+        if (!m) return { ms: NaN, label: '', full: '' };
+        var y = Number(m[1]), mo = Number(m[2]), da = Number(m[3]);
+        if (mo < 1 || mo > 12 || da < 1 || da > 31) return { ms: NaN, label: '', full: '' };
+        var hh = (m[4] != null && m[4] !== '') ? Number(m[4]) : 0;
+        var mi = (m[5] != null && m[5] !== '') ? Number(m[5]) : 0;
+        if (hh > 23 || mi > 59) return { ms: NaN, label: '', full: '' };
+        var ms = Date.UTC(y, mo - 1, da, hh, mi);
+        return {
+          ms: ms,
+          label: pad2(mo) + '-' + pad2(da) + ' ' + pad2(hh) + ':' + pad2(mi),
+          full: y + '-' + pad2(mo) + '-' + pad2(da) + ' ' + pad2(hh) + ':' + pad2(mi)
+        };
+      }
+      function somgoReceivedAtMs(r) { return somgoReceivedAtInfo(r).ms; }
+      // 접수 순서 비교기 — 전체(필터 전) 행을 받아, 수기 행은 이웃 접수시각 자리에 끼워 넣은 실효 시각으로 줄 세운다.
+      function somgoBuildReceivedSort(allRows) {
+        var arr = allRows || [];
+        var info = arr.map(function (r, i) {
+          return { idx: i, row: Number(r && r.row) || 0, ts: somgoReceivedAtMs(r) };
+        });
+        var minTs = null;
+        info.forEach(function (x) { if (!isNaN(x.ts) && (minTs === null || x.ts < minTs)) minTs = x.ts; });
+        var eps = 1000;   // 1초 — 수기 행을 이웃 접수시각 행과 같은 시각으로 보지 않고 바로 뒤/앞에 붙인다
+        var eff = new Array(info.length);
+        var lastTs = null;
+        info.slice().sort(function (a, b) { return (a.row - b.row) || (a.idx - b.idx); }).forEach(function (x) {
+          if (!isNaN(x.ts)) { eff[x.idx] = x.ts; lastTs = x.ts; return; }
+          eff[x.idx] = (lastTs === null) ? ((minTs === null ? 0 : minTs) - eps) : (lastTs + eps);
+        });
+        return function (a, b) {
+          var ia = arr.indexOf(a), ib = arr.indexOf(b);
+          if (ia < 0 || ib < 0) return 0;
+          if (eff[ia] !== eff[ib]) return eff[ia] < eff[ib] ? -1 : 1;
+          var ra = Number(a && a.row) || 0, rb = Number(b && b.row) || 0;
+          if (ra !== rb) return ra - rb;
+          return ia - ib;
+        };
+      }
+
       function renderSomgoTable() {
         var tbody = document.getElementById('somgo-table-body');
         var empty = document.getElementById('somgo-empty-msg');
@@ -17277,13 +17344,9 @@ function batchMarkRegulars_(data, now) {
           if (filter === 'received') return stf === 'received';
           if (filter === 'done') return stf === 'done';
           return true;
-        }).slice().sort(function (a, b) {
-          // 접수대기 → 접수완료 → 개통완료 순 — 처리할 새 접수가 먼저 눈에 띄게
-          var order = { pending: 0, received: 1, done: 2 };
-          var pa = order[somgoRowStatus(a)], pb = order[somgoRowStatus(b)];
-          if (pa !== pb) return pa - pb;
-          return (Number(a.row) || 0) - (Number(b.row) || 0);
-        });
+        }).slice().sort(somgoBuildReceivedSort(allRows));
+        // 2026-12-28: 상태(접수대기→접수완료→개통완료) 묶음 정렬을 없애고 '접수 들어온 순서'(접수시각 오름차순)로만 줄 세운다 —
+        //   상태별로 보고 싶으면 위 상태 필터(접수대기/접수완료/개통완료)를 쓰면 된다.
         var countEl = document.getElementById('somgo-count');
         var detailEl = document.getElementById('somgo-count-detail');
         var totalEl = document.getElementById('somgo-total-margin');
@@ -17301,6 +17364,27 @@ function batchMarkRegulars_(data, now) {
         if (totalEl) totalEl.textContent = formatWon(totalMargin);
         var netEl = document.getElementById('somgo-total-margin-net');
         if (netEl) netEl.textContent = formatWon(totalMargin - somgoVat);
+        // ★ 2026-12-28: 설치(정산) 기준 귀속 월이 다른 달인 건(예: 12월 파일의 '1월 8일 설치희망')은 이 목록에는 있지만
+        //   이번 달 매출·정산 합계에서는 뺀다 — 얼마가 어느 달로 분리되는지 한 줄로 알려 준다.
+        var monthNoteEl = document.getElementById('somgo-total-margin-monthnote');
+        if (monthNoteEl) {
+          var listFileYm = somgoFileMonthYm(state.somgoFile) || todayStr().slice(0, 7);
+          var otherCnt = 0, otherSum = 0, otherByYm = {};
+          allRows.forEach(function (r) {
+            var aym = somgoAttrYm(r, listFileYm);
+            if (aym && aym !== listFileYm) {
+              otherCnt++;
+              otherSum += Number(somgoRowAmounts(r).total) || 0;
+              otherByYm[aym] = (otherByYm[aym] || 0) + 1;
+            }
+          });
+          if (otherCnt) {
+            monthNoteEl.textContent = '↪ 이 중 ' + Object.keys(otherByYm).sort().map(function (k) { return ymLabelKo(k) + ' 귀속 ' + otherByYm[k] + '건'; }).join(' · ')
+              + ' (' + formatWon(otherSum) + ')은 설치 기준이 다른 달이라 해당 월 정산으로 분리 — 이번 달 매출·정산 합계에서는 제외';
+          } else {
+            monthNoteEl.textContent = '';
+          }
+        }
         if (!tbody) return;
         if (!rows.length) {
           tbody.innerHTML = '';
@@ -17337,8 +17421,14 @@ function batchMarkRegulars_(data, now) {
           }
           var dashHtml = '<span class="text-slate-300">—</span>';
           var autoMark = amt.auto ? '<span class="block text-[9px] font-normal text-indigo-500">단가표 자동</span>' : '';
+          // 2026-12-28: 접수일(접수시각) 표시 — 목록 정렬 기준을 화면에서 바로 확인할 수 있게 접수일 칸을 보여 준다
+          var recv = somgoReceivedAtInfo(r);
+          var recvHtml = recv.label
+            ? '<span title="' + escapeHtml(recv.full + ' 접수') + '">' + escapeHtml(recv.label) + '</span>'
+            : '<span class="text-slate-300" title="접수시각 없음(수기·레거시 등록)">—</span>';
           return '<tr class="hover:bg-slate-50 cursor-pointer" data-somgo-idx="' + idx + '" title="눌러서 전체 접수 상세 보기">' +
             '<td class="py-2.5 px-3 whitespace-nowrap">' + badgeHtml + '</td>' +
+            '<td class="py-2.5 px-3 text-slate-600 whitespace-nowrap tabular-nums">' + recvHtml + '</td>' +
             '<td class="py-2.5 px-3 text-slate-600 whitespace-nowrap tabular-nums">' + (notDone ? '<span class="text-slate-400">미개통</span>' : escapeHtml(r.day || '')) + '</td>' +
             '<td class="py-2.5 px-3"><div class="font-bold text-slate-900">' + escapeHtml(r.customerName || '') + '</div><div class="mt-0.5">' + phoneHtml + '</div></td>' +
             '<td class="py-2.5 px-3 whitespace-nowrap">' + (r.region ? escapeHtml(r.region) : '<span class="text-slate-300">—</span>') + '</td>' +
@@ -21045,6 +21135,73 @@ function batchMarkRegulars_(data, now) {
         return s;
       }
 
+      // ===== ★ 2026-12-28 지시: 숨고 유선 매출·정산 월 귀속 = 설치(개통)일 기준 =====
+      //  · 인터넷·TV는 접수 뒤 설치(개통)가 다음 달로 넘어갈 수 있고, 숨고 유선 정산(도매수수료 차액)도
+      //    그 설치(개통) 월에 들어온다 → 12월 파일에 있어도 '1월 설치 희망' 건은 12월 매출·정산·KPI에서 빼고 1월에 더한다.
+      //  · 귀속일 우선순위
+      //      - 개통완료(토큰 없음): A열 개통일 → (비면) 가입 희망일 → 접수시각
+      //      - 접수대기·접수완료: 접수 상세의 '가입 희망일' → (없으면) M열 비고의 'M월 D일 설치희망/설치예정'
+      //                          → (없으면) A열 날짜 → (없으면) 접수시각
+      //      - 그래도 날짜가 없으면 그 행이 들어 있는 월별 시트 파일의 달(month)로 본다.
+      function somgoParseYmdStr(v) {
+        var s = String(v == null ? '' : v).trim();
+        if (!s) return '';
+        var m = s.match(/(\d{4})\s*[-.\/년]\s*(\d{1,2})\s*[-.\/월]\s*(\d{1,2})/);
+        if (m) return settleYmdParts(m[1], m[2], m[3]);
+        var d = new Date(s);
+        if (!isNaN(d.getTime())) return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+        return '';
+      }
+      // 월별 파일 이름('다옴 모바일 26년 12월' 등) → 'YYYY-MM'
+      function somgoFileMonthYm(fileName) {
+        var m = String(fileName || '').match(/(\d{2,4})\s*년\s*(\d{1,2})\s*월/);
+        if (!m) return '';
+        var y = Number(m[1]); if (y < 100) y += 2000;
+        var mo = Number(m[2]);
+        if (mo < 1 || mo > 12 || y < 2000) return '';
+        return y + '-' + pad2(mo);
+      }
+      // 숨고 유선 행의 설치(개통) 기준 귀속일 'YYYY-MM-DD' (없으면 '')
+      function somgoAttrYmd(r, fallbackMonthYm) {
+        var dayYmd = somgoDateToYmd(r && r.day);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dayYmd)) dayYmd = '';
+        var d = somgoDetailMap(r) || {};
+        var recv = somgoReceivedAtInfo(r);
+        var baseYm = (recv.full ? recv.full.slice(0, 7) : '');
+        if (!baseYm && /^\d{4}-\d{2}$/.test(String(fallbackMonthYm || ''))) baseYm = String(fallbackMonthYm);
+        if (!baseYm && dayYmd) baseYm = dayYmd.slice(0, 7);
+        if (!baseYm) baseYm = todayStr().slice(0, 7);
+        // 희망 설치일 — 접수 상세의 '가입 희망일'(· '희망 설치일시') 우선
+        var desired = somgoParseYmdStr(d.desiredDate || d.desiredWhen || '');
+        if (!desired) {
+          var body = somgoStripMemoTokens((r && r.memo) || '');
+          var mm = body.match(/(?:(\d{4})\s*[-.\/]\s*)?(\d{1,2})\s*월\s*(\d{1,2})\s*일\s*(?:설치(?:희망|예정|완료)|가입)/);
+          if (mm) {
+            var y2 = mm[1] ? Number(mm[1]) : Number(baseYm.slice(0, 4));
+            var mo2 = Number(mm[2]);
+            if (!mm[1] && mo2 < Number(baseYm.slice(5, 7))) y2 += 1;
+            desired = settleYmdParts(y2, mo2, mm[3]);
+          }
+        }
+        var st = somgoRowStatus(r);
+        if (st === 'done') {
+          if (dayYmd) return dayYmd;          // 개통완료: A열 개통일
+          if (desired) return desired;
+        } else {
+          if (desired) return desired;        // 미개통: 희망 설치일
+          if (dayYmd) return dayYmd;          // 희망일이 없으면 A열에 적어 둔 날짜
+        }
+        if (recv.full) return recv.full.slice(0, 10);
+        return '';
+      }
+      // 숨고 유선 행의 귀속 월 'YYYY-MM'
+      function somgoAttrYm(r, fallbackMonthYm) {
+        var ymd = somgoAttrYmd(r, fallbackMonthYm);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return ymd.slice(0, 7);
+        var fb = String(fallbackMonthYm || '');
+        return /^\d{4}-\d{2}$/.test(fb) ? fb : '';
+      }
+
       // 숨고 탭 행 → 시트 정산 행과 같은 모양 중복
       //   숨고의 총(내 마진) = 정책(도매수수료) − 페이백(사은품) + 추가/차감
       //   → 추가/차감은 여담의 '추가지원 플러스'와 같은 수입(+) 항목이라 extraPlus로 넣는다(음수면 차감).
@@ -21052,10 +21209,13 @@ function batchMarkRegulars_(data, now) {
       //   · pb에는 시트의 '업체 직지급 페이백'을 참고 표시용으로 그대로 담지만, 매출·페이백 합계에서는 제외한다
       //     (settleSummaryStats·computeRevenue가 isSomgoWiredRow 행을 매출/페이백에서 빼고 total만 총 마진에 더한다).
       //   · 부가세 0원 · 숨고 탭 개별 행의 정책·페이백·추가차감·마진 원본 값은 그대로 보존한다.
-      function somgoRowsToSettleRows(rows) {
+      function somgoRowsToSettleRows(rows, fileMonthYm, fileLabel) {
         // ★ 2026-12-21 지시: 어떤 상태(접수대기·접수완료·개통완료)여도 접수 등록 즉시 매출·정산·건수에 반영한다.
         //  · '취소' 상태는 따로 없다 — 삭제하면 시트 행이 비워지고 listSomgo가 고객명 없는 행을 빼므로 목록에서 빠진다.
         //  · 시트 금액이 아직 0인 자동 접수 행은 통합 단가표 기준 예상 금액(somgoRowAmounts)으로 채워 포함한다.
+        // ★ 2026-12-28 지시: 정산 귀속일(saleDay)은 접수일이 아니라 설치(개통)·희망 설치일 —
+        //   '1월 8일 설치희망' 건은 saleDay=2027-01-08 · attrYm=2027-01 로 표시해 1월 정산으로 분리한다.
+        var fYm = /^\d{4}-\d{2}$/.test(String(fileMonthYm || '')) ? String(fileMonthYm) : '';
         return (rows || []).map(function (r) {
           var amt = somgoRowAmounts(r);
           var policy = amt.policy;
@@ -21067,9 +21227,14 @@ function batchMarkRegulars_(data, now) {
           var product = String(r.product || '');
           var speed = String(r.speed || '');
           var title = [carrier, product, speed].filter(function (x) { return x; }).join(' ');
+          var rawDay = somgoDateToYmd(r.day);
+          var attrYmd = somgoAttrYmd(r, fYm);
+          var attrYm = /^\d{4}-\d{2}-\d{2}$/.test(attrYmd) ? attrYmd.slice(0, 7) : fYm;
           return {
             sheet: '숨고', productType: 'somgo', row: Number(r.row) || 0,
-            saleDay: somgoDateToYmd(r.day), customerName: String(r.customerName || ''), phone: String(r.phone || ''),
+            saleDay: attrYmd || rawDay, dayRaw: rawDay, attrYmd: attrYmd, attrYm: attrYm,
+            sheetFile: String(fileLabel || ''), fileLabel: String(fileLabel || ''),
+            customerName: String(r.customerName || ''), phone: String(r.phone || ''),
             joinType: kind, subCarrier: carrier, model: title, plan: title,
             policy: policy, addon1: 0, addon2: 0, addon3: 0, card: 0, hidden: 0, spot: 0, usim: 0,
             extraSubsidy: 0, extraPlus: adjust, pb: payback, cash: 0,
@@ -21078,9 +21243,10 @@ function batchMarkRegulars_(data, now) {
         });
       }
 
-      // action=listSomgo를 월별로 읽는다. 숨고 탭이 없는 달·오류는 조용히 빈 배열(다른 정산은 그대로).
-      async function fetchSomgoSettleRows(month) {
-        if (!sheetUrlReady()) return [];
+      // action=listSomgo로 한 달 치 숨고 탭 원본 행을 읽는다 ({ rows, file } — 오류·파일 없으면 빈 배열).
+      async function fetchSomgoRawRows(month) {
+        var out = { rows: [], file: '' };
+        if (!sheetUrlReady()) return out;
         try {
           var sep = state.sheetUrl.indexOf('?') >= 0 ? '&' : '?';
           var url = appendAdminToken(state.sheetUrl + sep + 'action=listSomgo&month=' + encodeURIComponent(month)
@@ -21089,10 +21255,46 @@ function batchMarkRegulars_(data, now) {
           var text = await res.text();
           var json = null;
           try { json = JSON.parse(text); } catch (e) {}
-          if (isUnauthorizedResponse(json)) { notifyAdminUnauthorized(); return []; }
-          if (!json || json.result !== 'ok' || !Array.isArray(json.rows)) return [];
-          return somgoRowsToSettleRows(json.rows);
-        } catch (e) { return []; }
+          if (isUnauthorizedResponse(json)) { notifyAdminUnauthorized(); return out; }
+          if (!json || json.result !== 'ok' || !Array.isArray(json.rows)) return out;
+          out.rows = json.rows;
+          out.file = String(json.file || '');
+          return out;
+        } catch (e) { return out; }
+      }
+
+      // 한 달 숨고 유선 정산 행 — 귀속 월(설치·개통 기준)로 나눈다 (★ 2026-12-28)
+      //   · rows: 이 달 귀속 행 = 이 달 파일의 이 달 귀속 행 + 전달 파일에서 이 달로 넘어온 이월(설치 희망) 행
+      //   · deferred: 이 달 파일에 있지만 귀속 월이 다른 달인 행 (예: 12월 파일의 '1월 8일 설치희망' → 1월 귀속, 12월 합계 제외)
+      //   · carryIn: 전달 파일에서 이 달로 넘어온 행
+      async function fetchSomgoSettleData(month) {
+        var mm = /^\d{4}-\d{2}$/.test(String(month || '')) ? String(month) : '';
+        var out = { month: mm, rows: [], deferred: [], carryIn: [] };
+        if (!mm) return out;
+        var cur = await fetchSomgoRawRows(mm);
+        var seen = {};
+        somgoRowsToSettleRows(cur.rows, mm, cur.file).forEach(function (r) {
+          seen[String(r.customerName) + '|' + String(r.phone).replace(/[^0-9]/g, '')] = true;
+          if (r.attrYm === mm) out.rows.push(r);
+          else out.deferred.push(r);
+        });
+        var pm = prevMonthYm(mm);
+        var prev = await fetchSomgoRawRows(pm);
+        somgoRowsToSettleRows(prev.rows, pm, prev.file).forEach(function (r) {
+          if (r.attrYm !== mm) return;
+          var key = String(r.customerName) + '|' + String(r.phone).replace(/[^0-9]/g, '');
+          if (seen[key]) return;              // 이 달 파일에 이미 옮겨 적힌 건은 중복 합산하지 않는다
+          r.carryIn = true;
+          out.carryIn.push(r);
+          out.rows.push(r);
+        });
+        return out;
+      }
+
+      // 한 달 숨고 유선 정산 행(이 달 귀속만) — 이전 호출부 호환용
+      async function fetchSomgoSettleRows(month) {
+        var data = await fetchSomgoSettleData(month);
+        return data.rows;
       }
 
       // ===== 시트 정산 · 날짜별 일일 마진 카드 (2026-12-21) =====
@@ -21375,10 +21577,32 @@ function batchMarkRegulars_(data, now) {
         // 숨고 유선 투명 안내 — 정책 중 업체 직지급 페이백을 빼고 실제 입금 마진만 총 마진에 더해짐을 한눈에 보여 준다.
         var somgoNoteEl = document.getElementById('settle-somgo-note');
         if (somgoNoteEl) {
+          var somgoLines = [];
           if (sum.somgoCount > 0) {
-            somgoNoteEl.innerHTML = '🌐 숨고 유선 ' + sum.somgoCount + '건은 업체가 고객 페이백을 <strong>직지급</strong>(매장 미경유) → <strong>총 매출·총 페이백에서 제외</strong> · 부가세 0원. '
+            somgoLines.push('🌐 숨고 유선 ' + sum.somgoCount + '건은 업체가 고객 페이백을 <strong>직지급</strong>(매장 미경유) → <strong>총 매출·총 페이백에서 제외</strong> · 부가세 0원. '
               + '정책(도매수수료) ' + formatWon(sum.somgoPolicy) + ' 중 업체 직지급 페이백 ' + formatWon(sum.somgoDirectPayback)
-              + ' → 실제 입금(마진) <strong>' + formatWon(sum.somgoMargin) + '</strong>만 총 마진에 포함';
+              + ' → 실제 입금(마진) <strong>' + formatWon(sum.somgoMargin) + '</strong>만 총 마진에 포함');
+          }
+          // ★ 2026-12-28: 숨고 유선은 설치(개통) 기준 월 귀속 — 이월 포함 / 다른 달 귀속 제외를 여기에 밝힌다
+          var somgoShortMd = function (ymd) {
+            var p = String(ymd || '').split('-');
+            return p.length === 3 ? (Number(p[1]) + '월 ' + Number(p[2]) + '일') : '';
+          };
+          var carryInRows = state.settleSomgoCarryIn || [];
+          if (carryInRows.length) {
+            var carrySum = 0; carryInRows.forEach(function (r) { carrySum += Number(r.total) || 0; });
+            somgoLines.push('↩ <strong>' + ymLabelKo(settleViewMonth()) + ' 귀속 이월 ' + carryInRows.length + '건(' + formatWon(carrySum) + ') 포함</strong> — 전달 파일에서 설치가 넘어온 건: '
+              + carryInRows.map(function (r) { return escapeHtml(r.customerName || '') + ' · ' + ymLabelKo(r.attrYm) + ' ' + escapeHtml(somgoShortMd(r.attrYmd)) + ' 설치 기준 · ' + formatWon(Number(r.total) || 0); }).join(' / '));
+          }
+          var deferRows = state.settleSomgoDeferred || [];
+          if (deferRows.length) {
+            var deferSum = 0; deferRows.forEach(function (r) { deferSum += Number(r.total) || 0; });
+            somgoLines.push('⏭ <strong>설치(정산) 기준 ' + deferRows.length + '건(' + formatWon(deferSum) + ')은 다른 달 귀속이라 이 달 합계에서 뺐습니다</strong> — '
+              + deferRows.map(function (r) { return escapeHtml(r.customerName || '') + ' · ' + ymLabelKo(r.attrYm) + ' ' + escapeHtml(somgoShortMd(r.attrYmd)) + ' 설치 기준 · ' + formatWon(Number(r.total) || 0); }).join(' / ')
+              + ' → 해당 월 정산에 합산');
+          }
+          if (somgoLines.length) {
+            somgoNoteEl.innerHTML = somgoLines.map(function (l) { return '<div class="mt-0.5">' + l + '</div>'; }).join('');
             somgoNoteEl.classList.remove('hidden');
           } else {
             somgoNoteEl.textContent = '';
@@ -21601,6 +21825,8 @@ function batchMarkRegulars_(data, now) {
         var month = settlementMonthValue();
         document.getElementById('settle-month').value = month;
         state.settleMonth = month;
+        state.settleSomgoDeferred = [];
+        state.settleSomgoCarryIn = [];
         var statusEl = document.getElementById('settle-status');
         var btn = document.getElementById('btn-load-settle');
         var jsonBtn = document.getElementById('btn-open-sheet-json');
@@ -21630,26 +21856,54 @@ function batchMarkRegulars_(data, now) {
           try { json = JSON.parse(text); } catch (e) {}
           if (!json) throw new Error('시트 응답이 JSON이 아닙니다. Code.gs를 새 버전으로 다시 배포했는지 확인해 주세요.');
           if (isUnauthorizedResponse(json)) { notifyAdminUnauthorized(); throw new Error('서버 인증키가 설정되지 않았거나 일치하지 않습니다. [시트 연동·설정]에서 서버 인증키를 입력해 주세요.'); }
-          if (json.result !== 'ok') throw new Error(json.msg || json.message || '시트 조회 오류');
+          var selErrMsg = String((json && (json.msg || json.message)) || '');
+          var missingMonthFile = (json.result !== 'ok' && /파일을 찾지 못했습니다/.test(selErrMsg));
+          if (json.result !== 'ok' && !missingMonthFile) throw new Error(selErrMsg || '시트 조회 오류');
+
+          if (missingMonthFile) {
+            // ★ 2026-12-28: 아직 그 달 시트 파일이 없어도(예: 12월에 27년 1월 선택) 전달 파일에서 넘어온 숨고 유선 이월 건은 보여 준다.
+            var dataMissing = await fetchSomgoSettleData(month);
+            state.settleSomgoDeferred = dataMissing.deferred;
+            state.settleSomgoCarryIn = dataMissing.carryIn;
+            state.settleRows = dataMissing.rows.slice();
+            state.settleMonth = month;
+            renderSettlement(state.settleRows, { note: month + ' 시트 파일 아직 없음' });
+            renderRevenue();
+            if (typeof renderMonthlyGoalCard === 'function') renderMonthlyGoalCard();
+            statusEl.textContent = month + ' · 시트 파일이 아직 없습니다'
+              + (dataMissing.carryIn.length ? ' · 전달 파일에서 넘어온 숨고 유선 ' + dataMissing.carryIn.length + '건(' + ymLabelKo(month) + ' 귀속)만 표시합니다' : ' · 표시할 숨고 유선 이월 건도 없습니다');
+            if (jsonBtn) jsonBtn.classList.remove('hidden');
+            return;
+          }
 
           var rows = sheetRowsToWon(json.rows);
           // ★ 숨고 유선 접수('숨고' 탭)도 시트 정산·매출 합계에 함께 넣는다 (2026-12-19)
           //   · action=list는 일반 판매 시트(PS&M·뉴스타·여담·모빙·유피 마루나)만 돌려준다.
           //   · 숨고 탭이 없거나 읽지 못해도 다른 정산은 그대로 보여 준다.
-          var somgoRows = await fetchSomgoSettleRows(json.month || month);
+          // ★ 2026-12-28: 숨고 유선은 설치(개통) 기준 월 귀속 — 이 달로 귀속되는 행만 넣고(전달 파일 이월 포함),
+          //   다른 달 귀속(예: 12월 파일의 '1월 8일 설치희망' → 2027-01)은 합계에서 빼고 따로 표시한다.
+          var viewedMonth = json.month || month;
+          var somgoData = await fetchSomgoSettleData(viewedMonth);
+          state.settleSomgoDeferred = somgoData.deferred;
+          state.settleSomgoCarryIn = somgoData.carryIn;
+          var somgoRows = somgoData.rows;
           if (somgoRows.length) rows = rows.concat(somgoRows);
           state.settleRows = rows;
-          state.settleMonth = json.month || month;
+          state.settleMonth = viewedMonth;
           renderSettlement(rows, { note: json.file || '' });
           renderRevenue();
           // ★ 2026-12-25 B4: 정산 시트를 불러오면 월 목표 카드도 시트 기준으로 다시 계산
           if (typeof renderMonthlyGoalCard === 'function') renderMonthlyGoalCard();
-          statusEl.textContent = json.month + ' · ' + (json.file || '') + ' · ' + rows.length + '건 (시트 총 열의 계산값 기준'
-            + (somgoRows.length ? ' · 숨고 유선 ' + somgoRows.length + '건 포함' : '') + ')';
+          var deferSum = 0; somgoData.deferred.forEach(function (r) { deferSum += Number(r.total) || 0; });
+          statusEl.textContent = viewedMonth + ' · ' + (json.file || '') + ' · ' + rows.length + '건 (시트 총 열의 계산값 기준'
+            + (somgoRows.length ? ' · 숨고 유선 ' + somgoRows.length + '건 포함' + (somgoData.carryIn.length ? '(이월 ' + somgoData.carryIn.length + ')' : '') : '')
+            + (somgoData.deferred.length ? ' · 다른 달 귀속 ' + somgoData.deferred.length + '건(' + formatWon(deferSum) + ') 제외' : '') + ')';
           if (jsonBtn) jsonBtn.classList.remove('hidden');
         } catch (err) {
           var emsg = (err && err.message) || String(err);
           if (err && err.name === 'AbortError') emsg = '응답 시간 초과(20초) — 모바일 통신 상태를 확인한 뒤 다시 시도해 주세요.';
+          state.settleSomgoDeferred = [];
+          state.settleSomgoCarryIn = [];
           renderSettlement(localSettlementRows(month), { note: '시트 조회 실패 · 오프라인 기록 기준 추정' });
           statusEl.textContent = '시트 조회 실패(' + emsg + ') — 오프라인 저장 기록으로 추정했습니다. Code.gs를 새 버전으로 배포했는지 확인해 주세요.';
           showToast('시트 조회 실패: ' + emsg, 'error');
@@ -21719,7 +21973,7 @@ function batchMarkRegulars_(data, now) {
               });
               if (!okS) return;
               var delTarget = {
-                sheetFile: state.settleNote || '',
+                sheetFile: dRaw.sheetFile || state.settleNote || '',
                 sheetName: dSheet,
                 sheetRow: dRow,
                 carrier: SHEET_TO_CARRIER[dSheet] || '',
