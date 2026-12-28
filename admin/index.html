@@ -21584,21 +21584,17 @@ function batchMarkRegulars_(data, now) {
               + ' → 실제 입금(마진) <strong>' + formatWon(sum.somgoMargin) + '</strong>만 총 마진에 포함');
           }
           // ★ 2026-12-28: 숨고 유선은 설치(개통) 기준 월 귀속 — 이월 포함 / 다른 달 귀속 제외를 여기에 밝힌다
-          var somgoShortMd = function (ymd) {
-            var p = String(ymd || '').split('-');
-            return p.length === 3 ? (Number(p[1]) + '월 ' + Number(p[2]) + '일') : '';
-          };
           var carryInRows = state.settleSomgoCarryIn || [];
           if (carryInRows.length) {
             var carrySum = 0; carryInRows.forEach(function (r) { carrySum += Number(r.total) || 0; });
             somgoLines.push('↩ <strong>' + ymLabelKo(settleViewMonth()) + ' 귀속 이월 ' + carryInRows.length + '건(' + formatWon(carrySum) + ') 포함</strong> — 전달 파일에서 설치가 넘어온 건: '
-              + carryInRows.map(function (r) { return escapeHtml(r.customerName || '') + ' · ' + ymLabelKo(r.attrYm) + ' ' + escapeHtml(somgoShortMd(r.attrYmd)) + ' 설치 기준 · ' + formatWon(Number(r.total) || 0); }).join(' / '));
+              + carryInRows.map(function (r) { return escapeHtml(r.customerName || '') + ' · ' + escapeHtml(String(r.attrYmd || r.attrYm || '')) + ' 설치 기준 · ' + formatWon(Number(r.total) || 0); }).join(' / '));
           }
           var deferRows = state.settleSomgoDeferred || [];
           if (deferRows.length) {
             var deferSum = 0; deferRows.forEach(function (r) { deferSum += Number(r.total) || 0; });
             somgoLines.push('⏭ <strong>설치(정산) 기준 ' + deferRows.length + '건(' + formatWon(deferSum) + ')은 다른 달 귀속이라 이 달 합계에서 뺐습니다</strong> — '
-              + deferRows.map(function (r) { return escapeHtml(r.customerName || '') + ' · ' + ymLabelKo(r.attrYm) + ' ' + escapeHtml(somgoShortMd(r.attrYmd)) + ' 설치 기준 · ' + formatWon(Number(r.total) || 0); }).join(' / ')
+              + deferRows.map(function (r) { return escapeHtml(r.customerName || '') + ' · ' + escapeHtml(String(r.attrYmd || r.attrYm || '')) + ' 설치 기준 · ' + formatWon(Number(r.total) || 0); }).join(' / ')
               + ' → 해당 월 정산에 합산');
           }
           if (somgoLines.length) {
