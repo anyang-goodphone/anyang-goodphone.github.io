@@ -15855,19 +15855,76 @@ function batchMarkRegulars_(data, now) {
         else wrap.classList.add('hidden');
       }
 
-      // 알뜰폰 개통일(가입일 입력칸) — 캐치콜 플러스 해지 가능일 계산 기준
-      function mvnoBaseOpenDate() {
-        var now = new Date();
-        var dayEl = document.getElementById('mvno-day');
-        var dayNum = parseInt(String((dayEl && dayEl.value) || '').replace(/[^0-9]/g, ''), 10);
-        if (dayNum >= 1 && dayNum <= 31) return new Date(now.getFullYear(), now.getMonth(), dayNum);
-        return now;
+      // 수정 중인 알뜰폰 판매 건(지난 달 시트 내역 포함) — 없으면 null(신규 등록)
+      function mvnoEditingRecord() {
+        if (state.editingPastRecord) return state.editingPastRecord;
+        if (typeof state.editingMvnoIndex === 'number' && state.editingMvnoIndex >= 0) return state.sales[state.editingMvnoIndex] || null;
+        return null;
       }
 
-      // 캐치콜 플러스 유지기간 M+3개월 → 해지 안내 기본일
+      // 알뜰폰 개통일(가입일 입력칸) — 캐치콜 플러스 해지 가능일 계산 기준
+      //  · 신규 등록: 오늘 연·월 · 수정: 그 내역의 soldAt(YYYY-MM-DD) 연·월
+      //  · 그 달에 없는 날(31일을 2월·11월에 입력 등)은 Date 월 넘침 없이 그 달 1일로 본다
+      function mvnoBaseOpenDate() {
+        var now = new Date();
+        var y = now.getFullYear(), m = now.getMonth();
+        var rec = mvnoEditingRecord();
+        if (rec) {
+          var iso = String(rec.soldAt || '').match(/^(\d{4})\s*[-.\/]\s*(\d{1,2})\s*[-.\/]\s*(\d{1,2})/);
+          if (iso && Number(iso[2]) >= 1 && Number(iso[2]) <= 12) { y = Number(iso[1]); m = Number(iso[2]) - 1; }
+        }
+        var dayEl = document.getElementById('mvno-day');
+        var dayNum = parseInt(String((dayEl && dayEl.value) || '').replace(/[^0-9]/g, ''), 10);
+        if (dayNum >= 1 && dayNum <= 31) {
+          var lastDay = new Date(y, m + 1, 0).getDate();
+          if (dayNum > lastDay) dayNum = 1;
+          return new Date(y, m, dayNum);
+        }
+        return new Date(y, m, 1);
+      }
+
+      // 캐치콜 플러스 유지기간 M+3개월(가입월 포함 4개월) → 해지 안내 기본일은 '가입월+4개월 1일'
+      //  12월 가입(1~31일 어느 날이든) → 12·1·2·3월까지 쓰고 4월 1일 해지 → 2027-04-01
       function mvnoCatchcallCancelDefault() {
         var base = mvnoBaseOpenDate();
-        return ymdLocal(new Date(base.getFullYear(), base.getMonth() + 3, base.getDate()));
+        return ymdLocal(new Date(base.getFullYear(), base.getMonth() + 4, 1));
+      }
+
+      // 해지 예정일(YYYY-MM-DD) → 특이사항 문구 '4월1일 캐치콜 플러스 해지' (박광욱 님 기존 표기 그대로)
+      function catchcallCancelSentence(ymd) {
+        var p = String(ymd || '').slice(0, 10).split('-');
+        if (p.length !== 3) return '';
+        var mo = Number(p[1]), d = Number(p[2]);
+        if (!(mo >= 1 && mo <= 12) || !(d >= 1 && d <= 31)) return '';
+        return mo + '월' + d + '일 캐치콜 플러스 해지';
+      }
+
+      // 특이사항에서 자동/직접 적은 캐치콜 플러스 해지 문구를 걷어낸다 (수정 저장 반복 시 중복 누적 방지)
+      //   예: '4월1일 캐치콜 플러스 해지' · '4월1일 캐치콜플러스 해지' · '4월 1일 캐치콜 플러스 해지하기' · '캐치롤 플러스 해지'
+      function stripCatchcallCancelSentence(memo) {
+        var s = String(memo == null ? '' : memo);
+        if (!/캐치[콜롤]\s*플러스\s*해지/.test(s)) return s;
+        s = s.replace(/\s*\/\s*(?:\d{1,2}\s*월\s*\d{1,2}\s*일\s*)?캐치[콜롤]\s*플러스\s*해지(?:\s*안내)?(?:\s*하기)?/g, '');
+        s = s.replace(/^\s*(?:\d{1,2}\s*월\s*\d{1,2}\s*일\s*)?캐치[콜롤]\s*플러스\s*해지(?:\s*안내)?(?:\s*하기)?\s*/g, '');
+        s = s.replace(/(?:\d{1,2}\s*월\s*\d{1,2}\s*일\s*)?캐치[콜롤]\s*플러스\s*해지(?:\s*안내)?(?:\s*하기)?/g, '');
+        s = s.replace(/\s*\/\s*\/\s*/g, ' / ').replace(/^\s*\/\s*|\s*\/\s*$/g, '').trim();
+        return s;
+      }
+
+      // 특이사항의 '4월1일 캐치콜 플러스 해지' → 해지일 YYYY-MM-DD
+      //  · 판매월(baseYmd)보다 적은 월이면 다음 해(12월 판매 → 4월 1일은 이듬해 2027-04-01)
+      function parseCatchcallCancelDateFromMemo(memo, baseYmd) {
+        var m = String(memo || '').match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일\s*캐치[콜롤]\s*플러스\s*해지/);
+        if (!m) return '';
+        var mo = Number(m[1]), d = Number(m[2]);
+        if (!(mo >= 1 && mo <= 12) || !(d >= 1 && d <= 31)) return '';
+        var base = String(baseYmd || '').slice(0, 10);
+        var by = Number(base.slice(0, 4)) || new Date().getFullYear();
+        var bm = Number(base.slice(5, 7)) || (new Date().getMonth() + 1);
+        var y = by + (mo < bm ? 1 : 0);
+        var last = new Date(y, mo, 0).getDate();
+        if (d > last) d = last;
+        return y + '-' + pad2(mo) + '-' + pad2(d);
       }
 
       // 캐치콜 플러스 체크 상태에 맞춰 부가서비스 칸·생년월일 칸을 열고 닫는다 (엠모바일만)
@@ -15890,8 +15947,11 @@ function batchMarkRegulars_(data, now) {
         }
         var hint = document.getElementById('mvno-addon-date-hint');
         if (hint) {
+          var cancelYmd = dtEl && dtEl.value ? dtEl.value : '';
+          var catchSentence = cancelYmd ? catchcallCancelSentence(cancelYmd) : '';
           hint.textContent = !on ? ''
-            : ('유지 M+3개월 — 이 날짜부터 ' + (dtEl && dtEl.value ? dtEl.value : '') + ' 해지 안내를 고객과의 약속에 띄웁니다.');
+            : ('유지 M+3개월(가입월 포함 4개월 · 가입월+3개월 말일까지) — 다음 달 1일(' + cancelYmd + ')에 해지 안내를 고객과의 약속에 띄웁니다.'
+              + (catchSentence ? ' 특이사항에는 \'' + catchSentence + '\' 문구를 자동으로 적습니다.' : ''));
         }
         toggleMvnoBirthField();
       }
@@ -15901,19 +15961,25 @@ function batchMarkRegulars_(data, now) {
         var chk = document.getElementById('mvno-addon-catchcall');
         var dtEl = document.getElementById('mvno-addon-cancel-date');
         var birthNow = ((document.getElementById('mvno-birth') || {}).value || '').trim();
+        var memoNow = ((document.getElementById('mvno-memo') || {}).value || '');
+        // 저장된 해지일이 없으면 특이사항의 '4월1일 캐치콜 플러스 해지'(기존 R3·R4·R8 행)에서 해지일을 되살린다
+        var memoCancel = (rec && !rec.addonCancelDate)
+          ? parseCatchcallCancelDateFromMemo(String(rec.memo || '') + ' / ' + memoNow, rec.soldAt)
+          : '';
+        var cancelVal = (rec && rec.addonCancelDate) ? String(rec.addonCancelDate).slice(0, 10) : memoCancel;
         var on = isKtMmobileTarget()
-          ? (rec ? (!!(rec.addonCancelDate || rec.customerBirth) || !!birthNow) : true)   // 새 등록: 엠모바일이면 기본 체크(캐치콜 플러스가 유일한 부가서비스)
+          ? (rec ? (!!(cancelVal || rec.customerBirth) || !!birthNow) : true)   // 새 등록: 엠모바일이면 기본 체크(캐치콜 플러스가 유일한 부가서비스)
           : false;
         if (chk) { chk.checked = !!on; chk.dataset.touched = ''; }
         if (dtEl) {
-          dtEl.value = (rec && rec.addonCancelDate) ? rec.addonCancelDate : '';
-          dtEl.dataset.manual = (rec && rec.addonCancelDate) ? '1' : '';
+          dtEl.value = cancelVal;
+          dtEl.dataset.manual = cancelVal ? '1' : '';
         }
         toggleMvnoAddonWrap();
       }
 
       function extractBirthFromMemo(memo) {
-        var s = String(memo || '');
+        var s = stripCatchcallCancelSentence(String(memo || ''));
         var m = s.match(/생년월일\s*[:：]\s*([0-9.\-]+)/);
         var birth = m ? m[1].trim() : '';
         var clean = s.replace(/\s*\/?\s*생년월일\s*[:：]\s*[0-9.\-]+\s*\/?\s*/g, ' / ').replace(/^\s*\/\s*|\s*\/\s*$/g, '').trim();
@@ -18252,9 +18318,13 @@ function batchMarkRegulars_(data, now) {
               : '';
             // 2026-12-14 사용자 지정: 알뜰폰 비고란에는 페이백 계좌 · 생년월일 · 직접 메모만 남긴다.
             //  (출고가·공시·할부원금·정책·순마진·차감 상세는 시트 정책/추가지원금/P/B 열에 이미 있다)
+            // 캐치콜 플러스(엠모바일) → 특이사항에 '4월1일 캐치콜 플러스 해지' 문구를 생년월일 옆에 자동 기록 (기존 R4 양식 그대로)
+            var devCatchcallMemo = catchcallOn ? catchcallCancelSentence(addonCancelDateVal) : '';
+            var devCleanRawMemo = stripCatchcallCancelSentence(rawMemo);
             var devMemoParts = [];
             if (birthVal) devMemoParts.push('생년월일: ' + birthVal);
-            if (rawMemo) devMemoParts.push(rawMemo);
+            if (devCatchcallMemo) devMemoParts.push(devCatchcallMemo);
+            if (devCleanRawMemo) devMemoParts.push(devCleanRawMemo);
             var devMemo = (devPbText + (minorInfoM.tag ? minorInfoM.tag + ' ' : '') + devMemoParts.join(' / ')).trim();
 
             var devRecord = {
@@ -18343,9 +18413,13 @@ function batchMarkRegulars_(data, now) {
             ? ('[P/B ' + (pbDate || '입금일미정') + ' / ' + pbBank + ' (' + pbHolder + ')] ')
             : '';
           // 2026-12-14 사용자 지정: 비고란에는 페이백 계좌 · 생년월일 · 직접 메모만 남긴다(유심 대납 문구도 쓰지 않음)
+          // 캐치콜 플러스(엠모바일) → 특이사항에 '4월1일 캐치콜 플러스 해지' 문구를 생년월일 옆에 자동 기록 (기존 R4 양식 그대로)
+          var usimCatchcallMemo = catchcallOn ? catchcallCancelSentence(addonCancelDateVal) : '';
+          var usimCleanRawMemo = stripCatchcallCancelSentence(rawMemo);
           var memoParts = [];
           if (birthVal) memoParts.push('생년월일: ' + birthVal);
-          if (rawMemo) memoParts.push(rawMemo);
+          if (usimCatchcallMemo) memoParts.push(usimCatchcallMemo);
+          if (usimCleanRawMemo) memoParts.push(usimCleanRawMemo);
           var finalMemo = (pbText + (minorInfoM.tag ? minorInfoM.tag + ' ' : '') + memoParts.join(' / ')).trim();
           var record = {
             productType: 'mvno',
@@ -20664,7 +20738,9 @@ function batchMarkRegulars_(data, now) {
         var match;
         while ((match = re.exec(text)) !== null) {
           var prevCh = match.index > 0 ? text.charAt(match.index - 1) : '';
-          if (prevCh && /[0-9\/.\-]/.test(prevCh)) {   // 계좌번호·금액 안의 숫자는 날짜가 아니다
+          var isMonthDayWord = !match[1] && !!match[5];   // '4월1일' 형식(월·일 글자 있음)
+          if (prevCh && /[0-9\/.\-]/.test(prevCh) && !(prevCh === '/' && isMonthDayWord)) {
+            // 계좌번호·금액 안의 숫자는 날짜가 아니다. 단 '/' 바로 뒤의 '4월1일'은 목록 구분자 뒤 약속일로 읽는다
             re.lastIndex = match.index + 1;            // 겹치는 날짜(예: '...462270 / 4월17일')를 놓치지 않도록 한 칸만 이동
             continue;
           }
