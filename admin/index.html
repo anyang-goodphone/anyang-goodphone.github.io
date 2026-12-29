@@ -1704,8 +1704,15 @@
                 </div>
                 <div id="sale-pb-rrn-wrap" class="hidden pt-1 space-y-1">
                   <label for="sale-pb-rrn" class="block text-[10px] font-semibold text-amber-800 mb-0.5">주민등록번호 (세금신고용 · 뒷자리 포함)</label>
-                  <input id="sale-pb-rrn" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="14" placeholder="000000-0000000"
-                    class="w-full px-2 py-1.5 rounded-lg border border-amber-300 bg-white text-xs tabular-nums tracking-wide focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                  <div class="flex items-center gap-1.5">
+                    <input id="sale-pb-rrn" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="14" placeholder="000000-0000000"
+                      class="flex-1 min-w-0 px-2 py-1.5 rounded-lg border border-amber-300 bg-white text-xs tabular-nums tracking-wide focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                    <button id="btn-sale-pb-rrn-reveal" type="button"
+                      class="hidden shrink-0 px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-800 text-[11px] font-bold">뒷자리 보기</button>
+                    <button id="btn-sale-pb-rrn-reinput" type="button"
+                      class="hidden shrink-0 px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-800 text-[11px] font-bold">다시 입력</button>
+                  </div>
+                  <p id="sale-pb-rrn-status" class="text-[10px] text-amber-900 font-semibold leading-relaxed"></p>
                   <p class="text-[10px] text-amber-900/80 leading-relaxed">🔒 공유 시트(다옴 모바일)·브라우저에는 저장하지 않고, <span class="js-pb-list-year">26</span>년 고객 페이백 입금 리스트에만 기록됩니다. 비워 두면 입금 리스트 주민번호란에 추후 직접 입력하면 됩니다.</p>
                 </div>
               </div>
@@ -2240,8 +2247,15 @@
             </div>
             <div id="mvno-pb-rrn-wrap" class="hidden pt-1 space-y-1">
               <label for="mvno-pb-rrn" class="block text-[10px] font-semibold text-amber-800 mb-0.5">주민등록번호 (세금신고용 · 뒷자리 포함)</label>
-              <input id="mvno-pb-rrn" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="14" placeholder="000000-0000000"
-                class="w-full px-2 py-1.5 rounded-lg border border-amber-300 bg-white text-xs tabular-nums tracking-wide focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              <div class="flex items-center gap-1.5">
+                <input id="mvno-pb-rrn" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="14" placeholder="000000-0000000"
+                  class="flex-1 min-w-0 px-2 py-1.5 rounded-lg border border-amber-300 bg-white text-xs tabular-nums tracking-wide focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                <button id="btn-mvno-pb-rrn-reveal" type="button"
+                  class="hidden shrink-0 px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-800 text-[11px] font-bold">뒷자리 보기</button>
+                <button id="btn-mvno-pb-rrn-reinput" type="button"
+                  class="hidden shrink-0 px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-800 text-[11px] font-bold">다시 입력</button>
+              </div>
+              <p id="mvno-pb-rrn-status" class="text-[10px] text-amber-900 font-semibold leading-relaxed"></p>
               <p class="text-[10px] text-amber-900/80 leading-relaxed">🔒 공유 시트(다옴 모바일)·브라우저에는 저장하지 않고, <span class="js-pb-list-year">26</span>년 고객 페이백 입금 리스트에만 기록됩니다. 비워 두면 입금 리스트 주민번호란에 추후 직접 입력하면 됩니다.</p>
             </div>
           </div>
@@ -2374,7 +2388,8 @@ var SOMGO_COLS = 14;
 var SOMGO_DETAIL_SHEET_NAME = '숨고상세';   // 2026-12-21-2: 숨고 접수 상세 전용 숨김 시트 (접수키·고객명·연락처·수정시각·접수 상세)
 var SOMGO_DETAIL_COLS = 5;
 var SOMGO_DETAIL_HEADERS = ['접수키', '고객명', '연락처', '수정시각', '접수 상세'];
-var CODE_VERSION = '2026-12-24-3'; // 배포본 확인용 — 연결 테스트 응답에 표시된다 (관리자페이지의 EXPECTED_CODE_VERSION과 같아야 최신)
+var CODE_VERSION = '2026-12-29-1'; // 배포본 확인용 — 연결 테스트 응답에 표시된다 (관리자페이지의 EXPECTED_CODE_VERSION과 같아야 최신)
+// ★ 2026-12-29-1: 수정 창 불러오기용 getPaybackEntry(일치하는 1건만 조회) + 수정 저장 시 allowPaybackOverwrite(빈 값은 기존 유지, 새로 입력한 값만 갱신)
 
 // ★ 2026-12-24-3: 고객 페이백 입금 리스트 ({YY}년 고객 페이백 입금 리스트) 자동 적재 · 입금 여부(O/X) · 입금일 동기화
 //   · 주민등록번호·계좌번호는 오직 이 페이백 입금 리스트에만 기록한다 (다옴 모바일 공유 시트·브라우저 저장소에는 저장하지 않는다).
@@ -2386,6 +2401,7 @@ var PAYBACK_LIST_IDS = {
 var PAYBACK_LIST_HEADERS = ['가입통신사', '입금날짜', '고객명', '연락처', '주민번호', '계좌번호', '입금금액', '입금 여부'];
 var PAYBACK_LIST_MONTHS = ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'];
 var PAYBACK_LIST_COLS = 8;
+// ★ 2026-12-29-1: getPaybackEntry / allowPaybackOverwrite 추가 (입금 리스트 읽기·수정 저장 보강)
 
 // ★ 2026-12-21-4: 비서 1·2·3 업무 현황판 ('비서현황' 탭)
 //   · 열: A ID / B 담당비서 / C 상태 / D 할일 / E 시작시각 / F 완료시각 / G 메모
@@ -2832,6 +2848,8 @@ function doPost_(e) {
   var now = new Date();
   // ★ 2026-12-24-1: 페이백 이체 완료 표시 — 시트 P/B 열 셀 배경색 #00ff00(완료) / 기본색(취소)
   if (data.action === 'markPbPaid') return markPbPaid_(data, now);
+  // ★ 2026-12-29-1: 수정 창에서 페이백 입금 리스트의 기존 계좌·주민번호·입금일을 1건만 다시 읽어 온다
+  if (data.action === 'getPaybackEntry') return getPaybackEntry_(data, now);
   // ★ 2026-12-22-1: 잠실·의정부 단골 명단 상태 갱신 (한 명 / 50명 그룹 일괄)
   if (data.action === 'updateRegular') return updateRegular_(data, now);
   if (data.action === 'batchMarkRegulars') return batchMarkRegulars_(data, now);
@@ -2841,6 +2859,11 @@ function doPost_(e) {
   // ★ 2026-12-19: 숨고 유선 접수 — '숨고' 탭 14열(A~N, N열 접수 상세 2026-12-21) 등록(create)·수정(update)·삭제(delete)
   if (String(data.productType || '') === 'somgo' || String(data.sheetName || '') === SOMGO_SHEET_NAME) {
     return somgoPost_(data, now);
+  }
+  // ★ 2026-12-29-1: 모르는 action 이 일반 판매 등록으로 흘러 시트에 엉뚱한 행을 쓰지 않게 막는다
+  var actionNow = String(data.action || '').trim();
+  if (actionNow &amp;&amp; actionNow !== 'create' &amp;&amp; actionNow !== 'delete') {
+    return jsonOut_({ result: 'error', ver: CODE_VERSION, msg: '알 수 없는 요청(action=' + actionNow + ')입니다. Code.gs 배포본을 확인해 주세요.' });
   }
   var dataSheet = String(data.sheetName || '').trim();
   var sheetName = (MVNO_SHEETS.indexOf(dataSheet) &gt;= 0) ? dataSheet : (SHEET_MAP[data.carrier] || 'PS&amp;M');
@@ -3284,7 +3307,8 @@ function paybackSaleInfo_(data, fileName, sheetName, phoneText, sheetSubCarrier)
     pbWon: data.pb,
     pbDate: data.pbDate || '',
     saleMonth: saleMonth,
-    memo: data.memo || ''
+    memo: data.memo || '',
+    allowOverwrite: !!data.allowPaybackOverwrite
   };
 }
 
@@ -3402,6 +3426,8 @@ function appendPaybackListRow_(info) {
     var phoneCoreVal = phoneCore_(info.phone || '');
     var bankAccount = String(info.bankAccount || memoPb.bank || '').trim();
     var rrn = paybackRrnText_(info.rrn || '');
+    if (/\*/.test(rrn)) rrn = '';   // 안전장치: 화면에 가려 둔 '*' 문자열은 절대 저장하지 않는다
+    var allowOverwrite = !!info.allowOverwrite;   // ★ 2026-12-29-1: 수정 저장에서 새로 입력한 값만 갱신(빈 값은 기존 값 유지)
     var last = sh.getLastRow();
     var dupRow = -1;
     if (last &gt;= 2) {
@@ -3417,8 +3443,10 @@ function appendPaybackListRow_(info) {
     }
     if (dupRow &gt; 0) {
       var upd = false;
-      if (rrn &amp;&amp; !String(sh.getRange(dupRow, 5).getValue() || '').trim()) { sh.getRange(dupRow, 5).setNumberFormat('@').setValue(rrn); upd = true; }
-      if (bankAccount &amp;&amp; !String(sh.getRange(dupRow, 6).getValue() || '').trim()) { sh.getRange(dupRow, 6).setNumberFormat('@').setValue(bankAccount); upd = true; }
+      var curRrn = String(sh.getRange(dupRow, 5).getValue() || '').trim();
+      var curBank = String(sh.getRange(dupRow, 6).getValue() || '').trim();
+      if (rrn &amp;&amp; (allowOverwrite || !curRrn) &amp;&amp; rrn !== curRrn) { sh.getRange(dupRow, 5).setNumberFormat('@').setValue(rrn); upd = true; }
+      if (bankAccount &amp;&amp; (allowOverwrite || !curBank) &amp;&amp; bankAccount !== curBank) { sh.getRange(dupRow, 6).setNumberFormat('@').setValue(bankAccount); upd = true; }
       var curH = String(sh.getRange(dupRow, 8).getValue() || '').trim();
       if (!curH) { sh.getRange(dupRow, 8).setValue('X'); upd = true; }
       return { ok: true, added: false, updated: upd, deduped: true, year: year, month: month, row: dupRow, tab: tabName };
@@ -3508,6 +3536,151 @@ function syncPaybackListStatus_(info) {
     return { ok: true, matched: false };
   } catch (err2) {
     return { ok: false, error: String(err2 &amp;&amp; err2.message ? err2.message : err2) };
+  }
+}
+
+/** ★ 2026-12-29-1: 페이백 입금 리스트 B열(입금날짜) 값을 'YYYY-MM-DD'로 바꾼다
+ *   · Date 객체 / '2026-12-31' / '12월31일' / '1월말' / '1월초' / '1월중순' (연도는 탭의 연도) */
+function paybackYmdFromCell_(v, year) {
+  if (v === null || v === undefined || v === '') return '';
+  if (Object.prototype.toString.call(v) === '[object Date]') {
+    try {
+      if (typeof Utilities !== 'undefined' &amp;&amp; Utilities.formatDate) {
+        return Utilities.formatDate(v, 'Asia/Seoul', 'yyyy-MM-dd');
+      }
+    } catch (e) {}
+    return v.getFullYear() + '-' + paybackPad2_(v.getMonth() + 1) + '-' + paybackPad2_(v.getDate());
+  }
+  var s = String(v).trim();
+  if (!s) return '';
+  var iso = s.match(/^(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})$/);
+  if (iso) return iso[1] + '-' + paybackPad2_(iso[2]) + '-' + paybackPad2_(iso[3]);
+  var y = Number(year) || new Date().getFullYear();
+  var md = s.match(/^(\d{1,2})\s*월\s*(\d{1,2})\s*일?$/);
+  if (md) {
+    var mm = Number(md[1]), dd = Number(md[2]);
+    if (mm &gt;= 1 &amp;&amp; mm &lt;= 12 &amp;&amp; dd &gt;= 1 &amp;&amp; dd &lt;= 31) {
+      var maxD = new Date(y, mm, 0).getDate();
+      if (dd &gt; maxD) dd = maxD;
+      return y + '-' + paybackPad2_(mm) + '-' + paybackPad2_(dd);
+    }
+  }
+  var mend = s.match(/^(\d{1,2})\s*월\s*말$/);
+  if (mend) {
+    var m2 = Number(mend[1]);
+    if (m2 &gt;= 1 &amp;&amp; m2 &lt;= 12) return y + '-' + paybackPad2_(m2) + '-' + paybackPad2_(new Date(y, m2, 0).getDate());
+  }
+  var mpart = s.match(/^(\d{1,2})\s*월\s*(초|중순)$/);
+  if (mpart) {
+    var m3 = Number(mpart[1]);
+    if (m3 &gt;= 1 &amp;&amp; m3 &lt;= 12) return y + '-' + paybackPad2_(m3) + '-' + paybackPad2_(mpart[2] === '초' ? 1 : 15);
+  }
+  return '';
+}
+
+/**
+ * ★ 2026-12-29-1: getPaybackEntry — 수정 창에서 기존 페이백 입금 리스트의 그 고객 1건만 다시 읽는다.
+ *   · 입력: customerName, phone, pbDate('YYYY-MM-DD'), soldAt, saleMonth('YYYY-MM'), pbWon, includeRrn
+ *   · 고객명(공백 제거) + 연락처(숫자 코어)가 둘 다 일치하는 행만 고른다. 연락처가 없으면 이름이 유일할 때만.
+ *   · 입금 예정일의 연/월 탭 → 판매월 탭 → 다음 달 탭 순으로 보고, 없으면 후보 연도의 12개 탭을 훑는다.
+ *   · 돌려주는 값은 일치한 행 1건뿐 — 여러 행·시트 전체를 절대 내려보내지 않는다.
+ *   · includeRrn 이 false(직원용)면 rrn 은 빈 문자열.
+ */
+function getPaybackEntry_(data, now) {
+  try {
+    var name = paybackNormName_(data &amp;&amp; data.customerName);
+    if (!name) return jsonOut_({ result: 'ok', ver: CODE_VERSION, found: false });
+    var phoneCoreWant = phoneCore_((data &amp;&amp; (data.phone || data.customerPhone)) || '');
+    var pbWon = paybackAmountNum_((data &amp;&amp; data.pbWon) || 0);
+    var pDate = paybackParseYmd_(data &amp;&amp; data.pbDate);
+    var saleYm = paybackParseYm_((data &amp;&amp; data.saleMonth) || '');
+    if (!saleYm &amp;&amp; data &amp;&amp; data.soldAt) saleYm = paybackParseYm_(String(data.soldAt).slice(0, 7));
+    var includeRrn = !(data &amp;&amp; (data.includeRrn === false || data.includeRrn === '0' || data.includeRrn === 0));
+
+    var cands = [];
+    var addCand = function (y, m) {
+      if (!y || !m || m &lt; 1 || m &gt; 12) return;
+      for (var i = 0; i &lt; cands.length; i++) if (cands[i].y === y &amp;&amp; cands[i].m === m) return;
+      cands.push({ y: y, m: m });
+    };
+    if (pDate) addCand(pDate.y, pDate.m);
+    if (saleYm) {
+      addCand(saleYm.y, saleYm.m);
+      var nm = saleYm.m + 1, ny = saleYm.y;
+      if (nm &gt; 12) { nm = 1; ny += 1; }
+      addCand(ny, nm);
+    }
+    if (!cands.length) { var nd = now || new Date(); addCand(nd.getFullYear(), nd.getMonth() + 1); }
+
+    var matchInSheet = function (ss, sh, year, month, tab) {
+      if (!ss || !sh) return null;
+      var last = sh.getLastRow();
+      if (last &lt; 2) return null;
+      var rows = sh.getRange(2, 1, last - 1, PAYBACK_LIST_COLS).getValues();
+      var picked = [];
+      for (var i = 0; i &lt; rows.length; i++) {
+        var r = rows[i];
+        if (paybackNormName_(r[2]) !== name) continue;
+        if (phoneCoreWant &amp;&amp; phoneCore_(r[3]) !== phoneCoreWant) continue;
+        picked.push(r);
+      }
+      if (!picked.length) return null;
+      if (pbWon &gt; 0) {
+        var amtPicked = [];
+        for (var a = 0; a &lt; picked.length; a++) if (paybackAmountNum_(picked[a][6]) === pbWon) amtPicked.push(picked[a]);
+        if (amtPicked.length) picked = amtPicked;
+      }
+      // 연락처를 모르면 이름만으로는 유일할 때만 (여러 건 중 아무거나 고르면 엉뚱한 고객 주민번호를 보여 줄 수 있다)
+      if (!phoneCoreWant &amp;&amp; picked.length !== 1) return null;
+      var r2 = picked[picked.length - 1];   // 같은 이름+연락처가 여러 건이면 가장 최근에 추가된 아래쪽 행
+      var rowNum = 0;
+      for (var k = 0; k &lt; rows.length; k++) if (rows[k] === r2) { rowNum = k + 2; break; }
+      if (!rowNum) return null;
+      return {
+        result: 'ok',
+        ver: CODE_VERSION,
+        found: true,
+        year: year,
+        tab: tab,
+        row: rowNum,
+        carrier: String(r2[0] || '').trim(),
+        pbDate: paybackYmdFromCell_(r2[1], year) || (pDate ? (pDate.y + '-' + paybackPad2_(pDate.m) + '-' + paybackPad2_(pDate.d)) : ''),
+        bankAccount: String(r2[5] || '').trim(),
+        rrn: includeRrn ? paybackRrnText_(r2[4]) : '',
+        pbWon: paybackAmountNum_(r2[6]),
+        paid: String(r2[7] == null ? '' : r2[7]).trim().toUpperCase() === 'O'
+      };
+    };
+
+    // 1) 후보 (연, 월) 탭부터
+    for (var c = 0; c &lt; cands.length; c++) {
+      var cand = cands[c];
+      var ss1 = getPaybackListSpreadsheet_(cand.y, true);
+      if (!ss1) continue;
+      var sh1 = ss1.getSheetByName(cand.m + '월');
+      var hit1 = matchInSheet(ss1, sh1, cand.y, cand.m, cand.m + '월');
+      if (hit1) return jsonOut_(hit1);
+    }
+    // 2) 후보 연도의 12개 탭 전체 훑기 (입금일이 다른 달로 적혔거나 연도가 넘어간 경우)
+    var years = [];
+    for (var c2 = 0; c2 &lt; cands.length; c2++) if (years.indexOf(cands[c2].y) &lt; 0) years.push(cands[c2].y);
+    for (var yi = 0; yi &lt; years.length; yi++) {
+      var ss2 = getPaybackListSpreadsheet_(years[yi], true);
+      if (!ss2) continue;
+      for (var mi = 0; mi &lt; PAYBACK_LIST_MONTHS.length; mi++) {
+        var tabName = PAYBACK_LIST_MONTHS[mi];
+        var mmNew = mi + 1;
+        var skipDup = false;
+        for (var c3 = 0; c3 &lt; cands.length; c3++) if (cands[c3].y === years[yi] &amp;&amp; cands[c3].m === mmNew) skipDup = true;
+        if (skipDup) continue;
+        var sh2 = ss2.getSheetByName(tabName);
+        var hit2 = matchInSheet(ss2, sh2, years[yi], mmNew, tabName);
+        if (hit2) return jsonOut_(hit2);
+      }
+    }
+    return jsonOut_({ result: 'ok', ver: CODE_VERSION, found: false });
+  } catch (err) {
+    return jsonOut_({ result: 'error', ver: CODE_VERSION, msg: '페이백 입금 리스트 조회 오류: ' + String(err &amp;&amp; err.message ? err.message : err) });
   }
 }
 
@@ -4599,7 +4772,7 @@ function batchMarkRegulars_(data, now) {
             <ol class="text-[11px] text-slate-600 list-decimal list-inside space-y-1.5 leading-relaxed">
               <li>구글 드라이브의 <strong>다옴 모바일 26년 12월</strong> 시트(또는 아무 시트)에서 <strong>확장 프로그램 &gt; Apps Script</strong>를 엽니다.</li>
               <li>위 코드를 붙여넣고 저장한 뒤 우측 상단 <strong>배포 &gt; 새 배포 &gt; 유형: 웹 앱</strong>을 선택합니다. (실행 계정: 본인 / 액세스 권한: <strong>모든 사용자</strong>)</li>
-              <li>이미 배포한 적이 있다면 <strong>배포 관리 → 연필(편집) → 버전: <u>새 버전</u> → 배포</strong>로 올려 주세요. 코드만 붙여넣고 새 버전을 만들지 않으면 예전 코드가 계속 동작합니다. (지금 코드 버전: <strong>2026-12-24-3</strong> — <strong class="text-amber-700">🆕 페이백 입금 리스트 자동 반영</strong>: <code>P/B &gt; 0</code> 판매 등록 시 <code>{YY}년 고객 페이백 입금 리스트</code>의 입금 예정일 월 탭에 1줄 자동 추가(주민번호·계좌번호 포함, 공유 시트·브라우저에는 미저장), [이체 완료]/[완료 취소] 때 그 시트의 입금 여부 <code>O/X</code>와 입금날짜(완료한 당일 <code>M월D일</code>)를 함께 갱신합니다. 기존 알뜰폰 1행 헤더 이름 방식 · <u>숨고 유선 접수</u> · <b>서버 인증키(<code>ADMIN_API_TOKEN</code>) 검사</b> · <b>비서 1·2·3 업무 현황판</b> · <b>잠실점·의정부점 단골 안부 문자</b> 포함. <b>기존 2026-12-24-2 배포본으로도 판매 등록·조회는 그대로 동작하지만, 입금 리스트 자동 적재·O/X·입금일 동기화는 이 버전(2026-12-24-3)을 배포해야 켜집니다.</b>)</li>
+              <li>이미 배포한 적이 있다면 <strong>배포 관리 → 연필(편집) → 버전: <u>새 버전</u> → 배포</strong>로 올려 주세요. 코드만 붙여넣고 새 버전을 만들지 않으면 예전 코드가 계속 동작합니다. (지금 코드 버전: <strong>2026-12-29-1</strong> — <strong class="text-amber-700">🆕 수정 창 페이백 계좌·주민번호 불러오기 &amp; 주민번호 뒷자리 가림</strong>: 판매 내역 수정 창을 열면 <code>{YY}년 고객 페이백 입금 리스트</code>에서 그 고객 1건만 읽어 빈 은행·계좌번호·입금날짜를 채우고, 주민번호는 사장님 계정에서만 기본 <code>######-*******</code>로 가려 불러옵니다(<b>[뒷자리 보기]</b> → 로그인 비밀번호 확인 후 표시, <b>[다시 입력]</b>으로 새 값 입력 — 창을 닫으면 즉시 지워짐). 수정 저장 시 새로 입력한 계좌·주민번호만 입금 리스트에 반영되고 빈 값은 기존 값을 지우지 않습니다. 기존 페이백 입금 리스트 자동 적재·O/X·입금일 동기화 · 알뜰폰 1행 헤더 이름 방식 · <u>숨고 유선 접수</u> · <b>서버 인증키(<code>ADMIN_API_TOKEN</code>) 검사</b> · <b>비서 1·2·3 업무 현황판</b> · <b>잠실점·의정부점 단골 안부 문자</b> 포함. <b>기존 2026-12-24-3 배포본으로도 판매 등록·조회는 그대로 동작하지만, 수정 창 자동 불러오기는 이 버전(2026-12-29-1)을 배포해야 켜집니다.</b>)</li>
               <li><strong>처음 한 번 권한 승인</strong>이 필요합니다. [액세스 승인] → 계정 선택 → <strong>고급 &gt; (안전하지 않음)으로 이동 &gt; 허용</strong>을 눌러 주세요.
                 <span class="block text-slate-500">※ 이번 버전은 새 달 파일을 복사·생성하므로 <code>DriveApp</code> 권한이 추가되었습니다. 기존 코드를 붙여넣은 경우에도 다시 배포 후 한 번 더 승인해 주세요.</span></li>
               <li>배포가 끝나면 나온 <strong>웹 앱 URL</strong>(.../exec)을 위 입력칸에 붙여넣고 <strong>URL 저장</strong> → <strong>연결 테스트</strong>로 <code>OK</code> 응답을 확인합니다.</li>
@@ -4916,10 +5089,11 @@ function batchMarkRegulars_(data, now) {
       //   · 페이백 [이체 완료] 시트 색 자동 변경은 2026-12-24-3 배포본에서만 켜고, 구버전이면 이 기기에만 완료 표시 + 재배포 안내.
       // ★ 2026-12-26: 2026-12-24-1/-2는 [이체 완료] 초록색만 있고 '페이백 입금 리스트 자동 적재·주민번호·O/X·입금일' 연동이 없다.
       //   (12/26 정춘자 님 건이 배포 v19(=2026-12-24-2)로 나가 27년 입금 리스트에 빠졌다) → PAYBACK_CODE_VERSIONS에서 -1/-2 제거.
-      var EXPECTED_CODE_VERSION = '2026-12-24-3';
-      var ALLOWED_CODE_VERSIONS = ['2026-12-22-1', '2026-12-24-1', '2026-12-24-2', '2026-12-24-3'];
-      var PAYBACK_CODE_VERSION = '2026-12-24-3';
-      var PAYBACK_CODE_VERSIONS = ['2026-12-24-3'];   // markPbPaid(페이백 이체 완료)+입금 리스트 자동 적재·주민번호·O/X·입금일 지원 배포본
+      var EXPECTED_CODE_VERSION = '2026-12-29-1';
+      var ALLOWED_CODE_VERSIONS = ['2026-12-22-1', '2026-12-24-1', '2026-12-24-2', '2026-12-24-3', '2026-12-29-1'];
+      var PAYBACK_CODE_VERSION = '2026-12-29-1';
+      var PAYBACK_CODE_VERSIONS = ['2026-12-24-3', '2026-12-29-1'];   // markPbPaid(페이백 이체 완료)+입금 리스트 자동 적재·주민번호·O/X·입금일 지원 배포본
+      var PAYBACK_LOOKUP_CODE_VERSIONS = ['2026-12-29-1'];   // ★ 2026-12-29-1: 수정 창 getPaybackEntry(계좌·주민번호·입금일 1건 조회) 지원 배포본 — 이 버전 확인 후에만 요청한다
       // 예전 기본 주소(구 배포판)를 기기에 저장해 둔 경우, 새 배포판 주소로 자동 전환한다.
       // (010 연락처·유피 마루나 10열을 고친 Code.gs는 새 배포판에만 들어 있어서 구 주소를 계속 쓰면 안 된다)
       var LEGACY_SHEET_URLS = [
@@ -11999,6 +12173,9 @@ function batchMarkRegulars_(data, now) {
           var el = document.getElementById(id);
           if (el) el.classList.add('hidden');
         });
+        lockPbRrnSession();   // ★ 2026-12-29-1: 모달을 모두 닫으면 주민번호 가림 값·세션 잠금 해제
+        state.pbLookupSeq = (state.pbLookupSeq || 0) + 1;
+        state.pbLookupTarget = null;
         state.allInOne = null;
         state.editingIndex = -1;
         state.editingWiredIndex = -1;
@@ -12143,6 +12320,7 @@ function batchMarkRegulars_(data, now) {
 
       document.getElementById('btn-logout').addEventListener('click', function () {
         lockSomgoRrnSession();   // 로그아웃하면 주민번호 보기 세션 잠금도 해제 → 다시 로그인하면 기본 가림
+        lockPbRrnSession();      // ★ 2026-12-29-1: 페이백 주민번호 보기 세션 잠금도 함께 해제
         lsSet(STORAGE_KEYS.SESSION, false);
         ssRemove(STORAGE_KEYS.SESSION);
         lsSet(STORAGE_KEYS.LAST_ACTIVITY, 0);
@@ -14906,18 +15084,15 @@ function batchMarkRegulars_(data, now) {
         document.getElementById('sale-pb').value = String(unitVal('pbUnit', rec.pb));
         document.getElementById('sale-cash').value = String(unitVal('cashUnit', rec.cashPay));
 
-        // P/B 계좌 (로컬 form 또는 시트 메모 [P/B 날짜 / 은행 계좌 (예금주)]에서 복원)
-        var parsedPb = extractPbFromMemo(rec.memo || '');
-        var pbHolder = formVal(rec, 'pbHolder', '') || parsedPb.holder;
-        var pbBank = formVal(rec, 'pbBank', '') || parsedPb.bank;
-        var pbDate = formVal(rec, 'pbDate', '') || parsedPb.date;
-        if (pbHolder) document.getElementById('sale-pb-holder').value = pbHolder;
-        if (pbBank) document.getElementById('sale-pb-bank').value = pbBank;
-        document.getElementById('sale-pb-rrn').value = '';   // 주민등록번호는 저장하지 않는다 — 수정할 때마다 빈칸
+        // P/B 계좌 (로컬 form → 메모 [P/B 날짜 / 은행 계좌 (예금주)] → 괄호 없는 자유 메모 순으로 복원)
+        var pbf = resolvePbFieldsFromRecord(rec);
+        document.getElementById('sale-pb-holder').value = pbf.holder || '';
+        document.getElementById('sale-pb-bank').value = pbf.bank || '';
+        pbRrnReset('sale');   // 주민등록번호는 저장하지 않는다 — 수정 창을 열 때 빈칸에서 시작(입금 리스트에서 곧 불러옴)
         togglePbDetailsBox();
-        if (pbDate) {
+        if (pbf.date) {
           var dt = document.getElementById('sale-pb-date');
-          dt.value = pbDate;
+          dt.value = pbf.date;
           dt.dataset.manual = '1';
         }
 
@@ -15000,6 +15175,9 @@ function batchMarkRegulars_(data, now) {
 
         state.editingIndex = (typeof editIndex === 'number' && editIndex >= 0 && state.sales[editIndex]) ? editIndex : -1;
         var rec = state.editingPastRecord || (state.editingIndex >= 0 ? state.sales[state.editingIndex] : null);
+        // ★ 2026-12-29-1: 수정 창 조회(getPaybackEntry) 경합 방지 토큰 — 새로 열거나 닫을 때마다 증가
+        state.pbLookupSeq = (state.pbLookupSeq || 0) + 1;
+        state.pbLookupTarget = rec || null;
 
         state.modal.model = m;
         state.modal.initialModelId = m.id || '';   // 수정 모드에서 기종을 바꿨는지 판단하는 기준
@@ -15046,7 +15224,7 @@ function batchMarkRegulars_(data, now) {
         document.getElementById('sale-pb-bank').value = '';
         document.getElementById('sale-pb-date').value = '';
         document.getElementById('sale-pb-date').dataset.manual = '';
-        document.getElementById('sale-pb-rrn').value = '';
+        pbRrnReset('sale');
         togglePbDetailsBox();
         document.getElementById('sale-cash').value = '0';
         document.getElementById('sale-color').value = '';
@@ -15111,6 +15289,9 @@ function batchMarkRegulars_(data, now) {
 
         document.getElementById('quote-modal').classList.remove('hidden');
         if (window.lucide) window.lucide.createIcons();
+        // ★ 2026-12-29-1: 수정 모드면 입금 리스트에서 은행·계좌번호·입금날짜·주민번호(사장님만)를 다시 불러온다
+        if (rec) lookupPaybackEntryForEdit('sale', rec);
+        else pbRrnReset('sale');
       }
 
       function buildFallbackModelFromRecord(rec) {
@@ -15224,6 +15405,33 @@ function batchMarkRegulars_(data, now) {
           amount: amWon ? (Number(String(amWon[1]).replace(/,/g, '')) || 0) : 0,
           cleanMemo: s.replace(m[0], '').trim()
         };
+      }
+
+      // ★ 2026-12-29-1: 수정 창에서 저장된 페이백(예금주·은행계좌·입금예정일)을 복원하는 공용 헬퍼
+      //   · form 저장값 → 메모 [P/B 날짜 / 은행 계좌 (예금주)] → 괄호 없는 자유 메모(예: '1월말 신한 110-243-921839') 순으로 찾는다.
+      //   · 휴대폰·유선·알뜰폰 수정 창 모두 이 결과를 쓴다. 연도가 없는 날짜는 판매일 기준으로 해를 맞춘다.
+      function resolvePbFieldsFromRecord(rec) {
+        var out = { holder: '', bank: '', date: '' };
+        if (!rec) return out;
+        var form = rec.form || null;
+        var memo = String(rec.memo || '');
+        var tagged = extractPbFromMemo(memo);
+        out.holder = (form && form.pbHolder) ? String(form.pbHolder).trim() : '';
+        out.bank = (form && form.pbBank) ? String(form.pbBank).trim() : '';
+        out.date = (form && form.pbDate) ? String(form.pbDate).trim() : '';
+        if (!out.holder && tagged.holder) out.holder = String(tagged.holder).trim();
+        if (!out.bank && tagged.bank) out.bank = String(tagged.bank).trim();
+        if (!out.date && tagged.date) out.date = String(tagged.date).trim();
+        if (!out.bank || !out.holder || !out.date) {
+          var fb = extractPaybackFreeMemo(memo);
+          if (fb) {
+            if (!out.bank && fb.bankRaw) out.bank = String(fb.bankRaw).trim();
+            if (!out.holder && fb.holder) out.holder = String(fb.holder).trim();
+            if (!out.date && fb.dateText) out.date = parsePbDateTextToYmd(fb.dateText, rec.soldAt);
+          }
+        }
+        if (out.date) out.date = adjustPbDateYear(out.date, rec.soldAt);
+        return out;
       }
 
       function updateWiredMargin() {
@@ -15547,6 +15755,8 @@ function batchMarkRegulars_(data, now) {
         //   (남아 있으면 새 등록이 그 건의 시트 행을 지우고 덮어쓴다 — 2026-12-15)
         state.editingPastRecord = pastRec || null;
         state.editingWiredIndex = (!pastRec && rec) ? idx : -1;
+        state.pbLookupSeq = (state.pbLookupSeq || 0) + 1;
+        state.pbLookupTarget = rec || null;
         var d = rec ? (rec.carrier === 'LG' ? 'LG U+' : (rec.carrier || 'SKT')) : 'SKT';
         var sel = document.getElementById('wired-carrier');
         if (['SKT', 'KT', 'LG U+'].indexOf(d) < 0) d = 'SKT';
@@ -15558,9 +15768,11 @@ function batchMarkRegulars_(data, now) {
         document.getElementById('wired-policy').value = rec ? String(Number(rec.policy) || 0) : '0';
         document.getElementById('wired-pb').value = rec ? String(Number(rec.pb) || 0) : '0';
         var parsedPb = extractPbFromMemo(rec ? (rec.memo || '') : '');
-        var pbHolder = (rec && rec.form && rec.form.pbHolder) ? rec.form.pbHolder : parsedPb.holder;
-        var pbBank = (rec && rec.form && rec.form.pbBank) ? rec.form.pbBank : parsedPb.bank;
-        var pbDate = (rec && rec.form && rec.form.pbDate) ? rec.form.pbDate : parsedPb.date;
+        // ★ 2026-12-29-1: form → 메모 [P/B ...] → 괄호 없는 자유 메모 순으로 복원
+        var wiredPbf = resolvePbFieldsFromRecord(rec || null);
+        var pbHolder = wiredPbf.holder;
+        var pbBank = wiredPbf.bank;
+        var pbDate = wiredPbf.date;
         document.getElementById('wired-pb-holder').value = pbHolder || '';
         document.getElementById('wired-pb-bank').value = pbBank || '';
         var wDt = document.getElementById('wired-pb-date');
@@ -15580,6 +15792,8 @@ function batchMarkRegulars_(data, now) {
         updateWiredMargin();
         document.getElementById('wired-modal').classList.remove('hidden');
         if (window.lucide) window.lucide.createIcons();
+        // ★ 2026-12-29-1: 수정 모드면 입금 리스트에서 빈 계좌번호·입금날짜를 채운다 (유선은 주민번호 칸 없음)
+        if (rec) lookupPaybackEntryForEdit('wired', rec);
       }
 
       // ★ 유피 마루나 시트 E열(가입통신사)은 드롭다운(데이터 검증)이라 값이 정확히 일치해야 기록된다.
@@ -15794,6 +16008,8 @@ function batchMarkRegulars_(data, now) {
         // ★ 지난 달 시트 내역을 열었다가 다른 모달을 새로 열면 이전 수정 대상은 반드시 버린다 (2026-12-15)
         state.editingPastRecord = pastRec || null;
         state.editingMvnoIndex = (!pastRec && rec) ? idx : -1;
+        state.pbLookupSeq = (state.pbLookupSeq || 0) + 1;
+        state.pbLookupTarget = rec || null;
         var sheetSel = rec ? (rec.sheetName || rec.carrier || '유피 마루나') : '유피 마루나';
         if (MVNO_SHEET_NAMES.indexOf(sheetSel) < 0) sheetSel = '유피 마루나';
         document.getElementById('mvno-sheet').value = sheetSel;
@@ -15815,20 +16031,21 @@ function batchMarkRegulars_(data, now) {
         setMinorGuardianUi('mvno', mGInfo.hasTag, mGInfo.name, mGInfo.phone);
 
         // ===== 페이백(P/B) 되살리기 =====
-        //  금액은 저장값(rec.pb) → 메모에 금액이 있던 예전 형식 순서로, 계좌·날짜는 form 저장값 → 메모 순서로 찾는다.
+        //  금액은 저장값(rec.pb) → 메모에 금액이 있던 예전 형식 순서로, 계좌·날짜는 form → [P/B ...] → 자유 메모 순서로 찾는다.
         var parsedPb = extractPbFromMemo(rec ? (rec.memo || '') : '');
         var pbRestoreWon = (rec && Number(rec.pb)) || parsedPb.amount || 0;
         document.getElementById('mvno-pb').value = String(pbRestoreWon);
-        var pbHolderVal = (rec && rec.form && rec.form.pbHolder) ? rec.form.pbHolder : parsedPb.holder;
-        var pbBankVal = (rec && rec.form && rec.form.pbBank) ? rec.form.pbBank : parsedPb.bank;
-        var pbDateVal = (rec && rec.form && rec.form.pbDate) ? rec.form.pbDate : parsedPb.date;
+        var mvnoPbf = resolvePbFieldsFromRecord(rec || null);
+        var pbHolderVal = mvnoPbf.holder;
+        var pbBankVal = mvnoPbf.bank;
+        var pbDateVal = mvnoPbf.date;
         document.getElementById('mvno-pb-holder').value = pbHolderVal || '';
         document.getElementById('mvno-pb-holder').dataset.auto = '';
         document.getElementById('mvno-pb-bank').value = pbBankVal || '';
         var mPbDt = document.getElementById('mvno-pb-date');
         mPbDt.value = pbDateVal || '';
         mPbDt.dataset.manual = pbDateVal ? '1' : '';
-        document.getElementById('mvno-pb-rrn').value = '';   // 주민등록번호는 저장하지 않는다 — 열 때마다 빈칸
+        pbRrnReset('mvno');   // 주민등록번호는 저장하지 않는다 — 열 때 빈칸에서 시작(입금 리스트에서 곧 불러옴)
 
         if (onDevice) {
           // ===== 단말기 판매: 기종·요금제 목록을 그 기종 것으로 바꾸고 저장값을 되살린다 =====
@@ -15914,6 +16131,9 @@ function batchMarkRegulars_(data, now) {
         toggleMvnoPbDetailsBox();
         updateMvnoPbMargin();
         if (window.lucide) window.lucide.createIcons();
+        // ★ 2026-12-29-1: 수정 모드면 입금 리스트에서 은행·계좌번호·입금날짜·주민번호(사장님만)를 다시 불러온다
+        if (rec) lookupPaybackEntryForEdit('mvno', rec);
+        else pbRrnReset('mvno');
       }
 
       async function submitNonPhoneSale(record, editingIdx, prev, modalId, extras) {
@@ -17735,13 +17955,19 @@ function batchMarkRegulars_(data, now) {
         });
         ['btn-close-wired', 'btn-close-wired-2'].forEach(function (id) {
           var el = document.getElementById(id);
-          if (el) el.addEventListener('click', function () { state.editingWiredIndex = -1; state.editingPastRecord = null; document.getElementById('wired-modal').classList.add('hidden'); });
+          if (el) el.addEventListener('click', function () {
+            state.pbLookupSeq = (state.pbLookupSeq || 0) + 1;
+            state.pbLookupTarget = null;
+            state.editingWiredIndex = -1; state.editingPastRecord = null; document.getElementById('wired-modal').classList.add('hidden');
+          });
         });
         ['btn-close-mvno', 'btn-close-mvno-2'].forEach(function (id) {
           var el = document.getElementById(id);
           if (el) el.addEventListener('click', function () {
-            var mRrn = document.getElementById('mvno-pb-rrn');
-            if (mRrn) mRrn.value = '';   // ★ 2026-12-24-3: 닫을 때도 주민등록번호 입력칸 비움
+            // ★ 2026-12-29-1: 닫을 때 주민등록번호 입력칸·메모리의 실제 값 즉시 지움 + 조회 경합 토큰 증가
+            pbRrnReset('mvno');
+            state.pbLookupSeq = (state.pbLookupSeq || 0) + 1;
+            state.pbLookupTarget = null;
             state.editingMvnoIndex = -1; state.editingPastRecord = null; document.getElementById('mvno-modal').classList.add('hidden');
           });
         });
@@ -17766,8 +17992,16 @@ function batchMarkRegulars_(data, now) {
         });
         var mPbDateEl = document.getElementById('mvno-pb-date');
         if (mPbDateEl) mPbDateEl.addEventListener('change', function () { mPbDateEl.dataset.manual = '1'; updatePbListYearLabel(mPbDateEl.value); });
+        // ★ 2026-12-29-1: 알뜰폰 페이백 주민등록번호 — 입력 / 포커스 아웃(13자리면 가림) / [뒷자리 보기·가리기] / [다시 입력]
         var mPbRrnEl = document.getElementById('mvno-pb-rrn');
-        if (mPbRrnEl) mPbRrnEl.addEventListener('input', function () { formatRrnInput(mPbRrnEl); });
+        if (mPbRrnEl) {
+          mPbRrnEl.addEventListener('input', function () { pbRrnOnInput('mvno'); });
+          mPbRrnEl.addEventListener('blur', function () { pbRrnOnBlur('mvno'); });
+        }
+        var mPbRrnRevealBtn = document.getElementById('btn-mvno-pb-rrn-reveal');
+        if (mPbRrnRevealBtn) mPbRrnRevealBtn.addEventListener('click', function () { pbRrnToggleReveal('mvno'); });
+        var mPbRrnReinputBtn = document.getElementById('btn-mvno-pb-rrn-reinput');
+        if (mPbRrnReinputBtn) mPbRrnReinputBtn.addEventListener('click', function () { pbRrnReinput('mvno'); });
         var mNameEl = document.getElementById('mvno-name');
         if (mNameEl) mNameEl.addEventListener('input', function () {
           var holderEl = document.getElementById('mvno-pb-holder');
@@ -17947,7 +18181,16 @@ function batchMarkRegulars_(data, now) {
               guardianPhone: minorInfoW.phone
             }
           };
-          await submitNonPhoneSale(record, editingIdx, prev, 'wired-modal');
+          // ★ 2026-12-29-1: 유선 수정 저장 — 입금 리스트에 새로 입력한 계좌·입금일만 갱신(주민번호 칸 없음 · 빈 값은 기존 유지)
+          var wExtras = pbWon ? {
+            pbDate: wPbDate,
+            pbBankAccount: wPbBank,
+            paybackCarrier: carrier,
+            allowPaybackOverwrite: !!(state.editingPastRecord || editingIdx >= 0)
+          } : null;
+          await submitNonPhoneSale(record, editingIdx, prev, 'wired-modal', wExtras);
+          state.pbLookupSeq = (state.pbLookupSeq || 0) + 1;
+          state.pbLookupTarget = null;
         });
 
         document.getElementById('mvno-form').addEventListener('submit', async function (e) {
@@ -17995,13 +18238,14 @@ function batchMarkRegulars_(data, now) {
               showToast('페이백 계좌 정보(예금주 · 은행/계좌번호 · 입금날짜)를 입력해 주세요.', 'warn');
               return;
             }
-            var devPbRrn = devPbWon ? formatRrnInput(document.getElementById('mvno-pb-rrn')) : '';
+            var devPbRrn = devPbWon ? readPbRrnForSubmit('mvno') : '';
             if (devPbWon && !(await confirmRrnIfOdd(devPbRrn, '알뜰폰 단말 판매'))) return;
             var devPbExtras = devPbWon ? {
               pbRrn: devPbRrn,
               pbDate: devPbDate,
               pbBankAccount: devPbBank,
-              paybackCarrier: subCarrierForSheet(sheetSel, subCarrier)
+              paybackCarrier: subCarrierForSheet(sheetSel, subCarrier),
+              allowPaybackOverwrite: !!(state.editingPastRecord || editingIdx >= 0)
             } : null;
             var devPbText = devPbWon
               ? ('[P/B ' + (devPbDate || '입금일미정') + ' / ' + devPbBank + ' (' + devPbHolder + ')] ')
@@ -18062,8 +18306,9 @@ function batchMarkRegulars_(data, now) {
               }
             };
             await submitNonPhoneSale(devRecord, editingIdx, prev, 'mvno-modal', devPbExtras);
-            var mRrnAfterDev = document.getElementById('mvno-pb-rrn');
-            if (mRrnAfterDev) mRrnAfterDev.value = '';
+            pbRrnReset('mvno');   // ★ 2026-12-29-1: 저장 뒤 주민등록번호 입력칸·메모리 값 즉시 초기화
+            state.pbLookupSeq = (state.pbLookupSeq || 0) + 1;
+            state.pbLookupTarget = null;
             return;
           }
 
@@ -18085,13 +18330,14 @@ function batchMarkRegulars_(data, now) {
             showToast('페이백 계좌 정보(예금주 · 은행/계좌번호 · 입금날짜)를 입력해 주세요.', 'warn');
             return;
           }
-          var pbRrn = pbWon ? formatRrnInput(document.getElementById('mvno-pb-rrn')) : '';
+          var pbRrn = pbWon ? readPbRrnForSubmit('mvno') : '';
           if (pbWon && !(await confirmRrnIfOdd(pbRrn, '알뜰폰 판매'))) return;
           var pbExtras = pbWon ? {
             pbRrn: pbRrn,
             pbDate: pbDate,
             pbBankAccount: pbBank,
-            paybackCarrier: subCarrierForSheet(sheetSel, subCarrier)
+            paybackCarrier: subCarrierForSheet(sheetSel, subCarrier),
+            allowPaybackOverwrite: !!(state.editingPastRecord || editingIdx >= 0)
           } : null;
           var pbText = pbWon
             ? ('[P/B ' + (pbDate || '입금일미정') + ' / ' + pbBank + ' (' + pbHolder + ')] ')
@@ -18141,8 +18387,9 @@ function batchMarkRegulars_(data, now) {
             }
           };
           await submitNonPhoneSale(record, editingIdx, prev, 'mvno-modal', pbExtras);
-          var mRrnAfter = document.getElementById('mvno-pb-rrn');
-          if (mRrnAfter) mRrnAfter.value = '';
+          pbRrnReset('mvno');   // ★ 2026-12-29-1: 저장 뒤 주민등록번호 입력칸·메모리 값 즉시 초기화
+          state.pbLookupSeq = (state.pbLookupSeq || 0) + 1;
+          state.pbLookupTarget = null;
         });
       }
 
@@ -22499,6 +22746,296 @@ function batchMarkRegulars_(data, now) {
         return out;
       }
       function rrnDigitsOnly(v) { return String(v == null ? '' : v).replace(/[^0-9]/g, ''); }
+      // ★ 2026-12-29-1: 페이백 주민등록번호 뒷자리 가림 · 로그인 비밀번호 확인 후 보기
+      //  · 실제 값(pbRrnRaw)은 모달이 열려 있는 동안 메모리에만 두고, 창을 닫거나 저장하면 즉시 지운다.
+      //  · localStorage/sessionStorage/state.sales/record/공유 시트에는 절대 넣지 않는다.
+      //  · pbRrnSessionUnlocked 는 숨고 주민번호 보기와 같은 방식 — 메모리 변수만, 로그아웃/새로고침/[가리기] 시 false.
+      var pbRrnSessionUnlocked = false;
+      var pbRrnRaw = { sale: '', mvno: '' };
+      var pbRrnUi = {
+        sale: { note: '' },
+        mvno: { note: '' }
+      };
+      var pbRrnEls = {
+        sale: { input: 'sale-pb-rrn', reveal: 'btn-sale-pb-rrn-reveal', reinput: 'btn-sale-pb-rrn-reinput', status: 'sale-pb-rrn-status', modal: 'quote-modal', wrap: 'sale-pb-rrn-wrap' },
+        mvno: { input: 'mvno-pb-rrn', reveal: 'btn-mvno-pb-rrn-reveal', reinput: 'btn-mvno-pb-rrn-reinput', status: 'mvno-pb-rrn-status', modal: 'mvno-modal', wrap: 'mvno-pb-rrn-wrap' }
+      };
+      function pbRrnDigits13(v) { return String(v == null ? '' : v).replace(/[^0-9]/g, '').slice(0, 13); }
+      function pbRrnFormat(raw) {
+        var d = pbRrnDigits13(raw);
+        if (!d) return '';
+        return d.length > 6 ? (d.slice(0, 6) + '-' + d.slice(6)) : d;
+      }
+      function pbRrnMask(raw) {
+        var d = pbRrnDigits13(raw);
+        if (!d) return '';
+        return d.slice(0, 6) + '-*******';
+      }
+      function pbRrnModalOpen(which) {
+        var ids = pbRrnEls[which];
+        var modal = ids ? document.getElementById(ids.modal) : null;
+        return !!modal && !modal.classList.contains('hidden');
+      }
+      function pbRrnWrapVisible(which) {
+        var ids = pbRrnEls[which];
+        var wrap = ids ? document.getElementById(ids.wrap) : null;
+        return !!wrap && !wrap.classList.contains('hidden');
+      }
+      function pbRrnApplyUi(which) {
+        var ids = pbRrnEls[which];
+        if (!ids) return;
+        var input = document.getElementById(ids.input);
+        var revealBtn = document.getElementById(ids.reveal);
+        var reinputBtn = document.getElementById(ids.reinput);
+        var statusEl = document.getElementById(ids.status);
+        if (!input) return;
+        var raw = pbRrnFormat(pbRrnRaw[which] || '');
+        var note = (pbRrnUi[which] && pbRrnUi[which].note) || '';
+        if (raw) {
+          if (pbRrnSessionUnlocked) {
+            input.value = raw;
+            input.readOnly = false;
+            input.classList.remove('bg-slate-100', 'text-slate-500');
+            if (revealBtn) { revealBtn.classList.remove('hidden'); revealBtn.textContent = '가리기'; }
+            if (reinputBtn) reinputBtn.classList.add('hidden');
+            if (statusEl) statusEl.textContent = note || '🔓 주민번호 전체 표시 중 · [가리기]를 누르면 다시 가려집니다';
+          } else {
+            input.value = pbRrnMask(raw);
+            input.readOnly = true;
+            input.classList.add('bg-slate-100', 'text-slate-500');
+            if (revealBtn) { revealBtn.classList.remove('hidden'); revealBtn.textContent = '뒷자리 보기'; }
+            if (reinputBtn) reinputBtn.classList.remove('hidden');
+            if (statusEl) statusEl.textContent = note || '🔒 뒷자리 가림 · [뒷자리 보기]로 로그인 비밀번호 확인 후 표시';
+          }
+        } else {
+          input.value = '';
+          input.readOnly = false;
+          input.classList.remove('bg-slate-100', 'text-slate-500');
+          if (revealBtn) revealBtn.classList.add('hidden');
+          if (reinputBtn) reinputBtn.classList.add('hidden');
+          if (statusEl) statusEl.textContent = note || '';
+        }
+      }
+      function pbRrnNote(which, note) {
+        if (!pbRrnUi[which]) return;
+        pbRrnUi[which].note = note || '';
+        if (pbRrnRaw[which]) { pbRrnApplyUi(which); return; }
+        var ids = pbRrnEls[which];
+        var statusEl = ids ? document.getElementById(ids.status) : null;
+        if (statusEl) statusEl.textContent = pbRrnUi[which].note;
+      }
+      function pbRrnReset(which) {
+        pbRrnRaw[which] = '';
+        if (pbRrnUi[which]) pbRrnUi[which].note = '';
+        var ids = pbRrnEls[which];
+        if (!ids) return;
+        var input = document.getElementById(ids.input);
+        var revealBtn = document.getElementById(ids.reveal);
+        var reinputBtn = document.getElementById(ids.reinput);
+        var statusEl = document.getElementById(ids.status);
+        if (input) {
+          input.value = '';
+          input.readOnly = false;
+          input.classList.remove('bg-slate-100', 'text-slate-500');
+        }
+        if (revealBtn) revealBtn.classList.add('hidden');
+        if (reinputBtn) reinputBtn.classList.add('hidden');
+        if (statusEl) statusEl.textContent = '';
+      }
+      function lockPbRrnSession() {
+        pbRrnSessionUnlocked = false;
+        pbRrnReset('sale');
+        pbRrnReset('mvno');
+      }
+      function pbRrnOnInput(which) {
+        var ids = pbRrnEls[which];
+        var input = ids ? document.getElementById(ids.input) : null;
+        if (!input || input.readOnly) return;
+        formatRrnInput(input);
+        pbRrnRaw[which] = pbRrnFormat(input.value);
+        if (pbRrnUi[which]) pbRrnUi[which].note = '';
+        if (!pbRrnRaw[which]) pbRrnReset(which);
+      }
+      function pbRrnOnBlur(which) {
+        var ids = pbRrnEls[which];
+        var input = ids ? document.getElementById(ids.input) : null;
+        if (!input || input.readOnly) return;
+        var d = pbRrnDigits13(input.value);
+        if (!d) { pbRrnRaw[which] = ''; if (pbRrnUi[which]) pbRrnUi[which].note = ''; return; }
+        pbRrnRaw[which] = pbRrnFormat(input.value);
+        if (!pbRrnSessionUnlocked && pbRrnUi[which]) {
+          pbRrnUi[which].note = '🔒 뒷자리 가림 · [뒷자리 보기]로 로그인 비밀번호 확인 후 표시';
+        }
+        pbRrnApplyUi(which);
+      }
+      function pbRrnReinput(which) {
+        // [다시 입력] — 가림·기존 값을 지우고 새 값을 입력하게 한다. 비워 두고 저장하면 시트의 기존 주민번호는 지워지지 않는다.
+        var ids = pbRrnEls[which];
+        var input = ids ? document.getElementById(ids.input) : null;
+        if (!input) return;
+        pbRrnRaw[which] = '';
+        if (pbRrnUi[which]) pbRrnUi[which].note = '';
+        input.value = '';
+        input.readOnly = false;
+        input.classList.remove('bg-slate-100', 'text-slate-500');
+        var revealBtn = document.getElementById(ids.reveal);
+        var reinputBtn = document.getElementById(ids.reinput);
+        var statusEl = document.getElementById(ids.status);
+        if (revealBtn) revealBtn.classList.add('hidden');
+        if (reinputBtn) reinputBtn.classList.add('hidden');
+        if (statusEl) statusEl.textContent = '새 주민등록번호 13자리를 입력하세요. 비워 두면 입금 리스트의 기존 주민번호는 그대로 유지됩니다.';
+        try { input.focus(); } catch (e) {}
+      }
+      async function pbRrnToggleReveal(which) {
+        var ids = pbRrnEls[which];
+        var input = ids ? document.getElementById(ids.input) : null;
+        if (!input) return;
+        if (pbRrnSessionUnlocked) {
+          // [가리기] — 세션 잠금도 함께 푼다 (다시 보려면 비밀번호 확인)
+          pbRrnSessionUnlocked = false;
+          if (pbRrnUi[which]) pbRrnUi[which].note = '';
+          pbRrnApplyUi(which);
+          return;
+        }
+        if (!pbRrnRaw[which]) return;
+        var seqAtClick = state.pbLookupSeq || 0;
+        var targetAtClick = state.pbLookupTarget || null;
+        var rawAtClick = pbRrnRaw[which];
+        var ok = await openActionConfirm({
+          title: '주민번호 뒷자리 보기',
+          desc: '저장된 주민번호 뒷자리 7자리를 보려면 로그인 비밀번호를 입력하세요. 확인 후 페이지를 새로고침하거나 [가리기]를 누르기 전까지 표시됩니다.',
+          okText: '보기',
+          requirePassword: true,
+          verify: verifySessionAccountPassword
+        });
+        if (!ok) return;
+        if (!pbRrnModalOpen(which)) return;
+        if ((state.pbLookupSeq || 0) !== seqAtClick) return;
+        if ((state.pbLookupTarget || null) !== targetAtClick) return;
+        if (pbRrnRaw[which] !== rawAtClick) return;
+        pbRrnSessionUnlocked = true;
+        if (pbRrnUi[which]) pbRrnUi[which].note = '';
+        pbRrnApplyUi(which);
+        showToast('주민번호 뒷자리를 표시합니다. 새로고침하거나 [가리기]를 누르면 다시 가려집니다.', 'success');
+      }
+      function readPbRrnForSubmit(which) {
+        var ids = pbRrnEls[which];
+        var input = ids ? document.getElementById(ids.input) : null;
+        if (!input) return '';
+        var raw = pbRrnRaw[which] || '';
+        var elVal = String(input.value || '');
+        if (!input.readOnly && !/\*/.test(elVal)) {
+          var d = pbRrnDigits13(elVal);
+          if (d) raw = pbRrnFormat(elVal);
+        }
+        raw = pbRrnFormat(raw);
+        if (/\*/.test(raw)) return '';   // 안전장치: 가린 문자열(*)은 절대 전송하지 않는다
+        return raw;
+      }
+
+      // ★ 2026-12-29-1: 수정 창을 열 때 페이백 입금 리스트에서 그 고객 1건만 다시 읽어
+      //   비어 있는 은행·계좌번호 / 입금날짜 / 주민등록번호(사장님 계정만)를 채운다.
+      //   · 응답은 현재 열린 모달·같은 수정 대상일 때만 반영한다 (state.pbLookupSeq 로 경합 방지).
+      //   · 사용자가 이미 입력·수정한 칸은 건드리지 않는다.
+      async function lookupPaybackEntryForEdit(which, rec) {
+        if (!rec) return;
+        if (which !== 'sale' && which !== 'mvno' && which !== 'wired') return;
+        var seq = state.pbLookupSeq || 0;
+        if (state.pbLookupTarget !== rec) return;
+        var memo = String(rec.memo || '');
+        var tagged = extractPbFromMemo(memo);
+        var fb = extractPaybackFreeMemo(memo);
+        var hasTag = /\[\s*P\s*\/\s*B\b/i.test(memo);
+        var pbWon = Number(rec.pb) || 0;
+        if (!pbWon && tagged.amount) pbWon = Number(tagged.amount) || 0;
+        if (!(pbWon > 0 || hasTag || fb || tagged.bank)) return;
+        if (!sheetUrlReady()) return;
+        var modalId = (which === 'wired') ? 'wired-modal' : (which === 'mvno' ? 'mvno-modal' : 'quote-modal');
+        var name = String(rec.customerName || '').trim();
+        var phone = String(rec.sheetPhoneRaw || rec.customerPhone || '').trim();
+        if (!name) return;
+        var saleMonth = String(rec.soldAt || '').slice(0, 7);
+        if (!/^\d{4}-\d{2}$/.test(saleMonth)) saleMonth = '';
+        var dateEl = document.getElementById(which === 'wired' ? 'wired-pb-date' : (which === 'mvno' ? 'mvno-pb-date' : 'sale-pb-date'));
+        var bankEl = document.getElementById(which === 'wired' ? 'wired-pb-bank' : (which === 'mvno' ? 'mvno-pb-bank' : 'sale-pb-bank'));
+        var pbDateNow = dateEl ? String(dateEl.value || '').trim() : '';
+        var ownerAcct = isOwner();
+        var hasRrnUi = (which === 'sale' || which === 'mvno');
+        if (hasRrnUi) pbRrnNote(which, ownerAcct ? '입금 리스트에서 불러오는 중...' : '주민번호는 사장님 계정에서만 자동 불러옵니다.');
+        // 구버전 배포본에 getPaybackEntry 를 보내면 모르는 action 으로 흘러 판매 행이 생길 수 있어 버전을 먼저 확인한다
+        var ver = await fetchSheetCodeVersion();
+        if (PAYBACK_LOOKUP_CODE_VERSIONS.indexOf(ver) < 0) {
+          state.sheetCodeVersion = '';
+          ver = await fetchSheetCodeVersion();
+        }
+        if (PAYBACK_LOOKUP_CODE_VERSIONS.indexOf(ver) < 0) {
+          if (hasRrnUi) pbRrnNote(which, ownerAcct
+            ? '입금 리스트에서 불러오려면 Apps Script(' + EXPECTED_CODE_VERSION + ') 재배포가 필요합니다.'
+            : '주민번호는 사장님 계정에서만 자동 불러옵니다.');
+          return;
+        }
+        var payload = attachAdminToken({
+          action: 'getPaybackEntry',
+          customerName: name,
+          phone: phone,
+          pbDate: pbDateNow,
+          soldAt: rec.soldAt || '',
+          saleMonth: saleMonth,
+          pbWon: pbWon,
+          includeRrn: ownerAcct
+        });
+        try {
+          var res = await fetch(state.sheetUrl, {
+            method: 'POST', redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          var text = await res.text();
+          var json = null;
+          try { json = JSON.parse(text); } catch (e) {}
+          if (isUnauthorizedResponse(json)) { notifyAdminUnauthorized(); return; }
+          if ((state.pbLookupSeq || 0) !== seq) return;
+          if (state.pbLookupTarget !== rec) return;
+          if (document.getElementById(modalId).classList.contains('hidden')) return;
+          if (!json || json.result !== 'ok') return;
+          if (!json.found) {
+            if (hasRrnUi) pbRrnNote(which, ownerAcct
+              ? '입금 리스트에서 이 고객을 찾지 못했습니다. 주민번호를 직접 입력하세요.'
+              : '주민번호는 사장님 계정에서만 자동 불러옵니다.');
+            return;
+          }
+          // 계좌번호 — 사용자가 이미 입력·수정한 값이 있으면 건드리지 않는다
+          var acct = String(json.bankAccount || '').trim();
+          if (acct && bankEl && !String(bankEl.value || '').trim()) bankEl.value = acct;
+          // 입금 예정일 — 비어 있거나 자동 기본값이면(사용자가 직접 바꾼 적 없음) 채운다
+          var pdate = String(json.pbDate || '').trim();
+          if (pdate && /^\d{4}-\d{2}-\d{2}$/.test(pdate) && dateEl && dateEl.dataset.manual !== '1') {
+            dateEl.value = pdate;
+            dateEl.dataset.manual = '1';
+            updatePbListYearLabel(pdate);
+          }
+          if (hasRrnUi) {
+            if (!ownerAcct) {
+              pbRrnNote(which, '주민번호는 사장님 계정에서만 자동 불러옵니다.');
+              return;
+            }
+            if (!pbRrnWrapVisible(which)) return;
+            var rrnFetched = pbRrnFormat(json.rrn || '');
+            if (rrnFetched && !pbRrnRaw[which]) {
+              pbRrnRaw[which] = rrnFetched;
+              pbRrnUi[which].note = pbRrnSessionUnlocked
+                ? '🔒 입금 리스트에서 불러왔습니다 · 창을 닫으면 지워집니다'
+                : '🔒 입금 리스트에서 불러왔습니다 · 창을 닫으면 지워집니다 · [뒷자리 보기]로 암호 확인';
+              pbRrnApplyUi(which);
+            } else if (!rrnFetched) {
+              pbRrnNote(which, '입금 리스트에 저장된 주민번호가 없습니다. 직접 입력하세요.');
+            }
+          }
+        } catch (e2) {
+          if (hasRrnUi) pbRrnNote(which, ownerAcct ? '' : '주민번호는 사장님 계정에서만 자동 불러옵니다.');
+        }
+      }
+
       function updatePbListYearLabel(pbDate) {
         var y = (new Date()).getFullYear();
         var m = String(pbDate || '').match(/^(\d{4})-/);
@@ -22511,7 +23048,11 @@ function batchMarkRegulars_(data, now) {
         var wrap = document.getElementById(wrapId);
         var inp = document.getElementById(inputId);
         if (wrap) { if (show) wrap.classList.remove('hidden'); else wrap.classList.add('hidden'); }
-        if (!show && inp) inp.value = '';
+        if (!show && inp) {
+          // ★ 2026-12-29-1: 주민번호 칸이 닫히면 화면 값과 메모리의 실제 값(pbRrnRaw)을 함께 지운다
+          var whichHide = (inputId === 'mvno-pb-rrn') ? 'mvno' : 'sale';
+          pbRrnReset(whichHide);
+        }
         if (show) updatePbListYearLabel(pbDate);
       }
       async function confirmRrnIfOdd(raw, label) {
@@ -24067,7 +24608,7 @@ function batchMarkRegulars_(data, now) {
       //  구버전 배포면 엉뚝한 열에 저장되므로 저장 전에 버전을 확인한다(한 세션에 한 번만 조회).
       var DEVICE_CODE_VERSION = '2026-12-21-4';
       // 2026-12-24: 2026-12-22-1·2026-12-24-1 배포본도 단말 판매(정책·추가지원금 헤더 기록)를 허용한다
-      var DEVICE_CODE_VERSIONS = ['2026-12-21-4', '2026-12-22-1', '2026-12-24-1', '2026-12-24-2', '2026-12-24-3'];
+      var DEVICE_CODE_VERSIONS = ['2026-12-21-4', '2026-12-22-1', '2026-12-24-1', '2026-12-24-2', '2026-12-24-3', '2026-12-29-1'];
       async function fetchSheetCodeVersion() {
         if (state.sheetCodeVersion) return state.sheetCodeVersion;
         if (!state.sheetUrl || state.sheetUrl.indexOf('https://') !== 0) { state.sheetCodeVersion = 'no-url'; return state.sheetCodeVersion; }
@@ -25670,8 +26211,10 @@ function batchMarkRegulars_(data, now) {
 
         // Close quote modal
         document.getElementById('btn-close-quote').addEventListener('click', function () {
-          var qRrn = document.getElementById('sale-pb-rrn');
-          if (qRrn) qRrn.value = '';   // ★ 2026-12-24-3: 닫을 때도 주민등록번호 입력칸 비움
+          // ★ 2026-12-29-1: 닫을 때 주민등록번호 입력칸·메모리의 실제 값을 즉시 지우고 조회 경합 토큰을 올린다
+          pbRrnReset('sale');
+          state.pbLookupSeq = (state.pbLookupSeq || 0) + 1;
+          state.pbLookupTarget = null;
           document.getElementById('quote-modal').classList.add('hidden');
           state.editingIndex = -1;
           state.editingPastRecord = null;   // 지난 달 내역을 열었다가 닫은 뒤 새 등록이 그 건을 덮어쓰지 않도록 초기화
@@ -25877,8 +26420,16 @@ function batchMarkRegulars_(data, now) {
           e.target.dataset.manual = '1';
           updatePbListYearLabel(e.target.value);
         });
+        // ★ 2026-12-29-1: 페이백 주민등록번호 — 입력(자동 하이픈) / 포커스 아웃(13자리면 가림) / [뒷자리 보기·가리기] / [다시 입력]
         var sPbRrnEl = document.getElementById('sale-pb-rrn');
-        if (sPbRrnEl) sPbRrnEl.addEventListener('input', function () { formatRrnInput(sPbRrnEl); });
+        if (sPbRrnEl) {
+          sPbRrnEl.addEventListener('input', function () { pbRrnOnInput('sale'); });
+          sPbRrnEl.addEventListener('blur', function () { pbRrnOnBlur('sale'); });
+        }
+        var sPbRrnRevealBtn = document.getElementById('btn-sale-pb-rrn-reveal');
+        if (sPbRrnRevealBtn) sPbRrnRevealBtn.addEventListener('click', function () { pbRrnToggleReveal('sale'); });
+        var sPbRrnReinputBtn = document.getElementById('btn-sale-pb-rrn-reinput');
+        if (sPbRrnReinputBtn) sPbRrnReinputBtn.addEventListener('click', function () { pbRrnReinput('sale'); });
 
         document.getElementById('sel-card-discount').addEventListener('change', function (e) {
           var sel = e.target;
@@ -26034,7 +26585,8 @@ function batchMarkRegulars_(data, now) {
             var pbHolder = document.getElementById('sale-pb-holder').value.trim();
             var pbBank = document.getElementById('sale-pb-bank').value.trim();
             var pbDate = document.getElementById('sale-pb-date').value;
-            var pbRrn = formatRrnInput(document.getElementById('sale-pb-rrn'));
+            // ★ 2026-12-29-1: 가림 표시('######-*******')가 아니라 메모리에 둔 실제 값(pbRrnRaw)을 읽는다
+            var pbRrn = readPbRrnForSubmit('sale');
             if (!(await confirmRrnIfOdd(pbRrn, '휴대폰 판매'))) return;
             pbText = '[P/B ' + formatPbDateText(pbDate) + ' / ' + pbBank + ' (' + pbHolder + ')] ';
             // ★ 2026-12-24-3: 주민번호·계좌·입금예정일은 전송 payload에만 싣는다 (record·localStorage에 저장 금지!)
@@ -26042,7 +26594,9 @@ function batchMarkRegulars_(data, now) {
               pbRrn: pbRrn,
               pbDate: pbDate,
               pbBankAccount: pbBank,
-              paybackCarrier: (state.modal.carrier === 'LG U+' || state.modal.carrier === 'LG') ? 'LGU+' : state.modal.carrier
+              paybackCarrier: (state.modal.carrier === 'LG U+' || state.modal.carrier === 'LG') ? 'LGU+' : state.modal.carrier,
+              // ★ 2026-12-29-1: 수정 저장이면 입금 리스트에서 새로 입력한 계좌·주민번호만 갱신(빈 값은 기존 유지)
+              allowPaybackOverwrite: !!(state.editingPastRecord || editingIdx >= 0)
             };
           }
           // ★ 2026-12-26: 구배포본이면 기존 시트 행을 지우기 전에 먼저 막는다 (지운 뒤 전송 차단되는 것을 방지)
@@ -26295,8 +26849,7 @@ function batchMarkRegulars_(data, now) {
 
             // ===== 신규 등록 =====
             var res = await sendToGoogleSheet(record, pbExtras);
-            var sRrnAfter = document.getElementById('sale-pb-rrn');
-            if (sRrnAfter) sRrnAfter.value = '';   // 저장 직후 주민등록번호 입력칸 즉시 초기화
+            pbRrnReset('sale');   // 저장 직후 주민등록번호 입력칸·메모리 값 즉시 초기화
             record.synced = !!res.ok;
             if (res.ok) {
               record.sheetFile = res.file || record.targetFileName;
@@ -26332,8 +26885,9 @@ function batchMarkRegulars_(data, now) {
             document.getElementById('quote-modal').classList.add('hidden');
             showToast('저장 중 오류가 발생했습니다: ' + (submitErr && submitErr.message ? submitErr.message : '다시 시도해 주세요'), 'error');
           } finally {
-            var sRrnFin = document.getElementById('sale-pb-rrn');
-            if (sRrnFin) sRrnFin.value = '';   // 저장/오류와 무관하게 주민등록번호 입력칸 초기화
+            pbRrnReset('sale');   // ★ 2026-12-29-1: 저장/오류와 무관하게 주민등록번호 입력칸·메모리 값 초기화
+            state.pbLookupSeq = (state.pbLookupSeq || 0) + 1;
+            state.pbLookupTarget = null;
             btn.disabled = false;
             if (btnLabel) btnLabel.textContent = (state.editingIndex >= 0) ? '수정 내용 저장' : '다옴 모바일 월별 시트로 전송 & 저장';
           }
