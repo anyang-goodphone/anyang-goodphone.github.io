@@ -1069,6 +1069,9 @@ body.vip .ob-dot-btn.is-on{background:#E9C87C}
 }
 /* .sc-quick 스크롤바는 챗봇 영역(.sc-quick-wrap)에서 얇게 표시한다 (2026-12-19) */
 
+/* AI 견적 상담 임시 숨김 (2026-12-29 사용자 지시) — 진입 버튼(#sc-fab)·상담 패널(#sc-panel)을 화면에서만 숨김. 기능·코드는 그대로 보존하며, 복구할 때는 아래 한 줄만 삭제 */
+#sc-root{display:none !important}
+
 /* --- 스마트 상담 챗봇 --- */
 .sc-fab{position:fixed;right:14px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:65;
   display:inline-flex;align-items:center;gap:.4rem;padding:.62rem .95rem;border-radius:999px;border:1px solid rgba(255,255,255,.2);
