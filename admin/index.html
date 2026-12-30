@@ -562,6 +562,7 @@
               class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
               <option value="ALL">전체 시트</option>
               <option value="PS&amp;M">PS&amp;M (SKT)</option>
+              <option value="고려">고려 (SKT)</option>
               <option value="뉴스타">뉴스타 (KT)</option>
               <option value="여담">여담 (LG U+)</option>
               <option value="모빙">모빙</option>
@@ -2410,7 +2411,7 @@
  */
 var AUTO_MONTHLY_FILE = true;      // 월이 바뀌면 새 매출 파일 자동 생성
 var FILE_NAME_PREFIX = '다옴 모바일';
-var SHEET_NAMES = ['PS&amp;M', '뉴스타', '여담'];
+var SHEET_NAMES = ['PS&amp;M', '고려', '뉴스타', '여담'];   // ★ 2026-12-30-2: SKT 휴대폰 판매는 거래처(PS / 고려)별 두 탭 — 고려 탭이 없는 달 파일에서는 PS&amp;M만 사용
 var MVNO_SHEETS = ['모빙', '유피 마루나'];        // 알뜰폰 시트
 //  ★ 2026-12-14: 알뜰폰 시트는 열 위치가 아니라 **1행 헤더 이름**으로 읽고 쓴다.
 //    (사용자가 '추가지원금'·'페이백' 열을 중간에 넣거나 순서를 바꿔도 그대로 맞도록)
@@ -2418,6 +2419,61 @@ var MVNO_SHEETS = ['모빙', '유피 마루나'];        // 알뜰폰 시트
 //    · 헤더가 비어 있으면 예전 위치로 돌아간다(모빙 A~H / 유피 마루나 A~J).
 var ALL_SHEET_NAMES = SHEET_NAMES.concat(MVNO_SHEETS);
 var SHEET_MAP = { 'SKT': 'PS&amp;M', 'KT': '뉴스타', 'LG U+': '여담', '모빙': '모빙', '유피 마루나': '유피 마루나' };
+// ★ 2026-12-30-2: SKT 휴대폰 판매를 거래처별로 나눠 기록하는 두 탭 — 열 구조가 같다 (J 마스콜3 · K All케어 · S 총 · T 특이사항 · Y 중고폰 마진)
+var SKT_SHEET_NAMES = ['PS&amp;M', '고려'];
+function isSktMobileSheet_(sheetName) {
+  var nm = (sheetName &amp;&amp; typeof sheetName === 'object' &amp;&amp; sheetName.getName) ? String(sheetName.getName()) : String(sheetName == null ? '' : sheetName);
+  return SKT_SHEET_NAMES.indexOf(nm) &gt;= 0;
+}
+
+/**
+ * ★ 2026-12-30-2: 요청에 실린 SKT 거래처 값 ('고려' / 'PS') — /admin/ 판매 등록 payload는 form.vendor,
+ *   취소 재기록 등은 vendor·sktVendor를 쓴다. 값이 없으면 ''(호출 쪽이 sheetName·carrier로 판단).
+ */
+function requestSktVendor_(data) {
+  if (!data) return '';
+  var v = '';
+  if (data.form &amp;&amp; data.form.vendor !== undefined &amp;&amp; data.form.vendor !== null) v = String(data.form.vendor).trim();
+  if (!v &amp;&amp; data.vendor !== undefined &amp;&amp; data.vendor !== null) v = String(data.vendor).trim();
+  if (!v &amp;&amp; data.sktVendor !== undefined &amp;&amp; data.sktVendor !== null) v = String(data.sktVendor).trim();
+  var up = v.toUpperCase();
+  if (v === '고려' || up === 'KOREA' || up === 'GORYEO') return '고려';
+  if (up === 'PS' || up === 'PS&amp;M' || up === 'PSNM') return 'PS';
+  return '';
+}
+
+/**
+ * ★ 2026-12-30-2: 등록(create) 시 기록할 시트를 고른다.
+ *   · SKT 휴대폰 + 거래처 '고려' → 그 달 파일에 '고려' 탭이 있으면 '고려', 없으면 기존 'PS&amp;M'(26년 12월 등 구 시트)
+ *   · SKT 유선(인)은 거래처 개념이 없으므로 항상 'PS&amp;M'
+ *   · 거래처 값이 없는 요청(개통취소 재기록 등)은 sheetName 힌트('고려'/'PS&amp;M')를 따르고, 고려 탭이 없으면 'PS&amp;M'
+ *   · 알뜰폰(모빙·유피 마루나)·KT·LG는 기존과 동일
+ */
+function resolveCreateSheetName_(data, ss) {
+  data = data || {};
+  var dataSheet = String(data.sheetName || '').trim();
+  if (MVNO_SHEETS.indexOf(dataSheet) &gt;= 0) return dataSheet;
+  var carrierKey = String(data.carrier || '').replace(/\s+/g, '').toUpperCase();
+  var isSkt = (carrierKey === 'SKT' || carrierKey === 'SK' || isSktMobileSheet_(dataSheet));
+  if (!isSkt) return SHEET_MAP[data.carrier] || 'PS&amp;M';
+  var isWired = String(data.joinCode || '').trim() === '인' || String(data.joinType || '').trim() === '인'
+    || String(data.productType || '').trim() === 'wired';
+  if (isWired) return 'PS&amp;M';
+  var vendor = requestSktVendor_(data);
+  var wantKorea = (vendor === '고려') || (vendor === '' &amp;&amp; dataSheet === '고려');
+  if (!wantKorea) return 'PS&amp;M';
+  var hasKorea = false;
+  try { hasKorea = !!(ss &amp;&amp; ss.getSheetByName('고려')); } catch (e) {}
+  return hasKorea ? '고려' : 'PS&amp;M';   // 고려 탭이 없는 달(26년 12월 등)은 기존 PS&amp;M로 폴백
+}
+
+/** ★ 2026-12-30-2: 삭제(delete) 시 대상 시트 — 원래 행이 있던 sheetName을 우선 존중(없으면 carrier 매핑) */
+function resolveDeleteSheetName_(data) {
+  data = data || {};
+  var dataSheet = String(data.sheetName || '').trim();
+  if (ALL_SHEET_NAMES.indexOf(dataSheet) &gt;= 0) return dataSheet;
+  return SHEET_MAP[data.carrier] || 'PS&amp;M';
+}
 var DATA_ROW_START = 2;            // 헤더(1행)는 건드리지 않음
 var DATA_ROW_END = 101;            // 기존 코드가 쓰던 데이터 행 범위
 var SOMGO_SHEET_NAME = '숨고';      // 2026-12-19: 숨고 유선 접수 탭 (14열 A~N · 금액은 원 단위 · N열은 비워 둠 2026-12-21-2)
@@ -2425,14 +2481,17 @@ var SOMGO_COLS = 14;
 var SOMGO_DETAIL_SHEET_NAME = '숨고상세';   // 2026-12-21-2: 숨고 접수 상세 전용 숨김 시트 (접수키·고객명·연락처·수정시각·접수 상세)
 var SOMGO_DETAIL_COLS = 5;
 var SOMGO_DETAIL_HEADERS = ['접수키', '고객명', '연락처', '수정시각', '접수 상세'];
-var CODE_VERSION = '2026-12-30-1'; // 배포본 확인용 — 연결 테스트 응답에 표시된다 (관리자페이지의 EXPECTED_CODE_VERSION과 같아야 최신)
+var CODE_VERSION = '2026-12-30-2'; // 배포본 확인용 — 연결 테스트 응답에 표시된다 (관리자페이지의 EXPECTED_CODE_VERSION과 같아야 최신)
+// ★ 2026-12-30-2: 27년 1월부터 SKT 고려 거래처 판매를 '고려' 탭(PS&amp;M 바로 옆)에 따로 기록.
+//   · '고려' 탭이 있는 달 파일에서만 고려 탭으로 라우팅하고, 없는 달 파일(26년 12월 등)은 기존대로 'PS&amp;M'에 기록한다.
+//   · 고려·고려 DB 탭은 PS&amp;M·PS&amp;M DB와 같은 열 구조(자체 DB 집계 → 전체 정산!C열). 이 코드는 열 구조가 같은 두 탭을 똑같이 다룬다.
 // ★ 2026-12-29-1: 수정 창 불러오기용 getPaybackEntry(일치하는 1건만 조회) + 수정 저장 시 allowPaybackOverwrite(빈 값은 기존 유지, 새로 입력한 값만 갱신)
 // ★ 2026-12-30-1: 고객 중고폰 매입으로 남긴 '중고폰 마진'을 각 판매 탭의 별도 열('중고폰 마진(원)')에 기록·조회.
 //   · 원 단위 그대로 저장(100원 단위 아님) · 매출·페이백·부가세·총 마진(정산) 합계에는 넣지 않는다(전체 정산 A10:I10 별도 합계로만 집계).
 //   · 실제 열 위치(12월 시트 기준): PS&amp;M Y(25) · 뉴스타 Z(26) · 여담 Z(26) · 유피 마루나 P(16) · 모빙 M(13).
 //   · 열 번호는 상수로 두되, 실제로는 1행 헤더 '중고폰 마진(원)'가 있는 열에만 쓴다(헤더가 없으면 아무것도 쓰지 않는다).
 var USED_MARGIN_HEADER = '중고폰 마진(원)';
-var USED_MARGIN_COLS = { 'PS&amp;M': 25, '뉴스타': 26, '여담': 26, '유피 마루나': 16, '모빙': 13 };
+var USED_MARGIN_COLS = { 'PS&amp;M': 25, '고려': 25, '뉴스타': 26, '여담': 26, '유피 마루나': 16, '모빙': 13 };
 
 // ★ 2026-12-24-3: 고객 페이백 입금 리스트 ({YY}년 고객 페이백 입금 리스트) 자동 적재 · 입금 여부(O/X) · 입금일 동기화
 //   · 주민등록번호·계좌번호는 오직 이 페이백 입금 리스트에만 기록한다 (다옴 모바일 공유 시트·브라우저 저장소에는 저장하지 않는다).
@@ -2683,7 +2742,7 @@ function clearDataRows_(sheet, sheetName) {
     }
     if (isMvno) {
       clearMvnoRow_(sheet, row);    // 알뜰폰: 헤더 기준으로 값 칸만 비운다 ('총' 수식은 보존)
-    } else if (sheetName === 'PS&amp;M') {
+    } else if (isSktMobileSheet_(sheetName)) {   // ★ 2026-12-30-2: PS&amp;M·고려 동일 열 구조
       sheet.getRange(row, 1, 1, 18).clearContent();  // A~R (S열 총액 수식 유지)
       sheet.getRange(row, 20).clearContent();        // T열 특이사항
       if (umColSheet) sheet.getRange(row, umColSheet).clearContent();   // ★ 2026-12-30-1: 중고폰 마진
@@ -2943,8 +3002,6 @@ function doPost_(e) {
     return jsonOut_({ result: 'error', ver: CODE_VERSION, msg: '알 수 없는 요청(action=' + actionNow + ')입니다. Code.gs 배포본을 확인해 주세요.' });
   }
   var dataSheet = String(data.sheetName || '').trim();
-  var sheetName = (MVNO_SHEETS.indexOf(dataSheet) &gt;= 0) ? dataSheet : (SHEET_MAP[data.carrier] || 'PS&amp;M');
-  var isMvno = MVNO_SHEETS.indexOf(sheetName) &gt;= 0;
   var isDelete = (data.action === 'delete');
 
   var resolved;
@@ -2957,6 +3014,10 @@ function doPost_(e) {
     return jsonOut_({ result: 'error', msg: 'File not found: ' + resolved.name });
   }
   var ss = resolved.ss;
+  // ★ 2026-12-30-2: 삭제는 원래 행이 있던 시트(sheetName)를 우선 존중하고, 등록·수정은 거래처(PS/고려)로 시트를 고른다.
+  //   (고려 탭이 없는 달 파일에서는 'PS&amp;M'으로 폴백 → 26년 12월 등 구 시트 동작 그대로)
+  var sheetName = isDelete ? resolveDeleteSheetName_(data) : resolveCreateSheetName_(data, ss);
+  var isMvno = MVNO_SHEETS.indexOf(sheetName) &gt;= 0;
   var sheet = ss.getSheetByName(sheetName);
   if (!sheet) {
     return jsonOut_({ result: 'error', msg: 'Sheet not found: ' + sheetName });
@@ -3008,7 +3069,7 @@ function doPost_(e) {
     };
     if (isMvno) {
       clearMvnoRow_(sheet, delRow);   // 알뜰폰: 헤더 기준 (다른 열·총 수식은 그대로)
-    } else if (sheetName === 'PS&amp;M') {
+    } else if (isSktMobileSheet_(sheetName)) {   // ★ 2026-12-30-2: PS&amp;M·고려 동일 열 구조
       clearRowCols_(18);
       clearCell_(20);
       var umDelPsm = usedMarginCol_(sheet);   // ★ 2026-12-30-1: 중고폰 마진(별도 열)도 함께 비운다
@@ -3084,8 +3145,8 @@ function doPost_(e) {
   sheet.getRange(targetRow, 17).setValue(toUnit(data.extraPlus));
   sheet.getRange(targetRow, 18).setValue(toUnit(data.pb));
 
-  if (sheetName === 'PS&amp;M') {
-    // PS&amp;M: J열(10) 마스콜3, K열(11) All케어, S열은 총(수식 유지), T열(20)이 특이사항
+  if (isSktMobileSheet_(sheetName)) {   // ★ 2026-12-30-2: PS&amp;M·고려 동일 열 구조
+    // PS&amp;M·고려: J열(10) 마스콜3, K열(11) All케어, S열은 총(수식 유지), T열(20)이 특이사항
     sheet.getRange(targetRow, 10).setValue(toUnit(data.addon1Rebate));
     sheet.getRange(targetRow, 11).setValue(toUnit(data.addon2Rebate));
     sheet.getRange(targetRow, 20).setValue(data.memo || '');
@@ -3169,7 +3230,7 @@ function findPbCol_(sheet) {
     if (col &gt; 0) return col;
   } catch (e) {}
   var nm = String((sheet &amp;&amp; sheet.getName) ? sheet.getName() : '');
-  if (nm === 'PS&amp;M' || nm === '뉴스타' || nm === '여담') return 18;
+  if (isSktMobileSheet_(nm) || nm === '뉴스타' || nm === '여담') return 18;
   return 0;
 }
 
@@ -3374,7 +3435,7 @@ function paybackCarrierLabel_(data, sheetName, sheetSubCarrier) {
   }
   var c = String((data &amp;&amp; data.paybackCarrier) || (data &amp;&amp; data.carrier) || '').trim();
   var ck = c.replace(/\s+/g, '').toUpperCase();
-  if (sheetName === 'PS&amp;M' || ck === 'SKT' || ck === 'SK') return 'SKT';
+  if (isSktMobileSheet_(sheetName) || ck === 'SKT' || ck === 'SK') return 'SKT';
   if (sheetName === '뉴스타' || ck === 'KT') return 'KT';
   if (sheetName === '여담' || ck === 'LGU+' || ck === 'LG' || ck === 'LGU') return 'LGU+';
   return c;
@@ -3830,7 +3891,7 @@ function listSales_(params) {
       // ★ 2026-12-24-2: P/B 열이 없는 시트(모빙)는 셀 색 대신 대체 저장(PBPAID::)에서 이체 완료를 읽는다
       var pbDoneRow = isGreenPbBg_(pbBg[i]);
       if (!pbColBg &amp;&amp; !pbDoneRow) pbDoneRow = !!allMetaProps[pbPaidKey_(out.file, sn, i + DATA_ROW_START, nameVal)];
-      var isPsm = (sn === 'PS&amp;M');
+      var isPsm = isSktMobileSheet_(sn);   // ★ 2026-12-30-2: PS&amp;M·고려 동일 열 구조
       if (isMvno) {
         // 알뜰폰: 1행 헤더 이름으로 찾은 열에서 읽는다(gCols.cols). '총'은 시트 수식 값을 그대로 쓴다.
         var rv = function (col) { return (col &amp;&amp; col &gt;= 1 &amp;&amp; col &lt;= width) ? r[col - 1] : ''; };
@@ -4861,7 +4922,7 @@ function batchMarkRegulars_(data, now) {
             <ol class="text-[11px] text-slate-600 list-decimal list-inside space-y-1.5 leading-relaxed">
               <li>구글 드라이브의 <strong>다옴 모바일 26년 12월</strong> 시트(또는 아무 시트)에서 <strong>확장 프로그램 &gt; Apps Script</strong>를 엽니다.</li>
               <li>위 코드를 붙여넣고 저장한 뒤 우측 상단 <strong>배포 &gt; 새 배포 &gt; 유형: 웹 앱</strong>을 선택합니다. (실행 계정: 본인 / 액세스 권한: <strong>모든 사용자</strong>)</li>
-              <li>이미 배포한 적이 있다면 <strong>배포 관리 → 연필(편집) → 버전: <u>새 버전</u> → 배포</strong>로 올려 주세요. 코드만 붙여넣고 새 버전을 만들지 않으면 예전 코드가 계속 동작합니다. (지금 코드 버전: <strong>2026-12-30-1</strong> — <strong class="text-amber-700">🆕 중고폰 마진 별도 열</strong>: 판매 등록·수정 창의 <b>중고폰 마진 (원 · 선택)</b>을 각 탭의 <code>중고폰 마진(원)</code> 열(PS&amp;M Y · 뉴스타·여담 Z · 유피 마루나 P · 모빙 M)에 원 단위 그대로 기록·조회합니다 — 매출·페이백·부가세·총 마진 합계에는 넣지 않고 전체 정산 <code>A10:I10</code> 별도 합계로만 집계. 삭제·수정·개통취소 시 그 칸도 함께 비웁니다. 이전 <strong>수정 창 페이백 계좌·주민번호 불러오기 &amp; 주민번호 뒷자리 가림</strong>(판매 내역 수정 창을 열면 <code>{YY}년 고객 페이백 입금 리스트</code>에서 그 고객 1건만 읽어 빈 은행·계좌번호·입금날짜를 채우고, 주민번호는 사장님 계정에서만 기본 <code>######-*******</code>로 가려 불러옵니다(<b>[뒷자리 보기]</b> → 로그인 비밀번호 확인 후 표시, <b>[다시 입력]</b>으로 새 값 입력 — 창을 닫으면 즉시 지워짐). 수정 저장 시 새로 입력한 계좌·주민번호만 입금 리스트에 반영되고 빈 값은 기존 값을 지우지 않습니다) 포함. 기존 페이백 입금 리스트 자동 적재·O/X·입금일 동기화 · 알뜰폰 1행 헤더 이름 방식 · <u>숨고 유선 접수</u> · <b>서버 인증키(<code>ADMIN_API_TOKEN</code>) 검사</b> · <b>비서 1·2·3 업무 현황판</b> · <b>잠실점·의정부점 단골 안부 문자</b> 포함. <b>기존 배포본으로도 판매 등록·조회는 그대로 동작하지만, 중고폰 마진 열 저장·조회는 이 버전(2026-12-30-1)을 배포해야 켜집니다.</b>)</li>
+              <li>이미 배포한 적이 있다면 <strong>배포 관리 → 연필(편집) → 버전: <u>새 버전</u> → 배포</strong>로 올려 주세요. 코드만 붙여넣고 새 버전을 만들지 않으면 예전 코드가 계속 동작합니다. (지금 코드 버전: <strong>2026-12-30-2</strong> — <strong class="text-amber-700">🆕 SKT 고려 탭 분리</strong>: 27년 1월 시트처럼 <code>PS&amp;M</code> 바로 옆에 <code>고려</code> 탭이 있는 달에는 <b>SKT 거래처 ‘고려’ 판매</b>를 <code>고려</code> 탭에 따로 기록합니다(고려 탭이 없는 26년 12월 등은 기존 <code>PS&amp;M</code>에 그대로 기록). 고려 탭도 같은 열 구조(마스콜3 J · All케어 K · 총 S · 특이사항 T · 중고폰 마진 Y)이고 <code>전체 정산</code> <code>C열(SKT 고려)</code>·통신사별 매출 정산 SKT 합계에 포함됩니다. 이전 <strong>중고폰 마진 별도 열</strong>: 판매 등록·수정 창의 <b>중고폰 마진 (원 · 선택)</b>을 각 탭의 <code>중고폰 마진(원)</code> 열(PS&amp;M Y · 뉴스타·여담 Z · 유피 마루나 P · 모빙 M)에 원 단위 그대로 기록·조회합니다 — 매출·페이백·부가세·총 마진 합계에는 넣지 않고 전체 정산 <code>A10:I10</code> 별도 합계로만 집계. 삭제·수정·개통취소 시 그 칸도 함께 비웁니다. 이전 <strong>수정 창 페이백 계좌·주민번호 불러오기 &amp; 주민번호 뒷자리 가림</strong>(판매 내역 수정 창을 열면 <code>{YY}년 고객 페이백 입금 리스트</code>에서 그 고객 1건만 읽어 빈 은행·계좌번호·입금날짜를 채우고, 주민번호는 사장님 계정에서만 기본 <code>######-*******</code>로 가려 불러옵니다(<b>[뒷자리 보기]</b> → 로그인 비밀번호 확인 후 표시, <b>[다시 입력]</b>으로 새 값 입력 — 창을 닫으면 즉시 지워짐). 수정 저장 시 새로 입력한 계좌·주민번호만 입금 리스트에 반영되고 빈 값은 기존 값을 지우지 않습니다) 포함. 기존 페이백 입금 리스트 자동 적재·O/X·입금일 동기화 · 알뜰폰 1행 헤더 이름 방식 · <u>숨고 유선 접수</u> · <b>서버 인증키(<code>ADMIN_API_TOKEN</code>) 검사</b> · <b>비서 1·2·3 업무 현황판</b> · <b>잠실점·의정부점 단골 안부 문자</b> 포함. <b>기존 배포본으로도 판매 등록·조회는 그대로 동작하지만, 중고폰 마진 열 저장·조회는 이 버전(2026-12-30-2)을 배포해야 켜집니다.</b>)</li>
               <li><strong>처음 한 번 권한 승인</strong>이 필요합니다. [액세스 승인] → 계정 선택 → <strong>고급 &gt; (안전하지 않음)으로 이동 &gt; 허용</strong>을 눌러 주세요.
                 <span class="block text-slate-500">※ 이번 버전은 새 달 파일을 복사·생성하므로 <code>DriveApp</code> 권한이 추가되었습니다. 기존 코드를 붙여넣은 경우에도 다시 배포 후 한 번 더 승인해 주세요.</span></li>
               <li>배포가 끝나면 나온 <strong>웹 앱 URL</strong>(.../exec)을 위 입력칸에 붙여넣고 <strong>URL 저장</strong> → <strong>연결 테스트</strong>로 <code>OK</code> 응답을 확인합니다.</li>
@@ -5178,11 +5239,11 @@ function batchMarkRegulars_(data, now) {
       //   · 페이백 [이체 완료] 시트 색 자동 변경은 2026-12-24-3 배포본에서만 켜고, 구버전이면 이 기기에만 완료 표시 + 재배포 안내.
       // ★ 2026-12-26: 2026-12-24-1/-2는 [이체 완료] 초록색만 있고 '페이백 입금 리스트 자동 적재·주민번호·O/X·입금일' 연동이 없다.
       //   (12/26 정춘자 님 건이 배포 v19(=2026-12-24-2)로 나가 27년 입금 리스트에 빠졌다) → PAYBACK_CODE_VERSIONS에서 -1/-2 제거.
-      var EXPECTED_CODE_VERSION = '2026-12-30-1';
-      var ALLOWED_CODE_VERSIONS = ['2026-12-22-1', '2026-12-24-1', '2026-12-24-2', '2026-12-24-3', '2026-12-29-1', '2026-12-30-1'];
-      var PAYBACK_CODE_VERSION = '2026-12-30-1';
-      var PAYBACK_CODE_VERSIONS = ['2026-12-24-3', '2026-12-29-1', '2026-12-30-1'];   // markPbPaid(페이백 이체 완료)+입금 리스트 자동 적재·주민번호·O/X·입금일 지원 배포본
-      var PAYBACK_LOOKUP_CODE_VERSIONS = ['2026-12-29-1', '2026-12-30-1'];   // ★ 2026-12-29-1: 수정 창 getPaybackEntry(계좌·주민번호·입금일 1건 조회) 지원 배포본 — 이 버전 확인 후에만 요청한다
+      var EXPECTED_CODE_VERSION = '2026-12-30-2';
+      var ALLOWED_CODE_VERSIONS = ['2026-12-22-1', '2026-12-24-1', '2026-12-24-2', '2026-12-24-3', '2026-12-29-1', '2026-12-30-1', '2026-12-30-2'];
+      var PAYBACK_CODE_VERSION = '2026-12-30-2';
+      var PAYBACK_CODE_VERSIONS = ['2026-12-24-3', '2026-12-29-1', '2026-12-30-1', '2026-12-30-2'];   // markPbPaid(페이백 이체 완료)+입금 리스트 자동 적재·주민번호·O/X·입금일 지원 배포본
+      var PAYBACK_LOOKUP_CODE_VERSIONS = ['2026-12-29-1', '2026-12-30-1', '2026-12-30-2'];   // ★ 2026-12-29-1: 수정 창 getPaybackEntry(계좌·주민번호·입금일 1건 조회) 지원 배포본 — 이 버전 확인 후에만 요청한다
       // 예전 기본 주소(구 배포판)를 기기에 저장해 둔 경우, 새 배포판 주소로 자동 전환한다.
       // (010 연락처·유피 마루나 10열을 고친 Code.gs는 새 배포판에만 들어 있어서 구 주소를 계속 쓰면 안 된다)
       var LEGACY_SHEET_URLS = [
@@ -12598,7 +12659,7 @@ function batchMarkRegulars_(data, now) {
       //     매출·정산 화면에서만 가입통신사(E열, subCarrier) 기준으로 유피/마루나 두 줄로 나눠 집계한다.
       //   · 구글 시트 '전체 정산' 탭도 같은 기준(SUMIFS 'KT M mobile' / 나머지)으로 유피·마루나 2열 분리.
       var RVC_CARRIERS = ['SKT', 'KT', 'LG U+', '모빙', '유피', '마루나'];
-      var SHEET_TO_CARRIER = { 'PS&M': 'SKT', '뉴스타': 'KT', '여담': 'LG U+', '모빙': '모빙', '유피 마루나': '유피 마루나', '숨고': '숨고' };
+      var SHEET_TO_CARRIER = { 'PS&M': 'SKT', '고려': 'SKT', '뉴스타': 'KT', '여담': 'LG U+', '모빙': '모빙', '유피 마루나': '유피 마루나', '숨고': '숨고' };   // ★ 2026-12-30-2: '고려'도 SKT 휴대폰 판매 탭(통신사 집계·KPI는 SKT에 합산)
       var CARRIER_TO_SHEET = { 'SKT': 'PS&M', 'KT': '뉴스타', 'LG U+': '여담', '모빙': '모빙', '유피 마루나': '유피 마루나', '숨고': '숨고' };
       var MVNO_SHEET_NAMES = ['모빙', '유피 마루나'];
       var REVENUE_ORDER = ['SKT', 'KT', 'LG U+', '모빙', '유피', '마루나', '숨고', '전체'];
@@ -12710,6 +12771,7 @@ function batchMarkRegulars_(data, now) {
           p.policy = 0; p.extraSubsidy = 0; p.pb = 0;
         } else {
           p.carrier = SHEET_TO_CARRIER[src.sheetName] || src.carrier || '';
+          p.sheetName = src.sheetName || '';   // ★ 2026-12-30-2: 원래 시트(PS&M·고려) 그대로 다시 기록 — 개통취소가 다른 시트로 옮겨가지 않게
           p.joinCode = src.joinCode || src.joinType || '번';
           p.modelName = src.sheetModelRaw || src.modelName || '';
           p.plan = src.plan || '';
@@ -13185,6 +13247,13 @@ function batchMarkRegulars_(data, now) {
           if (c === '유피') nameCell = '<span class="text-violet-800">📱 유피</span><div class="text-[10px] font-normal text-slate-400 whitespace-nowrap">UP · KT M모바일</div>';
           if (c === '마루나') nameCell = '<span class="text-violet-800">📱 마루나</span><div class="text-[10px] font-normal text-slate-400 whitespace-nowrap">세븐모바일·유모바일·헬로모바일·스카이라이프</div>';
           if (c === '숨고') nameCell = '<span class="text-indigo-800">🌐 ' + c + ' (유선)</span>';
+          // ★ 2026-12-30-2: SKT 합계 안에 '고려' 시트 몫이 포함됨을 함께 표시 (통신사 집계는 SKT 하나로 합산)
+          var koreaAgg = null;
+          if (c === 'SKT') {
+            var koreaRows = (src.rows || []).filter(function (r) { return !isCanceledSale(r) && String(r.sheet || '') === '고려'; });
+            if (koreaRows.length) koreaAgg = computeRevenue(koreaRows)['전체'];
+            if (koreaAgg) nameCell = 'SKT<div class="text-[10px] font-normal text-amber-700 whitespace-nowrap">PS&amp;M + 고려 ' + koreaAgg.count + '건</div>';
+          }
           // 숨고 유선은 매출·페이백 합계에서 빠지고(업체 직지급) 입금 마진만 실 매출에 들어간다
           var isSomgoRow = c === '숨고';
           var salesCell;
@@ -13194,7 +13263,8 @@ function batchMarkRegulars_(data, now) {
             payCell = '<span class="text-slate-400">—</span><div class="text-[10px] font-normal text-slate-400 whitespace-nowrap">업체 직지급 ' + formatWon(a.somgoPayback) + '</div>';
           } else {
             salesCell = formatWon(a.sales) + (a.somgo ? '<div class="text-[10px] font-normal text-slate-400 whitespace-nowrap">숨고 ' + a.somgo + '건 제외(업체 직지급)</div>' : '')
-              + (a.prepaid ? '<div class="text-[10px] font-normal text-emerald-600 whitespace-nowrap">(선불 현금 ' + formatWon(a.prepaidSales) + ' 부가세 제외)</div>' : '');
+              + (a.prepaid ? '<div class="text-[10px] font-normal text-emerald-600 whitespace-nowrap">(선불 현금 ' + formatWon(a.prepaidSales) + ' 부가세 제외)</div>' : '')
+              + (koreaAgg ? '<div class="text-[10px] font-normal text-amber-700 whitespace-nowrap">고려 시트 ' + koreaAgg.count + '건 포함 · 매출 ' + formatWon(koreaAgg.sales) + ' · 마진 ' + formatWon(koreaAgg.net) + '</div>' : '');
             payCell = formatWon(a.payback) + (a.somgo ? '<div class="text-[10px] font-normal text-slate-400 whitespace-nowrap">업체 직지급 ' + formatWon(a.somgoPayback) + ' 별도</div>' : '');
           }
           var netCell = formatWon(a.net) + (a.somgo ? '<div class="text-[10px] font-normal ' + (isSomgoRow ? 'text-slate-500' : 'text-emerald-600') + ' whitespace-nowrap">' + (isSomgoRow ? '입금 마진(차액)' : '숨고 입금 마진 ' + formatWon(a.somgoMargin) + ' 포함') + '</div>' : '');
@@ -15440,7 +15510,7 @@ function batchMarkRegulars_(data, now) {
         var s = String(v || '').trim();
         if (s === 'LG' || s === 'LG U+' || s === 'LGU+' || s === 'LG유플러스' || s === '여담') return 'LG';
         if (s === 'KT' || s === '뉴스타') return 'KT';
-        if (s === 'SKT' || s === 'PS&M') return 'SKT';
+        if (s === 'SKT' || s === 'PS&M' || s === '고려') return 'SKT';   // ★ 2026-12-30-2: 고려 시트도 SKT 휴대폰 판매 탭
         return s;
       }
 
@@ -15453,7 +15523,7 @@ function batchMarkRegulars_(data, now) {
         //   'LG U+' 버튼이 2개로 보이고, 시트 배지도 여담 시트 대신 SKT(PS&M) 시트로 잡힌다.
         var carrier = (rawCarrier === 'LG' || rawCarrier === 'LG U+' || rawCarrier === '여담') ? 'LG'
           : (rawCarrier === 'KT' || rawCarrier === '뉴스타') ? 'KT'
-          : (rawCarrier === 'SKT' || rawCarrier === 'PS&M') ? 'SKT'
+          : (rawCarrier === 'SKT' || rawCarrier === 'PS&M' || rawCarrier === '고려') ? 'SKT'
           : (normalizeCarrierKey(m.carriers[0]) || 'SKT');
         var carrierList = (m.carriers || []).map(function (c) { return normalizeCarrierKey(c); })
           .filter(function (c, i, arr) { return c && arr.indexOf(c) === i; });
@@ -15469,7 +15539,9 @@ function batchMarkRegulars_(data, now) {
         var support = formVal(rec, 'supportType', rec.supportType) || '공시지원금';
         state.modal.supportType = (support === '선택약정') ? '선택약정' : '공시지원금';
         // ★ SKT 거래처(PS/고려) 복원 — 예전에 저장한 건(값 없음)은 PS
-        state.modal.vendor = (String(formVal(rec, 'vendor', 'PS') || '').trim() === '고려') ? '고려' : 'PS';
+        //   ★ 2026-12-30-2: 고려 시트에서 불러온 행(sheetName==='고려')은 form.vendor가 없어도 거래처 '고려'로 복원한다
+        var savedVendor = String(formVal(rec, 'vendor', (rec && rec.sheetName === '고려') ? '고려' : 'PS') || '').trim();
+        state.modal.vendor = (savedVendor === '고려') ? '고려' : 'PS';
 
         // ★ 특이사항에 VIP·숨고 표시가 있던 판매는 그 단가로 다시 열고, 토큰은 메모 입력칸에서 분리한다
         var vipMemoSource = String((rec.form && rec.form.memoText) || rec.memo || '');
@@ -25015,14 +25087,16 @@ function batchMarkRegulars_(data, now) {
 
         var sheetMap = { SKT: 'PS&M 시트', KT: '뉴스타 시트', LG: '여담 시트', 'LG U+': '여담 시트' };
         var badgeEl = document.getElementById('sale-target-sheet-badge');
-        if (badgeEl) badgeEl.textContent = sheetMap[normalizeCarrierKey(state.modal.carrier)] || 'PS&M 시트';
+        // ★ 2026-12-30-2: SKT 거래처 '고려'는 '고려 시트'로 표시
+        var isKoreaTarget = (normalizeCarrierKey(state.modal.carrier) === 'SKT' && state.modal.vendor === '고려');
+        if (badgeEl) badgeEl.textContent = isKoreaTarget ? '고려 시트' : (sheetMap[normalizeCarrierKey(state.modal.carrier)] || 'PS&M 시트');
         var subWrap = document.getElementById('sale-sub-product-wrap');
         var subLabel = document.getElementById('sale-sub-product-label');
         if (subWrap) {
           subWrap.classList.remove('hidden');
           if (subLabel) {
             subLabel.textContent = state.modal.carrier === 'SKT'
-              ? '우주 상품 (SKT PS&M G열 · 요금제 변경 문자 연동)'
+              ? ('우주 상품 (SKT ' + (state.modal.vendor === '고려' ? '고려' : 'PS&M') + ' G열 · 요금제 변경 문자 연동)')
               : (state.modal.carrier === 'KT'
                 ? '구독 상품 / OTT (KT 뉴스타 G열 · 요금제 변경 문자 연동)'
                 : '구독 상품 / OTT (LG 여담 G열 · 요금제 변경 문자 연동)');
@@ -25043,6 +25117,8 @@ function batchMarkRegulars_(data, now) {
         var c = normalizeCarrierKey(state.modal.carrier);
         if (c === 'KT') return { name: '뉴스타', badge: '뉴스타 총 수식', cashCol: false };
         if (c === 'LG') return { name: '여담', badge: '여담 총 수식 · 현금수납 차감', cashCol: true };
+        // ★ 2026-12-30-2: SKT 거래처 '고려'는 고려 시트(같은 총 수식)로 계산
+        if (state.modal.vendor === '고려') return { name: '고려', badge: '고려 총 수식', cashCol: false };
         return { name: 'PS&M', badge: 'PS&M 총 수식', cashCol: false };
       }
 
@@ -25249,7 +25325,7 @@ function batchMarkRegulars_(data, now) {
       //  구버전 배포면 엉뚝한 열에 저장되므로 저장 전에 버전을 확인한다(한 세션에 한 번만 조회).
       var DEVICE_CODE_VERSION = '2026-12-21-4';
       // 2026-12-24: 2026-12-22-1·2026-12-24-1 배포본도 단말 판매(정책·추가지원금 헤더 기록)를 허용한다
-      var DEVICE_CODE_VERSIONS = ['2026-12-21-4', '2026-12-22-1', '2026-12-24-1', '2026-12-24-2', '2026-12-24-3', '2026-12-29-1', '2026-12-30-1'];
+      var DEVICE_CODE_VERSIONS = ['2026-12-21-4', '2026-12-22-1', '2026-12-24-1', '2026-12-24-2', '2026-12-24-3', '2026-12-29-1', '2026-12-30-1', '2026-12-30-2'];
       async function fetchSheetCodeVersion() {
         if (state.sheetCodeVersion) return state.sheetCodeVersion;
         if (!state.sheetUrl || state.sheetUrl.indexOf('https://') !== 0) { state.sheetCodeVersion = 'no-url'; return state.sheetCodeVersion; }
@@ -25625,7 +25701,12 @@ function batchMarkRegulars_(data, now) {
               ? '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold mr-1">숨고</span>' : '';
             modelCell = '<div class="font-semibold text-slate-800">' + vipBadge + somgoBadge + escapeHtml(saleModelDisplayName(s)) + '</div>'
               + '<div class="text-[11px] text-slate-500">' + escapeHtml(saleStorageDisplayName(s)) + (s.color ? ' · ' + escapeHtml(s.color) : '') + '</div>';
-            carrierCell = '<span class="font-semibold">' + escapeHtml(s.carrier || '') + '</span> · ' + escapeHtml(s.joinType || '');
+            // ★ 2026-12-30-2: SKT 고려 거래처(고려 시트 행·form.vendor)는 '고려' 배지로 표시
+            var vendorBadgeTxt = '';
+            if (String(s.carrier || '') === 'SKT' && ((s.form && String(s.form.vendor || '') === '고려') || s.sheetName === '고려')) {
+              vendorBadgeTxt = '<span class="px-1 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold mr-1 align-middle">고려</span>';
+            }
+            carrierCell = vendorBadgeTxt + '<span class="font-semibold">' + escapeHtml(s.carrier || '') + '</span> · ' + escapeHtml(s.joinType || '');
             subCell = '<span class="font-semibold text-emerald-700 tabular-nums" title="' + escapeHtml(supTip) + '">' + formatWon(supTotal) + '</span>';
             finalCell = (s.finalPrice === null || s.finalPrice === undefined)
               ? '<span class="text-slate-300" title="시트에 없는 값은 추정하지 않고 비워 둡니다">—</span>'
