@@ -252,7 +252,7 @@
                 <div>
                   <label for="goal-metric" class="block text-[10px] font-semibold text-slate-600 mb-0.5">달성률 기준</label>
                   <select id="goal-metric" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    <option value="net">실 매출(순수익)</option>
+                    <option value="net">실 매출(중고폰 포함 · 순수익)</option>
                     <option value="sales">매출(정책 합계)</option>
                     <option value="count">판매 건수</option>
                   </select>
@@ -527,7 +527,7 @@
                   <th class="py-2.5 px-4">총 매출</th>
                   <th class="py-2.5 px-4">누적 페이백</th>
                   <th class="py-2.5 px-4">부가세</th>
-                  <th class="py-2.5 px-4">실 매출</th>
+                  <th class="py-2.5 px-4">실 매출 <span class="font-normal text-[9px] text-emerald-600">(중고폰 포함)</span></th>
                 </tr>
               </thead>
               <tbody id="revenue-table-body" class="divide-y divide-slate-100"></tbody>
@@ -536,7 +536,7 @@
           <p class="px-4 py-2.5 text-[10px] text-slate-500 bg-slate-50/70 leading-relaxed">
             계산 기준 (다옴 시트 '전체 정산' 수식 동일) · <strong>총 매출</strong> = 시트 총 열 합계 + P/B /
             <strong>부가세</strong> = (총 매출 − 모빙 선불 현금) ÷ 11 (부가세 포함 정산금 역산 · 모빙 선불은 부가세 0원·마진 100%) /
-            <strong>실 매출</strong> = 총 매출 − 부가세 − P/B.
+            <strong>실 매출(중고폰 포함)</strong> = 통신사 실 수령(총 매출 − 부가세 − P/B) + <strong>중고폰 마진</strong>(원 단위 그대로 · <strong>부가세 0원</strong>). 부가세는 통신사 몫만 계산하며 중고폰 마진에는 부가세를 매기지 않습니다.
             유선(인터넷·TV)은 3사 시트의 <strong>총 + P/B</strong>에 그대로 반영되고,
             알뜰폰은 <strong>총 열(=정책 − 추가지원금 − P/B)</strong>이 그대로 반영됩니다(페이백은 유피 마루나 I열·특이사항에 기록).
             알뜰폰 <strong>유피 마루나</strong>는 가입통신사 기준으로 <strong>유피</strong>(KT M모바일만)와 <strong>마루나</strong>(SK 세븐모바일·U+ 유모바일·LG 헬로모바일·KT 스카이라이프) 두 줄로 나눠 표시하며, 시트 탭은 기존 <strong>유피 마루나</strong> 하나를 그대로 씁니다(시트 전체 정산도 유피·마루나 2열로 분리).
@@ -553,7 +553,7 @@
               <span>시트 정산 조회</span>
               <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">사장님 전용</span>
             </h2>
-            <p class="text-xs text-slate-500 mt-0.5">구글 시트(다옴 모바일)의 판매 행 전체(숨고 유선 접수 ‘숨고’ 탭 포함)와 시트가 계산한 총 마진을 읽어옵니다. 왼쪽 카드는 시트 ‘전체 정산’과 같은 기준으로 <strong>총 매출 · 총 페이백 · 부가세 · 총 마진(부가세 제외)</strong> 4가지를 보여 주고, 총 마진은 부가세 제외 금액을 크게, 괄호 안에 부가세 포함 금액만 표시합니다. <strong>숨고 유선</strong>은 업체가 고객 페이백을 직지급해 매장이 정책금을 거치지 않으므로 <strong>총 매출·총 페이백에서 제외</strong>하고, 실제 입금되는 마진 차액만 <strong>총 마진</strong>에 더합니다(부가세 0원). <strong>모빙 선불 요금제</strong>는 현장 현금 순이익이라 부가세를 떼지 않고(<strong>0원</strong>) 총 매출·총 마진에 <strong>100%</strong> 반영합니다. 오른쪽 카드는 연·월·일로 고른 <strong>하루의 마진</strong>과 건수를 같은 기준으로 보여 줍니다. 시트가 연결되지 않았으면 오프라인 기록으로 추정합니다.</p>
+            <p class="text-xs text-slate-500 mt-0.5">구글 시트(다옴 모바일)의 판매 행 전체(숨고 유선 접수 ‘숨고’ 탭 포함)와 시트가 계산한 총 마진을 읽어옵니다. 왼쪽 카드는 시트 ‘전체 정산’과 같은 기준으로 <strong>총 매출 · 총 페이백 · 부가세 · 실 수령(중고폰 포함)</strong> 4가지를 보여 주고, 실 수령은 <strong>통신사 실 수령(부가세 제외) + 중고폰 마진(부가세 0원)</strong>을 합친 금액을 크게 표시합니다. <strong>숨고 유선</strong>은 업체가 고객 페이백을 직지급해 매장이 정책금을 거치지 않으므로 <strong>총 매출·총 페이백에서 제외</strong>하고, 실제 입금되는 마진 차액만 <strong>총 마진</strong>에 더합니다(부가세 0원). <strong>모빙 선불 요금제</strong>는 현장 현금 순이익이라 부가세를 떼지 않고(<strong>0원</strong>) 총 매출·총 마진에 <strong>100%</strong> 반영합니다. 오른쪽 카드는 연·월·일로 고른 <strong>하루의 마진</strong>과 건수를 같은 기준으로 보여 줍니다. 시트가 연결되지 않았으면 오프라인 기록으로 추정합니다.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input id="settle-month" type="month"
@@ -607,17 +607,18 @@
               </div>
             </div>
             <div class="mt-3 pt-3 border-t border-white/10">
-              <div class="text-[11px] font-medium text-slate-300">총 마진 (부가세 제외 금액)</div>
+              <div class="text-[11px] font-medium text-slate-300">실 수령 <span class="text-emerald-300 font-semibold">(중고폰 포함 · 부가세 제외)</span></div>
               <div id="settle-total-margin" class="mt-1 text-2xl font-extrabold text-emerald-400 tabular-nums">0원</div>
-              <div class="text-[10px] text-slate-400 mt-1 leading-relaxed">총 마진 = 총 매출 − 총 페이백 − 부가세 + 숨고 유선 입금 마진 · 부가세 = (총 매출 − 모빙 선불 현금) ÷ 11 · 모빙 선불(현장 현금)은 부가세 0원·마진 100% · 숨고 유선은 매출·페이백 제외 · 부가세 0원</div>
+              <div id="settle-total-margin-detail" class="text-[10px] text-slate-300 mt-1 leading-relaxed tabular-nums"></div>
+              <div class="text-[10px] text-slate-400 mt-1 leading-relaxed">실 수령(중고폰 포함) = 통신사 실 수령(총 매출 − 총 페이백 − 부가세 + 숨고 유선 입금 마진) + 중고폰 마진(부가세 0원 · 원 단위 그대로) · 부가세 = (총 매출 − 모빙 선불 현금) ÷ 11 · 모빙 선불(현장 현금)은 부가세 0원·마진 100% · 숨고 유선은 매출·페이백 제외 · 부가세 0원 · 중고폰 마진은 매출·부가세에 넣지 않습니다</div>
             </div>
             <div id="settle-somgo-note" class="hidden mt-2 rounded-xl bg-white/5 px-3 py-2 text-[10px] text-slate-300 leading-relaxed"></div>
             <div id="settle-prepaid-note" class="hidden mt-2 rounded-xl bg-emerald-500/10 border border-emerald-400/30 px-3 py-2 text-[10px] text-emerald-200 leading-relaxed"></div>
             <!-- ★ 2026-12-30: 중고폰 마진 별도 합계 — 기존 4분할 카드(매출·페이백·부가세·총 마진)에는 넣지 않고 여기에만 표시 -->
             <div class="mt-2 rounded-xl bg-emerald-500/10 border border-emerald-400/30 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
               <div class="min-w-0">
-                <div class="text-[11px] font-bold text-emerald-200">♻️ 중고폰 마진 <span class="font-medium text-emerald-300/80">(별도 · 매출/부가세 제외)</span></div>
-                <div class="text-[9px] text-emerald-300/70 leading-tight">현금 매입·재판매 별도 기록 — 정산금액·페이백·부가세·총 마진 합계에 포함되지 않습니다</div>
+                <div class="text-[11px] font-bold text-emerald-200">♻️ 중고폰 마진 <span class="font-medium text-emerald-300/80">(부가세 0 · 위 실 수령에 합산)</span></div>
+                <div class="text-[9px] text-emerald-300/70 leading-tight">현금 매입·재판매 별도 기록 — 매출·페이백·부가세에는 넣지 않고, 위 실 수령(중고폰 포함)에 원 단위 그대로 더합니다</div>
               </div>
               <div class="text-right whitespace-nowrap">
                 <span id="settle-used-margin-total" class="text-sm font-extrabold text-emerald-300 tabular-nums">0원</span>
@@ -627,7 +628,7 @@
           </div>
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="text-[11px] font-medium text-slate-500">날짜별 일일 마진 (부가세 제외 금액)</div>
+              <div class="text-[11px] font-medium text-slate-500">날짜별 일일 마진 <span class="text-emerald-600 font-semibold">(중고폰 포함 · 부가세 제외)</span></div>
               <span id="settle-day-count" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold tabular-nums whitespace-nowrap">0건</span>
             </div>
             <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -1730,7 +1731,7 @@
               </div>
             </div>
 
-            <!-- ★ 2026-12-30: 중고폰 마진(현금 매입·재판매 별도 기록) — 매출·부가세·총 마진 합계에서 제외 -->
+            <!-- ★ 2026-12-30: 중고폰 마진(현금 매입·재판매 별도 기록) — 매출·부가세에는 미포함(부가세 0원), 실 매출(실 수령)에 합산 -->
             <div class="rounded-xl border border-emerald-300 bg-emerald-50/60 p-3 space-y-1.5">
               <div class="flex items-end justify-between gap-2">
                 <div class="flex-1 min-w-0">
@@ -1740,7 +1741,7 @@
                 </div>
                 <div id="sale-used-margin-hint" class="text-[11px] font-semibold text-emerald-800 tabular-nums whitespace-nowrap pb-2">0원</div>
               </div>
-              <p class="text-[10px] text-emerald-900/80 leading-snug">현금 매입·재판매 별도 기록 — <b>매출·부가세·총 마진 합계에서 제외</b>됩니다. (다른 칸과 달리 <b>원</b> 단위 그대로 입력 · 예: 50000 = 5만 원)</p>
+              <p class="text-[10px] text-emerald-900/80 leading-snug">현금 매입·재판매 별도 기록 — <b>매출·부가세에는 넣지 않고(부가세 0원)</b>, <b>실 매출(실 수령)에만 합산</b>됩니다. (다른 칸과 달리 <b>원</b> 단위 그대로 입력 · 예: 50000 = 5만 원)</p>
             </div>
 
             <!-- ★ 예상 실마진 (다옴 시트 '총' 열 수식과 동일 · 2026-12-15) -->
@@ -2344,7 +2345,7 @@
           <p class="mt-1 text-[10px] text-amber-800">저장 시 시트 <strong>특이사항</strong>란에 <strong>생년월일</strong>이 함께 기록됩니다.</p>
         </div>
 
-        <!-- ★ 2026-12-30: 중고폰 마진(현금 매입·재판매 별도 기록) — 매출·부가세·총 마진 합계에서 제외 -->
+        <!-- ★ 2026-12-30: 중고폰 마진(현금 매입·재판매 별도 기록) — 매출·부가세에는 미포함(부가세 0원), 실 매출(실 수령)에 합산 -->
         <div class="rounded-xl border border-emerald-300 bg-emerald-50/60 p-3 space-y-1.5">
           <div class="flex items-end justify-between gap-2">
             <div class="flex-1 min-w-0">
@@ -2354,7 +2355,7 @@
             </div>
             <div id="mvno-used-margin-hint" class="text-[11px] font-semibold text-emerald-800 tabular-nums whitespace-nowrap pb-2">0원</div>
           </div>
-          <p class="text-[10px] text-emerald-900/80 leading-snug">현금 매입·재판매 별도 기록 — <b>매출·부가세·총 마진 합계에서 제외</b>됩니다. (다른 금액 칸과 달리 100원 단위가 아니라 <b>원</b> 단위 그대로 입력 · 예: 50000 = 5만 원)</p>
+          <p class="text-[10px] text-emerald-900/80 leading-snug">현금 매입·재판매 별도 기록 — <b>매출·부가세에는 넣지 않고(부가세 0원)</b>, <b>실 매출(실 수령)에만 합산</b>됩니다. (다른 금액 칸과 달리 100원 단위가 아니라 <b>원</b> 단위 그대로 입력 · 예: 50000 = 5만 원)</p>
         </div>
 
         <div>
@@ -13265,6 +13266,20 @@ function batchMarkRegulars_(data, now) {
         return agg;
       }
 
+      // ★ 2026-12-30: 실 매출(중고폰 포함) = 통신사 실 수령(부가세 반영 후) + 중고폰 마진(부가세 0원 · 원 단위 그대로).
+      //   부가세(vat)는 위 computeRevenue 그대로 — 중고폰 마진에는 절대 부가세를 매기지 않는다.
+      function revenueNetInclUsed(a) {
+        if (!a) return 0;
+        return (Number(a.net) || 0) + (Number(a.usedMarginTotal) || 0);
+      }
+      function withUsedMarginNet(agg) {
+        if (!agg) return agg;
+        var out = {};
+        Object.keys(agg).forEach(function (k) { out[k] = agg[k]; });
+        out.net = (Number(agg.net) || 0) + (Number(agg.usedMarginTotal) || 0);
+        return out;
+      }
+
       function revenueSourceRows() {
         if (state.settleRows && state.settleRows.length) {
           return { rows: state.settleRows, source: 'sheet', month: state.settleMonth || '' };
@@ -13335,14 +13350,18 @@ function batchMarkRegulars_(data, now) {
               + (koreaAgg ? '<div class="text-[10px] font-normal text-amber-700 whitespace-nowrap">고려 시트 ' + koreaAgg.count + '건 포함 · 매출 ' + formatWon(koreaAgg.sales) + ' · 마진 ' + formatWon(koreaAgg.net) + '</div>' : '');
             payCell = formatWon(a.payback) + (a.somgo ? '<div class="text-[10px] font-normal text-slate-400 whitespace-nowrap">업체 직지급 ' + formatWon(a.somgoPayback) + ' 별도</div>' : '');
           }
-          var netCell = formatWon(a.net) + (a.somgo ? '<div class="text-[10px] font-normal ' + (isSomgoRow ? 'text-slate-500' : 'text-emerald-600') + ' whitespace-nowrap">' + (isSomgoRow ? '입금 마진(차액)' : '숨고 입금 마진 ' + formatWon(a.somgoMargin) + ' 포함') + '</div>' : '');
+          // ★ 2026-12-30: 실 매출 표시 = 통신사 실 수령(부가세 반영 후) + 중고폰 마진(부가세 0원 · 원 단위 그대로)
+          var netInclUsed = revenueNetInclUsed(a);
+          var netCell = formatWon(netInclUsed)
+            + (a.usedMarginTotal ? '<div class="text-[10px] font-normal text-emerald-600 whitespace-nowrap">통신사 실 수령 ' + formatWon(a.net) + ' + 중고폰 ' + formatWon(a.usedMarginTotal) + ' (부가세 0)</div>' : '')
+            + (a.somgo ? '<div class="text-[10px] font-normal ' + (isSomgoRow ? 'text-slate-500' : 'text-emerald-600') + ' whitespace-nowrap">' + (isSomgoRow ? '입금 마진(차액)' : '숨고 입금 마진 ' + formatWon(a.somgoMargin) + ' 포함') + '</div>' : '');
           return '<tr class="' + cls + '">'
             + '<td class="py-2.5 px-4 ' + nameCls + ' font-semibold">' + nameCell + '</td>'
             + '<td class="py-2.5 px-4 tabular-nums text-slate-600">' + countHtml + '</td>'
             + '<td class="py-2.5 px-4 tabular-nums text-slate-800">' + salesCell + '</td>'
             + '<td class="py-2.5 px-4 tabular-nums text-amber-700">' + payCell + '</td>'
             + '<td class="py-2.5 px-4 tabular-nums text-rose-600">' + formatWon(a.vat) + (a.prepaid ? '<div class="text-[10px] font-normal text-slate-400 whitespace-nowrap">(모빙 선불 제외)</div>' : '') + '</td>'
-            + '<td class="py-2.5 px-4 tabular-nums ' + (a.net < 0 ? 'text-rose-600' : 'text-emerald-700') + ' font-bold">' + netCell + '</td>'
+            + '<td class="py-2.5 px-4 tabular-nums ' + (netInclUsed < 0 ? 'text-rose-600' : 'text-emerald-700') + ' font-bold">' + netCell + '</td>'
             + '</tr>';
         }).join('');
       }
@@ -13665,7 +13684,7 @@ function batchMarkRegulars_(data, now) {
       //  · 초기 상태는 '목표 미설정' — 사장님이 [목표 수정]에서 직접 입력·저장
       //  · 전월 데이터는 시트(GET action=list, 읽기 전용)에서 실제 집계, 실패하면 가짜 숫자 없이 상태 문구
       // ==========================================================================
-      var GOAL_METRIC_LABELS = { net: '실 매출(순수익)', sales: '매출(정책 합계)', count: '판매 건수' };
+      var GOAL_METRIC_LABELS = { net: '실 매출(중고폰 포함)', sales: '매출(정책 합계)', count: '판매 건수' };
       var PREV_GOAL_CACHE_KEY = 'goodphone_prev_month_goal_cache_v1';
 
       function readMonthlyGoalRaw() {
@@ -13780,7 +13799,8 @@ function batchMarkRegulars_(data, now) {
         var ym = todayStr().slice(0, 7);
         var goal = getMonthlyGoal();
         var curRows = goalCurrentMonthRows();
-        var curAgg = computeRevenue(curRows)['전체'];
+        // ★ 2026-12-30: 목표 달성률의 '실 매출(순수익)' = 통신사 실 수령 + 중고폰 마진(부가세 0원)
+        var curAgg = withUsedMarginNet(computeRevenue(curRows)['전체']);
         var stats = computeMonthlyGoalStats(goal, curAgg, now);
         var labelEl = document.getElementById('goal-month-label');
         if (labelEl) labelEl.textContent = ymLabelKo(ym);
@@ -13792,7 +13812,7 @@ function batchMarkRegulars_(data, now) {
           if (stats.status === 'goal_unset') {
             view.innerHTML = '<div class="rounded-xl bg-indigo-50 border border-indigo-200 px-3 py-3 text-xs text-indigo-900 leading-relaxed">'
               + '<div class="font-extrabold">목표 미설정</div>'
-              + '<div class="text-[11px] mt-1">이번 달 <b>' + ymLabelKo(ym) + '</b> 현재 실 매출(순수익) <b class="tabular-nums">' + formatWon(curAgg.net) + '</b> · 매출 <b class="tabular-nums">' + formatWon(curAgg.sales) + '</b> · <b class="tabular-nums">' + curAgg.count + '건</b></div>'
+              + '<div class="text-[11px] mt-1">이번 달 <b>' + ymLabelKo(ym) + '</b> 현재 실 매출(중고폰 포함) <b class="tabular-nums">' + formatWon(curAgg.net) + '</b> · 매출 <b class="tabular-nums">' + formatWon(curAgg.sales) + '</b> · <b class="tabular-nums">' + curAgg.count + '건</b></div>'
               + '<button type="button" data-goal-open-edit class="mt-2 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">목표 설정하기</button>'
               + '</div>';
           } else if (stats.status === 'no_data') {
@@ -13837,7 +13857,7 @@ function batchMarkRegulars_(data, now) {
         // 전월 동기 비교용 이번 달 1~오늘 행
         var day = now.getDate();
         var curPeriodRows = curRows.filter(function (r) { var dd = goalRowDayOf(r, ym); return dd === null || dd <= day; });
-        var curPeriodAgg = computeRevenue(curPeriodRows)['전체'];
+        var curPeriodAgg = withUsedMarginNet(computeRevenue(curPeriodRows)['전체']);
         renderPrevMonthGoalChart(curPeriodAgg, ym, now);
       }
 
@@ -13905,7 +13925,7 @@ function batchMarkRegulars_(data, now) {
         if (noteEl) {
           noteEl.innerHTML = '이번 달 1~' + day + '일 매출 <b>' + formatWon(curPeriodAgg.sales) + '</b> · 순이익 <b>' + formatWon(curPeriodAgg.net) + '</b> / '
             + '지난달 1~' + day + '일 매출 <b>' + formatWon(prev.sales) + '</b> · 순이익 <b>' + formatWon(prev.net) + '</b><br>'
-            + '전월 동기 대비 매출 <b class="' + (dSales >= 0 ? 'text-emerald-600' : 'text-rose-600') + '">' + deltaTxt(dSales) + '</b> · 순이익 <b class="' + (dNet >= 0 ? 'text-emerald-600' : 'text-rose-600') + '">' + deltaTxt(dNet) + '</b> (모빙 선불 부가세 0원 규칙 반영)';
+            + '전월 동기 대비 매출 <b class="' + (dSales >= 0 ? 'text-emerald-600' : 'text-rose-600') + '">' + deltaTxt(dSales) + '</b> · 순이익 <b class="' + (dNet >= 0 ? 'text-emerald-600' : 'text-rose-600') + '">' + deltaTxt(dNet) + '</b> (모빙 선불·중고폰 마진 부가세 0원 규칙 반영)';
         }
       }
 
@@ -13931,7 +13951,7 @@ function batchMarkRegulars_(data, now) {
           if (sg && sg.length) rows = rows.concat(sg);
           var day = new Date().getDate();
           var periodRows = rows.filter(function (r) { var d = goalRowDayOf(r, pm); return d === null || d <= day; });
-          var agg = computeRevenue(periodRows)['전체'];
+          var agg = withUsedMarginNet(computeRevenue(periodRows)['전체']);
           state.prevMonthGoal = { ym: pm, loading: false, error: '', agg: agg, rows: rows.length, file: (json && json.file) || '', at: Date.now(), day: day };
           try { sessionStorage.setItem(PREV_GOAL_CACHE_KEY, JSON.stringify(state.prevMonthGoal)); } catch (e1) {}
           renderMonthlyGoalCard();
@@ -22577,16 +22597,18 @@ function batchMarkRegulars_(data, now) {
           return;
         }
         var st = settleDayStats(rows || [], ymd, vm);
+        // ★ 2026-12-30: 그날 실 수령(중고폰 포함) = 통신사 실 수령(부가세 반영 후) + 그날 중고폰 마진(부가세 0원)
+        var dayInclUsed = st.totalExcluded + st.usedMarginTotal;
         var wd = settleWeekdayKo(ymd);
         if (countEl) countEl.textContent = st.count + '건';
-        marginEl.innerHTML = formatWon(st.totalExcluded)
-          + ' <span class="text-xs font-semibold text-slate-400 whitespace-nowrap">(부가세 포함 ' + formatWon(st.totalIncluded) + ')</span>';
-        marginEl.className = 'mt-2 text-2xl font-extrabold tabular-nums ' + (st.totalExcluded < 0 ? 'text-rose-500' : (st.count ? 'text-emerald-600' : 'text-slate-900'));
+        marginEl.innerHTML = formatWon(dayInclUsed)
+          + ' <span class="text-xs font-semibold text-slate-400 whitespace-nowrap">(통신사분 부가세 포함 ' + formatWon(st.totalIncluded) + ')</span>';
+        marginEl.className = 'mt-2 text-2xl font-extrabold tabular-nums ' + (dayInclUsed < 0 ? 'text-rose-500' : (st.count ? 'text-emerald-600' : 'text-slate-900'));
         var parts = [];
         if (st.count) parts.push('부가세 ' + formatWon(st.vat) + (st.prepaidCount ? ' (모빙 선불 ' + formatWon(st.prepaidSales) + ' 제외)' : ''));
         else parts.push('이 날짜에는 판매 기록이 없습니다');
         if (st.undated) parts.push('날짜 미확인 ' + st.undated + '건 제외');
-        if (st.usedMarginCount) parts.push('중고폰 마진 +' + formatWon(st.usedMarginTotal) + ' 별도(합계 제외)');
+        if (st.usedMarginCount) parts.push('통신사 실 수령 ' + formatWon(st.totalExcluded) + ' + 중고폰 마진 ' + formatWon(st.usedMarginTotal) + ' 포함(부가세 0원)');
         if (ymd.slice(0, 7) !== vm) parts.push('불러온 시트는 ' + vm);
         parts.push(ymd + (wd ? ' (' + wd + ')' : ''));
         if (noteEl) noteEl.textContent = parts.join(' · ');
@@ -22685,10 +22707,17 @@ function batchMarkRegulars_(data, now) {
         if (vatEl) vatEl.textContent = formatWon(totalVat);
         var vatNoteEl = document.getElementById('settle-total-vat-note');
         if (vatNoteEl) vatNoteEl.textContent = sum.prepaidCount ? '(모빙 선불 제외)' : '';
+        // ★ 2026-12-30: 실 수령(중고폰 포함) = 통신사 실 수령(부가세 제외, totalExcluded) + 중고폰 마진(부가세 0원, 원 단위 그대로)
+        var totalInclUsed = totalExcluded + sum.usedMarginTotal;
         var marginEl = document.getElementById('settle-total-margin');
-        marginEl.innerHTML = formatWon(totalExcluded)
-          + ' <span class="text-xs font-semibold text-slate-300 whitespace-nowrap">(부가세 포함 ' + formatWon(totalIncluded) + ')</span>';
-        marginEl.className = 'mt-1 text-2xl font-extrabold tabular-nums ' + (totalExcluded < 0 ? 'text-rose-400' : 'text-emerald-400');
+        marginEl.innerHTML = formatWon(totalInclUsed)
+          + ' <span class="text-xs font-semibold text-slate-300 whitespace-nowrap">(통신사분 부가세 포함 ' + formatWon(totalIncluded) + ')</span>';
+        marginEl.className = 'mt-1 text-2xl font-extrabold tabular-nums ' + (totalInclUsed < 0 ? 'text-rose-400' : 'text-emerald-400');
+        var marginDetEl = document.getElementById('settle-total-margin-detail');
+        if (marginDetEl) {
+          marginDetEl.innerHTML = '통신사 실 수령 <b class="text-slate-100">' + formatWon(totalExcluded) + '</b>'
+            + (sum.usedMarginTotal ? ' + 중고폰 마진 <b class="text-emerald-300">' + formatWon(sum.usedMarginTotal) + '</b> (' + sum.usedMarginCount + '건 · 부가세 0원)' : ' + 중고폰 마진 0원');
+        }
         var settleNoteText = (meta && meta.note) ? meta.note : '';
         if (sum.canceledCount) settleNoteText += (settleNoteText ? ' · ' : '') + '개통취소 ' + sum.canceledCount + '건 제외';
         document.getElementById('settle-total-note').textContent = settleNoteText;
@@ -22737,7 +22766,7 @@ function batchMarkRegulars_(data, now) {
           }
         }
 
-        // ★ 2026-12-30: 중고폰 마진 별도 합계 바 — 기존 4분할 카드(매출·페이백·부가세·총 마진)는 그대로 두고 여기에만 표시한다.
+        // ★ 2026-12-30: 중고폰 마진은 매출·부가세에는 넣지 않고 위 실 수령(중고폰 포함)에 원 단위 그대로 합산 표시
         var umTotalEl = document.getElementById('settle-used-margin-total');
         if (umTotalEl) umTotalEl.textContent = sum.usedMarginTotal > 0 ? ('+' + formatWon(sum.usedMarginTotal)) : formatWon(0);
         var umCountEl = document.getElementById('settle-used-margin-count');
@@ -22819,7 +22848,11 @@ function batchMarkRegulars_(data, now) {
                     ? '<div class="text-[9px] text-slate-400 tabular-nums whitespace-nowrap" title="업체 직지급 페이백 ' + formatWon(Number(r.pb) || 0) + ' · 부가세 0원 · 매출 합계 제외">(실 입금 · 매출 제외)</div>'
                     : (rowIsPrepaid
                       ? '<div class="text-[9px] text-emerald-600 tabular-nums whitespace-nowrap" title="모빙 선불 현장 현금 · 부가세 0원 · 마진 100%">(선불 · 부가세 0원)</div>'
-                      : '<div class="text-[9px] text-slate-400 tabular-nums whitespace-nowrap" title="부가세 포함 ' + formatWon(rowTotalVal) + ' · 부가세 ' + formatWon(rowTotalVat) + '">(부가세 포함 ' + formatWon(rowTotalVal) + ')</div>')))
+                      : '<div class="text-[9px] text-slate-400 tabular-nums whitespace-nowrap" title="부가세 포함 ' + formatWon(rowTotalVal) + ' · 부가세 ' + formatWon(rowTotalVat) + '">(부가세 포함 ' + formatWon(rowTotalVal) + ')</div>'))
+                  // ★ 2026-12-30: 중고폰 마진이 있는 행은 통신사 총 마진 + 중고폰 마진(부가세 0원) = 포함 금액을 바로 보여 준다
+                  + (usedMarginOf(r) > 0
+                    ? '<div class="text-[9px] text-emerald-700 font-semibold tabular-nums whitespace-nowrap" title="중고폰 마진 ' + formatWon(usedMarginOf(r)) + ' 포함 · 부가세 0원">♻ 포함 ' + formatWon(rowTotalExcluded + usedMarginOf(r)) + '</div>'
+                    : ''))
             + '</td>'
             + '<td class="py-2 px-2.5"><div class="truncate text-[10px] text-slate-600" title="' + escapeHtml(memoText || '비고 없음') + '">' + (memoText ? escapeHtml(memoText) : '<span class="text-slate-300">—</span>') + '</div></td>'
             + '<td class="py-2 px-2.5 text-right whitespace-nowrap">' + actionHtml + '</td>'
@@ -22908,7 +22941,7 @@ function batchMarkRegulars_(data, now) {
               + tile('P/B', settleWonCell(r.pb), pbNote)
               + tile('현금대납', settleWonCell(r.cash))
               + (usedMarginOf(r) > 0
-                ? tile('중고폰 마진(별도)', '<span class="text-emerald-700">+' + formatWon(usedMarginOf(r)) + '</span>', '<div class="text-[9px] text-emerald-700 leading-tight">현금 매입·재판매 · 매출·부가세 제외</div>')
+                ? tile('중고폰 마진(별도)', '<span class="text-emerald-700">+' + formatWon(usedMarginOf(r)) + '</span>', '<div class="text-[9px] text-emerald-700 leading-tight">현금 매입·재판매 · 매출·부가세 제외(0원)</div>')
                 : '')
             + '</div>'
             + '<div class="mt-2 rounded-xl bg-slate-900 text-white px-3 py-2.5">'
@@ -22920,6 +22953,10 @@ function batchMarkRegulars_(data, now) {
                 : (c.rowIsPrepaid
                   ? '<div class="text-[10px] text-emerald-300 mt-0.5">모빙 선불 현장 현금 · 부가세 0원 · 마진 100%</div>'
                   : '<div class="text-[10px] text-slate-400 mt-0.5">부가세 ' + formatWon(c.rowTotalVat) + ' · 부가세 포함 ' + formatWon(c.rowTotalVal) + '</div>'))
+              + (usedMarginOf(r) > 0 && !isCanceledSale(r)
+                ? '<div class="mt-1 rounded-lg bg-emerald-500/10 border border-emerald-400/30 px-2 py-1 text-[11px] font-bold text-emerald-300 tabular-nums">♻ 중고폰 포함 실 수령 ' + formatWon(c.rowTotalExcluded + usedMarginOf(r))
+                  + ' <span class="font-semibold text-[10px] text-emerald-200/80">(총 마진 ' + formatWon(c.rowTotalExcluded) + ' + 중고폰 ' + formatWon(usedMarginOf(r)) + ' · 부가세 0원)</span></div>'
+                : '')
             + '</div>'
           + '</div>'
           + '<div class="bg-white rounded-xl border border-slate-200 p-3">'
