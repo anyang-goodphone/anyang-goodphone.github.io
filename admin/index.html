@@ -22595,11 +22595,13 @@ function batchMarkRegulars_(data, now) {
             bothBonus: false
           };
         } else if (key === 'LG') {
+          // ★ 2026-12-30 사용자 확인(여담_이상진 기타정책_12월12일 사진·'여담' R08 행):
+          //   보험(① or ② or ③) 미 유치 시 -10,000 · VAS(①,②) 미 유치 시 각 -10,000 → 미체크 시 I/J/K열에 -100(-1만원) 자동 기입
           cfg = {
             hasThird: true,
-            name1: '휴대폰 보험', sheet1: '보험', miss1: 20000, reb1: 200,
-            name2: '교보문고 (VAS1)', sheet2: 'VAS1', miss2: 20000, reb2: 300,
-            name3: 'V컬러링 음악감상플러스 (VAS2)', sheet3: 'VAS2', miss3: 20000, reb3: 300,
+            name1: '휴대폰 보험', sheet1: '보험', miss1: 20000, reb1: 200, missReb1: -100,
+            name2: '교보문고 (VAS1)', sheet2: 'VAS1', miss2: 20000, reb2: 300, missReb2: -100,
+            name3: 'V컬러링 음악감상플러스 (VAS2)', sheet3: 'VAS2', miss3: 20000, reb3: 300, missReb3: -100,
             bothBonus: false
           };
         } else {
@@ -22695,9 +22697,10 @@ function batchMarkRegulars_(data, now) {
           else if (a1) { r1 = cfg.reb1; }
           else if (a2) { r2 = cfg.reb2; }
         } else {
-          r1 = a1 ? cfg.reb1 : 0;
-          r2 = a2 ? cfg.reb2 : 0;
-          r3 = (cfg.hasThird && a3) ? cfg.reb3 : 0;
+          // ★ 2026-12-30: LG는 미체크 시 리베이트 차감(-100 = -1만원). KT 등 다른 통신사는 missReb* 없음 → 0 (기존 유지)
+          r1 = a1 ? cfg.reb1 : (cfg.missReb1 || 0);
+          r2 = a2 ? cfg.reb2 : (cfg.missReb2 || 0);
+          r3 = cfg.hasThird ? (a3 ? cfg.reb3 : (cfg.missReb3 || 0)) : 0;
         }
 
         document.getElementById('lbl-addon-1').textContent = cfg.name1;
@@ -22723,16 +22726,21 @@ function batchMarkRegulars_(data, now) {
 
         var fmtM = function (w) { return (w / 10000) + '만'; };
         var koreaNoMiss = (key === 'SKT' && sktVendor === '고려');
+        // ★ 2026-12-30: 미체크 리베이트 차감이 있는 통신사(LG)는 배지에 '-100'을 함께 보여 준다 — 예: 미가입 (-100 · +2만)
+        var missBadgeTxt = function (n) {
+          var mr = cfg['missReb' + n];
+          return ((typeof mr === 'number' && mr < 0) ? (mr + ' · ') : '') + '+' + fmtM(cfg['miss' + n]);
+        };
         document.getElementById('badge-addon-1').textContent = a1
           ? ('+' + r1 + ' (' + (r1 / 100) + '만)')
-          : (koreaNoMiss ? '미가입 (차감 없음)' : ('미가입 (+' + fmtM(cfg.miss1) + ')'));
+          : (koreaNoMiss ? '미가입 (차감 없음)' : ('미가입 (' + missBadgeTxt(1) + ')'));
         document.getElementById('badge-addon-1').className = a1
           ? 'text-[11px] font-semibold text-emerald-700'
           : 'text-[11px] font-semibold text-amber-600';
 
         document.getElementById('badge-addon-2').textContent = a2
           ? ('+' + r2 + ' (' + (r2 / 100) + '만)')
-          : (koreaNoMiss ? '미가입 (차감 없음)' : ('미가입 (+' + fmtM(cfg.miss2) + ')'));
+          : (koreaNoMiss ? '미가입 (차감 없음)' : ('미가입 (' + missBadgeTxt(2) + ')'));
         document.getElementById('badge-addon-2').className = a2
           ? 'text-[11px] font-semibold text-emerald-700'
           : 'text-[11px] font-semibold text-amber-600';
@@ -22740,20 +22748,25 @@ function batchMarkRegulars_(data, now) {
         if (cfg.hasThird) {
           document.getElementById('badge-addon-3').textContent = a3
             ? ('+' + r3 + ' (' + (r3 / 100) + '만)')
-            : ('미가입 (+' + fmtM(cfg.miss3) + ')');
+            : ('미가입 (' + missBadgeTxt(3) + ')');
           document.getElementById('badge-addon-3').className = a3
             ? 'text-[11px] font-semibold text-emerald-700'
             : 'text-[11px] font-semibold text-amber-600';
         }
 
         var totalR = r1 + r2 + r3;
-        var summaryTxt = totalR > 0
-          ? ('리베이트 +' + totalR + ' (' + (totalR / 100) + '만원)')
-          : '부가 리베이트 없음';
+        var hasNegReb = (r1 < 0 || r2 < 0 || r3 < 0);
+        var summaryTxt;
+        if (totalR > 0) summaryTxt = '리베이트 +' + totalR + ' (' + (totalR / 100) + '만원)';
+        else if (totalR < 0) summaryTxt = '리베이트 ' + totalR + ' (' + (totalR / 100) + '만원)';
+        else if (hasNegReb) summaryTxt = '리베이트 0 (0원)';
+        else summaryTxt = '부가 리베이트 없음';
         if (key === 'SKT') {
           if (sktVendor === '고려' && a1 && a2) summaryTxt = '리베이트 +200 (2만원) · PS 세트 3만 대비 −1만';
         }
-        document.getElementById('addon-rebate-summary').textContent = summaryTxt;
+        var sumEl = document.getElementById('addon-rebate-summary');
+        sumEl.textContent = summaryTxt;
+        sumEl.className = 'text-[11px] font-bold ' + (totalR < 0 ? 'text-rose-600' : ((totalR === 0 && hasNegReb) ? 'text-amber-600' : 'text-emerald-700'));
 
         // ★ SKT 거래처 부가서비스 안내 — 고려 선택 시 '부가 2개 세트 2만(PS 3만 대비 −1만)'을 한눈에 (2026-12-24)
         var vhint = document.getElementById('addon-vendor-hint');
