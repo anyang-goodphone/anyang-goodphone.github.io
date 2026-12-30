@@ -236,6 +236,7 @@
                 <i data-lucide="target" class="w-4 h-4 text-indigo-600"></i>
                 <span>이번 달 목표 &amp; 전월 대비</span>
                 <span id="goal-month-label" class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-bold tabular-nums">2026년 12월</span>
+                <span id="goal-sync-badge" class="hidden px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">PC·모바일 동기화</span>
               </h2>
               <div class="flex items-center gap-1.5">
                 <button id="btn-goal-refresh-prev" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition">
@@ -273,7 +274,7 @@
                     class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                 </div>
               </div>
-              <p class="text-[10px] text-slate-500 leading-snug">선택한 기준의 목표를 정합니다. 0이나 빈칸은 '목표 미설정'으로 표시됩니다. 저장은 이 기기(localStorage)에만 됩니다.</p>
+              <p class="text-[10px] text-slate-500 leading-snug">선택한 기준의 목표를 정합니다. 0이나 빈칸은 '목표 미설정'으로 표시됩니다. 저장한 목표는 서버에 함께 보관되어 PC·모바일·앱에 자동으로 동기화됩니다. (구버전 Apps Script 배포본에서는 이 기기에만 저장됩니다.)</p>
               <div class="flex gap-2">
                 <button id="btn-goal-save" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">목표 저장</button>
                 <button id="btn-goal-cancel" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold">취소</button>
@@ -2516,7 +2517,10 @@ var SOMGO_COLS = 14;
 var SOMGO_DETAIL_SHEET_NAME = '숨고상세';   // 2026-12-21-2: 숨고 접수 상세 전용 숨김 시트 (접수키·고객명·연락처·수정시각·접수 상세)
 var SOMGO_DETAIL_COLS = 5;
 var SOMGO_DETAIL_HEADERS = ['접수키', '고객명', '연락처', '수정시각', '접수 상세'];
-var CODE_VERSION = '2026-12-30-2'; // 배포본 확인용 — 연결 테스트 응답에 표시된다 (관리자페이지의 EXPECTED_CODE_VERSION과 같아야 최신)
+var CODE_VERSION = '2026-12-30-3'; // 배포본 확인용 — 연결 테스트 응답에 표시된다 (관리자페이지의 EXPECTED_CODE_VERSION과 같아야 최신)
+// ★ 2026-12-30-3: 월 목표(이번 달 목표) PC ↔ 모바일(앱·웹) 동기화 — GET action=getGoals / POST action=saveGoals.
+//   · ScriptProperties(MONTHLY_GOAL_JSON)에만 저장한다 — 다옴 모바일 시트 어떤 셀도 건드리지 않는다.
+//   · 두 액션 모두 ADMIN_API_TOKEN 검증을 통과해야 처리된다(다른 관리자 액션과 동일).
 // ★ 2026-12-30-2: 27년 1월부터 SKT 고려 거래처 판매를 '고려' 탭(PS&amp;M 바로 옆)에 따로 기록.
 //   · '고려' 탭이 있는 달 파일에서만 고려 탭으로 라우팅하고, 없는 달 파일(26년 12월 등)은 기존대로 'PS&amp;M'에 기록한다.
 //   · 고려·고려 DB 탭은 PS&amp;M·PS&amp;M DB와 같은 열 구조(자체 DB 집계 → 전체 정산!C열). 이 코드는 열 구조가 같은 두 탭을 똑같이 다룬다.
@@ -2606,6 +2610,61 @@ function unauthorizedOut_() {
   return jsonOut_({ result: 'error', code: 'unauthorized', message: '서버 인증키가 필요합니다.' });
 }
 
+/* ============================================================
+ *  ★ 2026-12-30-3: 월 목표(이번 달 목표) PC ↔ 모바일(앱·웹) 동기화
+ *    · /admin/ [목표 수정]에서 저장한 목표 JSON을 ScriptProperties에만 보관한다(시트 쓰기 0).
+ *    · doGet  action=getGoals    → { result:'ok', goal:{...} | null, updatedAt }
+ *    · doPost action=saveGoals   → { action:'saveGoals', goal:{...} } 저장 후 정규화된 goal 반환
+ *    · 두 액션 모두 doGet/doPost 맨 위의 ADMIN_API_TOKEN 검사(isAdminAuthorized_)를 통과해야 한다.
+ * ============================================================ */
+var GOAL_STORAGE_KEY = 'MONTHLY_GOAL_JSON';
+
+function normalizeMonthlyGoal_(src) {
+  var o = (src &amp;&amp; typeof src === 'object') ? src : {};
+  var metric = String(o.monthly_goal_metric || 'net');
+  if (metric !== 'net' &amp;&amp; metric !== 'sales' &amp;&amp; metric !== 'count') metric = 'net';
+  function goalInt_(v) {
+    var n = Number(v);
+    return (isFinite(n) &amp;&amp; n &gt; 0) ? Math.round(n) : 0;
+  }
+  var updatedAt = String(o.monthly_goal_updated_at || '').trim();
+  if (!updatedAt) updatedAt = new Date().toISOString();
+  return {
+    monthly_goal_net_won: goalInt_(o.monthly_goal_net_won),
+    monthly_goal_count: goalInt_(o.monthly_goal_count),
+    monthly_goal_stretch_net_won: goalInt_(o.monthly_goal_stretch_net_won),
+    monthly_goal_metric: metric,
+    monthly_goal_updated_at: updatedAt
+  };
+}
+
+function getGoals_() {
+  try {
+    var raw = PropertiesService.getScriptProperties().getProperty(GOAL_STORAGE_KEY);
+    var goal = null;
+    if (raw) {
+      try { goal = normalizeMonthlyGoal_(JSON.parse(raw)); } catch (eParse) { goal = null; }
+    }
+    return jsonOut_({
+      result: 'ok', ver: CODE_VERSION, action: 'getGoals',
+      goal: goal, updatedAt: goal ? goal.monthly_goal_updated_at : ''
+    });
+  } catch (err) {
+    return jsonOut_({ result: 'error', ver: CODE_VERSION, msg: '월 목표 조회 오류: ' + String(err &amp;&amp; err.message ? err.message : err) });
+  }
+}
+
+function saveGoals_(data) {
+  try {
+    var src = (data &amp;&amp; data.goal &amp;&amp; typeof data.goal === 'object') ? data.goal : data;
+    var goal = normalizeMonthlyGoal_(src);
+    PropertiesService.getScriptProperties().setProperty(GOAL_STORAGE_KEY, JSON.stringify(goal));
+    return jsonOut_({ result: 'ok', ver: CODE_VERSION, action: 'saveGoals', goal: goal });
+  } catch (err) {
+    return jsonOut_({ result: 'error', ver: CODE_VERSION, msg: '월 목표 저장 오류: ' + String(err &amp;&amp; err.message ? err.message : err) });
+  }
+}
+
 function doGet(e) {
   // action=list : 사장님 모드의 [시트 정산] 탭에서 월별 시트 전체를 JSON으로 읽어간다
   var action = (e &amp;&amp; e.parameter &amp;&amp; e.parameter.action) || '';
@@ -2658,6 +2717,10 @@ function doGet(e) {
     } catch (err) {
       return jsonOut_({ result: 'error', msg: String(err &amp;&amp; err.message ? err.message : err) });
     }
+  }
+  // ★ 2026-12-30-3: 월 목표(이번 달 목표) — PC·모바일 공용 값 조회 (ScriptProperties만 읽음 · 시트 읽기/쓰기 없음)
+  if (action === 'getGoals' || action === 'goals') {
+    return getGoals_();
   }
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var info = 'OK - 연결된 시트: ' + (ss ? ss.getName() : '없음');
@@ -3027,6 +3090,8 @@ function doPost_(e) {
   // ★ 2026-12-21-4: 비서 1·2·3 업무 현황판 — 항목 추가·갱신 / 담당비서 이동
   if (data.action === 'upsertAssistantTask') return upsertAssistantTask_(data, now);
   if (data.action === 'moveAssistantTask') return moveAssistantTask_(data, now);
+  // ★ 2026-12-30-3: 월 목표 저장 — PC·모바일 공용 값 (ScriptProperties만 씀 · 시트 쓰기 0)
+  if (data.action === 'saveGoals' || data.action === 'setGoals') return saveGoals_(data);
   // ★ 2026-12-19: 숨고 유선 접수 — '숨고' 탭 14열(A~N, N열 접수 상세 2026-12-21) 등록(create)·수정(update)·삭제(delete)
   if (String(data.productType || '') === 'somgo' || String(data.sheetName || '') === SOMGO_SHEET_NAME) {
     return somgoPost_(data, now);
@@ -4957,7 +5022,7 @@ function batchMarkRegulars_(data, now) {
             <ol class="text-[11px] text-slate-600 list-decimal list-inside space-y-1.5 leading-relaxed">
               <li>구글 드라이브의 <strong>다옴 모바일 26년 12월</strong> 시트(또는 아무 시트)에서 <strong>확장 프로그램 &gt; Apps Script</strong>를 엽니다.</li>
               <li>위 코드를 붙여넣고 저장한 뒤 우측 상단 <strong>배포 &gt; 새 배포 &gt; 유형: 웹 앱</strong>을 선택합니다. (실행 계정: 본인 / 액세스 권한: <strong>모든 사용자</strong>)</li>
-              <li>이미 배포한 적이 있다면 <strong>배포 관리 → 연필(편집) → 버전: <u>새 버전</u> → 배포</strong>로 올려 주세요. 코드만 붙여넣고 새 버전을 만들지 않으면 예전 코드가 계속 동작합니다. (지금 코드 버전: <strong>2026-12-30-2</strong> — <strong class="text-amber-700">🆕 SKT 고려 탭 분리</strong>: 27년 1월 시트처럼 <code>PS&amp;M</code> 바로 옆에 <code>고려</code> 탭이 있는 달에는 <b>SKT 거래처 ‘고려’ 판매</b>를 <code>고려</code> 탭에 따로 기록합니다(고려 탭이 없는 26년 12월 등은 기존 <code>PS&amp;M</code>에 그대로 기록). 고려 탭도 같은 열 구조(마스콜3 J · All케어 K · 총 S · 특이사항 T · 중고폰 마진 Y)이고 <code>전체 정산</code> <code>C열(SKT 고려)</code>·통신사별 매출 정산 SKT 합계에 포함됩니다. 이전 <strong>중고폰 마진 별도 열</strong>: 판매 등록·수정 창의 <b>중고폰 마진 (원 · 선택)</b>을 각 탭의 <code>중고폰 마진(원)</code> 열(PS&amp;M Y · 뉴스타·여담 Z · 유피 마루나 P · 모빙 M)에 원 단위 그대로 기록·조회합니다 — 매출·페이백·부가세·총 마진 합계에는 넣지 않고 전체 정산 <code>A10:I10</code> 별도 합계로만 집계. 삭제·수정·개통취소 시 그 칸도 함께 비웁니다. 이전 <strong>수정 창 페이백 계좌·주민번호 불러오기 &amp; 주민번호 뒷자리 가림</strong>(판매 내역 수정 창을 열면 <code>{YY}년 고객 페이백 입금 리스트</code>에서 그 고객 1건만 읽어 빈 은행·계좌번호·입금날짜를 채우고, 주민번호는 사장님 계정에서만 기본 <code>######-*******</code>로 가려 불러옵니다(<b>[뒷자리 보기]</b> → 로그인 비밀번호 확인 후 표시, <b>[다시 입력]</b>으로 새 값 입력 — 창을 닫으면 즉시 지워짐). 수정 저장 시 새로 입력한 계좌·주민번호만 입금 리스트에 반영되고 빈 값은 기존 값을 지우지 않습니다) 포함. 기존 페이백 입금 리스트 자동 적재·O/X·입금일 동기화 · 알뜰폰 1행 헤더 이름 방식 · <u>숨고 유선 접수</u> · <b>서버 인증키(<code>ADMIN_API_TOKEN</code>) 검사</b> · <b>비서 1·2·3 업무 현황판</b> · <b>잠실점·의정부점 단골 안부 문자</b> 포함. <b>기존 배포본으로도 판매 등록·조회는 그대로 동작하지만, 중고폰 마진 열 저장·조회는 이 버전(2026-12-30-2)을 배포해야 켜집니다.</b>)</li>
+              <li>이미 배포한 적이 있다면 <strong>배포 관리 → 연필(편집) → 버전: <u>새 버전</u> → 배포</strong>로 올려 주세요. 코드만 붙여넣고 새 버전을 만들지 않으면 예전 코드가 계속 동작합니다. (지금 코드 버전: <strong>2026-12-30-3</strong> — <strong class="text-amber-700">🆕 월 목표 PC·모바일 동기화</strong>: 관리자페이지 [목표 수정]에서 저장한 이번 달 목표를 Apps Script 스크립트 속성(<code>ScriptProperties</code> · <code>MONTHLY_GOAL_JSON</code>)에 보관해 <b>PC·모바일 앱·웹이 같은 목표</b>를 봅니다(<code>GET action=getGoals</code> / <code>POST action=saveGoals</code> · <code>ADMIN_API_TOKEN</code> 인증 · 시트에는 아무것도 쓰지 않음 · 구버전 배포본에서는 이 기기에만 저장되고 화면은 그대로 동작). 이전 <strong>SKT 고려 탭 분리</strong>: 27년 1월 시트처럼 <code>PS&amp;M</code> 바로 옆에 <code>고려</code> 탭이 있는 달에는 <b>SKT 거래처 ‘고려’ 판매</b>를 <code>고려</code> 탭에 따로 기록합니다(고려 탭이 없는 26년 12월 등은 기존 <code>PS&amp;M</code>에 그대로 기록). 고려 탭도 같은 열 구조(마스콜3 J · All케어 K · 총 S · 특이사항 T · 중고폰 마진 Y)이고 <code>전체 정산</code> <code>C열(SKT 고려)</code>·통신사별 매출 정산 SKT 합계에 포함됩니다. 이전 <strong>중고폰 마진 별도 열</strong>: 판매 등록·수정 창의 <b>중고폰 마진 (원 · 선택)</b>을 각 탭의 <code>중고폰 마진(원)</code> 열(PS&amp;M Y · 뉴스타·여담 Z · 유피 마루나 P · 모빙 M)에 원 단위 그대로 기록·조회합니다 — 매출·페이백·부가세·총 마진 합계에는 넣지 않고 전체 정산 <code>A10:I10</code> 별도 합계로만 집계. 삭제·수정·개통취소 시 그 칸도 함께 비웁니다. 이전 <strong>수정 창 페이백 계좌·주민번호 불러오기 &amp; 주민번호 뒷자리 가림</strong>(판매 내역 수정 창을 열면 <code>{YY}년 고객 페이백 입금 리스트</code>에서 그 고객 1건만 읽어 빈 은행·계좌번호·입금날짜를 채우고, 주민번호는 사장님 계정에서만 기본 <code>######-*******</code>로 가려 불러옵니다(<b>[뒷자리 보기]</b> → 로그인 비밀번호 확인 후 표시, <b>[다시 입력]</b>으로 새 값 입력 — 창을 닫으면 즉시 지워짐). 수정 저장 시 새로 입력한 계좌·주민번호만 입금 리스트에 반영되고 빈 값은 기존 값을 지우지 않습니다) 포함. 기존 페이백 입금 리스트 자동 적재·O/X·입금일 동기화 · 알뜰폰 1행 헤더 이름 방식 · <u>숨고 유선 접수</u> · <b>서버 인증키(<code>ADMIN_API_TOKEN</code>) 검사</b> · <b>비서 1·2·3 업무 현황판</b> · <b>잠실점·의정부점 단골 안부 문자</b> 포함. <b>기존 배포본으로도 판매 등록·조회와 이 기기 월 목표 저장은 그대로 동작하지만, 월 목표 PC·모바일 동기화는 이 버전(2026-12-30-3)을 배포해야 켜집니다.</b>)</li>
               <li><strong>처음 한 번 권한 승인</strong>이 필요합니다. [액세스 승인] → 계정 선택 → <strong>고급 &gt; (안전하지 않음)으로 이동 &gt; 허용</strong>을 눌러 주세요.
                 <span class="block text-slate-500">※ 이번 버전은 새 달 파일을 복사·생성하므로 <code>DriveApp</code> 권한이 추가되었습니다. 기존 코드를 붙여넣은 경우에도 다시 배포 후 한 번 더 승인해 주세요.</span></li>
               <li>배포가 끝나면 나온 <strong>웹 앱 URL</strong>(.../exec)을 위 입력칸에 붙여넣고 <strong>URL 저장</strong> → <strong>연결 테스트</strong>로 <code>OK</code> 응답을 확인합니다.</li>
@@ -5274,11 +5339,11 @@ function batchMarkRegulars_(data, now) {
       //   · 페이백 [이체 완료] 시트 색 자동 변경은 2026-12-24-3 배포본에서만 켜고, 구버전이면 이 기기에만 완료 표시 + 재배포 안내.
       // ★ 2026-12-26: 2026-12-24-1/-2는 [이체 완료] 초록색만 있고 '페이백 입금 리스트 자동 적재·주민번호·O/X·입금일' 연동이 없다.
       //   (12/26 정춘자 님 건이 배포 v19(=2026-12-24-2)로 나가 27년 입금 리스트에 빠졌다) → PAYBACK_CODE_VERSIONS에서 -1/-2 제거.
-      var EXPECTED_CODE_VERSION = '2026-12-30-2';
-      var ALLOWED_CODE_VERSIONS = ['2026-12-22-1', '2026-12-24-1', '2026-12-24-2', '2026-12-24-3', '2026-12-29-1', '2026-12-30-1', '2026-12-30-2'];
-      var PAYBACK_CODE_VERSION = '2026-12-30-2';
-      var PAYBACK_CODE_VERSIONS = ['2026-12-24-3', '2026-12-29-1', '2026-12-30-1', '2026-12-30-2'];   // markPbPaid(페이백 이체 완료)+입금 리스트 자동 적재·주민번호·O/X·입금일 지원 배포본
-      var PAYBACK_LOOKUP_CODE_VERSIONS = ['2026-12-29-1', '2026-12-30-1', '2026-12-30-2'];   // ★ 2026-12-29-1: 수정 창 getPaybackEntry(계좌·주민번호·입금일 1건 조회) 지원 배포본 — 이 버전 확인 후에만 요청한다
+      var EXPECTED_CODE_VERSION = '2026-12-30-3';
+      var ALLOWED_CODE_VERSIONS = ['2026-12-22-1', '2026-12-24-1', '2026-12-24-2', '2026-12-24-3', '2026-12-29-1', '2026-12-30-1', '2026-12-30-2', '2026-12-30-3'];
+      var PAYBACK_CODE_VERSION = '2026-12-30-3';
+      var PAYBACK_CODE_VERSIONS = ['2026-12-24-3', '2026-12-29-1', '2026-12-30-1', '2026-12-30-2', '2026-12-30-3'];   // markPbPaid(페이백 이체 완료)+입금 리스트 자동 적재·주민번호·O/X·입금일 지원 배포본
+      var PAYBACK_LOOKUP_CODE_VERSIONS = ['2026-12-29-1', '2026-12-30-1', '2026-12-30-2', '2026-12-30-3'];   // ★ 2026-12-29-1: 수정 창 getPaybackEntry(계좌·주민번호·입금일 1건 조회) 지원 배포본 — 이 버전 확인 후에만 요청한다
       // 예전 기본 주소(구 배포판)를 기기에 저장해 둔 경우, 새 배포판 주소로 자동 전환한다.
       // (010 연락처·유피 마루나 10열을 고친 Code.gs는 새 배포판에만 들어 있어서 구 주소를 계속 쓰면 안 된다)
       var LEGACY_SHEET_URLS = [
@@ -12163,6 +12228,8 @@ function batchMarkRegulars_(data, now) {
         },
         // ★ 2026-12-25 B4: 전월 동기 대비 데이터 (전월 시트에서 실제 집계 · 없으면 null)
         prevMonthGoal: { ym: '', loading: false, error: '', agg: null, rows: 0, at: 0 },
+        // ★ 2026-12-30-3: 월 목표 서버 동기화 상태 (getGoals/saveGoals)
+        goalSync: { loading: false, promise: null, at: 0, status: '', msg: '', ver: '' },
         // ★ 2026-12-25 B5: 올인원 안내 문자 모달 상태
         allInOne: null,
         lastSavedSale: null,
@@ -12643,6 +12710,8 @@ function batchMarkRegulars_(data, now) {
         renderTopMarginWidget();
         renderAlertChipBar();
         renderMonthlyGoalCard();
+        // ★ 2026-12-30-3: 앱 진입 시 서버의 월 목표를 먼저 읽어 PC·모바일 값을 맞춘다 (실패해도 화면은 로컬 값으로 그대로 동작)
+        syncGoalsFromServer({ force: true }).then(function () { if (isOwner()) renderMonthlyGoalCard(); });
         autoLoadPrevMonthGoalData();
         autoImportSalesFromSheet();   // 로그인 직후 이번 달 시트 내역과 병합 (직원용 포함)
         // 숨고 유선 접수: 사장님·직원용(admin) 모두 로그인 직후 미리 불러와 탭 배지·목록을 바로 보여 준다 (2026-12-21)
@@ -13695,23 +13764,210 @@ function batchMarkRegulars_(data, now) {
           return (o && typeof o === 'object') ? o : null;
         } catch (e) { return null; }
       }
-      function getMonthlyGoal() {
-        var o = readMonthlyGoalRaw();
-        if (!o) return null;
+      function normalizeMonthlyGoal(o) {
+        if (!o || typeof o !== 'object') return null;
         var metric = (o.monthly_goal_metric === 'sales' || o.monthly_goal_metric === 'count') ? o.monthly_goal_metric : 'net';
         var net = Number(o.monthly_goal_net_won);
         var cnt = Number(o.monthly_goal_count);
         var stretch = Number(o.monthly_goal_stretch_net_won);
         return {
           metric: metric,
+          monthly_goal_metric: metric,
           monthly_goal_net_won: (isFinite(net) && net > 0) ? Math.round(net) : 0,
           monthly_goal_count: (isFinite(cnt) && cnt > 0) ? Math.round(cnt) : 0,
           monthly_goal_stretch_net_won: (isFinite(stretch) && stretch > 0) ? Math.round(stretch) : 0,
           monthly_goal_updated_at: o.monthly_goal_updated_at || ''
         };
       }
+      function getMonthlyGoal() {
+        return normalizeMonthlyGoal(readMonthlyGoalRaw());
+      }
       function saveMonthlyGoal(o) {
         try { localStorage.setItem(STORAGE_KEYS.MONTHLY_GOAL, JSON.stringify(o)); return true; } catch (e) { return false; }
+      }
+
+      // ==========================================================================
+      // ★ 2026-12-30-3: 월 목표 PC ↔ 모바일(앱·웹) 서버 동기화
+      //  · 서버: Apps Script ScriptProperties(MONTHLY_GOAL_JSON) — GET action=getGoals / POST action=saveGoals
+      //  · localStorage(goodphone_monthly_goal_v1)는 캐시로 계속 쓰고, 서버 값이 더 최신이면 덮어쓴다.
+      //  · 구버전 Apps Script(미배포)에서는 조용히 '이 기기에만 저장'으로 폴백한다(화면·저장 절대 안 깨짐).
+      // ==========================================================================
+      var GOAL_SYNC_CODE_VERSIONS = ['2026-12-30-3'];   // getGoals/saveGoals 를 지원하는 Code.gs 배포본
+      var GOAL_SYNC_THROTTLE_MS = 3000;
+
+      function goalHasValue(g) {
+        return !!(g && (g.monthly_goal_net_won > 0 || g.monthly_goal_count > 0 || g.monthly_goal_stretch_net_won > 0));
+      }
+      function goalForServer(g) {
+        var n = normalizeMonthlyGoal(g) || {};
+        return {
+          monthly_goal_net_won: n.monthly_goal_net_won || 0,
+          monthly_goal_count: n.monthly_goal_count || 0,
+          monthly_goal_stretch_net_won: n.monthly_goal_stretch_net_won || 0,
+          monthly_goal_metric: n.monthly_goal_metric || 'net',
+          monthly_goal_updated_at: n.monthly_goal_updated_at || ''
+        };
+      }
+      function goalTs(g) {
+        if (!g || !g.monthly_goal_updated_at) return 0;
+        var t = Date.parse(g.monthly_goal_updated_at);
+        return isFinite(t) ? t : 0;
+      }
+      function renderGoalSyncStatus() {
+        var el = document.getElementById('goal-sync-badge');
+        if (!el) return;
+        var gs = state.goalSync || {};
+        var st = gs.status || '';
+        if (!st || st === 'off' || st === 'checking') {
+          el.className = 'hidden px-1.5 py-0.5 rounded-md text-[10px] font-bold';
+          el.textContent = ''; el.title = '';
+          return;
+        }
+        if (st === 'ok') {
+          el.className = 'px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold';
+          el.textContent = 'PC·모바일 동기화됨';
+          el.title = '이번 달 목표가 서버에 저장되어 PC·모바일·앱에 함께 표시됩니다.';
+        } else if (st === 'outdated') {
+          el.className = 'px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-300 text-[10px] font-bold';
+          el.textContent = '이 기기에만 저장 · 재배포 필요';
+          el.title = '배포된 Apps Script' + (gs.ver ? '(' + gs.ver + ')' : '') + '에는 월 목표 동기화(getGoals/saveGoals)가 없습니다. 새 Code.gs(' + EXPECTED_CODE_VERSION + ')를 배포한 뒤 [배포 관리 → 새 버전 → 배포]하면 켜집니다.';
+        } else if (st === 'unauthorized') {
+          el.className = 'px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-300 text-[10px] font-bold';
+          el.textContent = '서버 인증키 필요';
+          el.title = '[시트 연동·설정]에서 서버 인증키(ADMIN_API_TOKEN)를 입력해 주세요.';
+        } else {
+          el.className = 'px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-300 text-[10px] font-bold';
+          el.textContent = '서버 동기화 실패';
+          el.title = gs.msg || '월 목표 서버 연결에 실패했습니다.';
+        }
+      }
+      function fetchGoalsFromServer() {
+        if (!sheetUrlReady()) return Promise.resolve({ ok: false, off: true, msg: '시트 URL 미설정' });
+        var sep = state.sheetUrl.indexOf('?') >= 0 ? '&' : '?';
+        var url = appendAdminToken(state.sheetUrl + sep + 'action=getGoals&t=' + Date.now());
+        return fetch(url, { method: 'GET', redirect: 'follow' }).then(function (res) {
+          return res.text();
+        }).then(function (text) {
+          var json = null;
+          try { json = JSON.parse(text); } catch (e) {}
+          if (!json) {
+            // JSON이 아니면 = 배포된 Apps Script에 getGoals 가 아직 없는 구버전(헬스체크 텍스트가 그대로 온 경우)
+            var vm = String(text || '').match(/코드 버전:\s*([^\s\/]+)/);
+            return { ok: false, outdated: true, ver: vm ? vm[1] : '', msg: '배포된 Apps Script에 getGoals 액션이 없습니다.' };
+          }
+          if (isUnauthorizedResponse(json)) {
+            notifyAdminUnauthorized();
+            return { ok: false, unauthorized: true, msg: '서버 인증키가 설정되지 않았거나 일치하지 않습니다.' };
+          }
+          if (json.result === 'ok') {
+            return { ok: true, goal: json.goal ? normalizeMonthlyGoal(json.goal) : null, ver: json.ver || '' };
+          }
+          return { ok: false, msg: (json && (json.msg || json.message)) ? (json.msg || json.message) : '월 목표 조회 실패' };
+        }).catch(function (err) {
+          return { ok: false, msg: '월 목표 연결 실패' + ((err && err.message) ? ' (' + err.message + ')' : '') };
+        });
+      }
+      function postGoalsToServer(goalObj) {
+        if (!sheetUrlReady()) return Promise.resolve({ ok: false, off: true, msg: '시트 URL 미설정' });
+        return fetchSheetCodeVersion().then(function (ver) {
+          // ★ 구버전 배포본에는 saveGoals 가 없어(아주 옛 버전은 알 수 없는 action 이 판매 등록으로 흘러갈 수 있음)
+          //   버전을 먼저 확인하고, 구버전이면 POST 자체를 보내지 않는다 — 시트 쓰기 0건 보장.
+          if (GOAL_SYNC_CODE_VERSIONS.indexOf(ver) < 0 && ver !== 'error' && ver !== 'unknown') {
+            return { ok: false, outdated: true, ver: ver, msg: '배포된 Apps Script(' + ver + ')에 saveGoals 액션이 없습니다.' };
+          }
+          return fetch(state.sheetUrl, {
+            method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(attachAdminToken({ action: 'saveGoals', goal: goalForServer(goalObj) }))
+          }).then(function (res) {
+            return res.text();
+          }).then(function (text) {
+            var json = null;
+            try { json = JSON.parse(text); } catch (e) {}
+            if (!json) {
+              var vm = String(text || '').match(/코드 버전:\s*([^\s\/]+)/);
+              return { ok: false, outdated: true, ver: vm ? vm[1] : '', msg: '배포된 Apps Script에 saveGoals 액션이 없습니다.' };
+            }
+            if (isUnauthorizedResponse(json)) {
+              notifyAdminUnauthorized();
+              return { ok: false, unauthorized: true, msg: '서버 인증키가 설정되지 않았거나 일치하지 않습니다.' };
+            }
+            if (json.result === 'ok') {
+              return { ok: true, goal: json.goal ? normalizeMonthlyGoal(json.goal) : normalizeMonthlyGoal(goalObj), ver: json.ver || '' };
+            }
+            var msg = (json && (json.msg || json.message)) ? (json.msg || json.message) : '';
+            return { ok: false, outdated: /알 수 없는 요청/.test(msg), msg: msg || '월 목표 서버 저장 실패' };
+          });
+        }).catch(function (err) {
+          return { ok: false, msg: '월 목표 연결 실패' + ((err && err.message) ? ' (' + err.message + ')' : '') };
+        });
+      }
+      function applyGoalSyncFailure(r) {
+        if (r && r.outdated) {
+          state.goalSync.status = 'outdated'; state.goalSync.ver = r.ver || ''; state.goalSync.msg = r.msg || '';
+        } else if (r && r.unauthorized) {
+          state.goalSync.status = 'unauthorized'; state.goalSync.msg = r.msg || '';
+        } else if (r && r.off) {
+          state.goalSync.status = 'off'; state.goalSync.msg = r.msg || '';
+        } else {
+          state.goalSync.status = 'error'; state.goalSync.msg = (r && r.msg) || '';
+        }
+        renderGoalSyncStatus();
+      }
+      // 서버에서 월 목표를 읽어 localStorage 캐시를 갱신하고 화면을 다시 그린다.
+      //  · 서버 값이 최신이면 → 캐시 덮어쓰기 + renderMonthlyGoalCard()
+      //  · 이 기기 로컬 값이 더 최신이면(직전 저장 실패·오프라인) → 서버로 다시 올림
+      //  · 서버에 아직 없고 로컬에만 있으면(업데이트 이전에 PC에서 저장해 둔 목표) → 서버로 최초 이관
+      function syncGoalsFromServer(opts) {
+        opts = opts || {};
+        if (!isOwner()) return Promise.resolve({ ok: false, skipped: true });
+        if (!sheetUrlReady()) { state.goalSync.status = 'off'; renderGoalSyncStatus(); return Promise.resolve({ ok: false, off: true }); }
+        var now = Date.now();
+        if (!opts.force && state.goalSync.at && (now - state.goalSync.at) < GOAL_SYNC_THROTTLE_MS) {
+          return Promise.resolve({ ok: true, throttled: true });
+        }
+        if (state.goalSync.loading && state.goalSync.promise) return state.goalSync.promise;
+        state.goalSync.loading = true;
+        state.goalSync.at = now;
+        var p = fetchGoalsFromServer().then(function (r) {
+          state.goalSync.loading = false;
+          state.goalSync.promise = null;
+          if (!r.ok) { applyGoalSyncFailure(r); return r; }
+          state.goalSync.status = 'ok'; state.goalSync.ver = r.ver || ''; state.goalSync.msg = '';
+          var serverGoal = r.goal;
+          var localGoal = getMonthlyGoal();
+          if (serverGoal) {
+            if (!localGoal || goalTs(serverGoal) >= goalTs(localGoal)) {
+              var changed = JSON.stringify(serverGoal) !== JSON.stringify(localGoal || null);
+              saveMonthlyGoal(serverGoal);
+              renderGoalSyncStatus();
+              if (changed) renderMonthlyGoalCard();
+              return { ok: true, source: 'server', changed: changed, goal: serverGoal };
+            }
+            // 로컬이 더 최신 → 서버로 밀어 올린다
+            return postGoalsToServer(localGoal).then(function (pr) {
+              if (pr.ok) {
+                state.goalSync.status = 'ok'; state.goalSync.ver = pr.ver || ''; if (pr.goal) saveMonthlyGoal(pr.goal);
+              } else { applyGoalSyncFailure(pr); }
+              renderGoalSyncStatus();
+              return pr;
+            });
+          }
+          if (goalHasValue(localGoal)) {
+            // 서버에 목표 없음 + 이 기기에만 목표 있음 → 서버로 최초 저장(기존 PC 목표가 모바일로 따라오게)
+            return postGoalsToServer(localGoal).then(function (pr) {
+              if (pr.ok) {
+                state.goalSync.status = 'ok'; state.goalSync.ver = pr.ver || ''; if (pr.goal) saveMonthlyGoal(pr.goal);
+              } else { applyGoalSyncFailure(pr); }
+              renderGoalSyncStatus();
+              if (pr.ok) renderMonthlyGoalCard();
+              return pr;
+            });
+          }
+          renderGoalSyncStatus();
+          return { ok: true, source: 'none', goal: null };
+        });
+        state.goalSync.promise = p;
+        return p;
       }
 
       // 이번 달(KST) 정산 행 — 시트 정산(state.settleRows)이 이번 달이면 우선, 없으면 로컬 판매 + 숨고 유선
@@ -14022,7 +14278,29 @@ function batchMarkRegulars_(data, now) {
         closeGoalEditForm();
         renderMonthlyGoalCard();
         var msgGoal = metric === 'count' ? (cnt > 0 ? cnt + '건' : '목표 미설정') : (net > 0 ? formatWon(net) : '목표 미설정');
-        showToast('월 목표를 저장했습니다. (' + msgGoal + ')', 'success');
+        showToast('월 목표를 저장했습니다. (' + msgGoal + ') · PC·모바일 공용으로 저장 중…', 'success');
+        // ★ 2026-12-30-3: 이 기기(localStorage) 선반영 후 서버에도 저장 — PC↔모바일(앱·웹) 동기화
+        state.goalSync.at = Date.now();
+        state.goalSync.loading = false;
+        postGoalsToServer(obj).then(function (r) {
+          state.goalSync.at = Date.now();
+          if (r.ok) {
+            state.goalSync.status = 'ok'; state.goalSync.ver = r.ver || ''; state.goalSync.msg = '';
+            if (r.goal) saveMonthlyGoal(r.goal);
+            renderGoalSyncStatus();
+            renderMonthlyGoalCard();
+            showToast('월 목표를 저장했습니다. (' + msgGoal + ') — PC·모바일 공용 저장 완료', 'success');
+          } else if (r.outdated) {
+            applyGoalSyncFailure(r);
+            showToast('이 기기에만 목표를 저장했습니다. PC·모바일 공용 동기화는 새 Code.gs(' + EXPECTED_CODE_VERSION + ')를 Apps Script에 붙여넣고 [배포 관리 → 새 버전 → 배포] 후 켜집니다.', 'warn');
+          } else if (r.unauthorized) {
+            applyGoalSyncFailure(r);
+            showToast('이 기기에는 저장했지만 서버 인증키가 없어 PC·모바일 동기화는 되지 않았습니다. [시트 연동·설정]에서 서버 인증키를 입력해 주세요.', 'warn');
+          } else {
+            applyGoalSyncFailure(r);
+            showToast('이 기기에는 저장했지만 서버 저장에 실패해 PC·모바일 동기화가 되지 않았습니다.' + (r.msg ? ' (' + r.msg + ')' : ''), 'warn');
+          }
+        });
       }
 
       // ==========================================================================
@@ -14314,6 +14592,17 @@ function batchMarkRegulars_(data, now) {
       }
 
       function bindNewFeatureEvents() {
+        // ★ 2026-12-30-3: 탭·앱으로 돌아오면(visibilitychange·focus) 서버의 최신 월 목표를 다시 읽어 화면에 반영
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible' && getSessionRole() && isOwner()) {
+            syncGoalsFromServer({}).then(function () { renderMonthlyGoalCard(); });
+          }
+        });
+        window.addEventListener('focus', function () {
+          if (getSessionRole() && isOwner()) {
+            syncGoalsFromServer({}).then(function () { renderMonthlyGoalCard(); });
+          }
+        });
         var btnEdit = document.getElementById('btn-goal-edit');
         if (btnEdit) btnEdit.addEventListener('click', function () {
           var form = document.getElementById('goal-edit-form');
@@ -23069,6 +23358,8 @@ function batchMarkRegulars_(data, now) {
           renderRevenue();
           // ★ 2026-12-25 B4: 정산 시트를 불러오면 월 목표 카드도 시트 기준으로 다시 계산
           if (typeof renderMonthlyGoalCard === 'function') renderMonthlyGoalCard();
+          // ★ 2026-12-30-3: 시트 조회 시점에도 서버 월 목표를 다시 확인 (다른 기기에서 바꾼 값 반영)
+          if (typeof syncGoalsFromServer === 'function') syncGoalsFromServer({});
           var deferSum = 0; somgoData.deferred.forEach(function (r) { deferSum += Number(r.total) || 0; });
           statusEl.textContent = viewedMonth + ' · ' + (json.file || '') + ' · ' + rows.length + '건 (시트 총 열의 계산값 기준'
             + (somgoRows.length ? ' · 숨고 유선 ' + somgoRows.length + '건 포함' + (somgoData.carryIn.length ? '(이월 ' + somgoData.carryIn.length + ')' : '') : '')
@@ -25451,7 +25742,7 @@ function batchMarkRegulars_(data, now) {
       //  구버전 배포면 엉뚝한 열에 저장되므로 저장 전에 버전을 확인한다(한 세션에 한 번만 조회).
       var DEVICE_CODE_VERSION = '2026-12-21-4';
       // 2026-12-24: 2026-12-22-1·2026-12-24-1 배포본도 단말 판매(정책·추가지원금 헤더 기록)를 허용한다
-      var DEVICE_CODE_VERSIONS = ['2026-12-21-4', '2026-12-22-1', '2026-12-24-1', '2026-12-24-2', '2026-12-24-3', '2026-12-29-1', '2026-12-30-1', '2026-12-30-2'];
+      var DEVICE_CODE_VERSIONS = ['2026-12-21-4', '2026-12-22-1', '2026-12-24-1', '2026-12-24-2', '2026-12-24-3', '2026-12-29-1', '2026-12-30-1', '2026-12-30-2', '2026-12-30-3'];
       async function fetchSheetCodeVersion() {
         if (state.sheetCodeVersion) return state.sheetCodeVersion;
         if (!state.sheetUrl || state.sheetUrl.indexOf('https://') !== 0) { state.sheetCodeVersion = 'no-url'; return state.sheetCodeVersion; }
