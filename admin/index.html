@@ -1754,6 +1754,14 @@
                 <span id="real-margin-value" class="text-lg sm:text-xl font-extrabold tabular-nums text-emerald-400 whitespace-nowrap">0원</span>
               </div>
               <p id="real-margin-detail" class="text-[10px] leading-relaxed text-slate-400 tabular-nums break-words"></p>
+              <!-- ★ 2026-12-30: 중고폰 포함 총 실마진 = 예상 실마진 + 중고폰 마진(원). 중고폰 마진이 0/빈칸이면 숨김 -->
+              <div id="real-margin-used-row" class="hidden rounded-lg bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-2 space-y-0.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold text-emerald-300 whitespace-nowrap">♻️ 중고폰 포함 총 실마진</span>
+                  <span id="real-margin-used-value" class="text-base sm:text-lg font-extrabold tabular-nums text-emerald-300 whitespace-nowrap">0원</span>
+                </div>
+                <p id="real-margin-used-detail" class="text-[10px] leading-relaxed text-emerald-200/80 tabular-nums break-words"></p>
+              </div>
             </div>
 
             <!-- Auto Guide Checkboxes for 특이사항 -->
@@ -2173,6 +2181,14 @@
             </div>
             <p id="mvno-dev-margin-detail" class="mt-1 text-[10px] leading-relaxed text-slate-300"></p>
             <p id="mvno-dev-zero-check" class="mt-0.5 text-[10px] leading-relaxed text-slate-400"></p>
+            <!-- ★ 2026-12-30: 중고폰 포함 총 실마진 = 최종 순마진 + 중고폰 마진(원). 중고폰 마진이 0/빈칸이면 숨김 -->
+            <div id="mvno-dev-used-row" class="hidden mt-1.5 rounded-md bg-emerald-500/10 border border-emerald-500/30 px-2 py-1.5 space-y-0.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-emerald-300 whitespace-nowrap">♻️ 중고폰 포함 총 실마진</span>
+                <span id="mvno-dev-used-value" class="text-sm font-extrabold tabular-nums text-emerald-300 whitespace-nowrap">0원</span>
+              </div>
+              <p id="mvno-dev-used-detail" class="text-[10px] leading-relaxed text-emerald-200/80 tabular-nums break-words"></p>
+            </div>
           </div>
 
           <details class="rounded-xl border border-slate-200 bg-white px-3 py-2">
@@ -2203,9 +2219,19 @@
               </label>
             </div>
           </div>
-          <div class="flex items-center justify-between rounded-lg bg-slate-900 text-white px-3 py-2">
-            <span class="text-[11px] text-slate-300">총 마진 (시트 G열 기록)</span>
-            <span id="mvno-margin-display" class="text-sm font-extrabold text-emerald-400 tabular-nums">0원</span>
+          <div class="rounded-lg bg-slate-900 text-white px-3 py-2 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] text-slate-300">총 마진 (시트 G열 기록)</span>
+              <span id="mvno-margin-display" class="text-sm font-extrabold text-emerald-400 tabular-nums">0원</span>
+            </div>
+            <!-- ★ 2026-12-30: 중고폰 포함 총 실마진 = 총 마진 + 중고폰 마진(원). 중고폰 마진이 0/빈칸이면 숨김 -->
+            <div id="mvno-usim-used-row" class="hidden rounded-md bg-emerald-500/10 border border-emerald-500/30 px-2 py-1.5 space-y-0.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-emerald-300 whitespace-nowrap">♻️ 중고폰 포함 총 실마진</span>
+                <span id="mvno-usim-used-value" class="text-sm font-extrabold tabular-nums text-emerald-300 whitespace-nowrap">0원</span>
+              </div>
+              <p id="mvno-usim-used-detail" class="text-[10px] leading-relaxed text-emerald-200/80 tabular-nums break-words"></p>
+            </div>
           </div>
           <p id="mvno-policy-hint" class="text-[10px] text-slate-500 leading-relaxed"></p>
         </div>
@@ -2247,6 +2273,14 @@
               <div class="text-[10px] font-semibold text-amber-800">최종 마진 (페이백 차감)</div>
               <div id="mvno-pb-margin" class="text-sm font-extrabold tabular-nums text-amber-900">0원</div>
             </div>
+          </div>
+          <!-- ★ 2026-12-30: 모빙처럼 총 마진 박스가 없는 시트용 — 최종 마진 바로 아래 중고폰 포함 총 실마진. 0/빈칸이면 숨김 -->
+          <div id="mvno-pb-used-row" class="hidden rounded-lg bg-emerald-50 border border-emerald-300 px-2.5 py-2 space-y-0.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-emerald-900 whitespace-nowrap">♻️ 중고폰 포함 총 실마진</span>
+              <span id="mvno-pb-used-value" class="text-sm font-extrabold tabular-nums text-emerald-700 whitespace-nowrap">0원</span>
+            </div>
+            <p id="mvno-pb-used-detail" class="text-[10px] leading-relaxed text-emerald-800 tabular-nums break-words"></p>
           </div>
           <p id="mvno-pb-hint" class="text-[10px] text-amber-800 leading-relaxed">금액을 넣으면 예금주·계좌번호·입금 예정일 입력란이 열립니다. 최종 마진에서 페이백만큼 차감됩니다.</p>
 
@@ -12268,6 +12302,40 @@ function batchMarkRegulars_(data, now) {
         el.textContent = w > 0 ? ('= ' + formatKoreanWonHint(w)) : '0원';
       }
 
+      // ★ 2026-12-30: '♻️ 중고폰 포함 총 실마진' 한 줄 (예상 실마진 + 입력된 중고폰 마진(원))
+      //  · 기존 예상 실마진(시트 총 수식)은 그대로 두고, 그 아래에 합계 한 줄만 더한다(매출·부가세·정산 합계 불변).
+      //  · 중고폰 마진 입력값이 비었거나 0이면 숨기고(hidden), 0이 아니면 양수·음수 모두 표시한다.
+      function signedUsedMarginInput(id) {
+        var el = document.getElementById(id);
+        if (!el) return 0;
+        var raw = String(el.value == null ? '' : el.value).trim();
+        if (raw === '') return 0;
+        return Math.round(Number(raw) || 0);
+      }
+      function usedTotalDetailText(base, used) {
+        return '(예상 실마진 ' + formatWon(base) + ' + 중고폰 마진 ' + (used > 0 ? '+' : '') + formatWon(used) + ')';
+      }
+      function updateUsedTotalRow(prefix, show, base, used, tone) {
+        var row = document.getElementById(prefix + '-row');
+        if (!row) return;
+        row.classList.toggle('hidden', !show);
+        if (!show) return;
+        var valEl = document.getElementById(prefix + '-value');
+        var detEl = document.getElementById(prefix + '-detail');
+        var b = Math.round(Number(base) || 0);
+        var u = Math.round(Number(used) || 0);
+        var total = b + u;
+        if (valEl) {
+          valEl.textContent = formatWon(total);
+          var sizeCls = (tone === 'phone') ? 'text-base sm:text-lg' : 'text-sm';
+          var colorCls = total < 0
+            ? (tone === 'light' ? 'text-rose-600' : 'text-rose-400')
+            : (tone === 'light' ? 'text-emerald-700' : 'text-emerald-300');
+          valEl.className = sizeCls + ' font-extrabold tabular-nums whitespace-nowrap ' + colorCls;
+        }
+        if (detEl) detEl.textContent = usedTotalDetailText(b, u);
+      }
+
       function calcMonthlyInstallment(principal) {
         if (principal <= 0) return 0;
         var r = 0.059 / 12;
@@ -16058,13 +16126,30 @@ function batchMarkRegulars_(data, now) {
         }
       }
 
+      // ★ 2026-12-30: 알뜰폰 '♻️ 중고폰 포함 총 실마진' — 화면에 보이는 마진 박스 바로 아래 한 곳에만 표시
+      //  · 유피 마루나 일반 판매: '총 마진 (시트 G열 기록)' 박스 안 (mvno-usim-used-row)
+      //  · 단말기 판매: '최종 순마진' 박스 안 (mvno-dev-used-row)
+      //  · 모빙: '최종 마진 (페이백 차감)' 바로 아래 (mvno-pb-used-row)
+      function updateMvnoUsedTotalLine(baseMargin) {
+        var used = signedUsedMarginInput('mvno-used-margin');
+        var show = used !== 0;
+        var onDevice = mvnoDeviceModeOn();
+        var sheet = mvnoCurrentSheet();
+        var base = Math.round(Number(baseMargin) || 0);
+        updateUsedTotalRow('mvno-usim-used', show && !onDevice && sheet === '유피 마루나', base, used, 'dark');
+        updateUsedTotalRow('mvno-dev-used', show && onDevice, base, used, 'dark');
+        updateUsedTotalRow('mvno-pb-used', show && !onDevice && sheet !== '유피 마루나', base, used, 'light');
+      }
+
       function updateMvnoPbMargin() {
         toggleMvnoPbDetailsBox();
-        var el = document.getElementById('mvno-pb-margin');
-        if (!el) return;
         var margin = mvnoMarginBeforePb() - mvnoPbWon();
-        el.textContent = formatWon(margin);
-        el.className = 'text-sm font-extrabold tabular-nums ' + (margin < 0 ? 'text-rose-600' : 'text-amber-900');
+        var el = document.getElementById('mvno-pb-margin');
+        if (el) {
+          el.textContent = formatWon(margin);
+          el.className = 'text-sm font-extrabold tabular-nums ' + (margin < 0 ? 'text-rose-600' : 'text-amber-900');
+        }
+        updateMvnoUsedTotalLine(margin);
       }
 
       function mvnoCurrentSheet() {
@@ -25169,6 +25254,10 @@ function batchMarkRegulars_(data, now) {
         valEl.className = 'text-lg sm:text-xl font-extrabold tabular-nums whitespace-nowrap ' +
           (total < 0 ? 'text-rose-400' : (total === 0 ? 'text-slate-300' : 'text-emerald-400'));
 
+        // ★ 2026-12-30: 예상 실마진 바로 아래 '♻️ 중고폰 포함 총 실마진' 한 줄 (중고폰 마진 입력값이 0이 아닐 때만)
+        var usedSale = signedUsedMarginInput('sale-used-margin');
+        updateUsedTotalRow('real-margin-used', usedSale !== 0, total, usedSale, 'phone');
+
         if (!income && !expense) {
           detEl.textContent = '정책 · 히든 · 스팟 · P/B 등을 입력하면 ' + info.name + ' 시트 총 마진을 바로 계산합니다.';
           return;
@@ -27134,12 +27223,18 @@ function batchMarkRegulars_(data, now) {
           el.addEventListener('change', function () { updateSaleRealMargin(); });
         });
         // ★ 2026-12-30: 중고폰 마진 입력 시 옆에 한국어 금액 힌트(= 5만 원) 실시간 표시
+        //  + '♻️ 중고폰 포함 총 실마진' 한 줄도 즉시 재계산 (휴대폰=updateSaleRealMargin, 알뜰폰=updateMvnoUsedTotalLine)
         ['sale-used-margin', 'mvno-used-margin'].forEach(function (id) {
           var el = document.getElementById(id);
           if (!el) return;
           var which = (id === 'mvno-used-margin') ? 'mvno' : 'sale';
-          el.addEventListener('input', function () { updateUsedMarginHint(which); });
-          el.addEventListener('change', function () { updateUsedMarginHint(which); });
+          var onUsedMargin = function () {
+            updateUsedMarginHint(which);
+            if (which === 'mvno') updateMvnoUsedTotalLine(mvnoMarginBeforePb() - mvnoPbWon());
+            else updateSaleRealMargin();
+          };
+          el.addEventListener('input', onUsedMargin);
+          el.addEventListener('change', onUsedMargin);
         });
         // sale-hidden / sale-spot 을 사용자가 직접 고치면 자동 규칙이 다시 덮어쓰지 않게 표시한다
         var hiddenManualEl = document.getElementById('sale-hidden');
