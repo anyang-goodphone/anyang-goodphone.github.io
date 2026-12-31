@@ -58,6 +58,12 @@
         if (now >= Date.UTC(2026, 11, 23, 15, 0, 0) && now < Date.UTC(2026, 11, 25, 15, 0, 0)) document.documentElement.classList.add("xmas-on");
         if (now >= Date.UTC(2026, 11, 30, 15, 0, 0) && now < Date.UTC(2027, 0, 1, 15, 0, 0)) document.documentElement.classList.add("newyear-on");
       } catch (e) {}
+      // SK band 안심 300 선불 행사 문구: 2027-01-01 00:00 KST부터 LG LTE SLIM과 같은 문구로 자동 전환 (첫 페인트 전 선판정, 열어 둔 채 자정을 넘겨도 전환)
+      try {
+        var janDealAt = Date.parse("2027-01-01T00:00:00+09:00");
+        if (Date.now() >= janDealAt) document.documentElement.classList.add("jan-deal-on");
+        else if (janDealAt - Date.now() < 2147483647) setTimeout(function () { document.documentElement.classList.add("jan-deal-on"); }, janDealAt - Date.now());
+      } catch (e) {}
     })();
   </script>
   <style>
@@ -76,6 +82,9 @@
     .price-card .pc-label{font-weight:800;font-size:11px;line-height:1.2}
     .price-card .pc-cat{display:inline-block;background:#EEF3FF;color:#3157A4;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;line-height:1.2}
     .price-card .pc-row .price-chip{margin-left:auto}
+    /* SK band 안심 300 선불 행사 문구 — 2027-01-01 00:00 KST(html.jan-deal-on)부터 '7만 원 결제 시 3개월 충전' 표시 */
+    .deal-jan{ display:none; }
+    html.jan-deal-on .deal-jan{ display:inline; }
 </style>
   <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
   <link rel="icon" type="image/png" href="favicon.png?v=2" />
@@ -1414,10 +1423,10 @@
             </div>
           </div>
 
-          <div class="mvn-pre" data-mvn-pre data-carrier="SK" data-name="band 안심 300" data-price="36,000원" data-deal="5만 원 결제 시 2개월 충전" data-data="300MB + 3Mbps 무제한" data-extra="50분" data-meter="0" tabindex="0" role="button">
+          <div class="mvn-pre" data-mvn-pre data-carrier="SK" data-name="band 안심 300" data-price="36,000원" data-deal="5만 원 결제 시 2개월 충전" data-deal-jan="5만 원 결제 시 2개월 충전 · 7만 원 결제 시 3개월 충전" data-data="300MB + 3Mbps 무제한" data-extra="50분" data-meter="0" tabindex="0" role="button">
             <div class="mvn-pre-top"><span class="mvn-badge car">SK</span><span class="mvn-pre-name">band 안심 300</span></div>
             <div class="mvn-fee"><b>36,000원</b><span>/월 정가</span></div>
-            <div class="mvn-deal"><b>5만 원 결제 시 2개월 충전</b></div>
+            <div class="mvn-deal"><b>5만 원 결제 시 2개월 충전</b><span class="deal-jan"> · <b>7만 원 결제 시 3개월 충전</b></span></div>
             <div class="mvn-rows">
               <div class="mvn-row"><i>통화</i><b>기본제공</b></div>
               <div class="mvn-row"><i>문자</i><b>기본제공</b></div>
@@ -8941,6 +8950,7 @@ const SHEET_PRICE_BASELINE = {"갤럭시 Z 폴드8 256GB|SKT|109|NEW|pub":167810
     var name = card.getAttribute("data-name") || "";
     var price = card.getAttribute("data-price") || "";
     var deal = card.getAttribute("data-deal") || "";
+    if (document.documentElement.classList.contains("jan-deal-on") && card.getAttribute("data-deal-jan")) deal = card.getAttribute("data-deal-jan");
     var dataTxt = card.getAttribute("data-data") || "";
     var extra = card.getAttribute("data-extra") || "";
     var isMeter = card.getAttribute("data-meter") === "1";
