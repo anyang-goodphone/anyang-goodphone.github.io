@@ -26438,8 +26438,8 @@ function batchMarkRegulars_(data, now) {
       var REG_GROUPS_PER_DAY = 3;
       var REG_GROUP_SIZE = 50;
       var REG_DEFAULT_START_DATE = '2026-12-23';   // (수) — 화면에서 사장님이 변경 가능
-      // 2026-12-24: 매장 지정 휴무일 — 이 날짜는 영업시간 아님 + 그룹 스케줄 날짜에서 자동 건너뜀 (12/25 크리스마스)
-      var REG_CLOSED_DATES = { '2026-12-25': '크리스마스 휴무' };
+      // 2026-12-24: 매장 지정 휴무일 — 이 날짜는 영업시간 아님 + 그룹 스케줄 날짜에서 자동 건너뜀 (12/25 크리스마스 · 1/1 신정)
+      var REG_CLOSED_DATES = { '2026-12-25': '크리스마스 휴무', '2027-01-01': '신정 휴무' };
       var REG_STORAGE = {
         VIP_URL: 'goodphone_reg_vip_url_v1',
         START_DATE: 'goodphone_reg_sched_start_v1',

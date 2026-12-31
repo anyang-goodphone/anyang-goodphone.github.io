@@ -1398,3 +1398,18 @@ body.vip .rv-stars--shop{ color:#7A5A14; }
   .xmas-notice-sub{ flex-basis:100%; }
   .xmas-notice-sub::before{ display:none; }
 }
+
+/* ---------- 신정 휴무 안내 배너 (2026-12-31~2027-01-01 한정 노출) ---------- */
+.newyear-notice{ display:none; position:relative; z-index:2; background:linear-gradient(90deg,#0F1D3A 0%,#1C315E 50%,#0F1D3A 100%); border-bottom:1px solid rgba(233,200,124,.85); color:#FFF8E7; }
+.newyear-notice.is-on{ display:block; }
+.newyear-notice-in{ max-width:1200px; margin:0 auto; padding:.58rem 1.25rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.15rem .55rem; text-align:center; font-size:.84rem; font-weight:800; line-height:1.5; letter-spacing:-.01em; word-break:keep-all; }
+.newyear-notice-ico{ font-size:1.05rem; line-height:1; flex:0 0 auto; }
+.newyear-notice-in b{ font-weight:900; color:#FFE08A; }
+.newyear-notice-sub{ font-weight:800; color:#FFF3D6; }
+.newyear-notice-sub::before{ content:"·"; margin-right:.5rem; color:#E9C87C; }
+@media (max-width:640px){
+  .newyear-notice-in{ padding:.55rem .9rem; font-size:.8rem; gap:.05rem .4rem; }
+  .newyear-notice-ico{ font-size:1rem; }
+  .newyear-notice-sub{ flex-basis:100%; }
+  .newyear-notice-sub::before{ display:none; }
+}
