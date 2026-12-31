@@ -757,7 +757,7 @@
               <i data-lucide="wifi" class="w-4 h-4 text-indigo-600"></i>
               <span>숨고 유선 접수</span>
             </h2>
-            <p class="text-xs text-slate-500 mt-0.5">숨고로 들어온 인터넷·TV 접수 건을 <strong>다옴 모바일 시트의 ‘숨고’ 탭</strong>에 기록합니다. <strong>인터넷 접수 페이지(<code>/internet-apply/</code>)로 들어온 건은 여기에 <span class="text-amber-700 font-semibold">접수대기</span>로 자동 저장</strong>됩니다. 진행 상태는 <strong>접수대기 → 접수완료 → 개통완료</strong> 3가지이며, <strong>개통완료 건만 이번 달 마진·실 매출에 반영</strong>됩니다. <strong>접수대기·접수완료는 ‘설치 예정’ 마진으로 분리 표시</strong>하고 확정 합계(매출·마진·실 수령·건수)에서는 제외합니다(개통완료 건의 귀속 월은 접수일이 아닌 A열 <strong>개통일</strong> 기준 — 예: 12월 파일의 ‘1월 8일 설치희망’ 개통완료 건은 1월 정산에 합산). 지역·통신사·구분·상품명·속도를 고르면 통합 단가표 기준으로 <strong>정책(도매수수료)·페이백(사은품)</strong>이 자동으로 채워지고, 직접 고칠 수 있습니다. 정책 중 고객 <strong>페이백(사은품)은 업체가 고객에게 직지급</strong>하고 매장은 차액(마진)만 입금받습니다(부가세 0원 · 정산 합계에서 매출·페이백 제외). 목록은 <strong>접수 들어온 순서(접수시각 오름차순, 새 접수가 아래)</strong>로 정렬하며, 목록에서 <strong>행을 누르면</strong> 고객이 접수 페이지에 입력한 <strong>전체 접수 정보</strong>와 사장님 수기 입력용 <strong>주민번호 뒷자리</strong>가 상세 팝업으로 열립니다. <strong>사장님·직원용(<code>admin</code>) 계정 모두</strong> 숨고 접수 목록·고객 정보·설치 가능 여부(100M/500M/1G)를 똑같이 볼 수 있습니다(삭제만 사장님 전용).</p>
+            <p class="text-xs text-slate-500 mt-0.5">숨고로 들어온 인터넷·TV 접수 건을 <strong>다옴 모바일 시트의 ‘숨고’ 탭</strong>에 기록합니다. <strong>인터넷 접수 페이지(<code>/internet-apply/</code>)로 들어온 건은 여기에 <span class="text-amber-700 font-semibold">접수대기</span>로 자동 저장</strong>됩니다. 진행 상태는 <strong>접수대기 → 접수완료 → 개통완료</strong> 3가지와 별도 <strong>보류</strong>가 있으며(목록 상태 필터·진행 상태 선택에 <code>보류</code>), <strong>개통완료 건만 이번 달 마진·실 매출에 반영</strong>됩니다. <strong>접수대기·접수완료는 ‘설치 예정’ 마진으로 분리 표시</strong>하고 확정 합계(매출·마진·실 수령·건수)에서는 제외합니다. <strong>보류</strong>는 설치 일정·변수가 생겨 잠시 멈춰 둔 건으로 <strong>매출·설치 예정 합계 어디에도 넣지 않으며</strong>, 목록의 <strong>[재접수]</strong>로 정보를 불러와 통신사·상품을 바꿔 새 접수로 다시 등록합니다(기존 보류 건은 <code>[보류]</code> 기록으로 그대로 유지). <strong>수정 창</strong>에서는 <strong>접수 일자·개통 일자</strong>를 각각 고치고, 접힌 <strong>접수 상세 내역 수정</strong>을 펼쳐 접수 페이지에서 입력한 항목(주소·생년월일·희망 설치일·납부·사은품 계좌 등)을 직접 수정할 수 있습니다.(개통완료 건의 귀속 월은 접수일이 아닌 A열 <strong>개통일</strong> 기준 — 예: 12월 파일의 ‘1월 8일 설치희망’ 개통완료 건은 1월 정산에 합산). 지역·통신사·구분·상품명·속도를 고르면 통합 단가표 기준으로 <strong>정책(도매수수료)·페이백(사은품)</strong>이 자동으로 채워지고, 직접 고칠 수 있습니다. 정책 중 고객 <strong>페이백(사은품)은 업체가 고객에게 직지급</strong>하고 매장은 차액(마진)만 입금받습니다(부가세 0원 · 정산 합계에서 매출·페이백 제외). 목록은 <strong>접수 들어온 순서(접수시각 오름차순, 새 접수가 아래)</strong>로 정렬하며, 목록에서 <strong>행을 누르면</strong> 고객이 접수 페이지에 입력한 <strong>전체 접수 정보</strong>와 사장님 수기 입력용 <strong>주민번호 뒷자리</strong>가 상세 팝업으로 열립니다. <strong>사장님·직원용(<code>admin</code>) 계정 모두</strong> 숨고 접수 목록·고객 정보·설치 가능 여부(100M/500M/1G)를 똑같이 볼 수 있습니다(삭제만 사장님 전용 · <strong>보류</strong> 버튼은 사장님·직원 모두 사용 가능).</p>
             <p id="somgo-wired-memo" class="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mt-2 leading-snug"><strong>⚠ LG U+ 도매번들 당월 미개통 −8만 원 차감</strong> (2026-12-24부터) — 고객이 익월 설치를 희망하면 도매번들 수수료에서 8만 원이 차감됩니다. 접수·진행 중인 LG 번들 건은 일정을 확인해 최대한 당월(12월) 내 설치로 진행하세요. · 금일 정책별 상품별 17시경 조기마감 다수 예상 · 익주 월요일(12/28)부터 12월 마감 정책 대폭 인하 예정</p>
             <p id="somgo-status" class="text-[11px] text-slate-400 mt-0.5"></p>
           </div>
@@ -784,10 +784,11 @@
                 <option value="ALL">전체</option>
                 <option value="pending">접수대기</option>
                 <option value="received">접수완료</option>
+                <option value="hold">보류</option>
                 <option value="done">개통완료</option>
               </select>
             </div>
-            <div class="text-[11px] text-slate-500">숨고 유선 마진(부가세 0원 · 업체 직지급 후 실 입금) · <span class="font-semibold text-emerald-700">확정(개통완료)</span> <span id="somgo-confirm-count" class="tabular-nums text-slate-600">0건</span> <span id="somgo-total-margin-net" class="font-bold text-emerald-700 tabular-nums">0원</span> <span class="text-slate-400">(부가세 포함 <span id="somgo-total-margin" class="font-bold text-indigo-700 tabular-nums">0원</span>)</span> <span class="text-slate-300">|</span> <span class="font-semibold text-amber-700">설치 예정(접수대기·접수완료)</span> <span id="somgo-pending-count" class="tabular-nums text-slate-600">0건</span> <span id="somgo-pending-margin" class="font-bold text-amber-700 tabular-nums">0원</span> <span class="text-slate-400">— 확정 합계에서 제외</span><div id="somgo-total-margin-monthnote" class="text-[10px] text-amber-700 leading-snug mt-0.5"></div></div>
+            <div class="text-[11px] text-slate-500">숨고 유선 마진(부가세 0원 · 업체 직지급 후 실 입금) · <span class="font-semibold text-emerald-700">확정(개통완료)</span> <span id="somgo-confirm-count" class="tabular-nums text-slate-600">0건</span> <span id="somgo-total-margin-net" class="font-bold text-emerald-700 tabular-nums">0원</span> <span class="text-slate-400">(부가세 포함 <span id="somgo-total-margin" class="font-bold text-indigo-700 tabular-nums">0원</span>)</span> <span class="text-slate-300">|</span> <span class="font-semibold text-amber-700">설치 예정(접수대기·접수완료)</span> <span id="somgo-pending-count" class="tabular-nums text-slate-600">0건</span> <span id="somgo-pending-margin" class="font-bold text-amber-700 tabular-nums">0원</span> <span class="text-slate-400">— 확정 합계에서 제외</span> <span class="text-slate-300">|</span> <span class="font-semibold text-slate-600">보류</span> <span id="somgo-hold-count" class="tabular-nums text-slate-600">0건</span> <span class="text-slate-400">— 매출·설치 예정 합계 제외</span><div id="somgo-total-margin-monthnote" class="text-[10px] text-amber-700 leading-snug mt-0.5"></div></div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -1179,6 +1180,7 @@
             class="px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
             <option value="pending">접수대기</option>
             <option value="received">접수완료</option>
+            <option value="hold">보류</option>
             <option value="done">개통완료</option>
           </select>
           <span id="somgo-rate-hint" class="text-[10px] text-slate-400"></span>
@@ -1188,7 +1190,13 @@
 
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
         <div>
-          <label for="somgo-day" class="block text-[11px] font-semibold text-slate-600 mb-1">개통일</label>
+          <label for="somgo-received-date" class="block text-[11px] font-semibold text-slate-600 mb-1">접수 일자 <span class="font-normal text-slate-400">· 접수 들어온 날 · 목록 정렬 기준</span></label>
+          <input id="somgo-received-date" type="date"
+            class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <div id="somgo-received-time-note" class="mt-0.5 text-[10px] text-slate-400 leading-snug"></div>
+        </div>
+        <div>
+          <label for="somgo-day" class="block text-[11px] font-semibold text-slate-600 mb-1">개통 일자 <span class="font-normal text-slate-400">· 실제 설치·개통일 · 매출 귀속 월 기준</span></label>
           <input id="somgo-day" type="date"
             class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
@@ -1197,12 +1205,13 @@
           <input id="somgo-name" type="text" placeholder="홍길동"
             class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
-        <div class="col-span-2">
+        <div>
           <label for="somgo-phone" class="block text-[11px] font-semibold text-slate-600 mb-1">연락처 *</label>
           <input id="somgo-phone" type="tel" placeholder="010-1234-5678"
             class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
       </div>
+      <p class="text-[10px] text-slate-500 leading-snug">개통 일자는 실제 설치·개통된 날(매출 귀속 월 기준)이며 미개통이면 비워 둡니다 — <b>개통완료</b>로 저장할 때 비어 있으면 오늘 날짜로 채워집니다. 접수 일자는 접수 들어온 날로 목록 접수일·정렬 기준이며 신규 등록은 오늘 날짜로 채워집니다.</p>
 
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
         <div>
@@ -1315,6 +1324,15 @@
         </div>
       </div>
 
+      <!-- ★ 2026-12-31: 접수 상세 내역(숨고상세 · 라벨: 값) 직접 수정 구역 — 기본 접힘, 필요할 때 펼쳐 수정 -->
+      <details id="somgo-detail-edit" class="rounded-xl border border-slate-200 bg-slate-50/70">
+        <summary class="cursor-pointer select-none px-3 py-2 text-[11px] font-bold text-slate-700 flex flex-wrap items-center gap-1.5">
+          <span>접수 상세 내역 수정</span>
+          <span id="somgo-detail-edit-summary" class="font-normal text-[10px] text-slate-500"></span>
+        </summary>
+        <div id="somgo-detail-edit-body" class="px-3 pb-3 pt-1 space-y-2"></div>
+      </details>
+
       <div>
         <label for="somgo-memo" class="block text-[11px] font-semibold text-slate-600 mb-1">비고 (자유 메모 · 선택)</label>
         <textarea id="somgo-memo" rows="3" placeholder="예: 설치 희망일, 상담 메모"
@@ -1333,6 +1351,37 @@
         </button>
       </div>
     </form>
+    </div>
+  </div>
+
+  <!-- MODAL 0-C: 숨고 유선 접수 보류 (사유 입력 · 2026-12-31) -->
+  <div id="somgo-hold-modal" class="hidden fixed inset-0 z-[80] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-500/30 text-slate-200 whitespace-nowrap">⏸ 숨고 유선 접수</span>
+            <h3 class="text-sm font-bold truncate">접수 보류</h3>
+          </div>
+          <p class="text-[11px] text-slate-300 mt-0.5">설치 일정·변수로 잠시 멈춰 둘 접수를 보류로 바꿉니다.</p>
+        </div>
+        <button id="btn-close-somgo-hold" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-3">
+        <div id="somgo-hold-target" class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-[11px] text-slate-700 leading-snug"></div>
+        <div>
+          <label for="somgo-hold-reason" class="block text-[11px] font-semibold text-slate-600 mb-1">보류 사유 <span class="font-normal text-slate-400">(선택 입력 · 비워도 됨)</span></label>
+          <textarea id="somgo-hold-reason" rows="2" placeholder="예: 설치 일정 미정 · 통신사 변경 상담 중"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-slate-500"></textarea>
+        </div>
+        <p class="text-[10px] text-slate-500 leading-snug">보류로 바꾸면 이 건은 <b>매출·설치 예정 합계 어디에도 들어가지 않습니다</b>. 고객명·연락처·상품·비고·접수 상세·주민번호 뒷자리는 그대로 보존되며 상태 토큰만 <code>[보류]</code>로 바뀝니다. 나중에 목록의 <b>[재접수]</b>로 정보를 불러와 통신사·상품을 바꿔 새 접수로 다시 등록할 수 있습니다(기존 보류 건은 기록으로 남음).</p>
+      </div>
+      <div class="px-4 sm:px-5 py-3 border-t border-slate-200 bg-white flex items-center justify-end gap-2">
+        <button id="btn-somgo-hold-cancel" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">취소</button>
+        <button id="btn-somgo-hold-confirm" type="button" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 active:bg-slate-900 text-white text-xs font-bold">보류로 변경</button>
+      </div>
     </div>
   </div>
 
@@ -12174,6 +12223,11 @@ function batchMarkRegulars_(data, now) {
         somgoLoading: false,
         somgoEditingRow: -1,      // 수정 중인 숨고 탭 행 번호 (-1이면 신규 등록)
         somgoEditingDetail: '',   // 수정 중인 숨고 행의 접수 상세 원문(숨고상세 숨김 시트, 폼 저장 시 보존)
+        somgoReapplyFrom: null,   // ★ 2026-12-31: 보류 건 [재접수]로 불러온 원본 참조 { row, customerName, receivedDate, ... }
+        somgoReceivedTime: '',    // ★ 2026-12-31: 기존 접수시각의 HH:mm (접수 일자만 바꿀 때 시각 보존)
+        somgoDetailEditorReady: false,   // ★ 2026-12-31: 접수 상세 내역 편집기 렌더 여부
+        somgoDetailOrigRrn: '',   // ★ 2026-12-31: 편집 저장 시 그대로 보존할 주민번호 뒷자리 7자리(원문 그대로 · 화면에 노출 안 함)
+        somgoHoldIdx: -1,         // ★ 2026-12-31: 보류 모달 대상 행 index
         somgoDetailIdx: -1,       // 상세 팝업으로 보고 있는 숨고 행 index
         somgoRrnRevealed: false,  // 주민번호 뒷자리 보기 표시 상태 (기본 가림 · 메모리 변수 somgoRrnSessionUnlocked 로 세션 유지)
         somgoRrnSaved: '',        // 현재 상세 팝업에 저장된 주민번호 뒷자리 7자리 (가림 상태에서도 보관)
@@ -13169,7 +13223,9 @@ function batchMarkRegulars_(data, now) {
         //     확정 건수에서 빼고(아래 pendingNote), 다른 달 귀속 개통완료 건은 종전처럼 제외한다.
         //   · 시트 '숨고' 탭에서 읽어 온 행이므로 시트 전송 완료 건으로도 센다.
         var somgoDoneRows = (state.somgoRows || []).filter(function (r) { return somgoRowStatus(r) === 'done'; });
-        var somgoPendingRows = (state.somgoRows || []).filter(function (r) { return somgoRowStatus(r) !== 'done'; });
+        // ★ 2026-12-31: 접수대기·접수완료만 '설치 예정' — 보류(hold)는 어느 합계(확정·설치 예정·KPI 건수·금액)에도 넣지 않는다
+        var somgoPendingRows = (state.somgoRows || []).filter(function (r) { var st = somgoRowStatus(r); return st === 'pending' || st === 'received'; });
+        var somgoHoldRows = (state.somgoRows || []).filter(function (r) { return somgoRowStatus(r) === 'hold'; });
         var monthSomgo = somgoDoneRows.filter(isCurrentMonthSomgo);
         // ★ 2026-12-28: 설치(정산) 기준 귀속 월이 다른 달(예: 12월 파일의 '1월 8일 설치희망' → 1월)인 개통완료 건은 이번 달 KPI에서 뺀다
         var otherSomgo = somgoDoneRows.filter(function (r) { return monthSomgo.indexOf(r) < 0; });
@@ -13188,6 +13244,7 @@ function batchMarkRegulars_(data, now) {
           somgoPendingRows.forEach(function (r) { pSum += Number(somgoRowAmounts(r).total) || 0; });
           somgoPendingNote = '숨고 설치 예정(접수대기·접수완료) ' + somgoPendingRows.length + '건(' + formatWon(pSum) + ') 제외';
         }
+        var somgoHoldNote = somgoHoldRows.length ? ('숨고 보류 ' + somgoHoldRows.length + '건 제외') : '';
         var somgoCount = monthSomgo.length;
         var total = monthSales.length + somgoCount;
         var synced = monthSales.filter(function (s) { return s.synced; }).length + somgoCount;
@@ -13224,12 +13281,13 @@ function batchMarkRegulars_(data, now) {
         }
         var somgoBreak = document.getElementById('kpi-somgo-breakdown');
         if (somgoBreak) {
-          if (somgoCount > 0 || otherSomgo.length || somgoPendingRows.length) {
+          if (somgoCount > 0 || otherSomgo.length || somgoPendingRows.length || somgoHoldRows.length) {
             var breakParts = ['SKB', 'KT', 'LG U+', '기타'].filter(function (k) { return somgoByCarrier[k] > 0; })
               .map(function (k) { return k + ' ' + somgoByCarrier[k] + '건'; });
             somgoBreak.textContent = (breakParts.length ? ('숨고 유선 확정: ' + breakParts.join(' · ')) : '숨고 유선')
               + (otherSomgoNote ? ' · ' + otherSomgoNote : '')
-              + (somgoPendingRows.length ? ' · ' + somgoPendingNote + '(확정 합계 미반영)' : '');
+              + (somgoPendingRows.length ? ' · ' + somgoPendingNote + '(확정 합계 미반영)' : '')
+              + (somgoHoldRows.length ? ' · ' + somgoHoldNote : '');
             somgoBreak.classList.remove('hidden');
           } else {
             somgoBreak.textContent = '';
@@ -13242,12 +13300,14 @@ function batchMarkRegulars_(data, now) {
         if (totalNote) totalNote.textContent = [
           somgoCount ? ('숨고 유선 ' + somgoCount + '건 포함' + (otherSomgoNote ? ' (' + otherSomgoNote + ')' : '')) : '',
           somgoPendingNote,
+          somgoHoldNote,
           canceledMonthCount ? ('개통취소 ' + canceledMonthCount + '건 제외') : ''
         ].filter(Boolean).join(' · ');
         var syncedNote = document.getElementById('kpi-synced-sales-note');
         if (syncedNote) syncedNote.textContent = [
           somgoCount ? ('숨고 유선 ' + somgoCount + '건 포함' + (otherSomgoNote ? ' (' + otherSomgoNote + ')' : '')) : '',
-          somgoPendingNote
+          somgoPendingNote,
+          somgoHoldNote
         ].filter(Boolean).join(' · ');
         document.getElementById('sales-count-badge').textContent = String(total);
         document.getElementById('kpi-total-sales').textContent = String(total);
@@ -17328,32 +17388,37 @@ function batchMarkRegulars_(data, now) {
 
       function somgoFormEl(id) { return document.getElementById(id); }
 
-      // ===== 숨고 접수 상태 3종: 접수대기 / 접수완료 / 개통완료 (2026-12-21) =====
+      // ===== 숨고 접수 상태 4종: 접수대기 / 접수완료 / 보류 / 개통완료 (2026-12-21 · 2026-12-31 보류 추가) =====
       //  · 시트 '숨고' 탭 M(비고) 맨 앞의 토큰으로 상태를 가른다 (별도 상태 열 없음 — Apps Script 수정·재배포 불필요).
       //    - [접수대기] : /internet-apply/ 자동 저장 행, 또는 관리자에서 '접수대기'로 등록한 행
       //    - [접수완료] : 접수 처리는 끝났고 아직 개통 전인 행
+      //    - [보류]     : ★ 2026-12-31 사장님 지시 — 설치 변수로 잠시 멈춰 둔 행. 매출·설치 예정 합계 어디에도 넣지 않는다.
       //    - 토큰 없음  : 개통완료 (기존 데이터 100% 호환 — 예전 '개통완료' 행은 토큰이 없다)
       //  · ★ 2026-12-21 지시: 어떤 상태여도 접수 등록 즉시 시트에 기록한다(금액·상태는 시트에 그대로 저장).
       //  · ★ 2026-12-31 지시(사장님): 정산·매출 합계에는 '개통완료' 건만 합산하고 접수대기·접수완료는 설치 예정으로 분리 표시한다.
-      //    상태별로 금액을 0으로 지우지는 않는다(시트에는 금액을 그대로 저장하고, 확정 합계에서만 뺀다). '취소' 상태는 없다 — 삭제하면 행을 비운다.
+      //    보류는 확정·설치 예정 양쪽 어디에도 반영하지 않는다. '취소' 상태는 없다 — 삭제하면 행을 비운다.
       var SOMGO_PENDING_TOKEN = '[접수대기]';
       var SOMGO_RECEIVED_TOKEN = '[접수완료]';
+      var SOMGO_HOLD_TOKEN = '[보류]';
       function somgoRowStatus(r) {
         var memo = String((r && r.memo) || '');
+        if (/^\s*\[보류\]/.test(memo)) return 'hold';
         if (/^\s*\[접수대기\]/.test(memo)) return 'pending';
         if (/^\s*\[접수완료\]/.test(memo)) return 'received';
         return 'done';
       }
       function somgoRowIsPending(r) { return somgoRowStatus(r) === 'pending'; }
       function somgoRowIsReceived(r) { return somgoRowStatus(r) === 'received'; }
+      function somgoRowIsHold(r) { return somgoRowStatus(r) === 'hold'; }
       function somgoRowIsDone(r) { return somgoRowStatus(r) === 'done'; }
-      function somgoStatusLabel(st) { return st === 'pending' ? '접수대기' : (st === 'received' ? '접수완료' : '개통완료'); }
+      function somgoStatusLabel(st) { return st === 'pending' ? '접수대기' : (st === 'received' ? '접수완료' : (st === 'hold' ? '보류' : '개통완료')); }
+      function somgoStatusToken(status) { return status === 'pending' ? SOMGO_PENDING_TOKEN : (status === 'received' ? SOMGO_RECEIVED_TOKEN : (status === 'hold' ? SOMGO_HOLD_TOKEN : '')); }
       function stripSomgoPendingToken(memo) {
-        return String(memo || '').replace(/^\s*\[(?:접수대기|접수완료)\]\s*/, '');
+        return String(memo || '').replace(/^\s*\[(?:접수대기|접수완료|보류)\]\s*/, '');
       }
       function somgoMemoWithStatusToken(status, memoBody) {
         var body = String(memoBody || '');
-        var token = status === 'pending' ? SOMGO_PENDING_TOKEN : (status === 'received' ? SOMGO_RECEIVED_TOKEN : '');
+        var token = somgoStatusToken(status);
         return (token ? (token + (body ? ' ' : '')) : '') + body;
       }
       // ===== 숨고 유선 설치 가능 여부(100M / 500M / 1G) 토큰 (2026-12-21) =====
@@ -17405,12 +17470,50 @@ function batchMarkRegulars_(data, now) {
       function somgoStripMemoTokens(memo) {
         return somgoStripCoverageToken(stripSomgoPendingToken(memo)).replace(/^\s+/, '');
       }
-      // 비고 문자열 조립: [접수대기] [설치조회 100M:가능 ...] 본문
+      // 비고 문자열 조립: [접수대기|접수완료|보류] [설치조회 100M:가능 ...] 본문
       function somgoMemoCompose(status, cov, memoBody) {
-        var statusTok = status === 'pending' ? SOMGO_PENDING_TOKEN : (status === 'received' ? SOMGO_RECEIVED_TOKEN : '');
+        var statusTok = somgoStatusToken(status);
         var covTok = somgoCoverageToken(cov);
         var body = String(memoBody == null ? '' : memoBody).replace(/^\s+/, '');
         return [statusTok, covTok, body].filter(function (x) { return !!x; }).join(' ');
+      }
+      // ===== 숨고 보류 사유 · 이전 보류 건 재접수 태그 라인 (2026-12-31) =====
+      //  · 보류 사유는 M열 비고 본문에 '[보류사유: ...]' 한 줄로 붙인다(선택 입력 · 빈칸이면 없음).
+      //  · 비고 본문 다른 줄·[설치조회 ...] 토큰·상세 정보는 그대로 보존한다.
+      var SOMGO_HOLD_REASON_RE = /^\s*\[보류사유:[\s\S]*\]\s*$/;
+      var SOMGO_REAPPLY_TAG = '[이전 보류 건에서 불러옴]';
+      function somgoMemoStripHoldReason(body) {
+        return String(body == null ? '' : body).split(/\r?\n/).map(function (line) {
+          return String(line).replace(/\[보류사유:[^\]]*\]/g, '').replace(/\s+$/, '');
+        }).filter(function (line) { return line.replace(/\s+/g, '') !== ''; }).join('\n').replace(/^\s+/, '');
+      }
+      function somgoMemoHoldReason(r) {
+        var body = somgoStripMemoTokens((r && r.memo) || '');
+        var lines = String(body || '').split(/\r?\n/);
+        for (var i = 0; i < lines.length; i++) {
+          var m = lines[i].match(/\[보류사유:\s*([^\]]*?)\]/);
+          if (m) return String(m[1] || '').trim();
+        }
+        return '';
+      }
+      // 보류 상태로 바꿀 때의 비고 본문 — 기존 자유 메모를 유지하고 보류 사유 줄만 새로 붙인다(이전 사유 줄은 교체)
+      function somgoMemoHoldBody(r, reason) {
+        var base = somgoMemoStripHoldReason(somgoStripMemoTokens((r && r.memo) || ''));
+        var rs = String(reason == null ? '' : reason).replace(/[\[\]\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!rs) return base;
+        var line = '[보류사유: ' + rs + ']';
+        return base ? (base + '\n' + line) : line;
+      }
+      function somgoMemoWithHold(r, reason) {
+        return somgoMemoCompose('hold', somgoParseCoverage(r && r.memo), somgoMemoHoldBody(r, reason));
+      }
+      function somgoMemoHasReapplyTag(body) { return /\[이전 보류 건에서 불러옴\]/.test(String(body || '')); }
+      function somgoMemoStripReapplyTag(body) {
+        var s = String(body == null ? '' : body);
+        var re = /^\s*\[이전 보류 건에서 불러옴\]\s*/;
+        var guard = 0;
+        while (re.test(s) && guard < 20) { s = s.replace(re, ''); guard++; }
+        return s.replace(/^\s+/, '');
       }
       function somgoCoverageBadgeHtml(cov, padCls, opts) {
         var pad = padCls || 'px-1.5';
@@ -17472,6 +17575,7 @@ function batchMarkRegulars_(data, now) {
         var st = somgoRowStatus(r);
         if (st === 'pending') return '<span class="inline-flex items-center ' + pad + ' py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold whitespace-nowrap">접수대기</span>';
         if (st === 'received') return '<span class="inline-flex items-center ' + pad + ' py-0.5 rounded bg-sky-100 text-sky-700 text-[10px] font-bold whitespace-nowrap">접수완료</span>';
+        if (st === 'hold') return '<span class="inline-flex items-center ' + pad + ' py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold whitespace-nowrap">보류</span>';
         if (somgoRowHasAmount(r)) return '<span class="inline-flex items-center ' + pad + ' py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold whitespace-nowrap">개통완료</span>';
         return '<span class="inline-flex items-center ' + pad + ' py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-bold whitespace-nowrap">미정산</span>';
       }
@@ -17480,10 +17584,11 @@ function batchMarkRegulars_(data, now) {
         var st = (sel && sel.value) || 'done';
         var badge = somgoFormEl('somgo-state-badge');
         if (badge) {
-          badge.classList.remove('bg-amber-100', 'text-amber-800', 'bg-sky-100', 'text-sky-700');
+          badge.classList.remove('bg-amber-100', 'text-amber-800', 'bg-sky-100', 'text-sky-700', 'bg-slate-200', 'text-slate-700');
           badge.classList.toggle('hidden', st === 'done');
           if (st === 'pending') { badge.textContent = '접수대기'; badge.classList.add('bg-amber-100', 'text-amber-800'); }
           else if (st === 'received') { badge.textContent = '접수완료'; badge.classList.add('bg-sky-100', 'text-sky-700'); }
+          else if (st === 'hold') { badge.textContent = '보류'; badge.classList.add('bg-slate-200', 'text-slate-700'); }
         }
         var hint = somgoFormEl('somgo-state-hint');
         if (hint) {
@@ -17492,6 +17597,8 @@ function batchMarkRegulars_(data, now) {
           hint.classList.toggle('text-amber-700', st !== 'received');
           if (st === 'pending' || st === 'received') {
             hint.textContent = '접수대기·접수완료는 설치 예정 마진으로 분리 표시되고 확정 합계에는 들어가지 않습니다. 개통 후 [개통완료]로 바꿔 저장하면 A열 개통일의 달 마진·실 매출에 합산됩니다.';
+          } else if (st === 'hold') {
+            hint.textContent = '보류는 매출·설치 예정 합계 어디에도 들어가지 않습니다. 통신사·상품을 바꿔 다시 접수하려면 목록의 [재접수]로 정보를 불러와 새 접수로 등록하세요. 이 행을 그대로 되살리려면 상태를 접수완료·개통완료로 바꿔 저장하면 됩니다.';
           }
         }
       }
@@ -17551,7 +17658,12 @@ function batchMarkRegulars_(data, now) {
       function somgoResetForm() {
         state.somgoEditingRow = -1;
         state.somgoEditingDetail = '';
-        somgoFormEl('somgo-day').value = todayStr();
+        state.somgoReapplyFrom = null;      // ★ 2026-12-31: 재접수 참조·배너 reset
+        state.somgoDetailEditorReady = false;
+        state.somgoDetailOrigRrn = '';
+        // ★ 2026-12-31: 접수 일자(신규·재접수 기본 오늘) / 개통 일자(개통완료면 오늘·그 외는 비움)
+        somgoSetReceivedDateUi(todayStr(), '');
+        somgoFormEl('somgo-day').value = '';
         somgoFormEl('somgo-name').value = '';
         somgoFormEl('somgo-phone').value = '';
         somgoFormEl('somgo-region').value = '수도권';
@@ -17563,8 +17675,12 @@ function batchMarkRegulars_(data, now) {
         somgoSetCoverageForm(somgoCoverageEmpty());
         if (somgoFormEl('somgo-state')) somgoFormEl('somgo-state').value = 'done';
         toggleSomgoStateUi();
+        somgoRenderDetailEditor('');
+        var det = somgoFormEl('somgo-detail-edit');
+        if (det) det.open = false;
         somgoFormEl('somgo-edit-banner').classList.add('hidden');
         somgoFormEl('btn-somgo-cancel-edit').classList.add('hidden');
+        somgoFormEl('btn-somgo-cancel-edit').textContent = '수정 취소';
         somgoFormEl('btn-somgo-submit-label').textContent = '숨고 접수 시트로 전송 & 저장';
         somgoFormEl('somgo-form-title').textContent = '신규 접수 등록';
         somgoSetRateHint('', false);
@@ -17574,9 +17690,11 @@ function batchMarkRegulars_(data, now) {
       // 폼 입력값을 검사해 접수 데이터로 만든다 (오류면 { error: '...' })
       function readSomgoForm() {
         var statusVal = somgoFormEl('somgo-state') ? somgoFormEl('somgo-state').value : 'done';
-        if (['pending', 'received', 'done'].indexOf(statusVal) < 0) statusVal = 'done';
+        if (['pending', 'received', 'hold', 'done'].indexOf(statusVal) < 0) statusVal = 'done';
         var isDone = statusVal === 'done';
         var day = somgoFormEl('somgo-day').value.trim() || (isDone ? todayStr() : '');
+        var recvEl = somgoFormEl('somgo-received-date');
+        var receivedDate = recvEl ? String(recvEl.value || '').trim() : '';
         var name = somgoFormEl('somgo-name').value.trim();
         var phone = somgoFormEl('somgo-phone').value.trim();
         if (!name) return { error: '고객명을 입력해 주세요.' };
@@ -17606,6 +17724,7 @@ function batchMarkRegulars_(data, now) {
           margin: policy - payback + adjust,
           memo: somgoFormEl('somgo-memo').value.trim(),
           coverage: coverage,
+          receivedDate: receivedDate,
           status: statusVal
         };
       }
@@ -17625,7 +17744,20 @@ function batchMarkRegulars_(data, now) {
           : ((typeof state.somgoEditingRow === 'number' && state.somgoEditingRow > 0) ? state.somgoEditingRow : -1);
         var status = f.status || 'done';
         var memoBody = somgoStripMemoTokens(f.memo);
+        // ★ 2026-12-31: 재접수(이전 보류 건 불러오기) 안내 태그는 저장 시 한 번만 남긴다(중복 쌓임 방지)
+        var hadReapplyTag = somgoMemoHasReapplyTag(memoBody) || !!state.somgoReapplyFrom;
+        memoBody = somgoMemoStripReapplyTag(memoBody);
+        if (hadReapplyTag) memoBody = SOMGO_REAPPLY_TAG + (memoBody ? ' ' + memoBody : '');
+        // 보류가 아닌 상태로 저장하면 보류사유 줄은 정리한다(보류 상태·이전 보류 건에서 불러온 재접수 건이면 사유 줄을 참고용으로 유지)
+        if (status !== 'hold' && !hadReapplyTag) memoBody = somgoMemoStripHoldReason(memoBody);
         var memo = somgoMemoCompose(status, f.coverage, memoBody);
+        // ★ 2026-12-31: 접수 상세(숨고상세 · '라벨: 값') — 수정 창의 [접수 상세 내역 수정] 편집기 값 + 접수 일자(접수시각 라벨)로 조립한다.
+        //   · 신규·재접수(create)에도 detail 로 보내 새 행의 접수 상세를 채운다(Code.gs는 detail 이 비어 있지 않으면 숨고상세에 기록).
+        //   · 주민번호 뒷자리는 state.somgoDetailOrigRrn(원문 숫자)을 그대로 다시 붙어 유실되지 않는다.
+        var detailText = somgoReadDetailEditor();
+        var recvVal = somgoReceivedAtValue(f.receivedDate, state.somgoReceivedTime);
+        detailText = somgoSetOrRemoveDetailField(detailText, '접수시각', recvVal);
+        var detailOut = (row > 0) ? detailText : (detailText.trim() ? detailText : undefined);
         // ★ 2026-12-21 지시: 상태와 무관하게 금액을 그대로 저장한다(접수대기·접수완료도 설치 예정 금액으로 저장).
         var policy = f.policy;
         var payback = f.payback;
@@ -17649,8 +17781,8 @@ function batchMarkRegulars_(data, now) {
           adjust: adjust,
           margin: policy - payback + adjust,
           memo: memo,
-          // 수정 저장이면 기존 접수 상세(숨고상세 숨김 시트 — 전체 접수 정보·주민번호 뒷자리)를 그대로 보존한다
-          detail: (row > 0 ? String(state.somgoEditingDetail || '') : undefined)
+          // 수정 저장이면 편집기 값으로 숨고상세를 갱신(주민번호 뒷자리 원문 그대로 보존), 신규·재접수는 조립된 상세를 새로 기록
+          detail: detailOut
         };
       }
 
@@ -17909,6 +18041,143 @@ function batchMarkRegulars_(data, now) {
         if (!changed) out.push(label + ': ' + String(value == null ? '' : value));
         return out.join('\n');
       }
+      // 상세 텍스트에서 '라벨: 값' 한 줄을 지우거나(값 빈칸) 새로 넣는다
+      function somgoSetOrRemoveDetailField(detailText, label, value) {
+        var v = String(value == null ? '' : value).trim();
+        if (!v) {
+          return String(detailText || '').split(/\r?\n/).filter(function (line) {
+            var p = somgoSplitLabelLine(line);
+            return !(p && p.label === label);
+          }).join('\n');
+        }
+        return somgoSetDetailField(detailText, label, v);
+      }
+      // ═══ 2026-12-31: 숨고 접수 상세 내역(숨고상세 '라벨: 값') 직접 편집 ═══
+      //  · 수정 창의 접힌 <details id="somgo-detail-edit"> 안에 항목별 입력 칸으로 펼쳐 보여 준다.
+      //  · 주민번호 뒷자리·접수시각은 여기서 편집하지 않는다:
+      //      - 주민번호 뒷자리: 상세 팝업의 [뒷자리 보기](로그인 비밀번호 확인) 전용 흐름 그대로 — 편집 칸에 평문을 노출하지 않고,
+      //        저장 시 state.somgoDetailOrigRrn(원문 숫자)을 그대로 뒤에 다시 붙여 유실·삭제를 막는다.
+      //      - 접수시각: 수정 창 상단의 [접수 일자] 칸에서 관리(기존 HH:mm 은 날짜만 바꿀 때 보존).
+      //  · 정해진 라벨에 없는 줄(라벨: 값 · 자유 메모)은 '기타 접수 내역' textarea 에 그대로 보존한다.
+      var SOMGO_DETAIL_EDIT_LABELS = [
+        '접수 경로', '신청 통신사', '속도', '상품 유형', 'TV 요금제', '가입 유형', '가족결합', '이전 인터넷',
+        '가입 희망일', '가입 희망 시간', '희망 시간 세부', '희망 설치일시', '희망 조건',
+        '생년월일', '휴대폰 통신사', '이메일', '설치 주소', '상세 주소', '인증가능 시간',
+        '납부 방법', '납부 은행', '납부 계좌', '카드사', '카드번호', '카드 유효기간', '납부자',
+        '사은품 수령 은행', '사은품 수령 계좌', '사은품 예금주', '사은품 예금주 관계', '약관 동의'
+      ];
+      var SOMGO_DETAIL_LABEL_ALIASES = { '주소': '설치 주소', '가입유형': '가입 유형', '기존 인터넷': '이전 인터넷', '해피콜 가능시간': '인증가능 시간' };
+      var SOMGO_DETAIL_EDIT_RRN_LABEL = '주민번호 뒷자리';
+      var SOMGO_DETAIL_EDIT_TIME_LABEL = '접수시각';
+      function somgoDetailEditId(i) { return 'somgo-df-' + i; }
+      // 상세 원문 → { values: {라벨: 값}, extras: '기타 줄', rrnDigits } — 원문의 값은 하나도 버리지 않는다
+      function somgoDetailEditParse(text) {
+        var values = {}, extras = [], rrnDigits = '', seen = {};
+        String(text || '').split(/\r?\n/).forEach(function (line) {
+          var t = String(line == null ? '' : line).trim();
+          if (!t) return;
+          var p = somgoSplitLabelLine(t);
+          if (!p) { extras.push(t); return; }
+          var label = p.label;
+          if (SOMGO_DETAIL_LABEL_ALIASES[label]) label = SOMGO_DETAIL_LABEL_ALIASES[label];
+          if (label === SOMGO_DETAIL_EDIT_RRN_LABEL) { if (!rrnDigits) rrnDigits = somgoRrnDigits(p.value); return; }
+          if (label === SOMGO_DETAIL_EDIT_TIME_LABEL) return;   // 접수시각은 [접수 일자] 칸에서 관리
+          if (SOMGO_DETAIL_EDIT_LABELS.indexOf(label) < 0) { extras.push(label + ': ' + p.value); return; }
+          if (Object.prototype.hasOwnProperty.call(seen, label)) { extras.push(label + ': ' + p.value); return; }
+          seen[label] = true;
+          values[label] = p.value;
+        });
+        return { values: values, extras: extras.join('\n'), rrnDigits: rrnDigits };
+      }
+      // 편집한 값 → '라벨: 값' 원문 재조립 (빈 값은 줄을 만들지 않음 · 주민번호 뒷자리는 원문 숫자 그대로 뒤에 붙임)
+      function somgoDetailEditCompose(parsed, rrnDigits) {
+        var p = parsed || {};
+        var values = p.values || {};
+        var lines = [];
+        SOMGO_DETAIL_EDIT_LABELS.forEach(function (label) {
+          var v = String(values[label] == null ? '' : values[label]).trim();
+          if (v) lines.push(label + ': ' + v);
+        });
+        String(p.extras == null ? '' : p.extras).split(/\r?\n/).forEach(function (line) {
+          var t = String(line || '').trim();
+          if (t) lines.push(t);
+        });
+        var rrn = somgoRrnDigits(rrnDigits !== undefined ? rrnDigits : p.rrnDigits);
+        if (rrn) lines.push(SOMGO_DETAIL_EDIT_RRN_LABEL + ': ' + rrn);
+        return lines.join('\n');
+      }
+      // 수정 창의 '접수 상세 내역 수정' 구역을 원문으로 그린다 (기본 접힘은 <details> 가 담당)
+      function somgoRenderDetailEditor(text) {
+        var parsed = somgoDetailEditParse(text);
+        state.somgoDetailOrigRrn = parsed.rrnDigits;
+        var MODAL_HINT = '주민번호 뒷자리는 여기서 보이지 않으며 저장 시 그대로 보존됩니다. 입력·변경은 상세 팝업의 [뒷자리 보기](로그인 비밀번호 확인)에서 하세요. 접수시각은 위 [접수 일자] 칸에서 바꾸며, 기존 시각(HH:mm)은 날짜만 바꿀 때 그대로 유지됩니다.';
+        var sum = document.getElementById('somgo-detail-edit-summary');
+        var body = document.getElementById('somgo-detail-edit-body');
+        var filled = 0;
+        SOMGO_DETAIL_EDIT_LABELS.forEach(function (l) { if (String(parsed.values[l] || '').trim()) filled++; });
+        if (sum) {
+          sum.textContent = filled || parsed.extras
+            ? ('· 저장된 항목 ' + filled + '개' + (parsed.extras ? ' + 기타' : '') + (parsed.rrnDigits ? ' · 주민번호 뒷자리 저장됨(가림)' : ''))
+            : '· 저장된 접수 상세 없음 (펼쳐서 입력)';
+        }
+        if (!body) { state.somgoDetailEditorReady = false; return; }
+        var wideRe = /주소|이메일|카드번호|납부 계좌|사은품 수령 계좌|희망 조건|TV 요금제|접수 경로/;
+        var html = '<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">';
+        SOMGO_DETAIL_EDIT_LABELS.forEach(function (label, i) {
+          var wide = wideRe.test(label);
+          var v = String(parsed.values[label] == null ? '' : parsed.values[label]);
+          html += '<div class="' + (wide ? 'col-span-2' : '') + '">'
+            + '<label for="' + somgoDetailEditId(i) + '" class="block text-[10px] font-semibold text-slate-500 mb-0.5">' + escapeHtml(label) + '</label>'
+            + '<input id="' + somgoDetailEditId(i) + '" type="text" data-somgo-detail-field="' + escapeHtml(label) + '" value="' + escapeHtml(v) + '" autocomplete="off" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] focus:outline-none focus:ring-2 focus:ring-indigo-500" />'
+            + '</div>';
+        });
+        html += '</div>';
+        html += '<div><label for="somgo-detail-extra" class="block text-[10px] font-semibold text-slate-500 mb-0.5">기타 접수 내역 (자유 입력 · 라벨: 값 그대로 보존)</label>'
+          + '<textarea id="somgo-detail-extra" rows="2" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500">' + escapeHtml(parsed.extras) + '</textarea></div>';
+        html += '<p class="text-[10px] text-slate-500 leading-snug">' + MODAL_HINT + '</p>';
+        body.innerHTML = html;
+        state.somgoDetailEditorReady = true;
+      }
+      // 편집기 입력값을 읽어 상세 원문으로 조립한다 (편집기를 아직 안 그렸으면 기존 원문 그대로)
+      function somgoReadDetailEditor() {
+        if (!state.somgoDetailEditorReady) return String(state.somgoEditingDetail || '');
+        var values = {};
+        SOMGO_DETAIL_EDIT_LABELS.forEach(function (label, i) {
+          var el = document.getElementById(somgoDetailEditId(i));
+          values[label] = el ? String(el.value || '') : '';
+        });
+        var extraEl = document.getElementById('somgo-detail-extra');
+        var parsed = { values: values, extras: extraEl ? String(extraEl.value || '') : '' };
+        return somgoDetailEditCompose(parsed, state.somgoDetailOrigRrn);
+      }
+      // ═══ 2026-12-31: 접수 일자 · 개통 일자 2칸 — 접수시각은 숨고상세 '접수시각' 라벨 재사용(별도 시트 열 없음) ═══
+      function somgoReceivedAtValue(dateStr, timeStr) {
+        var d = String(dateStr || '').trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
+        var t = String(timeStr || '').trim();
+        var m = t.match(/^(\d{1,2}):(\d{2})$/);
+        if (m) t = pad2(m[1]) + ':' + m[2];
+        else t = '';
+        return t ? (d + ' ' + t) : d;
+      }
+      function somgoReceivedDateOf(r) {
+        var info = somgoReceivedAtInfo(r) || {};
+        var m = String(info.full || '').match(/^(\d{4}-\d{2}-\d{2})/);
+        return m ? m[1] : '';
+      }
+      function somgoReceivedTimeOf(r) {
+        // ★ 2026-12-31: HH:mm 은 원문 문자열에 시각이 실제로 적혀 있을 때만 꺼낸다(날짜만 있으면 00:00 을 새로 붙이지 않는다)
+        var raw = String((somgoDetailMap(r) || {}).receivedAt || '').trim();
+        var m = raw.match(/^\d{4}[-.\/]\d{1,2}[-.\/]\d{1,2}\s+(\d{1,2}):(\d{2})/);
+        return m ? (pad2(m[1]) + ':' + m[2]) : '';
+      }
+      function somgoSetReceivedDateUi(dateStr, timeStr) {
+        var el = somgoFormEl('somgo-received-date');
+        if (el) el.value = dateStr || '';
+        state.somgoReceivedTime = timeStr || '';
+        var note = somgoFormEl('somgo-received-time-note');
+        if (note) note.textContent = timeStr ? ('접수 시각 ' + timeStr + ' 유지 · 날짜만 바꾸면 시각은 그대로입니다') : '';
+      }
       // 접수 상세의 희망일('2026-12-30' · '2026-12-22 / 오후 …')을 숨고 시트 M열 비고 형식('12월 30일 설치희망')으로 줄인다
       function somgoInstallDateSummary(text) {
         var s = String(text == null ? '' : text).trim();
@@ -17956,6 +18225,9 @@ function batchMarkRegulars_(data, now) {
         if (!m) return '';
         if (/^숨고 인터넷·TV 가입 접수\s+\d{4}-\d{2}-\d{2}/.test(m)) return '';
         if (!String((r && r.detail) || '').trim() && /(^|\n)\s*(생년월일|주소|가입유형)\s*:/.test(m)) return '';
+        // ★ 2026-12-31: 보류가 아닌 행에 남아 있는 보류사유 줄·재접수 안내 태그는 자유 메모에서 뺀다(보류 상태면 그대로 보여 준다)
+        if (somgoRowStatus(r) !== 'hold') m = somgoMemoStripHoldReason(m);
+        m = somgoMemoStripReapplyTag(m);
         return m;
       }
       // 저장할 때 숨고상세 '접수 상세'에 넣을 원문 — 접수 상세가 비어 있는 예전 자동 저장 행은 M열 비고의 상세 줄을 정리해 옮긴다
@@ -18070,7 +18342,7 @@ function batchMarkRegulars_(data, now) {
         if (d.giftBank || d.giftAccount) lines.push('사은품 계좌: ' + [d.giftBank, d.giftAccount, d.giftHolder, d.giftRelation ? '(' + d.giftRelation + ')' : ''].filter(Boolean).join(' '));
         lines.push('진행 상태: ' + (st === 'done' ? (somgoRowHasAmount(r) ? '개통완료' : '미정산') : somgoStatusLabel(st)) + ' / 개통일: ' + (notDone ? '미개통' : (r.day || '')));
         if (!notDone) lines.push('정산: ' + [r.region, r.carrier, r.kind, r.product, r.speed].filter(Boolean).join(' ') + ' / 정책 ' + formatWon(amt.policy) + ' · 페이백 ' + formatWon(amt.payback) + ' · 추가/차감 ' + formatWon(amt.adjust) + ' · 총 ' + formatWon(amt.total));
-        else lines.push('정산(설치 예정 · 확정 합계 제외): ' + [r.region, r.carrier, r.kind, r.product, r.speed].filter(Boolean).join(' ') + ' / 정책 ' + formatWon(amt.policy) + ' · 페이백 ' + formatWon(amt.payback) + ' · 추가/차감 ' + formatWon(amt.adjust) + ' · 총 ' + formatWon(amt.total));
+        else lines.push('정산(' + (st === 'hold' ? '보류 · 매출·설치 예정 합계 제외' : '설치 예정 · 확정 합계 제외') + '): ' + [r.region, r.carrier, r.kind, r.product, r.speed].filter(Boolean).join(' ') + ' / 정책 ' + formatWon(amt.policy) + ' · 페이백 ' + formatWon(amt.payback) + ' · 추가/차감 ' + formatWon(amt.adjust) + ' · 총 ' + formatWon(amt.total));
         var memoFree = somgoMemoFreeText(r);
         if (memoFree) lines.push('비고: ' + memoFree);
         return lines.join('\n');
@@ -18425,6 +18697,12 @@ function batchMarkRegulars_(data, now) {
         }
         footer += '<button type="button" id="somgo-detail-copy-all" class="somgo-copy-btn inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold" data-copy="' + escapeHtml(somgoCopyAllText(r, d, rrnSavedDigits ? (state.somgoRrnRevealed ? rrnSavedDigits : '*******') : '')) + '" data-copy-label="전체 접수 정보">전체 복사</button>';
         footer += '<button type="button" id="somgo-detail-edit" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-xs font-bold">' + (notDone ? '개통·수정' : '수정') + '</button>';
+        if (st === 'hold') {
+          footer += '<button type="button" id="somgo-detail-reapply" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white text-xs font-bold">정보 불러와 재접수</button>';
+        } else {
+          footer += '<button type="button" id="somgo-detail-hold" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold">보류</button>';
+        }
+        footer += '<button type="button" id="somgo-detail-fields-edit" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold">상세 내역 수정</button>';
         footer += '<button type="button" data-somgo-detail-close="1" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold">닫기</button>';
         var footerEl = document.getElementById('somgo-detail-footer');
         if (footerEl) footerEl.innerHTML = footer;
@@ -18715,17 +18993,19 @@ function batchMarkRegulars_(data, now) {
         var allRows = state.somgoRows || [];
         var filterEl = document.getElementById('somgo-list-filter');
         var filter = filterEl ? filterEl.value : 'ALL';
-        var pendingCount = 0, receivedCount = 0, doneCount = 0;
+        var pendingCount = 0, receivedCount = 0, holdCount = 0, doneCount = 0;
         allRows.forEach(function (r) {
           var st0 = somgoRowStatus(r);
           if (st0 === 'pending') pendingCount++;
           else if (st0 === 'received') receivedCount++;
+          else if (st0 === 'hold') holdCount++;
           else doneCount++;
         });
         var rows = allRows.filter(function (r) {
           var stf = somgoRowStatus(r);
           if (filter === 'pending') return stf === 'pending';
           if (filter === 'received') return stf === 'received';
+          if (filter === 'hold') return stf === 'hold';
           if (filter === 'done') return stf === 'done';
           return true;
         }).slice().sort(somgoBuildReceivedSort(allRows));
@@ -18736,7 +19016,7 @@ function batchMarkRegulars_(data, now) {
         var totalEl = document.getElementById('somgo-total-margin');
         var badge = document.getElementById('somgo-count-badge');
         if (countEl) countEl.textContent = String(allRows.length);
-        if (detailEl) detailEl.textContent = '(접수대기 ' + pendingCount + ' · 접수완료 ' + receivedCount + ' · 개통완료 ' + doneCount + ')';
+        if (detailEl) detailEl.textContent = '(접수대기 ' + pendingCount + ' · 접수완료 ' + receivedCount + ' · 보류 ' + holdCount + ' · 개통완료 ' + doneCount + ')';
         if (badge) badge.textContent = String(allRows.length);
         // ★ 2026-12-31 지시(사장님): 숨고 유선 합계는 확정(개통완료)과 설치 예정(접수대기·접수완료)을 분리한다.
         //   · 확정(개통완료): 이 파일의 개통완료 중 귀속 월(개통완료 = A열 개통일 기준)이 이 파일의 달인 건만 — 정산·매출과 같은 기준.
@@ -18750,6 +19030,7 @@ function batchMarkRegulars_(data, now) {
         allRows.forEach(function (r) {
           var st0 = somgoRowStatus(r);
           var amt0 = Number(somgoRowAmounts(r).total) || 0;
+          if (st0 === 'hold') return;   // ★ 2026-12-31: 보류는 확정 합계·설치 예정 합계 어디에도 넣지 않는다
           if (st0 === 'done') {
             var aym = somgoAttrYm(r, listFileYm);
             if (aym && aym !== listFileYm) {
@@ -18760,7 +19041,7 @@ function batchMarkRegulars_(data, now) {
               confirmMargin += amt0;
               confirmCount++;
             }
-          } else {
+          } else if (st0 === 'pending' || st0 === 'received') {
             pendingMargin += amt0;
             pendingRowCount++;
           }
@@ -18775,6 +19056,8 @@ function batchMarkRegulars_(data, now) {
         if (pendMarginEl) pendMarginEl.textContent = formatWon(pendingMargin);
         var pendCntEl = document.getElementById('somgo-pending-count');
         if (pendCntEl) pendCntEl.textContent = pendingRowCount + '건';
+        var holdCntEl = document.getElementById('somgo-hold-count');
+        if (holdCntEl) holdCntEl.textContent = holdCount + '건';
         // ★ 2026-12-28: 설치(정산) 기준 귀속 월이 다른 달인 '개통완료' 건(예: 12월 파일의 1월 개통 건)은 이 목록에는 있지만
         //   이번 달 매출·정산 합계에서는 뺀다 — 얼마가 어느 달로 분리되는지 한 줄로 알려 준다.
         var monthNoteEl = document.getElementById('somgo-total-margin-monthnote');
@@ -18794,7 +19077,8 @@ function batchMarkRegulars_(data, now) {
             empty.textContent = state.somgoLoading ? '시트에서 불러오는 중입니다...'
               : (filter === 'pending' ? '접수대기 중인 숨고 유선 접수 건이 없습니다.'
                 : (filter === 'received' ? '접수완료된 숨고 유선 접수 건이 없습니다.'
-                  : (filter === 'done' ? '개통완료된 숨고 유선 접수 건이 없습니다.' : '아직 등록된 숨고 유선 접수 내역이 없습니다. [신규 접수 등록] 버튼으로 첫 접수를 등록해 보세요.')));
+                  : (filter === 'hold' ? '보류 중인 숨고 유선 접수 건이 없습니다. 접수 행의 [보류] 버튼을 누르면 이곳으로 모입니다.'
+                    : (filter === 'done' ? '개통완료된 숨고 유선 접수 건이 없습니다.' : '아직 등록된 숨고 유선 접수 내역이 없습니다. [신규 접수 등록] 버튼으로 첫 접수를 등록해 보세요.'))));
           }
           return;
         }
@@ -18842,6 +19126,9 @@ function batchMarkRegulars_(data, now) {
             '<td class="py-2.5 px-3">' + memoHtml + '</td>' +
             '<td class="py-2.5 px-3 text-right whitespace-nowrap space-x-2">' +
               '<button type="button" data-somgo-idx="' + idx + '" class="somgo-detail-btn text-slate-500 hover:text-slate-900 font-semibold">상세</button>' +
+              (st === 'hold'
+                ? '<button type="button" data-somgo-idx="' + idx + '" class="somgo-reapply-btn text-amber-600 hover:text-amber-800 font-semibold">재접수</button>'
+                : '<button type="button" data-somgo-idx="' + idx + '" class="somgo-hold-btn text-slate-500 hover:text-slate-800 font-semibold">보류</button>') +
               '<button type="button" data-somgo-idx="' + idx + '" class="somgo-edit-btn text-indigo-600 hover:text-indigo-800 font-semibold">' + (notDone ? '개통·수정' : '수정') + '</button>' +
               (isOwner() ? '<button type="button" data-somgo-idx="' + idx + '" class="somgo-del-btn text-rose-600 hover:text-rose-800 font-semibold">삭제</button>' : '') +
             '</td>' +
@@ -18849,15 +19136,19 @@ function batchMarkRegulars_(data, now) {
         }).join('');
       }
 
-      function openSomgoEdit(idx) {
+      function openSomgoEdit(idx, opts) {
         var r = (state.somgoRows || [])[idx];
         if (!r) return;
+        var o = opts || {};
         var st = somgoRowStatus(r);
         var notDone = st !== 'done';
         var stLabel = somgoStatusLabel(st);
         var info = somgoResolveProduct(r);
+        state.somgoReapplyFrom = null;      // ★ 2026-12-31: 기존 행 수정 모드 — 재접수 참조 상태 해제
         state.somgoEditingRow = Number(r.row) || -1;
         state.somgoEditingDetail = somgoRowDetailTextForSave(r);
+        // ★ 2026-12-31: 접수 일자 · 개통 일자 2칸 — 접수 일자는 숨고상세 '접수시각'에서 날짜만 추출(기존 HH:mm 은 보존)
+        somgoSetReceivedDateUi(somgoReceivedDateOf(r), somgoReceivedTimeOf(r));
         somgoFormEl('somgo-day').value = r.day || '';
         somgoFormEl('somgo-name').value = r.customerName || '';
         somgoFormEl('somgo-phone').value = r.phone || '';
@@ -18877,6 +19168,10 @@ function batchMarkRegulars_(data, now) {
         somgoSetCoverageForm(somgoParseCoverage(r.memo));
         if (somgoFormEl('somgo-state')) somgoFormEl('somgo-state').value = st;
         toggleSomgoStateUi();
+        // ★ 2026-12-31: 접수 상세 내역 편집기 렌더 — 기본 접힘([상세 내역 수정] 버튼으로 열었을 때만 펼침)
+        somgoRenderDetailEditor(state.somgoEditingDetail);
+        var detEl0 = somgoFormEl('somgo-detail-edit');
+        if (detEl0) detEl0.open = !!o.openDetail;
         // 금액이 비어 있는(0) 건은 통합 단가표 기준으로 정책·페이백(고객 사은품)을 자동 기입한다.
         //  · 이미 금액이 입력된 건은 사장님이 수기 수정해 저장한 값을 그대로 둔다.
         var autoFilled = false;
@@ -18897,9 +19192,13 @@ function batchMarkRegulars_(data, now) {
         var banner = somgoFormEl('somgo-edit-banner');
         banner.classList.remove('hidden');
         banner.innerHTML = (notDone
-          ? (st === 'pending' ? '🟡' : '🔵') + ' <strong>' + stLabel + '</strong> · 숨고 탭 ' + r.row + '행(' + escapeHtml(r.customerName || '') + ') 인터넷 접수 건입니다. 주소 확인 후 지역을 고르고 상태를 <strong>개통완료</strong>로 바꾸면 정책·페이백이 자동 입력됩니다. <strong>수정 저장</strong>을 누르면 이 행이 업데이트됩니다. (접수대기·접수완료는 설치 예정 마진으로 분리 표시 — 개통완료로 저장해야 마진·실 매출에 합산됩니다)'
+          ? (st === 'hold' ? '⏸' : (st === 'pending' ? '🟡' : '🔵')) + ' <strong>' + stLabel + '</strong> · 숨고 탭 ' + r.row + '행(' + escapeHtml(r.customerName || '') + ') 인터넷 접수 건입니다. '
+            + (st === 'hold'
+              ? '통신사·상품을 바꿔 이 행 자체를 되살리려면 상태를 <strong>접수완료</strong>나 <strong>개통완료</strong>로 바꿔 저장하세요. 간이 새 접수로 다시 등록하려면 목록의 [재접수]를 쓰세요. (보류는 매출·설치 예정 합계 어디에도 들어가지 않습니다)'
+              : '주소 확인 후 지역을 고르고 상태를 <strong>개통완료</strong>로 바꾸면 정책·페이백이 자동 입력됩니다. <strong>수정 저장</strong>을 누르면 이 행이 업데이트됩니다. (접수대기·접수완료는 설치 예정 마진으로 분리 표시 — 개통완료로 저장해야 마진·실 매출에 합산됩니다)')
           : '✏️ <strong>수정 모드</strong> · 숨고 탭 ' + r.row + '행(' + escapeHtml(r.customerName || '') + ')을 불러왔습니다. 고친 뒤 <strong>수정 저장</strong>을 누르면 이 행이 업데이트됩니다.');
         somgoFormEl('btn-somgo-cancel-edit').classList.remove('hidden');
+        somgoFormEl('btn-somgo-cancel-edit').textContent = '수정 취소';
         somgoFormEl('btn-somgo-submit-label').textContent = '숨고 접수 수정 내용 저장';
         somgoFormEl('somgo-form-title').textContent = notDone ? ('숨고 ' + stLabel + ' → 개통 처리') : '숨고 접수 수정';
         if (closedAuto) {
@@ -18916,6 +19215,123 @@ function batchMarkRegulars_(data, now) {
         openSomgoFormModal();
         var formEl = somgoFormEl('somgo-form');
         if (formEl) formEl.scrollTop = 0;
+        if (o.openDetail) {
+          var detBodyEl = somgoFormEl('somgo-detail-edit');
+          if (detBodyEl && detBodyEl.scrollIntoView) { try { detBodyEl.scrollIntoView({ block: 'start' }); } catch (e) {} }
+        }
+      }
+
+      // ═══ 2026-12-31: [보류] 행을 새 접수로 다시 등록 — 정보 불러와 재접수 ═════
+      //  · 기존 보류 행은 [보류] 상태로 그대로 둔다(기록 보존 · 덮어쓰기 금지) — 새 행(create)만 만든다.
+      //  · rewrite: 접수 일자=오늘(새 접수), 개통 일자=미개통(비움), 고객·상품·접수 상세는 그대로 프리필.
+      function openSomgoReapply(idx) {
+        var r = (state.somgoRows || [])[idx];
+        if (!r) return;
+        if (somgoRowStatus(r) !== 'hold') { showToast('보류 상태인 접수 건만 재접수할 수 있습니다.', 'warn'); return; }
+        var info = somgoResolveProduct(r);
+        somgoResetForm();                    // 신규 등록 모드 (editingRow -1 · 접수 일자 오늘 · 개통 일자 빈칸)
+        state.somgoReapplyFrom = {
+          row: r.row || 0, customerName: r.customerName || '',
+          receivedDate: somgoReceivedDateOf(r), carrier: r.carrier || '', product: r.product || '', speed: r.speed || ''
+        };
+        state.somgoEditingDetail = somgoRowDetailTextForSave(r);
+        somgoFormEl('somgo-name').value = r.customerName || '';
+        somgoFormEl('somgo-phone').value = r.phone || '';
+        somgoFormEl('somgo-region').value = info.region;
+        somgoFormEl('somgo-carrier').value = info.carrierForm;
+        somgoFormEl('somgo-kind').value = info.kindForm;
+        somgoRenderProducts(info.carrierForm, info.kindForm, info.product || '');
+        somgoFormEl('somgo-speed').value = info.speedForm;
+        somgoFormEl('somgo-adjust').value = '0';
+        if (somgoFormEl('somgo-state')) somgoFormEl('somgo-state').value = 'pending';
+        toggleSomgoStateUi();
+        somgoSetReceivedDateUi(todayStr(), '');   // 새 접수 — 오늘 날짜, 이전 접수 시각은 가져오지 않음
+        somgoFormEl('somgo-day').value = '';       // 개통 일자 — 미개통(비움)
+        // 설치 가능 여부 토큰은 참고용으로 유지(통신사·속도를 바꿨다면 다시 조회 안내)
+        somgoSetCoverageForm(somgoParseCoverage(r.memo));
+        // 비고: 보류 사유·메모 유지 + 맨 앞에 [이전 보류 건에서 불러옴] 태그 한 번만
+        var memoBody = somgoMemoStripHoldReason(somgoStripMemoTokens(r.memo || ''));
+        var holdReason = somgoMemoHoldReason(r);
+        var memoParts = [];
+        if (holdReason) memoParts.push('[보류사유: ' + holdReason + ']');
+        if (memoBody) memoParts.push(somgoMemoStripReapplyTag(memoBody));
+        somgoFormEl('somgo-memo').value = SOMGO_REAPPLY_TAG + (memoParts.length ? ' ' + memoParts.join('\n') : '');
+        // 접수 상세 내역 편집기 = 보류 건의 접수 상세 그대로 프리필 (기본 접힘)
+        somgoRenderDetailEditor(state.somgoEditingDetail);
+        var detEl = somgoFormEl('somgo-detail-edit');
+        if (detEl) detEl.open = false;
+        // 통신사·상품·속도 변경 시 단가표 기준 정책·페이백으로 다시 계산됨
+        somgoApplyAutoRate();
+        var banner = somgoFormEl('somgo-edit-banner');
+        banner.classList.remove('hidden');
+        banner.innerHTML = '⏸ <strong>보류 건(' + escapeHtml(r.customerName || '') + ' 님)의 정보를 불러와 새 접수로 등록합니다.</strong> 통신사·상품·접수 상세를 바꿔 저장하세요. 기존 보류 건(숨고 탭 ' + r.row + '행)은 <strong>[보류] 기록으로 그대로 남습니다</strong>.'
+          + (state.somgoReapplyFrom.receivedDate ? ' <span class="text-amber-700">(이전 접수일 ' + escapeHtml(state.somgoReapplyFrom.receivedDate) + ')</span>' : '')
+          + '<br>접수 일자는 새 접수이므로 오늘(' + todayStr() + ')로, 개통 일자는 미개통으로 비워 두었습니다. 설치 가능 여부는 이전 조회값을 참고용으로 유지했습니다 — 통신사·속도를 바꿨다면 다시 조회하세요.';
+        somgoFormEl('btn-somgo-cancel-edit').classList.remove('hidden');
+        somgoFormEl('btn-somgo-cancel-edit').textContent = '불러온 정보 지우기';
+        somgoFormEl('btn-somgo-submit-label').textContent = '숨고 접수 시트로 새 접수 저장';
+        somgoFormEl('somgo-form-title').textContent = '보류 건 정보 불러와 재접수';
+        somgoSetRateHint('보류 건에서 불러옴 · 통신사·상품을 바꾸면 단가표 기준으로 다시 계산됩니다', false);
+        somgoUpdateMargin();
+        somgoRenderSkbAuth();
+        openSomgoFormModal();
+        var formEl2 = somgoFormEl('somgo-form');
+        if (formEl2) formEl2.scrollTop = 0;
+      }
+
+      // ═══ 2026-12-31: [보류] 버튼 — 보류 사유(선택) 입력 모달 → 기존 update 경로로 상태 토큰만 [보류]로 교체 ═══
+      function openSomgoHold(idx) {
+        var r = (state.somgoRows || [])[idx];
+        if (!r) return;
+        state.somgoHoldIdx = idx;
+        var tEl = document.getElementById('somgo-hold-target');
+        if (tEl) {
+          tEl.innerHTML = '<strong>' + escapeHtml(r.customerName || '') + '</strong> 님 · '
+            + escapeHtml([r.carrier, r.kind, r.product, r.speed].filter(Boolean).join(' ') || '상품 미정')
+            + ' · 숨고 탭 ' + (r.row || '?') + '행';
+        }
+        var rs = document.getElementById('somgo-hold-reason');
+        if (rs) rs.value = somgoMemoHoldReason(r);
+        var m = document.getElementById('somgo-hold-modal');
+        if (m) m.classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+        setTimeout(function () { if (rs && rs.focus) { try { rs.focus(); } catch (e) {} } }, 30);
+      }
+      function closeSomgoHoldModal() {
+        var m = document.getElementById('somgo-hold-modal');
+        if (m) m.classList.add('hidden');
+        state.somgoHoldIdx = -1;
+        var rs = document.getElementById('somgo-hold-reason');
+        if (rs) rs.value = '';
+      }
+      async function confirmSomgoHold() {
+        var idx = state.somgoHoldIdx;
+        var r = (state.somgoRows || [])[idx];
+        if (!r) { closeSomgoHoldModal(); return; }
+        var rs = document.getElementById('somgo-hold-reason');
+        var reason = rs ? String(rs.value || '').trim() : '';
+        var newMemo = somgoMemoWithHold(r, reason);
+        var copy = {};
+        for (var k in r) if (Object.prototype.hasOwnProperty.call(r, k)) copy[k] = r[k];
+        copy.memo = newMemo;
+        var payload = somgoRowToUpdatePayload(copy);   // 기존 수정 저장 경로 그대로 · detail 은 원문 그대로 보존
+        var btn = document.getElementById('btn-somgo-hold-confirm');
+        if (btn) { btn.disabled = true; btn.textContent = '저장 중...'; }
+        try {
+          var res = await somgoPostToSheet(payload);
+          if (!res.ok) { showToast('보류 저장 실패: ' + (res.msg || '설정 확인'), 'warn'); return; }
+          r.memo = newMemo;
+          closeSomgoHoldModal();
+          showToast('보류로 변경했습니다. 매출·설치 예정 합계에서 제외됩니다.', 'success');
+          renderSomgoTable();
+          updateKPIs();
+          var dm = document.getElementById('somgo-detail-modal');
+          if (state.somgoDetailIdx === idx && dm && !dm.classList.contains('hidden')) openSomgoDetail(idx);
+        } catch (err) {
+          showToast('보류 저장 중 오류가 발생했습니다: ' + ((err && err.message) || err), 'error');
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = '보류로 변경'; }
+        }
       }
 
       async function somgoDeleteRecord(r) {
@@ -19016,10 +19432,42 @@ function batchMarkRegulars_(data, now) {
             openSomgoEdit(edIdx);
             return;
           }
+          if (t && t.closest && t.closest('#somgo-detail-fields-edit')) {
+            var feIdx = state.somgoDetailIdx;
+            closeSomgoDetail();
+            openSomgoEdit(feIdx, { openDetail: true });
+            return;
+          }
+          if (t && t.closest && t.closest('#somgo-detail-hold')) {
+            var hdIdx = state.somgoDetailIdx;
+            if (hdIdx >= 0) openSomgoHold(hdIdx);
+            return;
+          }
+          if (t && t.closest && t.closest('#somgo-detail-reapply')) {
+            var raIdx = state.somgoDetailIdx;
+            closeSomgoDetail();
+            openSomgoReapply(raIdx);
+            return;
+          }
           if (t && t.closest && (t.closest('[data-somgo-detail-close]') || t.closest('#btn-close-somgo-detail'))) { closeSomgoDetail(); return; }
         });
         var capBtn = somgoFormEl('btn-somgo-detail-capture');
         if (capBtn) capBtn.addEventListener('click', function () { captureSomgoDetail(); });
+        // ★ 2026-12-31: 보류 사유 입력 모달 (사장님·직원 모두 사용 가능 · 삭제만 사장님 전용)
+        var holdModal = somgoFormEl('somgo-hold-modal');
+        if (holdModal) holdModal.addEventListener('click', function (e) {
+          var ht = e.target;
+          if (ht === holdModal) { closeSomgoHoldModal(); return; }
+          if (ht && ht.closest && ht.closest('#btn-somgo-hold-confirm')) { confirmSomgoHold(); return; }
+          if (ht && ht.closest && (ht.closest('#btn-somgo-hold-cancel') || ht.closest('#btn-close-somgo-hold'))) { closeSomgoHoldModal(); return; }
+        });
+        // ★ 2026-12-31: 접수 상세 내역 편집기 — 입력 칸에서 Enter 를 눌러 폼이 통째로 저장되지 않게 막는다(저장은 아래 [저장] 버튼으로)
+        var detEditBody = somgoFormEl('somgo-detail-edit-body');
+        if (detEditBody) detEditBody.addEventListener('keydown', function (e) {
+          if (e && e.key === 'Enter' && e.target && String(e.target.tagName || '').toUpperCase() !== 'TEXTAREA') {
+            if (e.preventDefault) e.preventDefault();
+          }
+        });
         var refreshBtn = somgoFormEl('btn-somgo-refresh');
         if (refreshBtn) refreshBtn.addEventListener('click', function () { loadSomgoList(); });
         var tbody = somgoFormEl('somgo-table-body');
@@ -19029,6 +19477,10 @@ function batchMarkRegulars_(data, now) {
           if (ed) { openSomgoEdit(Number(ed.dataset.somgoIdx)); return; }
           var dl = (tt && tt.closest) ? tt.closest('.somgo-del-btn') : null;
           if (dl) { deleteSomgoRow(Number(dl.dataset.somgoIdx)); return; }
+          var hb = (tt && tt.closest) ? tt.closest('.somgo-hold-btn') : null;
+          if (hb) { openSomgoHold(Number(hb.dataset.somgoIdx)); return; }
+          var rb = (tt && tt.closest) ? tt.closest('.somgo-reapply-btn') : null;
+          if (rb) { openSomgoReapply(Number(rb.dataset.somgoIdx)); return; }
           var dt = (tt && tt.closest) ? tt.closest('.somgo-detail-btn') : null;
           if (dt) { openSomgoDetail(Number(dt.dataset.somgoIdx)); return; }
           if (tt && tt.closest && tt.closest('a,button,input,select,textarea')) return;
@@ -22743,12 +23195,13 @@ function batchMarkRegulars_(data, now) {
       //   · pending: 이 달 파일에 남아 있는 [접수대기]·[접수완료] 행(설치 예정 — 어느 달 확정 합계에도 넣지 않는다)
       async function fetchSomgoSettleData(month) {
         var mm = /^\d{4}-\d{2}$/.test(String(month || '')) ? String(month) : '';
-        var out = { month: mm, rows: [], deferred: [], carryIn: [], pending: [] };
+        var out = { month: mm, rows: [], deferred: [], carryIn: [], pending: [], hold: [] };
         if (!mm) return out;
         var cur = await fetchSomgoRawRows(mm);
         var seen = {};
         somgoRowsToSettleRows(cur.rows, mm, cur.file, { includePending: true }).forEach(function (r) {
           seen[String(r.customerName) + '|' + String(r.phone).replace(/[^0-9]/g, '')] = true;
+          if (r.somgoStatus === 'hold') { out.hold.push(r); return; }   // ★ 2026-12-31: 보류 = 매출·설치 예정 합계 어디에도 넣지 않는다
           if (r.somgoStatus !== 'done') { out.pending.push(r); return; }   // 접수대기·접수완료 = 설치 예정(확정 합계 제외)
           if (r.attrYm === mm) out.rows.push(r);
           else out.deferred.push(r);
@@ -23436,6 +23889,7 @@ function batchMarkRegulars_(data, now) {
           statusEl.textContent = viewedMonth + ' · ' + (json.file || '') + ' · ' + rows.length + '건 (시트 총 열의 계산값 기준'
             + (somgoRows.length ? ' · 숨고 유선 확정(개통완료) ' + somgoRows.length + '건 포함' + (somgoData.carryIn.length ? '(이월 ' + somgoData.carryIn.length + ')' : '') : '')
             + (somgoData.pending.length ? ' · 숨고 설치 예정(접수대기·접수완료) ' + somgoData.pending.length + '건(' + formatWon(pendSum) + ') 별도 · 확정 합계 제외' : '')
+            + ((somgoData.hold && somgoData.hold.length) ? ' · 숨고 보류 ' + somgoData.hold.length + '건 · 매출·설치 예정 합계 제외' : '')
             + (somgoData.deferred.length ? ' · 다른 달 귀속 개통완료 ' + somgoData.deferred.length + '건(' + formatWon(deferSum) + ') 제외' : '') + ')';
           if (jsonBtn) jsonBtn.classList.remove('hidden');
         } catch (err) {
