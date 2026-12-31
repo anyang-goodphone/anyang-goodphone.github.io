@@ -45,7 +45,31 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <!-- 디자인 시스템 (2026.12 리뉴얼) -->
-  <link rel="stylesheet" href="assets/site.css?v=20261231a" />
+  <link rel="stylesheet" href="assets/site.css?v=20261231b" />
+  <!-- 2026-12-31 첫 페인트 FOUC 제거 — body 파싱 전에 해시 탭·휴무 배너 상태를 선판정 (assets/site.css 규칙과 짝) -->
+  <script>
+    (function () {
+      try {
+        var h = (location.hash || "").replace("#", "");
+        var t = "";
+        if (h === "process" || h === "location" || h === "guide") t = "guide";
+        else if (h === "review-write") t = "reviews";
+        else if (h === "used" || h === "reviews" || h === "internet" || h === "mvno" || h === "tips" || h === "price") t = h;
+        if (t && t !== "price") {
+          document.documentElement.setAttribute("data-init-tab", t);
+          // 브라우저 기본 해시 점프(보이게 된 #mvno 섹션으로 미리 스크롤)를 막기 위해 해시를 잠시 떼어 둔다.
+          // applyInitialTabFromHash() 가 저장값으로 탭을 적용한 뒤 history.replaceState 로 해시를 되돌린다.
+          window.__gpInitHash = h;
+          if (history.replaceState) history.replaceState(null, "", location.pathname + location.search);
+        }
+      } catch (e) {}
+      try {
+        var now = Date.now();
+        if (now >= Date.UTC(2026, 11, 23, 15, 0, 0) && now < Date.UTC(2026, 11, 25, 15, 0, 0)) document.documentElement.classList.add("xmas-on");
+        if (now >= Date.UTC(2026, 11, 30, 15, 0, 0) && now < Date.UTC(2027, 0, 1, 15, 0, 0)) document.documentElement.classList.add("newyear-on");
+      } catch (e) {}
+    })();
+  </script>
   <style>
     html { scroll-behavior: smooth; }
     /* 커스텀 체크박스 스타일 */
@@ -231,7 +255,7 @@
       var now = Date.now();
       if (now >= start && now < end) {
         el.classList.add("is-on");
-        setTimeout(function () { el.classList.remove("is-on"); }, end - now);
+        setTimeout(function () { el.classList.remove("is-on"); document.documentElement.classList.remove("xmas-on"); }, end - now);
       }
     })();
   </script>
@@ -253,7 +277,7 @@
       var now = Date.now();
       if (now >= start && now < end) {
         el.classList.add("is-on");
-        setTimeout(function () { el.classList.remove("is-on"); }, end - now);
+        setTimeout(function () { el.classList.remove("is-on"); document.documentElement.classList.remove("newyear-on"); }, end - now);
       }
     })();
   </script>
@@ -3761,11 +3785,19 @@ const SHEET_PRICE_BASELINE = {"갤럭시 Z 폴드8 256GB|SKT|109|NEW|pub":167810
       if (updateHash && history.replaceState) {
         history.replaceState(null, "", "#" + target);
       }
+      // 2026-12-31 첫 페인트 전용 표시(html[data-init-tab])는 탭이 적용됐으니 바로 해제
+      document.documentElement.removeAttribute("data-init-tab");
       if (!noScroll) window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function applyInitialTabFromHash() {
-      const h = (window.location.hash || "").replace("#", "");
+      var h = (window.location.hash || "").replace("#", "");
+      if (!h && window.__gpInitHash) {
+        // 2026-12-31: head 스크립트가 해시 탭을 첫 페인트에 미리 그리며 잠시 떼어 둔 해시를 여기서 되돌린다
+        h = window.__gpInitHash;
+        window.__gpInitHash = "";
+        try { if (history.replaceState) history.replaceState(null, "", "#" + h); } catch (e) {}
+      }
       if (h === "review-write") {
         // QR·문자 링크: 후기 탭을 열고 바로 작성 폼으로 이동 (2026-12-17)
         switchTab(null, "reviews", false);
@@ -11305,77 +11337,6 @@ const USED_ITEM_ORDER = ['액정','뒷판(측면)','잔상','힌지','LCD','전�
   </script>
 
 
-  <!-- ===== ★ 2026-12-25 디자인 완성도: 모바일 메뉴 정돈 · 소형 글자 가독성 상향 ===== -->
-  <style id="design-polish-style">
-    /* 1) 모바일 메뉴: 4열×2행 균등 그리드 + 터치 영역 확대 (8개 메뉴 한눈에) */
-    @media (max-width:767px){
-      .mobile-nav{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.32rem .3rem; padding:.5rem .55rem .55rem; overflow-x:visible; }
-      .mobile-nav .tab-nav-btn{ min-height:40px; display:flex; align-items:center; justify-content:center; font-size:.75rem; font-weight:800; padding:.35rem .1rem; border-radius:11px; background:#F3F6FC; color:#3B475E; line-height:1.2; white-space:nowrap; }
-      .mobile-nav .tab-nav-btn[class*="text-blue-600"]{ background:linear-gradient(180deg,#172A5C,#0B1633); color:#fff !important; box-shadow:0 8px 16px -10px rgba(11,22,51,.8); }
-      body.vip .mobile-nav .tab-nav-btn{ background:#F6F1E4; color:#4A3B1E; }
-      body.vip .mobile-nav .tab-nav-btn[class*="text-blue-600"]{ background:linear-gradient(180deg,#4B3A15,#241B08); color:#FFE9B8 !important; }
-    }
-    /* 2) 모바일 소형 글자 가독성 상향 (점검 WARN: 8~10px → 최소 10~11px+) */
-    @media (max-width:767px){
-      [class*="text-[8.5px]"], [class*="text-[9px]"], [class*="text-[9.5px]"], [class*="text-[10px]"], [class*="text-[10.5px]"]{ font-size:11px !important; }
-      [class*="text-[11px]"]{ font-size:11.5px !important; }
-      .price-card .pc-cat{ font-size:11px; padding:3px 7px; }
-      .price-card .pc-label{ font-size:11.5px; }
-      .price-card .month-badge{ font-size:11px; }
-      .t-badge{ font-size:11px; }
-      .kicker{ font-size:.6875rem; }
-      .pd-badge{ font-size:11px; padding:2px 7px; }
-      .cmp-btn--card{ font-size:11px; }
-      #cmp-modal .cmp-head p{ font-size:11px; }
-      .cmp-corner{ font-size:10px; }
-      .cmp-colhead .cmp-sub{ font-size:10.5px; }
-      .cmp-colhead b{ font-size:11px; }
-      .cmp-rowlab{ font-size:10px; }
-      .cmp-cell{ font-size:11px; }
-      .cmp-cell small{ font-size:10px; }
-      .cmp-best{ font-size:9.5px; }
-      .cmp-cell.is-off{ font-size:11px; }
-      .cmp-act{ font-size:11px; }
-      .cmp-bar-count{ font-size:10.5px; }
-      .cmp-bar-names{ font-size:11.5px; }
-      .myc-line{ font-size:10.5px; }
-      .hv-drop-txt small{ font-size:.64rem; }
-      .hv-rec-info b{ font-size:.64rem; }
-      .hv-rec-disc{ font-size:.64rem; }
-      /* 견적 모달 내부 소형 글자 (8~10px → 10~11px) */
-      #price-modal .pm-quote-tag{ font-size:10px; }
-      #price-modal .pm-quote-device{ font-size:11px; }
-      #price-modal .pm-line{ font-size:11px; }
-      #price-modal .pm-final-label{ font-size:10.5px; }
-      #price-modal #pm-model .t-badge{ font-size:10px; }
-      #price-modal .pm-pay-label, #price-modal .pm-pay-opt{ font-size:10.5px; }
-      #price-modal .pm-month-opt{ font-size:10px; }
-      #price-modal .pm-monthly-label{ font-size:10.5px; }
-      #price-modal .pm-card-monthly, #price-modal .pm-monthly-detail{ font-size:10.5px; }
-      #price-modal .pm-monthly-note{ font-size:10px; }
-      #price-modal .pm-oos{ font-size:11px; }
-      #pm-acc .pm-acc-kicker{ font-size:10px; }
-      #pm-acc .pm-acc-badge{ font-size:10px; padding:3px 6px; }
-      #pm-acc .pm-acc-name{ font-size:11.5px; }
-      #pm-acc .pm-acc-price{ font-size:12px; }
-      #pm-acc .pm-acc-disc{ font-size:10.5px; }
-      /* 시세표·공통 칩 소형 글자 (10px 안팎 → 10.5~11px) */
-      .cp-tag{ font-size:10.5px; }
-      .disc-badge, .cap-chip, .stock-badge{ font-size:10.5px; }
-      .myc-line{ font-size:11px; }
-      .hv-date{ font-size:10px; }
-      .ob-foot-note{ font-size:10.5px; }
-      .hv-rec-disc{ font-size:.66rem; }
-      .sc-quick-btn{ font-size:11px; }
-      .brand-text small{ font-size:10px; }
-      .hero-badge, .sec-kicker{ font-size:11px; }
-    }
-    /* 3) 공통 마감: 인하 배지·비교 버튼·슬라이드 안내의 위계 통일 */
-    .price-table .pd-badge, .price-card .pd-badge{ margin-left:2px; }
-    .hv-deal-meta{ display:flex; align-items:center; gap:5px; font-size:.7rem; font-weight:800; color:#A9B8D8; line-height:1.35; }
-    .hv-deal-meta b{ color:#FFE08A; font-weight:900; }
-    @media (max-width:767px){ .hv-deal-meta{ font-size:.64rem; } }
-  </style>
 
   <!-- ===== 이동통신 사전승낙 인증 배지 (PRE0000203483) ===== -->
   <style id="precon-badge-style">

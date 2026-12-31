@@ -1,9 +1,11 @@
-/* 우리동네 착한휴대폰 공식몰 — 서비스 워커 (2026-12-24)
+/* 우리동네 착한휴대폰 공식몰 — 서비스 워커 (2026-12-24, 2026-12-31 v2)
    원칙: 화면(HTML)은 Network-First(cache: no-store)로 항상 최신 시세·배지·기능을 즉시 반영.
    오프라인일 때만 캐시 폴백. 아이콘·매니페스트만 Stale-While-Revalidate.
+   CSS 등 그 밖의 정적 파일은 서비스 워커가 가로채지 않고 그대로 통과시킨다
+   (site.css 등은 HTML 에서 ?v= 캐시 버스트로 URL 을 바꿔 구버전 캐시를 즉시 폐기).
    관리자·추천템·접수 페이지 및 외부 요청·POST는 가로채지 않고 그대로 통과시킨다. */
 
-const CACHE_NAME = 'goodphone-home-v1';
+const CACHE_NAME = 'goodphone-home-v2';
 const STATIC_ASSETS = [
   '/manifest.webmanifest',
   '/icons/icon-192.png',

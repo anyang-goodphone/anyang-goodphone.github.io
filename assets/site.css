@@ -209,15 +209,18 @@ body.vip .main-nav .tab-nav-btn[class*="text-blue-600"]{
 }
 .mobile-nav .tab-nav-btn[class*="text-blue-600"]{ background:var(--ink); color:#fff !important; }
 
-/* 메뉴 8개(중고 시세·보상 / 실제 개통 후기 추가, 2026-12-17) — 전 폭에서 넘침·겹침 없이 표시 */
+/* 메뉴 8개(중고 시세·보상 / 실제 개통 후기 추가, 2026-12-17) — 전 폭에서 넘침·겹침 없이 표시
+   ★ 2026-12-31 FOUC 근본 수정: 519px 이하 구버전 3열 규칙을 삭제하고, HTML 맨 끝
+     <style id="design-polish-style"> 에 있던 4열×2행 라운드 필 버튼 스타일을 site.css 로 끌어올렸다.
+     (첫 페인트부터 이 규칙으로 그려져 옛 3열 메뉴가 스쳐 보이지 않는다) */
 @media (max-width:767px){
-  .mobile-nav{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.28rem; padding:.4rem .6rem .5rem; overflow-x:visible; }
-  .mobile-nav .tab-nav-btn{ width:100%; padding:.4rem .18rem; font-size:.72rem; white-space:normal; line-height:1.2; word-break:keep-all; }
+  .mobile-nav{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.32rem .3rem; padding:.5rem .55rem .55rem; overflow-x:visible; }
+  .mobile-nav .tab-nav-btn{ width:100%; min-height:40px; display:flex; align-items:center; justify-content:center; font-size:.75rem; font-weight:800; padding:.35rem .1rem; border-radius:11px; background:#F3F6FC; color:#3B475E; line-height:1.2; white-space:nowrap; }
+  .mobile-nav .tab-nav-btn[class*="text-blue-600"]{ background:linear-gradient(180deg,#172A5C,#0B1633); color:#fff !important; box-shadow:0 8px 16px -10px rgba(11,22,51,.8); }
+  body.vip .mobile-nav .tab-nav-btn{ background:#F6F1E4; color:#4A3B1E; }
+  body.vip .mobile-nav .tab-nav-btn[class*="text-blue-600"]{ background:linear-gradient(180deg,#4B3A15,#241B08); color:#FFE9B8 !important; }
+  .brand-text small{ font-size:10px; }
   .head-actions .btn-ghost, .head-actions .btn-gold, .head-actions .btn-green{ display:none; }
-}
-@media (max-width:519px){
-  .mobile-nav{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:.3rem; }
-  .mobile-nav .tab-nav-btn{ font-size:.6875rem; padding:.4rem .15rem; }
 }
 @media (min-width:768px){
   .main-nav{ display:flex; }
@@ -1386,7 +1389,7 @@ body.vip .rv-stars--shop{ color:#7A5A14; }
 
 /* ---------- 크리스마스 휴무 안내 배너 (2026-12-24~25 한정 노출) ---------- */
 .xmas-notice{ display:none; position:relative; z-index:2; background:linear-gradient(90deg,#7A1325 0%,#A81E36 50%,#7A1325 100%); border-bottom:1px solid rgba(233,200,124,.8); color:#FFF6DE; }
-.xmas-notice.is-on{ display:block; }
+.xmas-notice.is-on, html.xmas-on .xmas-notice{ display:block; }
 .xmas-notice-in{ max-width:1200px; margin:0 auto; padding:.58rem 1.25rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.15rem .55rem; text-align:center; font-size:.84rem; font-weight:800; line-height:1.5; letter-spacing:-.01em; word-break:keep-all; }
 .xmas-notice-ico{ font-size:1.05rem; line-height:1; flex:0 0 auto; }
 .xmas-notice-in b{ font-weight:900; color:#FFE08A; }
@@ -1401,7 +1404,7 @@ body.vip .rv-stars--shop{ color:#7A5A14; }
 
 /* ---------- 신정 휴무 안내 배너 (2026-12-31~2027-01-01 한정 노출) ---------- */
 .newyear-notice{ display:none; position:relative; z-index:2; background:linear-gradient(90deg,#0F1D3A 0%,#1C315E 50%,#0F1D3A 100%); border-bottom:1px solid rgba(233,200,124,.85); color:#FFF8E7; }
-.newyear-notice.is-on{ display:block; }
+.newyear-notice.is-on, html.newyear-on .newyear-notice{ display:block; }
 .newyear-notice-in{ max-width:1200px; margin:0 auto; padding:.58rem 1.25rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.15rem .55rem; text-align:center; font-size:.84rem; font-weight:800; line-height:1.5; letter-spacing:-.01em; word-break:keep-all; }
 .newyear-notice-ico{ font-size:1.05rem; line-height:1; flex:0 0 auto; }
 .newyear-notice-in b{ font-weight:900; color:#FFE08A; }
@@ -1413,3 +1416,162 @@ body.vip .rv-stars--shop{ color:#7A5A14; }
   .newyear-notice-sub{ flex-basis:100%; }
   .newyear-notice-sub::before{ display:none; }
 }
+
+/* =========================================================
+   ★ 2026-12-31 FOUC 근본 수정 — 그동안 index.html·vip/index.html 맨 끝
+   <style id="design-polish-style">(880KB HTML 마지막)에 있어 첫 페인트 뒤에야
+   적용되던 규칙을 site.css 로 끌어올렸다. (모바일 메뉴 4×2 부분은 위쪽
+   @media (max-width:767px) 블록으로 통합됨)
+   ========================================================= */
+    /* 2) 모바일 소형 글자 가독성 상향 (점검 WARN: 8~10px → 최소 10~11px+)
+       ★ 2026-12-31: 이 블록은 원래 HTML 맨 끝 <style id="design-polish-style"> 라서 페이지 인라인
+       <style>(head·sprint-a) 보다 뒤에 적용됐다. site.css 로 끌어오면 먼저 적용돼 동일 선택자의
+       기존 font-size/padding 에 밀리므로, 원래 최종 결과와 같도록 선택자에 html body 를 붙여
+       특이도만 올렸다. */
+    @media (max-width:767px){
+      html body [class*="text-[8.5px]"], html body [class*="text-[9px]"], html body [class*="text-[9.5px]"], html body [class*="text-[10px]"], html body [class*="text-[10.5px]"]{ font-size:11px !important; }
+      html body [class*="text-[11px]"]{ font-size:11.5px !important; }
+      html body .price-card .pc-cat{ font-size:11px; padding:3px 7px; }
+      html body .price-card .pc-label{ font-size:11.5px; }
+      html body .price-card .month-badge{ font-size:11px; }
+      html body .t-badge{ font-size:11px; }
+      html body .kicker{ font-size:.6875rem; }
+      html body .pd-badge{ font-size:11px; padding:2px 7px; }
+      html body .cmp-btn--card{ font-size:11px; }
+      html body #cmp-modal .cmp-head p{ font-size:11px; }
+      html body .cmp-corner{ font-size:10px; }
+      html body .cmp-colhead .cmp-sub{ font-size:10.5px; }
+      html body .cmp-colhead b{ font-size:11px; }
+      html body .cmp-rowlab{ font-size:10px; }
+      html body .cmp-cell{ font-size:11px; }
+      html body .cmp-cell small{ font-size:10px; }
+      html body .cmp-best{ font-size:9.5px; }
+      html body .cmp-cell.is-off{ font-size:11px; }
+      html body .cmp-act{ font-size:11px; }
+      html body .cmp-bar-count{ font-size:10.5px; }
+      html body .cmp-bar-names{ font-size:11.5px; }
+      html body .myc-line{ font-size:10.5px; }
+      html body .hv-drop-txt small{ font-size:.64rem; }
+      html body .hv-rec-info b{ font-size:.64rem; }
+      html body .hv-rec-disc{ font-size:.64rem; }
+      /* 견적 모달 내부 소형 글자 (8~10px → 10~11px) */
+      html body #price-modal .pm-quote-tag{ font-size:10px; }
+      html body #price-modal .pm-quote-device{ font-size:11px; }
+      html body #price-modal .pm-line{ font-size:11px; }
+      html body #price-modal .pm-final-label{ font-size:10.5px; }
+      html body #price-modal #pm-model .t-badge{ font-size:10px; }
+      html body #price-modal .pm-pay-label, html body #price-modal .pm-pay-opt{ font-size:10.5px; }
+      html body #price-modal .pm-month-opt{ font-size:10px; }
+      html body #price-modal .pm-monthly-label{ font-size:10.5px; }
+      html body #price-modal .pm-card-monthly, html body #price-modal .pm-monthly-detail{ font-size:10.5px; }
+      html body #price-modal .pm-monthly-note{ font-size:10px; }
+      html body #price-modal .pm-oos{ font-size:11px; }
+      html body #pm-acc .pm-acc-kicker{ font-size:10px; }
+      html body #pm-acc .pm-acc-badge{ font-size:10px; padding:3px 6px; }
+      html body #pm-acc .pm-acc-name{ font-size:11.5px; }
+      html body #pm-acc .pm-acc-price{ font-size:12px; }
+      html body #pm-acc .pm-acc-disc{ font-size:10.5px; }
+      /* 시세표·공통 칩 소형 글자 (10px 안팎 → 10.5~11px) */
+      html body .cp-tag{ font-size:10.5px; }
+      html body .disc-badge, html body .cap-chip, html body .stock-badge{ font-size:10.5px; }
+      html body .myc-line{ font-size:11px; }
+      html body .hv-date{ font-size:10px; }
+      html body .ob-foot-note{ font-size:10.5px; }
+      html body .hv-rec-disc{ font-size:.66rem; }
+      html body .sc-quick-btn{ font-size:11px; }
+      html body .brand-text small{ font-size:10px; }
+      html body .hero-badge, html body .sec-kicker{ font-size:11px; }
+    }
+    /* 3) 공통 마감: 인하 배지·비교 버튼·슬라이드 안내의 위계 통일 */
+    .price-table .pd-badge, .price-card .pd-badge{ margin-left:2px; }
+    .hv-deal-meta{ display:flex; align-items:center; gap:5px; font-size:.7rem; font-weight:800; color:#A9B8D8; line-height:1.35; }
+    .hv-deal-meta b{ color:#FFE08A; font-weight:900; }
+    @media (max-width:767px){ .hv-deal-meta{ font-size:.64rem; } }
+
+/* PWA 앱 설치 버튼·안내 모달 (2026-12-24) — 2026-12-31 index.html head 인라인에서 공통 site.css 로 이전 */
+.head-actions .btn-install{
+  display:inline-flex; align-items:center; gap:.3rem;
+  background:linear-gradient(135deg,#1B2C5C,#0B1633); color:#fff;
+  font-weight:800; font-family:inherit; border:1px solid rgba(11,22,51,.28);
+  box-shadow:0 8px 18px -12px rgba(11,22,51,.9); cursor:pointer;
+  white-space:nowrap; transition:.18s ease; line-height:1.2;
+  font-size:.75rem; padding:.42rem .6rem; border-radius:9px;
+}
+.head-actions .btn-install:hover{ transform:translateY(-1px); filter:brightness(1.12); }
+.head-actions .btn-install .ic{ font-size:1em; line-height:1; }
+@media (min-width:768px) and (max-width:1179px){
+  .head-actions .btn-install{ padding:.45rem .65rem; font-size:.75rem; border-radius:10px; }
+}
+@media (min-width:1180px){
+  .head-actions .btn-install{ padding:.42rem .58rem; font-size:.74rem; border-radius:10px; }
+}
+html.pwa-standalone .btn-install, html.pwa-installed .btn-install{ display:none !important; }
+.pwa-modal{ position:fixed; inset:0; z-index:88; display:none; align-items:center; justify-content:center; padding:1rem; background:rgba(3,7,18,.62); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); }
+.pwa-modal.is-on{ display:flex; }
+.pwa-modal-card{ width:100%; max-width:410px; max-height:90vh; overflow-y:auto; background:#fff; border-radius:22px; border:1px solid rgba(255,255,255,.4); box-shadow:0 30px 70px -30px rgba(2,6,23,.75); }
+.pwa-modal-head{ position:relative; background:linear-gradient(140deg,#101F45,#0A1330); color:#fff; padding:1rem 1.1rem .95rem; display:flex; align-items:flex-start; justify-content:space-between; gap:.6rem; }
+.pwa-modal-head h3{ color:#fff !important; font-size:1.05rem; font-weight:850; line-height:1.3; margin:0; }
+.pwa-modal-head p{ margin:.25rem 0 0; font-size:.75rem; font-weight:600; color:#B9C6E6; line-height:1.45; }
+.pwa-modal-x{ flex:none; border:0; background:transparent; color:#B9C6E6; font-size:1.5rem; line-height:1; font-weight:700; cursor:pointer; padding:0 .1rem; }
+.pwa-modal-x:hover{ color:#fff; }
+.pwa-modal-body{ padding:1rem 1.1rem 1.05rem; }
+.pwa-steps{ display:grid; gap:.45rem; }
+.pwa-step{ display:flex; align-items:flex-start; gap:.6rem; background:#F4F7FE; border:1px solid #E5E9F3; border-radius:14px; padding:.62rem .7rem; font-size:.84rem; font-weight:700; color:#25314C; line-height:1.5; }
+.pwa-step .n{ flex:none; width:22px; height:22px; border-radius:999px; background:linear-gradient(135deg,#FFD863,#FFC629); color:#2A2100; display:grid; place-items:center; font-size:.75rem; font-weight:900; }
+.pwa-step b{ font-weight:850; color:#0B1633; }
+.pwa-lead{ margin:0 0 .7rem; font-size:.86rem; font-weight:700; color:#25314C; line-height:1.55; }
+.pwa-note{ margin:.8rem 0 0; font-size:.75rem; color:#5C6577; line-height:1.55; }
+.pwa-actions{ display:flex; gap:.5rem; margin-top:.9rem; }
+.pwa-btn{ flex:1; padding:.72rem .8rem; border-radius:12px; font-weight:800; font-size:.86rem; font-family:inherit; cursor:pointer; border:0; transition:.15s ease; }
+.pwa-btn.primary{ background:linear-gradient(135deg,#FFD863,#FFC629); color:#2A2100; box-shadow:0 8px 18px -12px rgba(180,130,0,.9); }
+.pwa-btn.ghost{ background:#EEF3FF; color:#1B2E6E; border:1px solid #D6DFF5; }
+.pwa-btn:hover{ transform:translateY(-1px); filter:brightness(1.03); }
+.pwa-btn:disabled{ opacity:.85; cursor:default; transform:none; }
+
+/* =========================================================
+   ★ 2026-12-31 해시 탭 첫 페인트 (FOUC 제거)
+   <head> 의 동기 인라인 스크립트가 body 파싱 전에
+   document.documentElement 에 data-init-tab="<탭>" 을 붙인다.
+   · html[data-init-tab] 이 있는 동안은 해당 탭 패널만 보이고 나머지(특히 기본
+     스마트폰 탭 #home 히어로·시세표)는 첫 페인트부터 숨는다.
+   · 메뉴 버튼도 해당 탭 버튼만 활성 모양으로 그린다.
+   · switchTab() 이 실행되면 이 속성을 바로 제거하므로, 이후 탭 전환·뒤로가기·
+     해시 변경·직접 URL 진입은 기존 클래스(hidden / text-blue-600) 로직만 탄다.
+   ========================================================= */
+html[data-init-tab] [data-tab-panel]{ display:none !important; }
+html[data-init-tab="used"] [data-tab-panel="used"],
+html[data-init-tab="internet"] [data-tab-panel="internet"],
+html[data-init-tab="mvno"] [data-tab-panel="mvno"],
+html[data-init-tab="tips"] [data-tab-panel="tips"],
+html[data-init-tab="reviews"] [data-tab-panel="reviews"],
+html[data-init-tab="guide"] [data-tab-panel="guide"]{ display:block !important; }
+/* 비활성 메뉴 버튼(기본 스마트폰 버튼의 활성 클래스 무력화) */
+html[data-init-tab] .main-nav .tab-nav-btn[data-tab]{ color:#49536A !important; background:transparent; box-shadow:none; }
+html[data-init-tab] .mobile-nav .tab-nav-btn[data-tab]{ background:#F3F6FC !important; color:#3B475E !important; box-shadow:none; }
+body.vip html[data-init-tab] .mobile-nav .tab-nav-btn[data-tab]{ background:#F6F1E4 !important; color:#4A3B1E !important; }
+/* 활성 메뉴 버튼 — 데스크톱 */
+html[data-init-tab="used"] .main-nav .tab-nav-btn[data-tab="used"],
+html[data-init-tab="internet"] .main-nav .tab-nav-btn[data-tab="internet"],
+html[data-init-tab="mvno"] .main-nav .tab-nav-btn[data-tab="mvno"],
+html[data-init-tab="tips"] .main-nav .tab-nav-btn[data-tab="tips"],
+html[data-init-tab="reviews"] .main-nav .tab-nav-btn[data-tab="reviews"],
+html[data-init-tab="guide"] .main-nav .tab-nav-btn[data-tab="guide"]{ color:#fff !important; background:linear-gradient(180deg,#172A5C,#0B1633); box-shadow:0 8px 18px -12px rgba(11,22,51,.9), 0 0 0 1px rgba(255,255,255,.06) inset; }
+body.vip html[data-init-tab="used"] .main-nav .tab-nav-btn[data-tab="used"],
+body.vip html[data-init-tab="internet"] .main-nav .tab-nav-btn[data-tab="internet"],
+body.vip html[data-init-tab="mvno"] .main-nav .tab-nav-btn[data-tab="mvno"],
+body.vip html[data-init-tab="tips"] .main-nav .tab-nav-btn[data-tab="tips"],
+body.vip html[data-init-tab="reviews"] .main-nav .tab-nav-btn[data-tab="reviews"],
+body.vip html[data-init-tab="guide"] .main-nav .tab-nav-btn[data-tab="guide"]{ background:linear-gradient(180deg,#4B3A15,#241B08); }
+/* 활성 메뉴 버튼 — 모바일 */
+html[data-init-tab="used"] .mobile-nav .tab-nav-btn[data-tab="used"],
+html[data-init-tab="internet"] .mobile-nav .tab-nav-btn[data-tab="internet"],
+html[data-init-tab="mvno"] .mobile-nav .tab-nav-btn[data-tab="mvno"],
+html[data-init-tab="tips"] .mobile-nav .tab-nav-btn[data-tab="tips"],
+html[data-init-tab="reviews"] .mobile-nav .tab-nav-btn[data-tab="reviews"],
+html[data-init-tab="guide"] .mobile-nav .tab-nav-btn[data-tab="guide"]{ background:linear-gradient(180deg,#172A5C,#0B1633) !important; color:#fff !important; box-shadow:0 8px 16px -10px rgba(11,22,51,.8); }
+body.vip html[data-init-tab="used"] .mobile-nav .tab-nav-btn[data-tab="used"],
+body.vip html[data-init-tab="internet"] .mobile-nav .tab-nav-btn[data-tab="internet"],
+body.vip html[data-init-tab="mvno"] .mobile-nav .tab-nav-btn[data-tab="mvno"],
+body.vip html[data-init-tab="tips"] .mobile-nav .tab-nav-btn[data-tab="tips"],
+body.vip html[data-init-tab="reviews"] .mobile-nav .tab-nav-btn[data-tab="reviews"],
+body.vip html[data-init-tab="guide"] .mobile-nav .tab-nav-btn[data-tab="guide"]{ background:linear-gradient(180deg,#4B3A15,#241B08) !important; color:#FFE9B8 !important; }
