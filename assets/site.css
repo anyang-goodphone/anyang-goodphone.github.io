@@ -849,8 +849,10 @@ body.tx .mvn-hero h2,body.tx.vip .mvn-hero h2,#mvno .mvn-hero h2{font-size:1.35r
 .mvn-row i{font-style:normal;color:#94A3B8;font-weight:800;min-width:3.1rem;flex:0 0 auto}
 .mvn-row b{font-weight:800;color:#1E293B}
 .mvn-total{margin-top:.15rem;background:linear-gradient(180deg,#F0F9FF,#E8F4FE);border:1px solid #BAE6FD;border-radius:9px;padding:.42rem .55rem;display:flex;align-items:center;justify-content:space-between;gap:.4rem}
-.mvn-total span{font-size:.625rem;font-weight:900;color:#0284C7;letter-spacing:.01em}
+.mvn-total span{font-size:.625rem;font-weight:900;color:#0284C7;letter-spacing:.01em;flex-shrink:0;white-space:nowrap}
 .mvn-total b{font-size:.8125rem;font-weight:900;color:#075985;letter-spacing:-.02em;text-align:right}
+.mvn-total-v{display:flex;flex-direction:column;align-items:flex-end;gap:.08rem;text-align:right;min-width:0}
+.mvn-total-v small{font-size:.66rem;font-weight:800;color:#0369A1;line-height:1.25;white-space:nowrap;letter-spacing:-.01em}
 .mvn-empty{grid-column:1/-1;text-align:center;padding:2.2rem 1rem;color:#94A3B8;font-size:.8125rem;font-weight:700;background:#fff;border:1px dashed #E2E8F0;border-radius:14px}
 .mvn-foot{font-size:.6875rem;line-height:1.7;color:#94A3B8;margin:.9rem 0 0}
 /* 단말기 */
@@ -936,8 +938,10 @@ body.tx .mvn-hero h2,body.tx.vip .mvn-hero h2,#mvno .mvn-hero h2{font-size:1.35r
 .mvn-md-rows{display:grid;gap:.32rem;padding:14px 18px;font-size:.8125rem}
 .mvn-md-rows .mvn-row i{min-width:4.4rem;color:#94A3B8}
 .mvn-md-total{margin:0 18px;background:linear-gradient(180deg,#F0F9FF,#E8F4FE);border:1px solid #BAE6FD;border-radius:10px;padding:.6rem .8rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
-.mvn-md-total span{font-size:.6875rem;font-weight:900;color:#0284C7}
+.mvn-md-total span{font-size:.6875rem;font-weight:900;color:#0284C7;flex-shrink:0;white-space:nowrap}
 .mvn-md-total b{font-size:.9375rem;font-weight:900;color:#075985}
+.mvn-md-total .mvn-total-v{gap:.12rem}
+.mvn-md-total .mvn-total-v small{font-size:.75rem}
 .mvn-md-notice{margin:12px 18px 0;padding:.6rem .75rem;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;font-size:.6875rem;line-height:1.65;color:#475569;font-weight:700}
 .mvn-md-notice b{color:#0F172A;font-weight:900}
 .mvn-md-cta{display:flex;flex-wrap:wrap;gap:.35rem;padding:14px 18px 18px}
