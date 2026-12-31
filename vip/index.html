@@ -685,6 +685,29 @@
       #price-modal .pm-card-monthly,#price-modal .pm-monthly-detail{font-size:9px}
       #price-modal .pm-monthly-note{font-size:8px}
     }
+    /* ★ 3사 공통 요금제 데이터 안내 (2026-12-31) — 버튼 안쪽 1줄 배지 + 선택 요금제 한눈에 보기 */
+    #pm-plan-buttons .pm-plan-btn{min-width:0;overflow:hidden}
+    #pm-plan-buttons .pm-plan-badge{display:block;margin-top:3px;padding:2px 4px;border-radius:6px;background:#eff6ff;border:1px solid #dbeafe;color:#1d4ed8;font-size:9.5px;font-weight:800;line-height:1.25;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #pm-plan-buttons .pm-plan-btn.is-selected .pm-plan-badge{background:#dbeafe;border-color:#93c5fd;color:#1e40af}
+    #price-modal .pm-spec-box{margin-top:8px;border:1px solid #bfdbfe;border-radius:12px;background:#fff;padding:7px 9px;box-shadow:0 1px 2px rgba(30,64,175,.06)}
+    #price-modal .pm-spec-box[hidden]{display:none !important}
+    #price-modal .pm-spec-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+    #price-modal .pm-spec-title{flex:0 0 auto;font-size:10px;font-weight:900;color:#1e3a8a;letter-spacing:-.01em;white-space:nowrap}
+    #price-modal .pm-spec-name{min-width:0;font-size:10px;font-weight:800;color:#2563eb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+    #price-modal .pm-spec-row{display:flex;align-items:flex-start;gap:6px;padding:3px 0;border-top:1px dashed #dbeafe;font-size:11px;line-height:1.4}
+    #price-modal .pm-spec-row:first-of-type{border-top:0}
+    #price-modal .pm-spec-k{flex:0 0 46px;font-size:10px;font-weight:900;color:#475569;letter-spacing:-.02em;padding-top:1px;white-space:nowrap}
+    #price-modal .pm-spec-v{flex:1 1 auto;min-width:0;font-weight:800;color:#0f172a;word-break:keep-all;overflow-wrap:anywhere}
+    #price-modal .pm-spec-v b{color:#1d4ed8}
+    #price-modal .pm-spec-sub{display:block;margin-top:1px;font-size:10px;font-weight:700;color:#64748b}
+    #price-modal .pm-spec-sub.pm-spec-note{color:#b45309}
+    #pm-plan-buttons.grid-cols-3 .pm-plan-btn{padding-left:4px;padding-right:4px}
+    @media (max-width:640px){
+      #pm-plan-buttons .pm-plan-badge{font-size:8.5px;padding:2px 2px;letter-spacing:-.03em}
+      #price-modal .pm-spec-title,#price-modal .pm-spec-name{font-size:9.5px}
+      #price-modal .pm-spec-row{font-size:10.5px}
+      #price-modal .pm-spec-k{flex-basis:44px;font-size:9.5px}
+    }
 
     /* ★ STEP 5. 내 폰 중고보상 적용 (2026-12-17) — #used 계산기와 같은 클래스·데이터 재사용 */
     #pm-used-search{width:100%;border:1px solid #CBD5E1;border-radius:12px;padding:.6rem .85rem;font-size:.82rem;font-weight:700;color:#1C2436;background:#fff;outline:none}
@@ -856,6 +879,8 @@
             <div class="grid grid-cols-3 gap-2" id="pm-plan-buttons">
               <!-- JS 동적 생성 -->
             </div>
+            <!-- 선택 요금제 한눈에 보기 (JS 동적 생성 · renderPlanSpecBox) -->
+            <div id="pm-plan-detail-box" class="pm-spec-box" aria-live="polite" hidden></div>
           </div>
         </div>
 
@@ -2255,6 +2280,78 @@ SKT 갤럭시 Z폴드8 개통하시면서 궁금하셨던 부분들도 알기 �
     // 기종·통신사·가입유형별 기준 요금제 선택지
     // - 일반 주력 : SKT 아이폰에어 109/99/89 · KT 초이스110(폰케어·유튜브)+베이직100 · LG 플러스플랜115~85
     // - 키즈·실속형: SKT T플랜 세이브·라이트39·ZEM · KT 베이직4GB·키즈28·키즈38 · LG 데이터플랜1.5·9·31
+    // ★ 3사 공통 요금제 스펙 사전 (2026-12-31) — 공식 요금제 페이지 실조회 기준
+    //   SKT T world · KT닷컴 · LG U+ 공식 페이지에서 확인한 값만 등록한다(추정값 없음 · 월 정가 기준, 선택약정 할인가 미포함).
+    //   getPlanOptions가 반환하는 모든 요금제 id를 이 한 곳에서 관리한다.
+    //   badge=버튼 안 1줄 요약 / data='데이터' 줄 / qos=체감 속도 키 / share=공유·테더링 한도 / include=통화·문자·주요 혜택 / note=가입 대상
+    const PLAN_QOS_FEEL = {
+      "400K": { label: "400Kbps", text: "카톡·문자 위주" },
+      "1M": { label: "1Mbps", text: "웹서핑·음악 OK" },
+      "3M": { label: "3Mbps", text: "유튜브 720p 무난" },
+      "5M": { label: "5Mbps", text: "유튜브 1080p·영상 쾌적" },
+      "unlimited": { label: "완전 무제한", text: "속도 제한 없이 자유" }
+    };
+    const PLAN_SPECS = {
+      // ── SKT (T world 공식 요금제 페이지) ──
+      zem_smart: { badge: "1.5GB + 400Kbps", data: "기본 1.5GB + 소진 시 최대 400Kbps", qos: "400K", share: "테더링·공유: 기본 제공량 내", include: "지정 2회선 무제한 + 그 외 60분 · 문자 기본", note: "만 12세 이하 전용" },
+      zem_best: { badge: "3GB + 400Kbps", data: "기본 3GB + 소진 시 최대 400Kbps", qos: "400K", share: "테더링·공유: 기본 제공량 내", include: "집·이동전화 무제한(영상·부가 100분) · 문자 기본", note: "만 12세 이하 전용" },
+      t_save: { badge: "1.5GB + 400Kbps", data: "기본 1.5GB + 소진 시 최대 400Kbps", qos: "400K", share: "테더링·공유: 기본 제공량 내", include: "집·이동전화 무제한(영상·부가 100분) · 문자 기본" },
+      light39: { badge: "6GB + 400Kbps", data: "기본 6GB + 소진 시 최대 400Kbps", qos: "400K", share: "테더링·공유: 기본 제공량 내", include: "집·이동전화 무제한(영상·부가 300분) · 문자 기본" },
+      light45: { badge: "8GB + 400Kbps", data: "기본 8GB + 소진 시 최대 400Kbps", qos: "400K", share: "테더링·공유: 기본 제공량 내", include: "집·이동전화 무제한(영상·부가 300분) · 문자 기본" },
+      light49: { badge: "11GB + 400Kbps", data: "기본 11GB + 소진 시 최대 400Kbps", qos: "400K", share: "테더링·공유: 기본 제공량 내", include: "집·이동전화 무제한(영상·부가 300분) · 문자 기본" },
+      light59: { badge: "24GB + 1Mbps", data: "기본 24GB + 소진 시 최대 1Mbps", qos: "1M", share: "테더링·공유 24GB", include: "집·이동전화 무제한(영상·부가 300분) · 문자 기본" },
+      light69: { badge: "110GB + 5Mbps", data: "기본 110GB + 소진 시 최대 5Mbps", qos: "5M", share: "테더링·공유 48GB", include: "집·이동전화 무제한(영상·부가 300분) · 문자 기본" },
+      light79: { badge: "250GB + 5Mbps", data: "기본 250GB + 소진 시 최대 5Mbps", qos: "5M", share: "테더링·공유 54GB", include: "집·이동전화 무제한(영상·부가 300분) · 문자 기본 · 스마트기기 1회선 50% 할인" },
+      "89": { badge: "완전 무제한", data: "데이터 완전 무제한 (속도 제한 없음)", qos: "unlimited", share: "테더링·공유 60GB", include: "집·이동전화 무제한(영상·부가 300분) · 문자 기본 · T 멤버십 VIP · 스마트기기 1회선 무료" },
+      "99": { badge: "완전 무제한", data: "데이터 완전 무제한 (속도 제한 없음)", qos: "unlimited", share: "테더링·공유 80GB", include: "집·이동전화 무제한(영상·부가 300분) · 문자 기본 · T 멤버십 VIP · 스마트기기 2회선 무료" },
+      // ── KT (KT닷컴 공식 요금제 페이지) ──
+      kt_basic50: { badge: "30GB + 1Mbps", data: "기본 30GB + 소진 시 최대 1Mbps", qos: "1M", share: "테더링·공유: 기본 제공량 내", include: "집·이동전화 무제한(영상·부가 300분) · 문자 기본" },
+      kt_basic4: { badge: "4GB + 400Kbps", data: "기본 4GB + 소진 시 최대 400Kbps", qos: "400K", share: "테더링·공유: 기본 제공량 내", include: "집·이동전화 무제한(영상·부가 300분) · 문자 기본" },
+      kt_kids38: { badge: "5GB + 1Mbps", data: "기본 5GB + 소진 시 최대 1Mbps", qos: "1M", share: "테더링: 기본 제공량 내", include: "음성·문자 무제한(영상·부가 300분) · KT 안심박스 무료", note: "만 12세 이하 전용" },
+      kt_kids28: { badge: "3GB + 400Kbps", data: "기본 3GB + 소진 시 최대 400Kbps", qos: "400K", share: "테더링: 기본 제공량 내", include: "음성·문자 무제한(영상·부가 100분) · KT 안심박스 무료", note: "만 12세 이하 전용" },
+      kt_care: { badge: "완전 무제한", data: "데이터 완전 무제한 (속도 제한 없음)", qos: "unlimited", share: "스마트기기 공유 80GB", include: "통화·문자 무제한(영상·부가 300분) · VVIP · 폰케어 보험 할인(최대 5,500원)" },
+      kt_yt: { badge: "완전 무제한", data: "데이터 완전 무제한 (속도 제한 없음)", qos: "unlimited", share: "스마트기기 공유 80GB", include: "통화·문자 무제한(영상·부가 300분) · 유튜브 프리미엄 라이트 · VVIP" },
+      kt_basic100: { badge: "완전 무제한", data: "데이터 완전 무제한 (속도 제한 없음)", qos: "unlimited", share: "스마트기기 공유 70GB", include: "통화·문자 무제한(영상·부가 300분) · VVIP · 스마트기기/쉐어링 1회선 무료" },
+      // ── LG U+ (LG U+ 공식 요금제 페이지) ──
+      lg_115_tving: { badge: "완전 무제한", data: "데이터 완전 무제한 (속도 제한 없음)", qos: "unlimited", share: "테더링·쉐어링 100GB · 가족 데이터 50GB", include: "통화·문자 무제한(부가 300분) · 티빙 9,500원 할인 · VVIP" },
+      lg_115_daily: { badge: "완전 무제한", data: "데이터 완전 무제한 (속도 제한 없음)", qos: "unlimited", share: "테더링·쉐어링 100GB · 가족 데이터 50GB", include: "통화·문자 무제한(부가 300분) · 데일리플러스 3개 · VVIP" },
+      lg_105_tving: { badge: "완전 무제한", data: "데이터 완전 무제한 (속도 제한 없음)", qos: "unlimited", share: "테더링·쉐어링 100GB", include: "통화·문자 무제한(부가 300분) · 티빙 9,500원 할인 · VVIP" },
+      lg_105_daily: { badge: "완전 무제한", data: "데이터 완전 무제한 (속도 제한 없음)", qos: "unlimited", share: "테더링·쉐어링 100GB", include: "통화·문자 무제한(부가 300분) · 데일리플러스 3개 · VVIP" },
+      lg_95: { badge: "완전 무제한", data: "데이터 완전 무제한 (속도 제한 없음)", qos: "unlimited", share: "테더링·쉐어링 80GB", include: "통화·문자 무제한(부가 300분) · 데일리플러스 1개 · VVIP" },
+      lg_85: { badge: "완전 무제한", data: "데이터 완전 무제한 (속도 제한 없음)", qos: "unlimited", share: "테더링·쉐어링 70GB", include: "통화·문자 무제한(부가 300분) · VIP" },
+      lg_val1: { badge: "31GB + 1Mbps", data: "기본 31GB + 소진 시 최대 1Mbps", qos: "1M", share: "테더링·쉐어링: 기본 제공량 내", include: "집·이동전화 무제한(부가 300분) · 문자 기본" },
+      lg_ess2: { badge: "9GB + 400Kbps", data: "기본 9GB + 소진 시 최대 400Kbps", qos: "400K", share: "테더링·쉐어링: 기본 제공량 내", include: "집·이동전화 무제한(부가 300분) · 문자 기본" },
+      lg_ess1: { badge: "1.5GB + 400Kbps", data: "기본 1.5GB + 소진 시 최대 400Kbps", qos: "400K", share: "테더링·쉐어링: 기본 제공량 내", include: "집·이동전화 무제한(부가 110분) · 문자 기본" },
+      lg_kids22: { badge: "700MB + 400Kbps", data: "기본 700MB + 소진 시 최대 400Kbps", qos: "400K", share: "공유·테더링 미제공", include: "60분 + 지정 2회선(망내) 무제한 · 문자 기본", note: "만 12세 이하 전용" },
+      lg_kids300: { badge: "1GB + 400Kbps", data: "기본 1GB(300MB + 키즈 0.7GB) + 소진 시 최대 400Kbps", qos: "400K", share: "테더링·쉐어링: 기본 제공량 내", include: "집·이동전화 125분 · 문자 기본", note: "만 12세 이하 전용" }
+    };
+
+    function escapePlanSpecText(v) {
+      return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    // 선택 요금제 한눈에 보기 (#pm-plan-detail-box) — 요금제 버튼 클릭·통신사·가입유형 변경 때마다 즉시 갱신
+    function renderPlanSpecBox(planOptions, selectedId, carrier) {
+      const box = document.getElementById("pm-plan-detail-box");
+      if (!box) return;
+      const list = planOptions || [];
+      const opt = list.find(p => p.id === selectedId) || list[0];
+      const spec = opt ? PLAN_SPECS[opt.id] : null;
+      if (!opt || !spec || !PLAN_QOS_FEEL[spec.qos]) { box.hidden = true; box.innerHTML = ""; return; }
+      const feel = PLAN_QOS_FEEL[spec.qos];
+      const carrierName = carrier === "LG" ? "LG U+" : (carrier || "");
+      const esc = escapePlanSpecText;
+      let rows = "";
+      rows += '<div class="pm-spec-row"><span class="pm-spec-k">데이터</span><span class="pm-spec-v">' + esc(spec.data) +
+        (spec.share ? '<span class="pm-spec-sub">' + esc(spec.share) + "</span>" : "") + "</span></div>";
+      rows += '<div class="pm-spec-row"><span class="pm-spec-k">체감 속도</span><span class="pm-spec-v"><b>' + esc(feel.label) + "</b> · " + esc(feel.text) + "</span></div>";
+      rows += '<div class="pm-spec-row"><span class="pm-spec-k">기본 포함</span><span class="pm-spec-v">' + esc(spec.include) +
+        (spec.note ? '<span class="pm-spec-sub pm-spec-note">' + esc(spec.note) + "</span>" : "") + "</span></div>";
+      box.innerHTML = '<div class="pm-spec-head"><span class="pm-spec-title">선택 요금제 한눈에 보기</span><span class="pm-spec-name">' +
+        esc([carrierName, opt.label].filter(Boolean).join(" ")) + "</span></div>" + rows;
+      box.hidden = false;
+    }
+
     function getPlanOptions(item, carrier, type) {
       const model = (item && item.model) || "";
       const t = type || activeModalType;
@@ -5036,14 +5133,17 @@ const SHEET_PRICE_BASELINE = {"갤럭시 Z 폴드8 256GB|SKT|109|NEW|pub":167810
           planButtonsEl.className = `grid gap-2 ${planOptions.length === 3 ? "grid-cols-3" : "grid-cols-2"}`;
           planButtonsEl.innerHTML = planOptions.map(p => {
             const isSel = p.id === activeModalPlan;
+            const spec = PLAN_SPECS[p.id];
             return `<button type="button" onclick="selectModalPlan('${p.id}')"
-                      class="py-2.5 px-2 rounded-xl border-2 ${isSel ? "border-blue-600 bg-white text-blue-900 shadow-sm" : "border-blue-100 bg-white/70 text-slate-600 hover:bg-white"} text-[11px] sm:text-sm font-extrabold leading-tight transition">
-                      ${p.label}${p.price ? `<span class="block text-[10px] sm:text-[11px] font-bold ${isSel ? "text-blue-600" : "text-slate-400"} mt-0.5">${p.price}</span>` : ""}
+                      class="pm-plan-btn${isSel ? " is-selected" : ""} py-2.5 px-2 rounded-xl border-2 ${isSel ? "border-blue-600 bg-white text-blue-900 shadow-sm" : "border-blue-100 bg-white/70 text-slate-600 hover:bg-white"} text-[11px] sm:text-sm font-extrabold leading-tight transition">
+                      ${p.label}${p.price ? `<span class="block text-[10px] sm:text-[11px] font-bold ${isSel ? "text-blue-600" : "text-slate-400"} mt-0.5">${p.price}</span>` : ""}${spec ? `<span class="pm-plan-badge">${spec.badge}</span>` : ""}
                     </button>`;
           }).join("");
+          renderPlanSpecBox(planOptions, activeModalPlan, activeModalCarrier);
         } else {
           planWrapEl.classList.add("hidden");
           planButtonsEl.innerHTML = "";
+          renderPlanSpecBox(null, null, activeModalCarrier);
         }
       }
       // 4. 최종 가격 계산 (부가서비스 미가입 가산 + 요금제별 공통지원금 차액)
