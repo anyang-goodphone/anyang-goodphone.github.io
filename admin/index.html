@@ -11835,8 +11835,9 @@ function batchMarkRegulars_(data, now) {
       //  [지역, 통신사, 구분, 상품명, 속도, 정책(도매수수료), 페이백(사은품=정책−6만, KT는 만 원 내림 후 −6만)]
       //  · 2026-12-22 확정: 사은품 만 원 단위 절사(.5만 버림, 3사 공통) — LG 번들 마진 70,000원(12/24 13:00 번들 72/80/84, 사은품 유지) · SKB 번들 마진 60,000원(12/24 번들 도매 72/81/81) · KT 번들 마진 60,000~67,273원(12/28 11:30 OTV라이트 11·OTV모든G 18)
       //  · ★ 2026-12-30 16:30 SKB 협력점 정책서 BR7~BR9 = 0 → 수도권 SKB 인터넷 단독 접수 중단(마감) (8번째 열 'closed' · 정책/페이백 0 · 전국권 SKB 단독과 SKB 번들은 무변동)
+      //  · ★ 2026-12-31 00:00 KT 협력점 정책서(홈도매 KT:KW 열) — 수도권 KT 인터넷 단독 100M = 0 → 접수 중단(마감)(정책/페이백 0 · 8번째 열 'closed'), 나머지 KT 17행 최신가 반영 (인터넷 −0.5만 · TV 라이트 10·모든G 17 기준 번들 −1.5만)
       var SOMGO_RATES = [
-        // 수도권 (서울·경기) — 27개 (SKB 인터넷 단독 3행은 12/30 16:30 접수 중단(마감))
+        // 수도권 (서울·경기) — 27개 (SKB 인터넷 단독 3행은 12/30 16:30, KT 인터넷 단독 100M 1행은 12/31 00:00 접수 중단(마감))
         ['수도권', 'SKB', '단독', '인터넷 단독', '100M', 0, 0, 'closed'],
         ['수도권', 'SKB', '단독', '인터넷 단독', '500M', 0, 0, 'closed'],
         ['수도권', 'SKB', '단독', '인터넷 단독', '1G', 0, 0, 'closed'],
@@ -11846,15 +11847,15 @@ function batchMarkRegulars_(data, now) {
         ['수도권', 'SKB', '번들', 'B tv 올', '100M', 760000, 700000],
         ['수도권', 'SKB', '번들', 'B tv 올', '500M', 850000, 790000],
         ['수도권', 'SKB', '번들', 'B tv 올', '1G', 850000, 790000],
-        ['수도권', 'KT', '단독', '인터넷 단독', '100M', 318182, 250000],
-        ['수도권', 'KT', '단독', '인터넷 단독', '500M', 427273, 360000],
-        ['수도권', 'KT', '단독', '인터넷 단독', '1G', 445455, 380000],
-        ['수도권', 'KT', '번들', '지니TV 라이트', '100M', 627273, 560000],
-        ['수도권', 'KT', '번들', '지니TV 라이트', '500M', 727273, 660000],
-        ['수도권', 'KT', '번들', '지니TV 라이트', '1G', 772727, 710000],
-        ['수도권', 'KT', '번들', '지니TV 모든G', '100M', 700000, 640000],
-        ['수도권', 'KT', '번들', '지니TV 모든G', '500M', 800000, 740000],
-        ['수도권', 'KT', '번들', '지니TV 모든G', '1G', 845455, 780000],
+        ['수도권', 'KT', '단독', '인터넷 단독', '100M', 0, 0, 'closed'],
+        ['수도권', 'KT', '단독', '인터넷 단독', '500M', 418182, 350000],
+        ['수도권', 'KT', '단독', '인터넷 단독', '1G', 436364, 370000],
+        ['수도권', 'KT', '번들', '지니TV 라이트', '100M', 613636, 550000],
+        ['수도권', 'KT', '번들', '지니TV 라이트', '500M', 713636, 650000],
+        ['수도권', 'KT', '번들', '지니TV 라이트', '1G', 759091, 690000],
+        ['수도권', 'KT', '번들', '지니TV 모든G', '100M', 686364, 620000],
+        ['수도권', 'KT', '번들', '지니TV 모든G', '500M', 786364, 720000],
+        ['수도권', 'KT', '번들', '지니TV 모든G', '1G', 831818, 770000],
         ['수도권', 'LG U+', '단독', '인터넷 단독', '100M', 350000, 290000],
         ['수도권', 'LG U+', '단독', '인터넷 단독', '500M', 440000, 380000],
         ['수도권', 'LG U+', '단독', '인터넷 단독', '1G', 490000, 430000],
@@ -11874,15 +11875,15 @@ function batchMarkRegulars_(data, now) {
         ['전국권', 'SKB', '번들', 'B tv 올', '100M', 760000, 700000],
         ['전국권', 'SKB', '번들', 'B tv 올', '500M', 850000, 790000],
         ['전국권', 'SKB', '번들', 'B tv 올', '1G', 850000, 790000],
-        ['전국권', 'KT', '단독', '인터넷 단독', '100M', 318182, 250000],
-        ['전국권', 'KT', '단독', '인터넷 단독', '500M', 409091, 340000],
-        ['전국권', 'KT', '단독', '인터넷 단독', '1G', 427273, 360000],
-        ['전국권', 'KT', '번들', '지니TV 라이트', '100M', 627273, 560000],
-        ['전국권', 'KT', '번들', '지니TV 라이트', '500M', 727273, 660000],
-        ['전국권', 'KT', '번들', '지니TV 라이트', '1G', 772727, 710000],
-        ['전국권', 'KT', '번들', '지니TV 모든G', '100M', 700000, 640000],
-        ['전국권', 'KT', '번들', '지니TV 모든G', '500M', 800000, 740000],
-        ['전국권', 'KT', '번들', '지니TV 모든G', '1G', 845455, 780000],
+        ['전국권', 'KT', '단독', '인터넷 단독', '100M', 313636, 250000],
+        ['전국권', 'KT', '단독', '인터넷 단독', '500M', 404545, 340000],
+        ['전국권', 'KT', '단독', '인터넷 단독', '1G', 422727, 360000],
+        ['전국권', 'KT', '번들', '지니TV 라이트', '100M', 613636, 550000],
+        ['전국권', 'KT', '번들', '지니TV 라이트', '500M', 713636, 650000],
+        ['전국권', 'KT', '번들', '지니TV 라이트', '1G', 759091, 690000],
+        ['전국권', 'KT', '번들', '지니TV 모든G', '100M', 686364, 620000],
+        ['전국권', 'KT', '번들', '지니TV 모든G', '500M', 786364, 720000],
+        ['전국권', 'KT', '번들', '지니TV 모든G', '1G', 831818, 770000],
         ['전국권', 'LG U+', '단독', '인터넷 단독', '100M', 350000, 290000],
         ['전국권', 'LG U+', '단독', '인터넷 단독', '500M', 440000, 380000],
         ['전국권', 'LG U+', '단독', '인터넷 단독', '1G', 490000, 430000],
@@ -12006,7 +12007,22 @@ function batchMarkRegulars_(data, now) {
       }
 
       // 2026-12-30 16:30 SKB 협력점 정책서(BR7~BR9 = 0) — 수도권 SKB 인터넷 단독 접수 중단(마감)
+      // 2026-12-31 00:00 KT 협력점 정책서(홈도매 KT:KW 열 · 수도권 100M = 0) — 수도권 KT 인터넷 단독 100M 접수 중단(마감)
       var SOMGO_CLOSED_HINT = '⚠ 접수 중단(마감) — 12/30 16:30 SKB 정책서 기준 수도권 인터넷 단독 접수 불가 (직접 확인 필요)';
+      var SOMGO_CLOSED_HINTS = {
+        'SKB': SOMGO_CLOSED_HINT,
+        'KT': '⚠ 접수 중단(마감) — 12/31 00:00 KT 정책서 기준 수도권 인터넷 단독 100M 접수 불가 (직접 확인 필요)'
+      };
+      var SOMGO_CLOSED_BASIS = {
+        'SKB': '12/30 16:30 SKB 정책서 기준 · 수도권 인터넷 단독',
+        'KT': '12/31 00:00 KT 정책서 기준 · 수도권 인터넷 단독 100M'
+      };
+      function somgoClosedHint(carrier) {
+        return SOMGO_CLOSED_HINTS[String(carrier || '').trim()] || SOMGO_CLOSED_HINT;
+      }
+      function somgoClosedBasis(carrier) {
+        return SOMGO_CLOSED_BASIS[String(carrier || '').trim()] || SOMGO_CLOSED_BASIS['SKB'];
+      }
       function somgoRateClosed(region, carrier, kind, product, speed) {
         var rate = somgoFindRate(region, carrier, kind, product, speed);
         return !!(rate && rate.closed);
@@ -17490,7 +17506,7 @@ function batchMarkRegulars_(data, now) {
           // 접수 중단(마감) — 옛날 정책/페이백이 자동 기입되지 않게 0/0으로 두고 경고 문구 표시
           somgoFormEl('somgo-policy').value = '0';
           somgoFormEl('somgo-payback').value = '0';
-          somgoSetRateHint(SOMGO_CLOSED_HINT, true);
+          somgoSetRateHint(somgoClosedHint(carrier), true);
         } else if (rate) {
           somgoFormEl('somgo-policy').value = String(rate.policy);
           somgoFormEl('somgo-payback').value = String(somgoDefaultPayback(carrier, kind, rate.policy));
@@ -18137,19 +18153,19 @@ function batchMarkRegulars_(data, now) {
         var preview = somgoRatePreview(r);
         var guidePolicy = preview ? preview.policy : 0;
         var guidePayback = preview ? preview.payback : 0;
-        // 2026-12-30: 수도권 SKB 인터넷 단독은 접수 중단(마감) — 안내 금액 대신 마감 배지 표시
+        // 2026-12-30: 수도권 SKB 인터넷 단독 · 2026-12-31: 수도권 KT 인터넷 단독 100M은 접수 중단(마감) — 안내 금액 대신 마감 배지 표시
         var closedRate = !!info.regionKnown && somgoRateClosedByInfo(info);
         var payStatus;
         if (savedPayback <= 0) payStatus = '<span class="text-slate-400">미지급' + (notDone ? ' · ' + somgoStatusLabel(st) : ' · 미입력') + '</span>';
         else payStatus = '<span class="text-emerald-700 font-extrabold">' + formatWon(savedPayback) + '</span> <span class="text-[10px] font-normal text-slate-500">지급(저장값)</span>' + (notDone ? ' <span class="text-[10px] font-normal text-slate-400">· ' + somgoStatusLabel(st) + '</span>' : '');
         var guideStatus = closedRate
-          ? '<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-extrabold whitespace-nowrap">접수 중단(마감)</span> <span class="text-[10px] font-normal text-slate-500">12/30 16:30 SKB 정책서 기준 · 수도권 인터넷 단독</span>'
+          ? '<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-extrabold whitespace-nowrap">접수 중단(마감)</span> <span class="text-[10px] font-normal text-slate-500">' + escapeHtml(somgoClosedBasis(carrierKey)) + '</span>'
           : (guidePayback > 0
             ? '<span class="text-indigo-700 font-extrabold">' + formatWon(guidePayback) + '</span> <span class="text-[10px] font-normal text-slate-500">안내(단가표 기준' + (info.regionKnown ? '' : ' · 지역 미정 수도권 기준') + ')</span>'
             : '<span class="text-slate-300">—</span>');
         return '<section id="somgo-detail-guide" class="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-3.5 sm:p-4 space-y-2.5">'
           + '<h4 class="text-[11px] font-bold text-indigo-900 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>본사 해피콜 가이드 · 고객 사은품</h4>'
-          + (closedRate ? '<div class="rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-[11px] font-bold text-rose-700 leading-snug">' + escapeHtml(SOMGO_CLOSED_HINT) + '</div>' : '')
+          + (closedRate ? '<div class="rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-[11px] font-bold text-rose-700 leading-snug">' + escapeHtml(somgoClosedHint(carrierKey)) + '</div>' : '')
           + '<div>'
           + '<div class="text-[10px] font-semibold text-slate-600 mb-1">본사 해피콜 가이드 금액 (고객 안내용 · 통신사 기준)</div>'
           + guideHtml
@@ -18853,11 +18869,11 @@ function batchMarkRegulars_(data, now) {
         somgoFormEl('btn-somgo-submit-label').textContent = '숨고 접수 수정 내용 저장';
         somgoFormEl('somgo-form-title').textContent = notDone ? ('숨고 ' + stLabel + ' → 개통 처리') : '숨고 접수 수정';
         if (closedAuto) {
-          somgoSetRateHint((notDone ? stLabel + ' 건 · ' : '') + SOMGO_CLOSED_HINT, true);
+          somgoSetRateHint((notDone ? stLabel + ' 건 · ' : '') + somgoClosedHint(carrier), true);
         } else if (autoFilled) {
           somgoSetRateHint((notDone ? stLabel + ' 건 · ' : '') + '통합 단가표 기준으로 정책·사은품을 자동 입력했습니다 · 직접 수정 가능', false);
         } else if (comboClosed) {
-          somgoSetRateHint('저장된 값을 불러왔습니다(그대로 유지) · ' + SOMGO_CLOSED_HINT, true);
+          somgoSetRateHint('저장된 값을 불러왔습니다(그대로 유지) · ' + somgoClosedHint(carrier), true);
         } else {
           somgoSetRateHint(notDone ? stLabel + ' 건 · 지역 확인 후 [개통완료]로 바꾸면 단가가 자동 입력됩니다' : '저장된 값을 불러왔습니다 · 직접 수정 가능', false);
         }
