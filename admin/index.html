@@ -195,16 +195,17 @@
       </div>
 
       <!-- Navigation Tabs -->
+      <!-- ★ 2027-01-02: 상단 메뉴 7개 — 판매 등록 · 판매 내역 · 시트 정산 · 숨고 유선 접수 · 고객과의 약속 · 고객 후기 · 단골 고객 (비서 현황 탭 제거 · 잠실/의정부 단골 → 단골 고객 통합) -->
       <div class="admin-nav-tabs max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 border-t border-slate-100 overflow-x-auto">
         <button id="nav-tab-prices" type="button"
           class="px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-emerald-600 text-emerald-700 flex items-center gap-1.5">
           <i data-lucide="smartphone" class="w-4 h-4"></i>
-          <span>실시간 시세표 & 판매등록</span>
+          <span>판매 등록</span>
         </button>
         <button id="nav-tab-sales" type="button"
           class="px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
           <i data-lucide="table" class="w-4 h-4"></i>
-          <span>스프레드시트 판매내역</span>
+          <span>판매 내역</span>
           <span id="sales-count-badge" class="ml-1 px-1.5 py-0.5 rounded-full text-[11px] bg-slate-200 text-slate-700 tabular-nums">0</span>
         </button>
         <button id="nav-tab-settle" type="button"
@@ -212,6 +213,12 @@
           <i data-lucide="wallet" class="w-4 h-4"></i>
           <span>시트 정산</span>
           <span class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] bg-amber-100 text-amber-800 font-bold">사장님</span>
+        </button>
+        <button id="nav-tab-somgo" type="button"
+          class="px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
+          <i data-lucide="wifi" class="w-4 h-4"></i>
+          <span>숨고 유선 접수</span>
+          <span id="somgo-count-badge" class="ml-1 px-1.5 py-0.5 rounded-full text-[11px] bg-slate-200 text-slate-700 tabular-nums">0</span>
         </button>
         <button id="nav-tab-notice" type="button"
           class="px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
@@ -225,30 +232,13 @@
           <span>고객 후기</span>
           <span id="reviews-count-badge" class="ml-1 px-1.5 py-0.5 rounded-full text-[11px] bg-slate-200 text-slate-700 tabular-nums">0</span>
         </button>
-        <button id="nav-tab-somgo" type="button"
-          class="px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
-          <i data-lucide="wifi" class="w-4 h-4"></i>
-          <span>숨고 유선 접수</span>
-          <span id="somgo-count-badge" class="ml-1 px-1.5 py-0.5 rounded-full text-[11px] bg-slate-200 text-slate-700 tabular-nums">0</span>
-        </button>
-        <button id="nav-tab-assistants" type="button"
-          class="px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
-          <i data-lucide="clipboard-list" class="w-4 h-4"></i>
-          <span>비서 현황</span>
-          <span id="assistants-count-badge" class="ml-1 px-1.5 py-0.5 rounded-full text-[11px] bg-slate-200 text-slate-700 tabular-nums">0</span>
-        </button>
-        <!-- 2026-12-22: 잠실점·의정부점 단골 안부 문자 — 사장님(owner) 전용 메뉴 (직원용 계정에는 숨김) -->
-        <button id="nav-tab-jamsil" type="button"
+        <!-- 2027-01-02: 잠실점 단골 · 의정부점 단골 → '단골 고객' 하나로 통합 (지점 선택 스위처는 본문 #regulars-store-switcher) — 사장님(owner) 전용 메뉴 (직원용 계정에는 숨김) -->
+        <button id="nav-tab-regulars" type="button"
           class="hidden px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 items-center gap-1.5">
           <i data-lucide="message-square-heart" class="w-4 h-4"></i>
-          <span>잠실점 단골</span>
-          <span id="reg-jamsil-count-badge" class="ml-1 px-1.5 py-0.5 rounded-full text-[11px] bg-slate-200 text-slate-700 tabular-nums">0</span>
-        </button>
-        <button id="nav-tab-uijeongbu" type="button"
-          class="hidden px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 items-center gap-1.5">
-          <i data-lucide="message-square-heart" class="w-4 h-4"></i>
-          <span>의정부점 단골</span>
-          <span id="reg-uijeongbu-count-badge" class="ml-1 px-1.5 py-0.5 rounded-full text-[11px] bg-slate-200 text-slate-700 tabular-nums">0</span>
+          <span>단골 고객</span>
+          <span id="regulars-count-badge" class="ml-1 px-1.5 py-0.5 rounded-full text-[11px] bg-slate-200 text-slate-700 tabular-nums">0</span>
+          <span class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] bg-amber-100 text-amber-800 font-bold">사장님</span>
         </button>
       </div>
     </header>
@@ -891,6 +881,25 @@
 
         <div id="assistants-board" class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 items-start"></div>
       </section>
+
+      <!-- ★ 2027-01-02: 단골 고객 지점 선택 스위처 — 잠실점 ↔ 의정부점 (사장님 전용 · '단골 고객' 탭에서만 표시) -->
+      <div id="regulars-store-switcher" class="hidden items-center justify-between gap-2 flex-wrap" role="tablist" aria-label="단골 고객 지점 선택">
+        <div class="inline-flex items-center gap-1 p-1 rounded-2xl bg-slate-200/70 border border-slate-200">
+          <button id="regulars-store-btn-jamsil" type="button" role="tab" aria-selected="true"
+            class="reg-store-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-700 shadow-sm transition">
+            <i data-lucide="store" class="w-4 h-4"></i>
+            <span>잠실점</span>
+            <span id="reg-jamsil-count-badge" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[11px] bg-slate-200 text-slate-700 tabular-nums">0</span>
+          </button>
+          <button id="regulars-store-btn-uijeongbu" type="button" role="tab" aria-selected="false"
+            class="reg-store-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+            <i data-lucide="store" class="w-4 h-4"></i>
+            <span>의정부점</span>
+            <span id="reg-uijeongbu-count-badge" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[11px] bg-slate-200 text-slate-700 tabular-nums">0</span>
+          </button>
+        </div>
+        <span class="text-[11px] text-slate-400">잠실점 · 의정부점 명단을 오가며 확인합니다</span>
+      </div>
 
       <!-- VIEW 8: 잠실점 단골 안부 문자 (OWNER ONLY · 2026-12-22) -->
       <section id="view-jamsil" class="hidden space-y-4">
@@ -12687,14 +12696,21 @@ function batchMarkRegulars_(data, now) {
         // 숨고 유선 접수는 직원용(admin) 계정도 그대로 볼 수 있게 항상 노출한다 (2026-12-21)
         var somgoTab = document.getElementById('nav-tab-somgo');
         if (somgoTab) { somgoTab.classList.remove('hidden'); somgoTab.style.display = ''; }
-        // 2026-12-22: 잠실점 단골·의정부점 단골 — 사장님(owner) 전용 메뉴 (직원용 계정에는 메뉴·데이터 모두 차단)
-        ['jamsil', 'uijeongbu'].forEach(function (k) {
-          var tab = document.getElementById('nav-tab-' + k);
-          if (!tab) return;
-          if (role === 'staff') { tab.classList.add('hidden'); tab.style.display = 'none'; }
-          else { tab.classList.remove('hidden'); tab.classList.add('inline-flex'); tab.style.display = ''; }
-        });
-        if (role === 'staff' && (state.activeNav === 'jamsil' || state.activeNav === 'uijeongbu')) switchView('prices');
+        // 2027-01-02: 잠실점·의정부점 단골 → '단골 고객' 탭 하나로 통합 — 사장님(owner) 전용 (직원용 계정에는 탭·스위처·화면 모두 숨김·차단)
+        var regularsTab = document.getElementById('nav-tab-regulars');
+        if (regularsTab) {
+          if (role === 'staff') { regularsTab.classList.add('hidden'); regularsTab.classList.remove('inline-flex'); regularsTab.style.display = 'none'; }
+          else { regularsTab.classList.remove('hidden'); regularsTab.classList.add('inline-flex'); regularsTab.style.display = ''; }
+        }
+        var regSwitcherEl = document.getElementById('regulars-store-switcher');
+        if (regSwitcherEl && role === 'staff') { regSwitcherEl.classList.add('hidden'); regSwitcherEl.classList.remove('flex'); }
+        if (role === 'staff') {
+          ['view-jamsil', 'view-uijeongbu'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+          });
+        }
+        if (role === 'staff' && (state.activeNav === 'jamsil' || state.activeNav === 'uijeongbu' || state.activeNav === 'regulars')) switchView('prices');
         if (role === 'staff') {
           if (settingsBtn) { settingsBtn.classList.add('hidden'); settingsBtn.style.display = 'none'; }
           if (statusBtn) statusBtn.style.display = 'none';
@@ -12872,13 +12888,16 @@ function batchMarkRegulars_(data, now) {
       var NAV_IDLE_CLASS = 'px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-1.5';
 
       function switchView(name) {
+        // ★ 2027-01-02: '단골 고객' 탭(#nav-tab-regulars)은 기본 잠실점으로 연다 — 잠실/의정부는 스위처(#regulars-store-switcher)로 전환
+        if (name === 'regulars') name = 'jamsil';
         if (name === 'settle' && !isOwner()) {
           showToast('시트 정산·마진은 사장님 계정에서만 볼 수 있습니다.', 'warn');
           return;
         }
-        // 2026-12-22: 잠실점·의정부점 단골 명단은 사장님(owner) 전용 — 직원용 계정은 차단
+        // 2027-01-02: 단골 고객(잠실점·의정부점) 명단은 사장님(owner) 전용 — 직원용 계정은 차단하고 판매 등록으로 되돌린다
         if ((name === 'jamsil' || name === 'uijeongbu') && !isOwner()) {
-          showToast('잠실점·의정부점 단골 명단은 사장님 계정에서만 볼 수 있습니다.', 'warn');
+          showToast('단골 고객 명단은 사장님 계정에서만 볼 수 있습니다.', 'warn');
+          if (state.activeNav !== 'prices') switchView('prices');
           return;
         }
         // 숨고 유선 접수 탭은 사장님·직원용(admin) 모두 볼 수 있다 (2026-12-21)
@@ -12887,19 +12906,37 @@ function batchMarkRegulars_(data, now) {
           return;
         }
         state.activeNav = name;
+        var isRegularsView = (name === 'jamsil' || name === 'uijeongbu');
         ['prices', 'sales', 'notice', 'settle', 'reviews', 'somgo', 'assistants', 'jamsil', 'uijeongbu'].forEach(function (v) {
           var el = document.getElementById('view-' + v);
           if (el) el.classList.toggle('hidden', v !== name);
-          var tab = document.getElementById('nav-tab-' + v);
-          if (tab) {
-            if ((v === 'settle' || v === 'jamsil' || v === 'uijeongbu') && !isOwner()) {
-              tab.classList.add('hidden');
-            } else {
-              tab.className = (v === 'settle' ? (v === name ? NAV_ACTIVE_CLASS : NAV_IDLE_CLASS) : (v === name ? NAV_ACTIVE_CLASS : NAV_IDLE_CLASS));
-              if (v === 'settle') tab.classList.add('inline-flex');
-            }
-          }
         });
+        // 상단 탭 7개: 판매 등록 · 판매 내역 · 시트 정산 · 숨고 유선 접수 · 고객과의 약속 · 고객 후기 · 단골 고객
+        //  · jamsil·uijeongbu 화면은 '단골 고객' 탭 하나를 활성으로 표시 (구 nav-tab-jamsil·nav-tab-uijeongbu 없음)
+        //  · 비서 현황은 탭 없이 view-assistants DOM·JS만 보존 (switchView('assistants') 호출 시 그대로 동작)
+        var navTabs = [
+          { key: 'prices', id: 'nav-tab-prices' },
+          { key: 'sales', id: 'nav-tab-sales' },
+          { key: 'settle', id: 'nav-tab-settle', ownerOnly: true },
+          { key: 'somgo', id: 'nav-tab-somgo' },
+          { key: 'notice', id: 'nav-tab-notice' },
+          { key: 'reviews', id: 'nav-tab-reviews' },
+          { key: 'regulars', id: 'nav-tab-regulars', ownerOnly: true }
+        ];
+        navTabs.forEach(function (t) {
+          var tab = document.getElementById(t.id);
+          if (!tab) return;
+          if (t.ownerOnly && !isOwner()) { tab.classList.add('hidden'); return; }
+          var active = (t.key === name) || (t.key === 'regulars' && isRegularsView);
+          tab.className = active ? NAV_ACTIVE_CLASS : NAV_IDLE_CLASS;
+        });
+        // 단골 고객 지점 선택 스위처 — 잠실·의정부 화면일 때만 보이고 현재 지점 버튼을 강조한다
+        var regSwitcher = document.getElementById('regulars-store-switcher');
+        if (regSwitcher) {
+          if (isRegularsView) { regSwitcher.classList.remove('hidden'); regSwitcher.classList.add('flex'); }
+          else { regSwitcher.classList.add('hidden'); regSwitcher.classList.remove('flex'); }
+        }
+        if (isRegularsView) regSyncSwitcher(name);
         // ★ 2027-01-02: 상단 위젯은 탭별로 필요한 곳에서만 보인다 (스크롤 절약)
         //   · 오늘의 추천 마진 TOP 10 → '실시간 시세표 & 판매등록'(prices) 탭에서만
         //   · 이번 달 목표 & 전월 대비 → '시트 정산'(settle) 탭에서만 (renderMonthlyGoalCard 쪽에서도 검사)
@@ -27432,9 +27469,10 @@ function batchMarkRegulars_(data, now) {
           state.regularsLoading[store] = false;
         }
         // 두 가게 합산 카운터와 의정부 스케줄(잠실 그룹 수 기준)을 위해 다른 가게 명단도 함께 불러온다
+        // ★ 2027-01-02: 단골 고객 탭을 처음 열 때 양쪽 스위처 버튼 숫자가 바로 보이도록 다른 지점도 함께(병렬) 읽기 로드한다
         var other = (store === 'jamsil') ? 'uijeongbu' : 'jamsil';
         if (state.regulars[other] === null && !state.regularsLoading[other]) {
-          await loadRegulars(other);
+          loadRegulars(other);
         }
         renderRegularsAll(store);
         renderRegularsAll(other);
@@ -27775,6 +27813,27 @@ function batchMarkRegulars_(data, now) {
           if (tpEl && document.activeElement !== tpEl && !tpEl.value && tps[i]) tpEl.value = tps[i];
         }
       }
+      // ★ 2027-01-02: 단골 고객 지점 선택 스위처(잠실점 ↔ 의정부점) 강조 상태
+      var REG_SWITCHER_BTN_ACTIVE = 'reg-store-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-700 shadow-sm transition';
+      var REG_SWITCHER_BTN_IDLE = 'reg-store-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+      function regSyncSwitcher(activeStore) {
+        [['jamsil', 'regulars-store-btn-jamsil'], ['uijeongbu', 'regulars-store-btn-uijeongbu']].forEach(function (d) {
+          var btn = document.getElementById(d[1]);
+          if (!btn) return;
+          var on = d[0] === activeStore;
+          btn.className = on ? REG_SWITCHER_BTN_ACTIVE : REG_SWITCHER_BTN_IDLE;
+          btn.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+      }
+      // 상단 '단골 고객' 탭 배지 — 불러온 지점의 대기 건수 합산 (아직 안 불러온 지점은 제외)
+      function regRenderTopBadge() {
+        var sum = 0;
+        REG_STORES.forEach(function (s) {
+          if (Array.isArray(state.regulars[s])) sum += regStats(s).pending;
+        });
+        var topBadge = document.getElementById('regulars-count-badge');
+        if (topBadge) topBadge.textContent = String(sum);
+      }
       function renderRegularsAll(store) {
         if (!isOwner()) return;
         var st = regStats(store);
@@ -27786,6 +27845,7 @@ function batchMarkRegulars_(data, now) {
         setTxt('reg-' + store + '-stat-vip2', st.vip2);
         var badge = document.getElementById('reg-' + store + '-count-badge');
         if (badge) badge.textContent = String(st.pending);
+        regRenderTopBadge();
         regRenderTodayAll();
         regRenderHoursAll();
         regRenderFilterOptions(store);
@@ -27950,22 +28010,25 @@ function batchMarkRegulars_(data, now) {
             });
           }
         });
+        // ★ 2027-01-02: 단골 고객 지점 선택 스위처 (잠실점 ↔ 의정부점)
+        [['regulars-store-btn-jamsil', 'jamsil'], ['regulars-store-btn-uijeongbu', 'uijeongbu']].forEach(function (pair) {
+          var swBtn = document.getElementById(pair[0]);
+          if (swBtn) swBtn.addEventListener('click', function () { switchView(pair[1]); });
+        });
         // 1분마다 영업시간 배지 갱신
         setInterval(function () { try { if (getSessionRole() && isOwner()) regRenderHoursAll(); } catch (e) {} }, 60000);
       }
 
       // Bind All Events
       function bindEvents() {
-        // Nav tabs
-        document.getElementById('nav-tab-prices').addEventListener('click', function () { switchView('prices'); });
-        document.getElementById('nav-tab-sales').addEventListener('click', function () { switchView('sales'); });
-        document.getElementById('nav-tab-notice').addEventListener('click', function () { switchView('notice'); });
-        document.getElementById('nav-tab-reviews').addEventListener('click', function () { switchView('reviews'); });
-        document.getElementById('nav-tab-settle').addEventListener('click', function () { switchView('settle'); });
-        document.getElementById('nav-tab-somgo').addEventListener('click', function () { switchView('somgo'); });
-        document.getElementById('nav-tab-assistants').addEventListener('click', function () { switchView('assistants'); });
-        document.getElementById('nav-tab-jamsil').addEventListener('click', function () { switchView('jamsil'); });
-        document.getElementById('nav-tab-uijeongbu').addEventListener('click', function () { switchView('uijeongbu'); });
+        // Nav tabs (★ 2027-01-02: 7개 — 판매 등록·판매 내역·시트 정산·숨고 유선 접수·고객과의 약속·고객 후기·단골 고객)
+        //  · 비서 현황 탭·잠실/의정부 단골 탭 버튼은 제거됨 (view-assistants·view-jamsil·view-uijeongbu DOM은 보존)
+        [['nav-tab-prices', 'prices'], ['nav-tab-sales', 'sales'], ['nav-tab-settle', 'settle'],
+         ['nav-tab-somgo', 'somgo'], ['nav-tab-notice', 'notice'], ['nav-tab-reviews', 'reviews'],
+         ['nav-tab-regulars', 'regulars']].forEach(function (pair) {
+          var tabEl = document.getElementById(pair[0]);
+          if (tabEl) tabEl.addEventListener('click', function () { switchView(pair[1]); });
+        });
 
         // Category tabs
         document.getElementById('category-tabs').addEventListener('click', function (e) {
