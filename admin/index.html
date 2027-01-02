@@ -12905,6 +12905,9 @@ function batchMarkRegulars_(data, now) {
         //   · 이번 달 목표 & 전월 대비 → '시트 정산'(settle) 탭에서만 (renderMonthlyGoalCard 쪽에서도 검사)
         var tmwEl = document.getElementById('top-margin-widget');
         if (tmwEl) tmwEl.classList.toggle('hidden', name !== 'prices');
+        //   · 월 목표 카드는 settle 탭을 떠나는 순간 바로 숨긴다 (settle 진입 시 아래 renderMonthlyGoalCard()가 다시 표시)
+        var mgcEl = document.getElementById('monthly-goal-card');
+        if (mgcEl && name !== 'settle') mgcEl.classList.add('hidden');
         if (name === 'notice') { autoLoadPastNotices(); renderNoticeView(); syncNoticeDoneWithServer({}); }
         if (name === 'reviews' && typeof window.loadReviewAdmin === 'function') window.loadReviewAdmin();
         if (name === 'settle') { loadSettlement(); if (typeof renderMonthlyGoalCard === 'function') renderMonthlyGoalCard(); }
