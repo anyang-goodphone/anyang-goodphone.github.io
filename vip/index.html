@@ -3733,11 +3733,11 @@ const SHEET_PRICE_BASELINE = {"갤럭시 Z 폴드8 256GB|SKT|109|NEW|pub":167810
       { id: "kt_samsung_s", name: "KT 할부 S 삼성카드", only: "all", minWon: 100000, perf: "전월 40만원 이상", monthly: 22000, total: 528000, autoPay: "none", url: KT_SAVEDREAM_URL }
     ];
 
-    // ★ LG U+ 제휴카드 10종 (2026년 12월 기준, 최저 전월실적 × 24개월)
+    // ★ LG U+ 제휴카드 12종 (2027년 1월 기준, 최저 전월실적 × 24개월 · 36개월 전용 카드 포함)
     const LGU_PARTNER_CARDS = [
-      { id: "lgu_kb", name: "LGU+ 라이트할부 II KB국민카드", only: "all", minWon: 50000, perf: "전월 30만원 이상", monthly: 25000, total: 600000, autoPay: "none",
+      { id: "lgu_kb", name: "LGU+ 라이트할부 II KB국민카드", only: "all", minWon: 50000, perf: "전월 30만원 이상", monthly: 24000, total: 576000, autoPay: "none",
         url: "https://m.kbcard.com/CRD/DVIEW/MCAMCXHIACRC0002?mainCC=b&allianceCode=09329&solicitorcode=7029329000" },
-      { id: "lgu_samsung_light", name: "U+ 라이트 삼성카드", only: "all", minWon: 100000, perf: "전월 40만원 이상", monthly: 22000, total: 528000, autoPay: "none",
+      { id: "lgu_samsung_light", name: "U+ 라이트 삼성카드", only: "all", minWon: 100000, perf: "전월 40만원 이상", monthly: 22000, total: 792000, months: 36, autoPay: "none", totalLabel: "36개월 총 할인",
         url: "https://www.samsungcard.com/home/card/cardinfo/PGHPPCCCardCardinfoDetails001?code=AAP1893" },
       { id: "lgu_samsung", name: "LG U+ 삼성카드", only: "all", minWon: 100000, perf: "전월 30만원 이상", monthly: 20000, total: 480000, autoPay: "required",
         url: "https://www.samsungcard.com/home/card/cardinfo/PGHPPCCCardCardinfoDetails001?code=AAP1663&alncmpC=QKQRCD&affcode=QKQRCD&webViewFirstPage=true" },
@@ -3747,14 +3747,18 @@ const SHEET_PRICE_BASELINE = {"갤럭시 Z 폴드8 256GB|SKT|109|NEW|pub":167810
         url: "https://www.shinhancard.com/pconts/html/card/apply/credit/1196321_2207.html" },
       { id: "lgu_shinhan_bora", name: "LG U+ Bora 신한카드 BigPlus", only: "all", minWon: 50000, perf: "전월 40만원 이상", monthly: 22000, total: 528000, autoPay: "required", network: "Master", cashback: true,
         url: "https://www.shinhancard.com/pconts/html/card/apply/credit/1202226_2207.html" },
-      { id: "lgu_lotte_loca", name: "LG U+ x LOCA 롯데카드", only: "all", minWon: 50000, perf: "전월 30만원 이상", monthly: 21000, total: 504000, autoPay: "required",
+      { id: "lgu_lotte_loca", name: "LG U+ x LOCA 롯데카드", only: "all", minWon: 50000, perf: "전월 30만원 이상", monthly: 21000, total: 756000, months: 36, autoPay: "required", totalLabel: "36개월 총 할인",
         url: "https://m.lottecard.co.kr/spa/card/booth?bId=92276&vtCdKndC=P14073-A14073" },
       { id: "lgu_lotte_loca_light", name: "LG U+ x LOCA 라이트할부 롯데카드", only: "all", minWon: 100000, perf: "전월 50만원 이상", monthly: 34000, total: 816000, autoPay: "none",
         url: "https://m.lottecard.co.kr/spa/card/cards/credit/catalog/card-detail?vtCdKndC=P15762-A15762" },
-      { id: "lgu_hana_family", name: "U+Family 하나카드", only: "all", minWon: 100000, perf: "전월 30만원 이상", monthly: 24000, monthlyLabel: "월 최대 24,000원", total: 576000, autoPay: "required", extraNote: "통신요금 68,000원↑ 시",
+      { id: "lgu_lotte_dc", name: "U+ DC 롯데카드", only: "all", minWon: 0, perf: "전월 40만원 이상", monthly: 28000, total: 672000, autoPay: "required", extraNote: "자동이체 전용(장기할부 불가)",
+        url: "https://m.site.naver.com/2ju3g" },
+      { id: "lgu_hana_family", name: "U+Family 하나카드", only: "all", minWon: 100000, perf: "전월 30만원 이상", monthly: 25000, monthlyLabel: "월 최대 25,000원", total: 600000, autoPay: "required", extraNote: "통신요금 100,000원↑ 시",
         url: "https://m.hanacard.co.kr/MPACMM101M.web?CD_PD_SEQ=9235" },
-      { id: "lgu_woori36", name: "LG U+ X 36 우리카드", only: "all", minWon: 100000, perf: "전월 40만원 이상", monthly: 21000, total: 756000, months: 36, autoPay: "required", totalLabel: "36개월 총 할인",
-        url: "https://m.wooricard.com/dcmw/yh1/crd/crd01/M1CRD101S02.do?cdPrdCd=500056&canvasser=88936107" }
+      { id: "lgu_woori36", name: "LG U+ X 36 우리카드", only: "all", minWon: 100000, perf: "전월 40만원 이상", monthly: 22000, total: 792000, months: 36, autoPay: "required", totalLabel: "36개월 총 할인",
+        url: "https://m.wooricard.com/dcmw/yh1/crd/crd01/M1CRD101S02.do?cdPrdCd=500056&canvasser=88936107" },
+      { id: "lgu_nh_allone", name: "NH농협카드 올원", only: "all", minWon: 0, perf: "전월 30만원 이상", monthly: 20000, total: 480000, autoPay: "required",
+        url: "https://go.nhcard.com/Ss0wh0y" }
     ];
 
     let currentCategory = "전체";
@@ -5639,7 +5643,7 @@ const SHEET_PRICE_BASELINE = {"갤럭시 Z 폴드8 256GB|SKT|109|NEW|pub":167810
               </span>`;
     }
 
-    // 통신사별 제휴카드 목록 (SKT 10종 · KT 8종 · LG U+ 10종)
+    // 통신사별 제휴카드 목록 (SKT 10종 · KT 8종 · LG U+ 12종)
     function partnerCardsForCarrier(carrier) {
       if (carrier === "SKT") return SKT_PARTNER_CARDS;
       if (carrier === "KT") return KT_PARTNER_CARDS;
@@ -5687,7 +5691,7 @@ const SHEET_PRICE_BASELINE = {"갤럭시 Z 폴드8 256GB|SKT|109|NEW|pub":167810
       if (subtitleEl) {
         const carrierLabel = activeModalCarrier === "LG" ? "LG U+" : activeModalCarrier;
         subtitleEl.innerText = hasCards
-          ? carrierLabel + " 제휴카드 " + cards.length + "종 · 2026년 12월 행사 기준"
+          ? carrierLabel + " 제휴카드 " + cards.length + "종 · " + (activeModalCarrier === "LG" ? "2027년 1월" : "2026년 12월") + " 행사 기준"
           : "제휴카드 정보 준비 중";
       }
       if (!hasCards) {
@@ -5727,7 +5731,7 @@ const SHEET_PRICE_BASELINE = {"갤럭시 Z 폴드8 256GB|SKT|109|NEW|pub":167810
           : "";
         const chips = [
           chip((c.totalLabel || "24개월") + " -" + wonToManText(c.total), "bg-rose-50 text-rose-600 border border-rose-100"),
-          chip("최소 할부 " + minMan + "만원", "bg-slate-100 text-slate-600"),
+          c.minWon > 0 ? chip("최소 할부 " + minMan + "만원", "bg-slate-100 text-slate-600") : "",
           c.autoPay === "required"
             ? chip("자동이체 필수" + (c.autoPayNote ? "(" + c.autoPayNote + ")" : ""), "bg-amber-50 text-amber-700 border border-amber-200")
             : chip("자동이체 불필요", "bg-slate-100 text-slate-500"),
@@ -6764,7 +6768,7 @@ const SHEET_PRICE_BASELINE = {"갤럭시 Z 폴드8 256GB|SKT|109|NEW|pub":167810
         return {
           html: '<b>제휴카드 할인은 선택 사항입니다</b>' +
             '<div class="sc-rows">' + lines.join("") + '</div>' +
-            '<p class="sc-note">SKT 10종 · KT 8종 · LG U+ 10종 카드 중 최저 전월실적 구간 월 할인액 × 24개월을 할부원금에서 빼 드립니다. ' +
+            '<p class="sc-note">SKT 10종 · KT 8종 · LG U+ 12종 카드 중 최저 전월실적 구간 월 할인액 × 24개월을 할부원금에서 빼 드립니다. ' +
             'KB국민카드는 3사 모두 라이트할부 24개월 총 ' + (kb ? wonToManText(kb.total) : "60만원") + ' 할인 카드가 있습니다(' + (kb ? esc(kb.perf) : "전월 30만원 이상") + ').</p>',
           acts: (scState.ctx.idx !== null && scState.ctx.idx !== undefined)
             ? [{ act: "quote", idx: scState.ctx.idx, type: type, carrier: scState.ctx.carrier, label: "기종 견적에서 카드 계산", tone: "primary" }]
