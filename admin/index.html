@@ -12900,9 +12900,14 @@ function batchMarkRegulars_(data, now) {
             }
           }
         });
+        // ★ 2027-01-02: 상단 위젯은 탭별로 필요한 곳에서만 보인다 (스크롤 절약)
+        //   · 오늘의 추천 마진 TOP 10 → '실시간 시세표 & 판매등록'(prices) 탭에서만
+        //   · 이번 달 목표 & 전월 대비 → '시트 정산'(settle) 탭에서만 (renderMonthlyGoalCard 쪽에서도 검사)
+        var tmwEl = document.getElementById('top-margin-widget');
+        if (tmwEl) tmwEl.classList.toggle('hidden', name !== 'prices');
         if (name === 'notice') { autoLoadPastNotices(); renderNoticeView(); syncNoticeDoneWithServer({}); }
         if (name === 'reviews' && typeof window.loadReviewAdmin === 'function') window.loadReviewAdmin();
-        if (name === 'settle') loadSettlement();
+        if (name === 'settle') { loadSettlement(); if (typeof renderMonthlyGoalCard === 'function') renderMonthlyGoalCard(); }
         if (name === 'sales') {                              // 다른 기기(PC)에서 등록한 내역을 시트에서 가져온다
           autoImportSalesFromSheet();
           // 숨고 유선 접수 건이 KPI(저장된 판매 건수·통신사별 개통 실적)에 포함되도록 아직 안 불러왔으면 함께 불러온다
@@ -14192,7 +14197,8 @@ function batchMarkRegulars_(data, now) {
       function renderMonthlyGoalCard() {
         var card = document.getElementById('monthly-goal-card');
         if (!card) return;
-        if (!isOwner()) { card.classList.add('hidden'); return; }
+        // ★ 2027-01-02: 이번 달 목표 & 전월 대비 카드는 '시트 정산'(settle) 탭에서만 표시
+        if (!isOwner() || state.activeNav !== 'settle') { card.classList.add('hidden'); return; }
         card.classList.remove('hidden');
         var now = new Date();
         var ym = todayStr().slice(0, 7);
