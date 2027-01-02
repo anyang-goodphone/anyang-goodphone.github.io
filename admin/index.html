@@ -14505,16 +14505,8 @@ function batchMarkRegulars_(data, now) {
         return ymdLocal(target);
       }
       function allInOneAddons(sale) {
-        var addonCfg = getAddonConfig(sale && sale.carrier);
-        var out = String((sale && sale.addons) || '').split(',').map(function (v) { return normalizeNoticeAddonName(v, addonCfg); })
-          .filter(function (v, i, arr) { return v && arr.indexOf(v) === i; });
-        if (!out.length) {
-          if (Number(sale && sale.addon1Rebate) > 0) out.push(normalizeNoticeAddonName(addonCfg.name1 || addonCfg.sheet1, addonCfg));
-          if (Number(sale && sale.addon2Rebate) > 0) out.push(normalizeNoticeAddonName(addonCfg.name2 || addonCfg.sheet2, addonCfg));
-          if (addonCfg.hasThird && Number(sale && sale.addon3Rebate) > 0) out.push(normalizeNoticeAddonName(addonCfg.name3 || addonCfg.sheet3, addonCfg));
-          out = out.filter(function (v, i, arr) { return v && arr.indexOf(v) === i; });
-        }
-        return out;
+        // ★ 2027-01-02: 포괄 '부가서비스' 표기는 실제 가입 리베이트 기준으로 풀어 쓴다 (noticeAddonNamesOf)
+        return noticeAddonNamesOf(sale, getAddonConfig(sale && sale.carrier), true);
       }
       function allInOneModelBaseName(sale) {
         var name = saleModelDisplayName(sale) || (sale && sale.modelName) || '';
@@ -20669,10 +20661,13 @@ function batchMarkRegulars_(data, now) {
         var sourceNote = task.past
           ? ' · ' + escapeHtml(s.sheet || '') + ' ' + (Number(s.row) || '') + '행'
           : '';
+        // ★ 2027-01-02: 포괄 '부가서비스' 표기 대신 실제 가입 상품명(리베이트 > 0)으로 보여 준다
+        var addonNoteText = isAddon ? noticeAddonNamesOf(s).join(', ') : '';
+        if (isAddon && !addonNoteText && s.addons && !isGenericNoticeAddonLabel(s.addons)) addonNoteText = String(s.addons);
         var guideNote = task.past && isCustom && s.customLabel
           ? '<div class="text-[11px] text-indigo-700 mt-0.5">' + escapeHtml(s.customLabel) + '</div>'
-          : (task.past && ((isAddon && s.addons) || (!isAddon && !isCustom && s.targetPlan)))
-          ? '<div class="text-[11px] text-violet-700 mt-0.5">' + (isAddon ? '해지 대상: ' : '변경 요금제: ') + escapeHtml(isAddon ? s.addons : s.targetPlan) + '</div>'
+          : (task.past && ((isAddon && addonNoteText) || (!isAddon && !isCustom && s.targetPlan)))
+          ? '<div class="text-[11px] text-violet-700 mt-0.5">' + (isAddon ? '해지 대상: ' : '변경 요금제: ') + escapeHtml(isAddon ? addonNoteText : s.targetPlan) + '</div>'
           : '';
         var actions;
         if (doneMode) {
@@ -21519,12 +21514,74 @@ function batchMarkRegulars_(data, now) {
         if (s === '보험' || s === 'All케어' || s.indexOf('All케어') >= 0 || s.indexOf('휴대폰 보험') >= 0 || s.indexOf('보험') >= 0) {
           return '휴대폰 보험';
         }
+        // ★ 2027-01-02: SKT 마스콜 표기(마이스마트콜3·마스콜3·마이스마트콜 (마스콜3)·마스콜)는 안내 문자에서 '마이스마트콜 3'으로 통일한다
+        if (cfg && (String(cfg.sheet1 || '') === '마스콜3' || String(cfg.sheet2 || '') === 'All케어' || /스마트콜|마스콜/.test(String(cfg.name1 || ''))) && /스마트콜|마스콜/.test(s)) {
+          return '마이스마트콜 3';
+        }
         if (cfg) {
           if (s === cfg.sheet1 && cfg.name1) return cfg.name1.indexOf('보험') >= 0 ? '휴대폰 보험' : cfg.name1;
           if (s === cfg.sheet2 && cfg.name2) return cfg.name2.indexOf('보험') >= 0 ? '휴대폰 보험' : cfg.name2;
           if (cfg.hasThird && s === cfg.sheet3 && cfg.name3) return cfg.name3.indexOf('보험') >= 0 ? '휴대폰 보험' : cfg.name3;
         }
         return s;
+      }
+
+      // ★ 2027-01-02: 시트 특이사항에 '부가서비스', '부가서비스 전체', '개통 시 가입하신 부가서비스'처럼
+      //   상품명 없이 포괄 표기만 있어도 실제 가입 부가서비스(리베이트 > 0)를 이름으로 풀어 안내한다.
+      function isGenericNoticeAddonLabel(raw) {
+        var s = String(raw || '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!s) return true;
+        s = s.replace(/\s*(?:해지\s*안내\s*하기|해지\s*안내|안내\s*하기|해지|안내|하기)\s*$/g, '').trim();
+        return /^(?:(?:개통|가입)\s*시\s*)?(?:가입하신\s*)?(?:유선상품에\s*가입된\s*)?(?:부가\s*서비스|부가)(?:\s*(?:전체|모두|전부|일체|일괄))?(?:\s*\d+\s*개)?(?:\s*(?:상품|서비스))?$/.test(s);
+      }
+
+      // 괄호 안 쉼표(예: '월 16,500원')를 건드리지 않고 , · / 로 상품명을 나눈다
+      function splitNoticeAddonTokens(raw) {
+        var s = String(raw || '');
+        var out = [], cur = '', depth = 0;
+        for (var i = 0; i < s.length; i++) {
+          var ch = s.charAt(i);
+          if (ch === '(' || ch === '（') depth++;
+          else if ((ch === ')' || ch === '）') && depth > 0) depth--;
+          if (depth === 0 && (ch === ',' || ch === '·' || ch === '/')) { out.push(cur); cur = ''; continue; }
+          cur += ch;
+        }
+        out.push(cur);
+        return out;
+      }
+
+      // 안내 문자·목록에 쓸 해지 대상 이름 목록
+      //  · 특정 상품명이 적혀 있으면 그 이름을 normalizeNoticeAddonName 으로 맞춰 쓰고(포괄 표기는 버림),
+      //    없으면 부가 리베이트 > 0 인 상품만 실제 이름으로 편다 (LG 미가입 -100 같은 음수는 제외).
+      function noticeAddonNamesOf(sale, addonCfg, useRebates) {
+        var cfg = addonCfg || getAddonConfig(sale && sale.carrier);
+        var out = [];
+        function pushName(raw) {
+          var nm = normalizeNoticeAddonName(raw, cfg);
+          if (nm && !isGenericNoticeAddonLabel(nm) && out.indexOf(nm) < 0) out.push(nm);
+        }
+        splitNoticeAddonTokens(sale && sale.addons).forEach(function (v) {
+          var t = String(v || '').trim();
+          if (!t) return;
+          if (isGenericNoticeAddonLabel(t)) {
+            // '부가서비스(마스콜3, All케어)'처럼 괄호 안에 상품명이 있으면 괄호 내용은 살린다
+            var m = t.match(/\(([^)]+)\)/);
+            if (m) {
+              splitNoticeAddonTokens(m[1]).forEach(function (inner) {
+                var it = String(inner || '').trim();
+                if (it && !isGenericNoticeAddonLabel(it)) pushName(it);
+              });
+            }
+            return;
+          }
+          pushName(t);
+        });
+        if (!out.length && cfg && sale && useRebates !== false) {
+          if (Number(sale.addon1Rebate) > 0) pushName(cfg.name1 || cfg.sheet1);
+          if (Number(sale.addon2Rebate) > 0) pushName(cfg.name2 || cfg.sheet2);
+          if (cfg.hasThird && Number(sale.addon3Rebate) > 0) pushName(cfg.name3 || cfg.sheet3);
+        }
+        return out;
       }
 
       var WIRED_CS_INFO = {
@@ -21548,14 +21605,8 @@ function batchMarkRegulars_(data, now) {
         var appName = CARRIER_APP_NAME[carrierKey] || '통신사';
         var csInfo = WIRED_CS_INFO[carrierKey] || { name: '통신사 유선 고객센터', tel: '100 / 101 / 106', app: appName };
         var addonCfg = getAddonConfig(sale.carrier);
-        var addons = String(sale.addons || '').split(',').map(function (v) { return normalizeNoticeAddonName(v, addonCfg); })
-          .filter(function (v, i, arr) { return v && arr.indexOf(v) === i; });
-        if (!addons.length && addonCfg && !isWired) {
-          if (Number(sale.addon1Rebate) > 0) addons.push(normalizeNoticeAddonName(addonCfg.name1 || addonCfg.sheet1, addonCfg));
-          if (Number(sale.addon2Rebate) > 0) addons.push(normalizeNoticeAddonName(addonCfg.name2 || addonCfg.sheet2, addonCfg));
-          if (addonCfg.hasThird && Number(sale.addon3Rebate) > 0) addons.push(normalizeNoticeAddonName(addonCfg.name3 || addonCfg.sheet3, addonCfg));
-          addons = addons.filter(function (v, i, arr) { return v && arr.indexOf(v) === i; });
-        }
+        // ★ 2027-01-02: 포괄 '부가서비스' 표기는 버리고, 특정 상품명이 없으면 부가 리베이트 > 0 기준으로 풀어 쓴다
+        var addons = noticeAddonNamesOf(sale, addonCfg, !isWired);
         // ★ 휴대폰 보험은 통신사 고객센터 앱에서 해지가 안 되고 114 상담사만 가능하다(2026-12-18).
         //   해지 대상에 보험이 하나라도 있으면 앱 해지 안내를 빼고 114 전용으로 안내한다.
         var hasInsurance = addons.some(function (a) { return String(a).indexOf('보험') >= 0; });
@@ -22400,6 +22451,10 @@ function batchMarkRegulars_(data, now) {
               due: n.date,
               type: n.type,
               addons: n.type === 'addon' ? (n.label || '') : '',
+              // ★ 2027-01-02: 시트 J·K·L열 부가 리베이트(100원 단위) — 해지 안내 문자에서 실제 가입 상품명을 풀 때 쓴다
+              addon1Rebate: type === 'mobile' ? unitToWon(r.addon1) : 0,
+              addon2Rebate: type === 'mobile' ? unitToWon(r.addon2) : 0,
+              addon3Rebate: type === 'mobile' ? unitToWon(r.addon3) : 0,
               targetPlan: n.type === 'plan' ? (n.targetPlan || '') : '',
               customLabel: n.type === 'custom' ? (n.label || '') : '',
               doneAt: doneMarkers[n.type] || '',
@@ -22468,6 +22523,11 @@ function batchMarkRegulars_(data, now) {
           // ★ 2026-12-24-2: 페이백 캐시에 pbDone(시트 초록색 여부)이 없는 항목이 있으면 구버전 Code.gs 시절 캐시 — 버리고 새로 조회한다
           if (Array.isArray(o.paybacks) && o.paybacks.some(function (p) { return p && typeof p.pbDone !== 'boolean'; })) {
             try { sessionStorage.removeItem(STORAGE_KEYS.PAST_NOTICE_CACHE); } catch (e0) {}
+            return false;
+          }
+          // ★ 2027-01-02: 부가서비스 해지 약속에 addon1Rebate(해지 대상 상품명 풀기용)가 없는 구버전 캐시 — 버리고 새로 조회한다
+          if (o.notices.some(function (n) { return n && n.type === 'addon' && n.productType === 'mobile' && typeof n.addon1Rebate !== 'number'; })) {
+            try { sessionStorage.removeItem(STORAGE_KEYS.PAST_NOTICE_CACHE); } catch (e1) {}
             return false;
           }
           state.pastNotices = o.notices;
